@@ -402,9 +402,9 @@ export default function StatementAuditPage({ user, showToast, onClose }) {
 
   // ── Render helpers ───────────────────────────────────────────────────────
   const label = (t) => <div style={{ fontFamily: MONO, fontSize: FS.xs, color: T.muted, textTransform: 'uppercase', letterSpacing: '0.1em', marginBottom: 3 }}>{t}</div>
-  const pill = (text, colour) => <span style={{ fontFamily: SANS, fontSize: FS.sm, fontWeight: 700, color: colour, background: colour + '22', border: `1px solid ${colour}55`, padding: '2px 8px', borderRadius: 20, whiteSpace: 'nowrap' }}>{text}</span>
+  const pill = (text, colour) => <span style={{ fontFamily: SANS, fontSize: FS.sm, fontWeight: 700, color: colour, background: colour + '22', border: `1px solid ${colour}55`, padding: '2px 8px', borderRadius: 4, whiteSpace: 'nowrap' }}>{text}</span>
   const yesNo = (value, onChange, disabled) => (
-    <div style={{ display: 'inline-flex', border: `1px solid ${T.border}`, borderRadius: 8, overflow: 'hidden' }}>
+    <div style={{ display: 'inline-flex', border: `1px solid ${T.border}`, borderRadius: 6, overflow: 'hidden' }}>
       {[true, false].map(v => (
         <button key={String(v)} type="button" disabled={disabled} onClick={() => onChange(v)}
           style={{ fontFamily: SANS, fontSize: FS.sm, fontWeight: 700, padding: '3px 9px', border: 'none', cursor: disabled ? 'default' : 'pointer',
@@ -428,7 +428,7 @@ export default function StatementAuditPage({ user, showToast, onClose }) {
     return (
       <div className="summary-cards" style={{ display: 'grid', gridTemplateColumns: 'repeat(5, 1fr)', gap: 8 }}>
         {items.map(([l, v, c]) => (
-          <div key={l} style={{ background: T.bg, borderRadius: 8, padding: '8px 10px' }}>
+          <div key={l} style={{ background: T.bg, borderRadius: 6, padding: '8px 10px' }}>
             {label(l)}
             <div style={{ fontFamily: MONO, fontSize: 14, fontWeight: 700, color: c }}>{v == null ? '-' : fmt(v)}</div>
           </div>
@@ -439,7 +439,7 @@ export default function StatementAuditPage({ user, showToast, onClose }) {
   function balanceBlock(check) {
     const ok = check.balances
     return (
-      <div style={{ marginTop: 10, padding: '10px 12px', borderRadius: 8, background: (ok ? T.green : T.red) + '14', border: `1px solid ${ok ? T.green : T.red}55` }}>
+      <div style={{ marginTop: 10, padding: '10px 12px', borderRadius: 6, background: (ok ? T.green : T.red) + '14', border: `1px solid ${ok ? T.green : T.red}55` }}>
         <div style={{ fontFamily: SANS, fontSize: FS.sm, fontWeight: 700, color: ok ? T.green : T.red }}>
           {ok ? 'Statement balances: gross income minus fees and deductions equals the amount transferred.' : 'Discrepancy found: the statement does not balance.'}
         </div>
@@ -561,7 +561,7 @@ export default function StatementAuditPage({ user, showToast, onClose }) {
 
         {upload.step === 'failed' && (
           <div>
-            <div style={{ padding: '10px 12px', borderRadius: 8, background: T.red + '14', border: `1px solid ${T.red}55`, fontFamily: MONO, fontSize: 11, color: T.text }}>{upload.problem}</div>
+            <div style={{ padding: '10px 12px', borderRadius: 6, background: T.red + '14', border: `1px solid ${T.red}55`, fontFamily: MONO, fontSize: 11, color: T.text }}>{upload.problem}</div>
             <div style={{ marginTop: 12, fontFamily: SANS, fontSize: FS.sm, color: T.muted }}>Record it anyway so the statement number is not skipped. It will sit on the register as an Import Error until the entries are added by hand or a readable PDF is uploaded.</div>
             <FailedUploadForm onSave={recordFailedUpload} busy={busy} T={T} />
           </div>
@@ -577,12 +577,12 @@ export default function StatementAuditPage({ user, showToast, onClose }) {
                 {[['Landlord', parsed.landlordCompany || parsed.landlordName || '-'], ['Statement date', fmtDate(parsed.statementDate) || 'not found'], ['Agent', (parsed.agent === 'RMS' ? 'Rook Matthews Sayer' : parsed.agent) || 'unknown'],
                   ['Transactions on statement', parsed.lines.length + parsed.errors.length], ['Agent invoice', parsed.invoiceNumber ? `${parsed.invoiceNumber} ${fmt(parsed.invoiceFees)}` : '-'],
                   ['On register already', existing && existing.status !== 'not_uploaded' ? `Yes - ${STATUS_LABEL[existing.status]}` : 'No']].map(([l, v]) => (
-                  <div key={l} style={{ background: T.bg, borderRadius: 8, padding: '8px 10px' }}>{label(l)}<div style={{ fontFamily: MONO, fontSize: 12, fontWeight: 600, color: T.text }}>{v}</div></div>
+                  <div key={l} style={{ background: T.bg, borderRadius: 6, padding: '8px 10px' }}>{label(l)}<div style={{ fontFamily: MONO, fontSize: 12, fontWeight: 600, color: T.text }}>{v}</div></div>
                 ))}
               </div>
               {parsed.warnings.length > 0 && <div style={{ marginBottom: 10, fontFamily: MONO, fontSize: FS.xs, color: T.amber }}>{parsed.warnings.join(' ')}</div>}
               {(parsed.numberAssigned || parsed.agent === 'RMS') && (
-                <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 12, padding: '8px 12px', background: T.amber + '14', border: `1px solid ${T.amber}55`, borderRadius: 8 }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 12, padding: '8px 12px', background: T.amber + '14', border: `1px solid ${T.amber}55`, borderRadius: 6 }}>
                   <label style={{ margin: 0 }}>Audit statement number</label>
                   <input aria-label="Audit statement number" type="number" value={parsed.statementNumber ?? ''} onChange={e => { const n = parseInt(e.target.value, 10); setUpload(compareForNumber(upload, statements, lines, Number.isFinite(n) ? n : null)) }} style={{ width: 90, fontSize: 12, padding: '5px 8px' }} />
                   <span style={{ fontFamily: SANS, fontSize: FS.sm, color: T.muted }}>
@@ -607,7 +607,7 @@ export default function StatementAuditPage({ user, showToast, onClose }) {
                 <div style={{ marginTop: 14 }}>
                   <div style={{ fontFamily: SANS, fontSize: FS.sm, fontWeight: 700, color: T.amber, marginBottom: 6 }}>Corrections - original vs uploaded. Nothing changes unless you tick it.</div>
                   {dec.map((d, i) => d.decision === 'correction_required' && (
-                    <div key={i} style={{ display: 'flex', gap: 10, alignItems: 'flex-start', padding: '8px 10px', background: T.bg, borderRadius: 8, marginBottom: 6 }}>
+                    <div key={i} style={{ display: 'flex', gap: 10, alignItems: 'flex-start', padding: '8px 10px', background: T.bg, borderRadius: 6, marginBottom: 6 }}>
                       <input type="checkbox" style={{ width: 16, marginTop: 2 }} checked={upload.apply.has(i)} onChange={e => { const s = new Set(upload.apply); e.target.checked ? s.add(i) : s.delete(i); setUpload({ ...upload, apply: s }) }} />
                       <div style={{ fontFamily: MONO, fontSize: FS.xs, color: T.text }}>
                         <div><b>Line {d.parsed.line_no}</b> {LINE_TYPE_LABEL[d.parsed.line_type]} - {d.parsed.property_address}</div>
@@ -636,7 +636,7 @@ export default function StatementAuditPage({ user, showToast, onClose }) {
                   {existing && existing.status !== 'not_uploaded' ? 'Confirm - update register' : 'Confirm import'}
                 </Button>
               </div>
-              {showRaw && <pre style={{ marginTop: 10, maxHeight: 260, overflow: 'auto', fontFamily: MONO, fontSize: FS.xs, color: T.muted, background: T.bg, padding: 10, borderRadius: 8, whiteSpace: 'pre-wrap' }}>{upload.rawText}</pre>}
+              {showRaw && <pre style={{ marginTop: 10, maxHeight: 260, overflow: 'auto', fontFamily: MONO, fontSize: FS.xs, color: T.muted, background: T.bg, padding: 10, borderRadius: 6, whiteSpace: 'pre-wrap' }}>{upload.rawText}</pre>}
             </div>
           )
         })()}
@@ -658,7 +658,7 @@ export default function StatementAuditPage({ user, showToast, onClose }) {
           return (
             <div>
               <div style={{ display: 'grid', gap: 6 }}>
-                {rowsOut.map(([l, v]) => <div key={l} style={{ display: 'flex', justifyContent: 'space-between', gap: 12, padding: '7px 12px', background: T.bg, borderRadius: 8, fontFamily: MONO, fontSize: 11 }}><span style={{ color: T.muted }}>{l}</span><span style={{ color: T.text, fontWeight: 700, textAlign: 'right' }}>{String(v)}</span></div>)}
+                {rowsOut.map(([l, v]) => <div key={l} style={{ display: 'flex', justifyContent: 'space-between', gap: 12, padding: '7px 12px', background: T.bg, borderRadius: 6, fontFamily: MONO, fontSize: 11 }}><span style={{ color: T.muted }}>{l}</span><span style={{ color: T.text, fontWeight: 700, textAlign: 'right' }}>{String(v)}</span></div>)}
               </div>
               {upload.results?.failed?.length > 0 && <div style={{ marginTop: 10, fontFamily: SANS, fontSize: FS.sm, color: T.red }}>{upload.results.failed.length} row{upload.results.failed.length === 1 ? '' : 's'} were refused by the database and added to the Import Errors list.</div>}
               <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 8, marginTop: 14 }}>
@@ -762,7 +762,7 @@ export default function StatementAuditPage({ user, showToast, onClose }) {
                 {errorRows.map(r => (
                   <div key={r.s.id} style={{ marginBottom: 6 }}>
                     {r.errors.map((e, i) => (
-                      <div key={i} style={{ display: 'flex', gap: 8, alignItems: 'center', padding: '5px 8px', background: T.bg, borderRadius: 6, marginBottom: 4, fontFamily: MONO, fontSize: FS.xs, color: T.text }}>
+                      <div key={i} style={{ display: 'flex', gap: 8, alignItems: 'center', padding: '5px 8px', background: T.bg, borderRadius: 4, marginBottom: 4, fontFamily: MONO, fontSize: FS.xs, color: T.text }}>
                         <span style={{ color: T.red, fontWeight: 700 }}>Stmt {r.s.statement_number}</span>
                         <span style={{ flex: 1 }}>{e.property_address || 'no property'} · {e.tenant_name || 'no tenant'} · {e.amount == null ? 'no amount' : fmt(e.amount)} · <span style={{ color: T.muted }}>{e.reason}</span></span>
                         <Button variant="secondary" size="sm" onClick={() => setFixError({ statementId: r.s.id, index: i, reason: e.reason, raw: e.raw_text, draft: { line_type: e.section === 'expenditure' ? 'other_deduction' : 'rent', property_address: e.property_address || '', tenant_name: e.tenant_name || '', description: e.description || '', period_start: '', period_end: '', vat_amount: 0, _amount: e.amount ?? 0, fee_pct: '', fee_basis: '', line_no: e.line_no } })}>Fix &amp; re-process</Button>
@@ -863,7 +863,7 @@ export default function StatementAuditPage({ user, showToast, onClose }) {
                 )}
 
                 {s.status === 'not_uploaded' ? (
-                  <div style={{ marginTop: 14, padding: 12, borderRadius: 8, background: T.red + '14', border: `1px solid ${T.red}55`, fontFamily: SANS, fontSize: FS.sm, color: T.text }}>
+                  <div style={{ marginTop: 14, padding: 12, borderRadius: 6, background: T.red + '14', border: `1px solid ${T.red}55`, fontFamily: SANS, fontSize: FS.sm, color: T.text }}>
                     This statement number has not been uploaded. It is not assumed to have had no activity: obtain the statement from the agent and upload it, or record in the notes why it does not exist.
                   </div>
                 ) : (
@@ -882,7 +882,7 @@ export default function StatementAuditPage({ user, showToast, onClose }) {
                       <div style={{ marginTop: 14 }}>
                         <div style={{ fontFamily: SANS, fontSize: FS.sm, fontWeight: 700, color: T.red, marginBottom: 6 }}>Import errors on this statement ({errors.length}) - the statement cannot be marked complete until these are resolved</div>
                         {errors.map((e, i) => (
-                          <div key={i} style={{ display: 'flex', gap: 8, alignItems: 'center', padding: '5px 8px', background: T.bg, borderRadius: 6, marginBottom: 4, fontFamily: MONO, fontSize: FS.xs, color: T.text }}>
+                          <div key={i} style={{ display: 'flex', gap: 8, alignItems: 'center', padding: '5px 8px', background: T.bg, borderRadius: 4, marginBottom: 4, fontFamily: MONO, fontSize: FS.xs, color: T.text }}>
                             <span style={{ flex: 1 }}>{e.property_address || 'no property'} · {e.tenant_name || 'no tenant'} · {e.amount == null ? 'no amount' : fmt(e.amount)} · <span style={{ color: T.muted }}>{e.reason}</span>{e.description ? <span style={{ color: T.faint }}> · "{e.description}"</span> : ''}</span>
                             <Button variant="secondary" size="sm" onClick={() => setFixError({ statementId: s.id, index: i, reason: e.reason, raw: e.raw_text, draft: { line_type: e.section === 'expenditure' ? 'other_deduction' : 'rent', property_address: e.property_address || '', tenant_name: e.tenant_name || '', description: e.description || '', period_start: '', period_end: '', vat_amount: 0, _amount: e.amount ?? 0, fee_pct: '', fee_basis: '', line_no: e.line_no } })}>Fix &amp; re-process</Button>
                           </div>
@@ -900,7 +900,7 @@ export default function StatementAuditPage({ user, showToast, onClose }) {
                         <summary style={{ fontFamily: MONO, fontSize: FS.xs, color: T.muted, cursor: 'pointer' }}>Last import summary ({new Date(summary.at).toLocaleString('en-GB')})</summary>
                         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 6, marginTop: 8 }} className="kpi-grid">
                           {[['Transactions on statement', summary.transactions_on_statement], ['Imported', summary.imported], ['Previously imported', summary.previously_imported], ['Corrections', summary.corrections], ['Possible duplicates', summary.possible_duplicates], ['Import errors', summary.import_errors], ['Missing information', summary.missing_information], ['Balanced', summary.balances ? 'Yes' : 'No']].map(([l, v]) => (
-                            <div key={l} style={{ background: T.bg, borderRadius: 6, padding: '6px 8px' }}>{label(l)}<div style={{ fontFamily: MONO, fontSize: 12, fontWeight: 700, color: T.text }}>{String(v)}</div></div>
+                            <div key={l} style={{ background: T.bg, borderRadius: 4, padding: '6px 8px' }}>{label(l)}<div style={{ fontFamily: MONO, fontSize: 12, fontWeight: 700, color: T.text }}>{String(v)}</div></div>
                           ))}
                         </div>
                       </details>
@@ -910,7 +910,7 @@ export default function StatementAuditPage({ user, showToast, onClose }) {
                         <summary style={{ fontFamily: SANS, fontSize: FS.sm, color: T.muted, cursor: 'pointer' }}>Extracted statement text (kept for re-processing)</summary>
                         {(() => {
                           const text = s.raw_text || rawTexts[s.id]
-                          if (text) return <pre style={{ marginTop: 6, maxHeight: 240, overflow: 'auto', fontFamily: MONO, fontSize: FS.xs, color: T.muted, background: T.bg, padding: 10, borderRadius: 8, whiteSpace: 'pre-wrap' }}>{text}</pre>
+                          if (text) return <pre style={{ marginTop: 6, maxHeight: 240, overflow: 'auto', fontFamily: MONO, fontSize: FS.xs, color: T.muted, background: T.bg, padding: 10, borderRadius: 6, whiteSpace: 'pre-wrap' }}>{text}</pre>
                           return <div style={{ marginTop: 6, fontFamily: SANS, fontSize: FS.sm, color: T.faint }}>{rawTexts[s.id] === undefined ? 'Loading…' : 'No stored text for this statement.'}</div>
                         })()}
                       </details>

@@ -11,7 +11,7 @@ export const Skeleton = ({ w = '100%', h = 14, r = 8, style }) =>
 export function SkeletonRows({ rows = 6, height = 40 }) {
   const { T } = useTheme()
   return (
-    <div aria-busy="true" aria-label="Loading" style={{ background: T.card, border: `1px solid ${T.border}`, borderRadius: 14, overflow: 'hidden' }}>
+    <div aria-busy="true" aria-label="Loading" style={{ background: T.card, border: `1px solid ${T.border}`, borderRadius: 8, overflow: 'hidden' }}>
       <div style={{ padding: '12px 16px', borderBottom: `1px solid ${T.border}` }}>
         <Skeleton w="40%" h={12} />
       </div>
@@ -33,7 +33,7 @@ export function SkeletonTiles({ count = 4 }) {
   return (
     <div aria-busy="true" aria-label="Loading" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(160px,1fr))', gap: 12 }}>
       {Array.from({ length: count }).map((_, i) => (
-        <div key={i} style={{ background: T.card, border: `1px solid ${T.border}`, borderRadius: 14, padding: '20px 22px' }}>
+        <div key={i} style={{ background: T.card, border: `1px solid ${T.border}`, borderRadius: 8, padding: '20px 22px' }}>
           <Skeleton w={34} h={34} r={9} style={{ marginBottom: 12 }} />
           <Skeleton w="60%" h={10} style={{ marginBottom: 10 }} />
           <Skeleton w="80%" h={20} />
@@ -49,7 +49,7 @@ export function SkeletonList({ count = 4, height = 72 }) {
   return (
     <div aria-busy="true" aria-label="Loading" style={{ display: 'grid', gap: 10 }}>
       {Array.from({ length: count }).map((_, i) => (
-        <div key={i} style={{ background: T.card, border: `1px solid ${T.border}`, borderRadius: 14, padding: '16px 18px', height }}>
+        <div key={i} style={{ background: T.card, border: `1px solid ${T.border}`, borderRadius: 8, padding: '16px 18px', height }}>
           <Skeleton w="35%" h={13} style={{ marginBottom: 10 }} />
           <Skeleton w="60%" h={10} />
         </div>

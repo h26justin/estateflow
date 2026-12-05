@@ -151,7 +151,7 @@ export default function BookkeepingRules({ companyId, properties = [], canWrite 
   }, [properties])
 
   const labelStyle = { fontFamily: mono, fontSize: 11, color: T.muted, textTransform: 'uppercase', letterSpacing: 0.5 }
-  const inputStyle = { fontFamily: mono, fontSize: 13, padding: '8px 10px', background: T.inputBg || T.cardBg, color: T.text, border: `1px solid ${T.border}`, borderRadius: 6 }
+  const inputStyle = { fontFamily: mono, fontSize: 13, padding: '8px 10px', background: T.inputBg || T.cardBg, color: T.text, border: `1px solid ${T.border}`, borderRadius: 4 }
 
   return (
     <div style={{ fontFamily: mono, color: T.text }}>

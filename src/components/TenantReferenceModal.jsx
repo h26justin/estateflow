@@ -105,7 +105,7 @@ export default function TenantReferenceModal({ property, onClose }) {
   const inp = {
     fontFamily: mono, fontSize: 13,
     background: T.bg, border: '1px solid var(--input-border)', color: T.text,
-    borderRadius: 8, padding: '10px 12px', width: '100%', boxSizing: 'border-box',
+    borderRadius: 6, padding: '10px 12px', width: '100%', boxSizing: 'border-box',
   }
   const lbl = { fontFamily: SANS, fontSize: FS.sm, fontWeight: 600, color: T.muted, display: 'block', marginBottom: 5 }
 
@@ -122,7 +122,7 @@ export default function TenantReferenceModal({ property, onClose }) {
           </div>
           <span style={{
             fontFamily: mono, fontSize: FS.xs, fontWeight: 700, letterSpacing: '0.1em',
-            padding: '4px 9px', borderRadius: 12,
+            padding: '4px 9px', borderRadius: 8,
             background: T.amber + '22', color: T.amber, border: `1px solid ${T.amber}44`,
             flexShrink: 0,
           }}>EARLY ACCESS</span>
@@ -132,7 +132,7 @@ export default function TenantReferenceModal({ property, onClose }) {
           {/* Pre-launch note */}
           <div style={{
             background: T.amber + '11', border: `1px solid ${T.amber}44`,
-            borderRadius: 10, padding: '12px 14px', marginBottom: 16,
+            borderRadius: 6, padding: '12px 14px', marginBottom: 16,
             fontFamily: SANS, fontSize: FS.sm, color: T.text, lineHeight: 1.65,
           }}>
             <strong>Coming soon.</strong> We're finalising a partnership with a
@@ -149,7 +149,7 @@ export default function TenantReferenceModal({ property, onClose }) {
           )}
 
           {showForm && (
-            <div style={{ background: T.bg, border: `1px solid ${T.border}`, borderRadius: 12, padding: '16px 18px', marginBottom: 16 }}>
+            <div style={{ background: T.bg, border: `1px solid ${T.border}`, borderRadius: 8, padding: '16px 18px', marginBottom: 16 }}>
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
                 <div style={{ gridColumn: 'span 2' }}>
                   <label style={lbl}>Tenant full name *</label>
@@ -194,7 +194,7 @@ export default function TenantReferenceModal({ property, onClose }) {
                   {saving ? 'Saving…' : 'Save request'}
                 </Button>
                 <button onClick={() => setShowForm(false)} disabled={saving}
-                  style={{ fontFamily: SANS, fontSize: FS.sm, padding: '9px 14px', borderRadius: 8, border: `1px solid ${T.border}`, background: 'transparent', color: T.muted, cursor: 'pointer' }}>
+                  style={{ fontFamily: SANS, fontSize: FS.sm, padding: '9px 14px', borderRadius: 6, border: `1px solid ${T.border}`, background: 'transparent', color: T.muted, cursor: 'pointer' }}>
                   Cancel
                 </button>
               </div>
@@ -212,7 +212,7 @@ export default function TenantReferenceModal({ property, onClose }) {
           ) : (
             <div style={{ display: 'grid', gap: 8 }}>
               {history.map(r => (
-                <div key={r.id} style={{ background: T.card, border: `1px solid ${T.border}`, borderRadius: 10, padding: '12px 14px', display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 10 }}>
+                <div key={r.id} style={{ background: T.card, border: `1px solid ${T.border}`, borderRadius: 6, padding: '12px 14px', display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 10 }}>
                   <div style={{ flex: 1, minWidth: 0 }}>
                     <div style={{ fontSize: 13, fontWeight: 600, color: T.text, marginBottom: 3 }}>
                       {r.tenant_full_name}
@@ -224,7 +224,7 @@ export default function TenantReferenceModal({ property, onClose }) {
                     </div>
                     <span style={{
                       fontFamily: SANS, fontSize: FS.sm, fontWeight: 700,
-                      padding: '2px 8px', borderRadius: 10,
+                      padding: '2px 8px', borderRadius: 6,
                       background: (STATUS_COLOR[r.status] || T.muted) + '22',
                       color: STATUS_COLOR[r.status] || T.muted,
                     }}>{STATUS_LABEL[r.status] || r.status}</span>

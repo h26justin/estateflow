@@ -101,10 +101,10 @@ function DayPopover({ payment, allPayments, stlIds, onClose, onDayTracker, month
           return (
             <div style={{marginBottom:12,paddingBottom:12,borderBottom:`1px solid ${T.border}`}}>
               <div style={{display:'flex',alignItems:'center',gap:8,marginBottom:8,flexWrap:'wrap'}}>
-                <span style={{fontFamily:SANS,fontSize:FS.sm,fontWeight:700,padding:'2px 8px',borderRadius:20,background:pair?.bg,color:pair?.text,border:`1px solid ${pair?.text}44`}}>{STATE_LABEL[m.state] || m.state}</span>
-                {m.needsBackfill && <span style={{fontFamily:mono,fontSize:FS.xs,padding:'2px 6px',borderRadius:20,background:T.amber+'22',color:T.amber}}>Needs backfill</span>}
-                {m.state === 'legacy' && <span style={{fontFamily:mono,fontSize:FS.xs,padding:'2px 6px',borderRadius:20,background:T.border,color:T.muted}}>Legacy data</span>}
-                {m.override && <span style={{fontFamily:mono,fontSize:FS.xs,padding:'2px 6px',borderRadius:20,background:T.blue+'22',color:T.blue}}>Override</span>}
+                <span style={{fontFamily:SANS,fontSize:FS.sm,fontWeight:700,padding:'2px 8px',borderRadius:4,background:pair?.bg,color:pair?.text,border:`1px solid ${pair?.text}44`}}>{STATE_LABEL[m.state] || m.state}</span>
+                {m.needsBackfill && <span style={{fontFamily:mono,fontSize:FS.xs,padding:'2px 6px',borderRadius:4,background:T.amber+'22',color:T.amber}}>Needs backfill</span>}
+                {m.state === 'legacy' && <span style={{fontFamily:mono,fontSize:FS.xs,padding:'2px 6px',borderRadius:4,background:T.border,color:T.muted}}>Legacy data</span>}
+                {m.override && <span style={{fontFamily:mono,fontSize:FS.xs,padding:'2px 6px',borderRadius:4,background:T.blue+'22',color:T.blue}}>Override</span>}
                 {ev?.fallback && <span title="No tenancy record yet: using the property's rent and due day" style={{fontFamily:SANS,fontSize:FS.sm,color:T.muted}}>no tenancy record</span>}
               </div>
               <div style={{display:'grid',gap:4}}>
@@ -188,7 +188,10 @@ function DayPopover({ payment, allPayments, stlIds, onClose, onDayTracker, month
   )
 }
 
-export const RentDots = ({payments, onUpdate, filterYear, onDayTracker, stlIds, property, canEdit, onChanged, showToast}) => {
+// `grid`: lay the months out on a fixed 12-column grid (Jan in column 1 …
+// Dec in column 12) so months line up down the page like a ledger, even for
+// a tenancy that started mid-year. Used by the Rent tracker's desktop rows.
+export const RentDots = ({payments, onUpdate, filterYear, onDayTracker, stlIds, property, canEdit, onChanged, showToast, grid = false}) => {
   const { darkMode } = useTheme()
   const [popover, setPopover] = useState(null)
   // Stage 3: when the property is supplied the tiles come from the rent
@@ -213,7 +216,7 @@ export const RentDots = ({payments, onUpdate, filterYear, onDayTracker, stlIds, 
   const currentMonth = now.getMonth() + 1
 
   return <>
-    <div style={{display:'flex',flexWrap:'wrap',gap:3,marginTop:8}}>
+    <div style={grid ? {display:'grid',gridTemplateColumns:'repeat(12, 40px)',gap:3} : {display:'flex',flexWrap:'wrap',gap:3,marginTop:8}}>
       {filtered.map(m=>{
         const isFuture = m.year > currentYear || (m.year === currentYear && m.month > currentMonth)
         const isCurrent = m.year === currentYear && m.month === currentMonth
@@ -232,7 +235,7 @@ export const RentDots = ({payments, onUpdate, filterYear, onDayTracker, stlIds, 
         const boxStyle = isFuture
           ? { background:'repeating-linear-gradient(135deg, rgba(128,128,128,0.10) 0 5px, transparent 5px 10px)', border:'1px dashed rgba(128,128,128,0.40)', cursor:'default' }
           : isCurrent
-            ? { background:pair.bg, border:`2px solid #B8902F`, cursor:'pointer' }
+            ? { background:pair.bg, border:'2px solid var(--gold)', cursor:'pointer' }
             : { background:pair.bg, border:`1px solid ${pair.text}55`, cursor:'pointer' }
         if (isGrey) boxStyle.background = `repeating-linear-gradient(135deg, ${pair.text}22 0 4px, ${pair.bg} 4px 8px)`
         if (isLegacy) boxStyle.borderBottom = `2px dotted ${pair.text}88`
@@ -246,7 +249,7 @@ export const RentDots = ({payments, onUpdate, filterYear, onDayTracker, stlIds, 
             title={isFuture ? `${m.month_label}: future` : `${m.month_label}: ${isStlPaid ? 'STL stayed (paid)' : isStlPending ? 'STL booked, not yet stayed' : m.status} — click for day view`}
             disabled={isFuture}
             onClick={!isFuture ? (e)=>{e.stopPropagation();setPopover(m)} : undefined}
-            style={{width:44,height:30,borderRadius:7,transition:'transform 0.15s, box-shadow 0.15s',padding:0,position:'relative',
+            style={{width:grid?40:44,height:grid?28:30,borderRadius:4,...(grid?{gridColumn:m.month||'auto'}:null),transition:'transform 0.15s, box-shadow 0.15s',padding:0,position:'relative',
               display:'flex',alignItems:'center',justifyContent:'center',flexShrink:0,...boxStyle}}
             onMouseEnter={e=>{if(!isFuture){e.currentTarget.style.transform='scale(1.12)';e.currentTarget.style.boxShadow=`0 2px 8px ${pair.text}55`}}}
             onMouseLeave={e=>{e.currentTarget.style.transform='scale(1)';e.currentTarget.style.boxShadow='none'}}

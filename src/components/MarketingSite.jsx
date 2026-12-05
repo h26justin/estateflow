@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react'
-import { MONO, SANS, FS, CV } from '../lib/styles'
+import { MONO, SANS, SERIF, FS, CV } from '../lib/styles'
 import { LIGHT, DARK as DARK_T } from '../lib/ThemeContext'
 import { Icon } from '../lib/icons'
 
@@ -21,14 +21,14 @@ const TINT    = CV.card      // table stripes, FAQ rows
 const GOLD_T  = CV.goldText
 const GOLD    = LIGHT.gold   // fills, tints and the CTA button (both themes)
 // Fixed slate panels and the text that sits on them.
-const PANEL       = LIGHT.text   // #1C2830 ink panel
-const SLATE_DEEP  = '#14202A'    // brand slate ("P." tile, footer)
-const SLATE_2     = '#22323D'
+const PANEL       = '#333F48'    // slate panel (FortaOS dark ground)
+const SLATE_DEEP  = '#2A343C'    // deeper slate (footer, gradients)
+const SLATE_2     = '#3B4852'
 const ON_DARK       = LIGHT.bg     // paper headings on slate (14:1)
 const ON_DARK_SOFT  = '#E7E4DC'    // list items, sample copy
-const ON_DARK_MUTED = '#A9B4BC'    // body copy on slate (7.6:1 on #14202A)
-const ON_DARK_FAINT = DARK_T.muted // #9AA6B0 eyebrow labels (6.6:1)
-const GOLD_ON_DARK  = DARK_T.gold  // #CBA64E (6.5:1 on #1C2830)
+const ON_DARK_MUTED = '#C3CAD0'    // body copy on slate (6.4:1 on #333F48)
+const ON_DARK_FAINT = '#B4BDC4'    // eyebrow labels on slate (5.5:1 on #333F48)
+const GOLD_ON_DARK  = DARK_T.gold  // blush #EABEB0 (6.3:1 on #333F48)
 
 // Translucent mix of a colour (hex or var()) — the CSS-var-safe replacement
 // for the old `hex + '18'` alpha suffixes.
@@ -36,8 +36,8 @@ const mix = (c, pct) => `color-mix(in srgb, ${c} ${pct}%, transparent)`
 
 const CSS = `
   /* Category accents — the Reports catalogue palette, per theme. */
-  .mkt-root{--mkt-blue:#3F77C2;--mkt-green:#1F9D63;--mkt-gold:#B8902F;--mkt-purple:#8255A8;--mkt-amber:#C77E1E;}
-  :root[data-theme="dark"] .mkt-root{--mkt-blue:#5B9BD8;--mkt-green:#34C281;--mkt-gold:#CBA64E;--mkt-purple:#A87FD0;--mkt-amber:#E2A24A;}
+  .mkt-root{--mkt-blue:#3F77C2;--mkt-green:#1F9D63;--mkt-gold:#A85546;--mkt-purple:#8255A8;--mkt-amber:#C77E1E;}
+  :root[data-theme="dark"] .mkt-root{--mkt-blue:#5B9BD8;--mkt-green:#34C281;--mkt-gold:#EABEB0;--mkt-purple:#A87FD0;--mkt-amber:#E2A24A;}
   /* Logo: ink-on-light lockups by default; the light-on-dark wordmark in
      dark mode (the light files vanish on the dark nav). */
   .mkt-logo{display:none;}
@@ -54,19 +54,29 @@ const CSS = `
 
   *{box-sizing:border-box;margin:0;padding:0;}
   html{scroll-behavior:smooth;}
-  body{-webkit-font-smoothing:antialiased;}
-  .mkt-btn-gold{background:${GOLD};color:${PANEL};font-family:${SANS};font-weight:700;font-size:13px;padding:14px 28px;border-radius:10px;border:none;cursor:pointer;transition:all 0.18s;letter-spacing:0.02em;text-decoration:none;display:inline-block;}
-  .mkt-btn-gold:hover{filter:brightness(1.06);transform:translateY(-1px);box-shadow:0 4px 16px rgba(184,144,47,0.3);}
-  .mkt-btn-ghost{background:transparent;color:${INK};font-family:${SANS};font-weight:600;font-size:13px;padding:13px 28px;border-radius:10px;border:1.5px solid ${BORDER};cursor:pointer;transition:all 0.18s;text-decoration:none;display:inline-block;}
+  body{-webkit-font-smoothing:antialiased;font-variant-numeric:tabular-nums lining-nums;}
+  /* Townhouse: Playfair for page and section headings, small square corners. */
+  .mkt-root h1,.mkt-root h2{font-family:${SERIF};font-weight:700!important;letter-spacing:-0.01em!important;}
+  .mkt-root h1 em,.mkt-root h2 em{font-style:italic;color:${GOLD_T};}
+  .mkt-dark h1 em,.mkt-dark h2 em{color:${GOLD_ON_DARK};}
+  .mkt-hero{display:flex;gap:56px;align-items:center;flex-wrap:wrap;max-width:1180px;margin:0 auto;}
+  .mkt-hero-copy{flex:1 1 420px;min-width:0;}
+  .mkt-hero-app{flex:1.15 1 480px;min-width:0;display:flex;background:${SURFACE};border:1px solid ${BORDER};border-radius:8px;overflow:hidden;box-shadow:0 30px 60px -20px rgba(45,57,66,0.28);}
+  .mkt-hero-rail{flex:0 0 140px;background:${TINT};border-right:1px solid ${BORDER};padding:16px 10px;display:flex;flex-direction:column;gap:2px;font-size:13px;color:${INK};}
+  .mkt-hero-rail span{padding:7px 8px;border-radius:4px;}
+  @media (max-width: 560px){.mkt-hero-rail{display:none;}}
+  .mkt-btn-gold{background:${GOLD};color:#FFFFFF;font-family:${SANS};font-weight:700;font-size:13px;padding:14px 28px;border-radius:4px;border:none;cursor:pointer;transition:all 0.18s;letter-spacing:0.02em;text-decoration:none;display:inline-block;}
+  .mkt-btn-gold:hover{filter:brightness(1.06);transform:translateY(-1px);box-shadow:0 4px 16px rgba(168,85,70,0.3);}
+  .mkt-btn-ghost{background:transparent;color:${INK};font-family:${SANS};font-weight:600;font-size:13px;padding:13px 28px;border-radius:4px;border:1.5px solid ${BORDER};cursor:pointer;transition:all 0.18s;text-decoration:none;display:inline-block;}
   .mkt-btn-ghost:hover{border-color:${INK};background:${INK};color:${SURFACE};}
-  .mkt-btn-white{background:${ON_DARK};color:${PANEL};font-family:${SANS};font-weight:700;font-size:13px;padding:14px 28px;border-radius:10px;border:none;cursor:pointer;transition:all 0.18s;}
+  .mkt-btn-white{background:${ON_DARK};color:${PANEL};font-family:${SANS};font-weight:700;font-size:13px;padding:14px 28px;border-radius:4px;border:none;cursor:pointer;transition:all 0.18s;}
   .mkt-btn-white:hover{background:#FFFFFF;}
-  .feat-card{background:${CREAM};border:1px solid ${BORDER};border-radius:14px;padding:26px 26px;transition:border-color 0.18s,transform 0.18s,box-shadow 0.18s;}
+  .feat-card{background:${CREAM};border:1px solid ${BORDER};border-radius:8px;padding:26px 26px;transition:border-color 0.18s,transform 0.18s,box-shadow 0.18s;}
   .screen-tab{background:transparent;border:1px solid ${BORDER};color:${MUTED};font-family:${SANS};font-size:13px;font-weight:500;white-space:nowrap;padding:8px 14px;border-radius:999px;cursor:pointer;transition:all 0.15s;}
   .screen-tab:hover{border-color:${INK};color:${INK};}
   .screen-tab.active{background:${INK};border-color:${INK};color:${SURFACE};}
   .screen-tab:focus-visible{outline:2px solid ${GOLD_T};outline-offset:2px;}
-  .screen-frame{background:${SURFACE};border:1px solid ${BORDER};border-radius:14px;overflow:hidden;box-shadow:0 24px 60px rgba(28,40,48,0.14),0 2px 6px rgba(28,40,48,0.06);}
+  .screen-frame{background:${SURFACE};border:1px solid ${BORDER};border-radius:8px;overflow:hidden;box-shadow:0 24px 60px rgba(28,40,48,0.14),0 2px 6px rgba(28,40,48,0.06);}
   .screen-frame-bar{display:flex;align-items:center;gap:6px;padding:10px 14px;background:${TINT};border-bottom:1px solid ${BORDER};}
   .screen-frame-bar span{width:10px;height:10px;border-radius:50%;background:${BORDER};display:inline-block;}
   .screen-frame-url{margin-left:12px;font-family:${MONO};font-size:${FS.xs}px;color:${MUTED};background:${SURFACE};border:1px solid ${BORDER};border-radius:6px;padding:3px 10px;}
@@ -88,7 +98,7 @@ const CSS = `
     .nav-btns .mkt-signin{display:none;}
     .mkt-burger{display:inline-flex!important;}
   }
-  .mkt-burger{display:none;align-items:center;justify-content:center;width:40px;height:40px;border-radius:10px;border:1.5px solid ${BORDER};background:transparent;color:${INK};cursor:pointer;}
+  .mkt-burger{display:none;align-items:center;justify-content:center;width:40px;height:40px;border-radius:6px;border:1.5px solid ${BORDER};background:transparent;color:${INK};cursor:pointer;}
   .mkt-navlink{background:none;border:none;font-family:${SANS};font-size:14px;cursor:pointer;padding:10px 4px;min-height:40px;text-decoration:none;display:inline-flex;align-items:center;transition:color 0.15s;}
   .mkt-mobile-menu{display:grid;gap:2px;padding:8px 0 16px;border-top:1px solid ${BORDER};}
   .mkt-mobile-menu a,.mkt-mobile-menu button{display:flex;align-items:center;min-height:44px;width:100%;background:none;border:none;font-family:${SANS};font-size:16px;color:${INK};text-decoration:none;cursor:pointer;text-align:left;padding:0 4px;}
@@ -218,49 +228,33 @@ const steps = [
   { n: '3', title: 'Run your portfolio', desc: 'Track rent, stay compliant, manage repairs and generate reports — everything from one clean dashboard.' },
 ]
 
-// Real screens from a live Properly account, captured 8 Sep 2026: the demo
-// portfolio (Northgate Property Ltd and Harbour Lets Ltd, 19 units across two
-// companies, fictional people). Files live in public/screens; each is the
-// top 913px of a 1606px-wide app window, saved as WebP. Refresh recipe: sign
-// in as a platform admin, Impersonate the demo user, capture with
-// html-to-image.
+// Real screens of the app showing the demo portfolio (Northgate Property Ltd
+// and Harbour Lets Ltd, 19 units across two companies, fictional people).
+// Files live in public/screens; each is the top 913px of a 1606px-wide app
+// window, saved as WebP. Last captured Dec 2026 (Townhouse refresh) from a
+// local build fed with scripts/demo/seed.sql data. Recipe on production:
+// sign in as a platform admin, Impersonate the demo user, capture.
+// Six screens, the strongest first (2026-12: cut from twelve so the strip
+// reads at a glance; the other features are covered on the Features page).
 const SCREENS = [
   { id: 'dashboard',  label: 'Dashboard',        img: '/screens/dashboard.webp', url: 'dashboard',
     title: 'The whole portfolio on one page',
     desc: 'Rental Income leads the page: rent due against collected for every month of the year and for every company, then value, equity, arrears, occupancy and a health score, with the items that need attention today, a portfolio map, Autopilot suggestions and AI insights underneath.' },
-  { id: 'portfolio',  label: 'Portfolio',        img: '/screens/portfolio.webp', url: 'properties',
-    title: 'Every unit, grouped by company and building',
-    desc: 'Houses, flats in a block, HMO rooms and serviced apartments in one list or grid, with status, yield and rent on every row, filters by company and status, a map view and a one-step block-of-flats add.' },
-  { id: 'property',   label: 'Property',         img: '/screens/property.webp', url: 'detail',
-    title: 'One page per property, one tab per job',
-    desc: 'Rent history month by month, tenancy, financials, compliance certificates, maintenance, documents, expenses and the refurb ledger for a single property, with the arrears position and quick stats always in view.' },
   { id: 'rent',       label: 'Rent Tracker',     img: '/screens/rent-tracker.webp', url: 'rent',
     title: 'Every month of every tenancy, at a glance',
     desc: 'Paid, due, missed and part-paid month squares per property, grouped by company and building, with the collection rate and arrears position for the year and a day-by-day view for the current month.' },
-  { id: 'stl',        label: 'Short-term lets',  img: '/screens/stl-income.webp', url: 'stl',
-    title: 'Airbnb and Booking.com income, after the fees',
-    desc: 'Gross, platform fees, manager fees and net to owner for any period; occupancy, ADR and RevPAR on the rooms actually open; who is in house tonight and what is arriving, synced from Hostaway or Lodgify.' },
-  { id: 'reports',    label: 'Reports',          img: '/screens/reports.webp', url: 'reports/full_pnl',
-    title: 'Twenty reports, one click each',
-    desc: 'Full Portfolio P&L per property and per company, cash flow, yield comparison, arrears, compliance, mortgage interest, capital gains and the MTD tax pack, for any tax year or calendar year, as PDF or CSV.' },
+  { id: 'portfolio',  label: 'Portfolio',        img: '/screens/portfolio.webp', url: 'properties',
+    title: 'Every unit, grouped by company and building',
+    desc: 'Houses, flats in a block, HMO rooms and serviced apartments in one list or grid, with status, yield and rent on every row, filters by company and status, a map view and a one-step block-of-flats add.' },
   { id: 'compliance', label: 'Compliance',       img: '/screens/compliance.webp', url: 'compliance',
     title: 'Certificates and paperwork per property',
     desc: 'Gas, EICR, EPC, smoke and CO, licences, deposits and Right to Rent for each unit, with legal requirements separated from advisory gaps, an expiry matrix, insurance per building and automatic reminders.' },
+  { id: 'reports',    label: 'Reports',          img: '/screens/reports.webp', url: 'reports/full_pnl',
+    title: 'Twenty reports, one click each',
+    desc: 'Full Portfolio P&L per property and per company, cash flow, yield comparison, arrears, compliance, mortgage interest, capital gains and the MTD tax pack, for any tax year or calendar year, as PDF or CSV.' },
   { id: 'deals',      label: 'Deals',            img: '/screens/deals.webp', url: 'deals/pipeline',
     title: 'A pipeline for what you might buy next',
     desc: 'Analysing, offer made, under offer, exchanged and completed on a board or list, with price, yield and cash committed on every card, a purchase timeline of milestones and a full deal pack PDF one click away.' },
-  { id: 'deal-calc',  label: 'Deal calculator',  img: '/screens/deal-calculator.webp', url: 'deals/deal',
-    title: 'Stamp duty, mortgage and returns before you offer',
-    desc: 'Buy-to-let, HMO, serviced apartment, BRR or flip: acquisition costs with the additional-property surcharge, mortgage and rental income, gross yield, net yield, cash-on-cash return and a ten-year projection.' },
-  { id: 'refurbs',    label: 'Refurbs',          img: '/screens/refurbs.webp', url: 'refurbs',
-    title: 'Agreed price against what you have paid',
-    desc: 'Each refurb with its agreed total, extras, payments so far and remaining to pay, on a list, a stage board or a payments ledger, filtered by company, so the money committed to works is never a guess.' },
-  { id: 'autopilot',  label: 'Autopilot',        img: '/screens/autopilot.webp', url: 'autopilot',
-    title: 'A daily to-do list the software writes for you',
-    desc: 'Expired gas certificates, boiler services due, smoke alarm tests, insurance renewals and rent arrears, each with a plain-English draft to send, so the day starts with actions instead of spreadsheets.' },
-  { id: 'tenant',     label: 'Tenant portal',    img: '/screens/tenant-portal.webp', url: 'portal',
-    title: 'Your tenants get their own branded portal',
-    desc: 'A sign-in page on your-company.ownproperly.com where tenants see their tenancy, payment history and shared documents, and raise repairs with photos, in your company name and colours.' },
 ]
 
 const NAV_LINKS = [['home','Home'],['features','Features'],['pricing','Pricing']]
@@ -283,7 +277,7 @@ export function Testimonials({ items = TESTIMONIALS }) {
         </div>
         <div className="feat-grid-3" style={{ display: 'grid', gridTemplateColumns: `repeat(${Math.min(items.length, 3)}, 1fr)`, gap: 20 }}>
           {items.map(t => (
-            <figure key={t.name + t.quote.slice(0, 20)} style={{ margin: 0, background: SURFACE, border: `1px solid ${BORDER}`, borderRadius: 14, padding: '26px 24px' }}>
+            <figure key={t.name + t.quote.slice(0, 20)} style={{ margin: 0, background: SURFACE, border: `1px solid ${BORDER}`, borderRadius: 8, padding: '26px 24px' }}>
               <blockquote style={{ margin: 0, fontFamily: SANS, fontSize: 15, color: INK, lineHeight: 1.6 }}>{t.quote}</blockquote>
               <figcaption style={{ marginTop: 16, fontFamily: SANS, fontSize: 14, fontWeight: 600, color: INK }}>
                 {t.name}{t.detail && <span style={{ display: 'block', fontWeight: 400, color: MUTED, fontSize: 13, marginTop: 2 }}>{t.detail}</span>}
@@ -326,7 +320,7 @@ function FeatureCategory({ cat, narrow, defaultOpen }) {
   const btnId = `feat-btn-${slug}`
   const expanded = !narrow || open
   const iconTile = (
-    <div style={{ width: 40, height: 40, borderRadius: 10, background: mix(cat.color, 10), border: `1px solid ${mix(cat.color, 20)}`, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}><Icon name={cat.icon} size={20} color={cat.color}/></div>
+    <div style={{ width: 40, height: 40, borderRadius: 6, background: mix(cat.color, 10), border: `1px solid ${mix(cat.color, 20)}`, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}><Icon name={cat.icon} size={20} color={cat.color}/></div>
   )
   return (
     <div className="feat-cat" style={{ marginBottom: 64 }}>
@@ -449,31 +443,61 @@ export default function MarketingSite({ onSignIn, onSignUp, onPrivacy }) {
         )}
       </nav>
 
-      <section id="home" className="mkt-dark" style={{ background: `linear-gradient(160deg, ${SLATE_DEEP} 0%, ${PANEL} 100%)`, padding: '100px 24px 120px', textAlign: 'center' }}>
-        <div style={{ maxWidth: 820, margin: '0 auto' }}>
-          <div style={{ display: 'inline-block', background: mix(GOLD, 14), border: `1px solid ${mix(GOLD, 30)}`, borderRadius: 20, padding: '5px 16px', fontFamily: MONO, fontSize: FS.xs, color: GOLD_ON_DARK, letterSpacing: '0.1em', textTransform: 'uppercase', marginBottom: 28 }}>
-            Built this decade · UK landlords
+      <section id="home" style={{ background: CREAM, padding: '72px 24px 88px' }}>
+        <div className="mkt-hero">
+          <div className="mkt-hero-copy">
+            <div style={{ fontFamily: SANS, fontSize: FS.sm, fontWeight: 700, color: GOLD_T, letterSpacing: '0.2em', textTransform: 'uppercase', marginBottom: 16 }}>
+              For UK landlords
+            </div>
+            <h1 style={{ fontSize: 'clamp(40px, 5vw, 64px)', color: INK, lineHeight: 1.05, marginBottom: 22 }}>
+              Own your rental portfolio, <em>properly.</em>
+            </h1>
+            <p className="hero-sub" style={{ fontSize: 19, color: MUTED, lineHeight: 1.6, fontFamily: SANS, fontWeight: 400, maxWidth: 540, marginBottom: 32 }}>
+              Rent, compliance, tenant portal, reports and more in one calm place, from £2 per property a month (£10/mo minimum). AI insights and the deals pipeline on the £5 Investor plan.
+            </p>
+            <div className="mkt-hero-btns" style={{ display: 'flex', gap: 12, flexWrap: 'wrap' }}>
+              <button onClick={onSignUp} className="mkt-btn-gold" style={{ fontSize: 15, padding: '15px 28px' }}>Start free trial — no card needed</button>
+              <button onClick={()=>scrollTo('features')} className="mkt-btn-ghost" style={{ fontSize: 15, padding: '14px 28px' }}>See all features</button>
+            </div>
+            <p style={{ fontFamily: SANS, fontSize: 13, color: MUTED, marginTop: 16 }}>14-day free trial · Cancel anytime · No per-user fees, ever</p>
           </div>
-          <h1 style={{ fontSize: 54, fontWeight: 600, color: ON_DARK, lineHeight: 1.13, letterSpacing: '-0.025em', marginBottom: 24 }}>
-            Property software that doesn't feel like 2010
-          </h1>
-          <p className="hero-sub" style={{ fontSize: 19, color: ON_DARK_SOFT, lineHeight: 1.6, marginBottom: 40, fontFamily: SANS, fontWeight: 400, maxWidth: 680, margin: '0 auto 40px' }}>
-            Run your entire UK rental portfolio from one dashboard. Rent, compliance, tenant portal, reports and more from £2 per property a month (£10/mo minimum) — AI insights and the deals pipeline on the £5 Investor plan.
-          </p>
-          <div className="mkt-hero-btns" style={{ display: 'flex', gap: 12, justifyContent: 'center', flexWrap: 'wrap' }}>
-            <button onClick={onSignUp} className="mkt-btn-gold" style={{ fontSize: 14, padding: '16px 36px' }}>Start free trial — no card needed</button>
-            <button onClick={()=>scrollTo('features')} className="mkt-btn-ghost" style={{ color: ON_DARK, borderColor: 'rgba(255,255,255,0.27)', fontSize: 14, padding: '16px 36px' }}>See all features</button>
+          {/* Illustrative product preview (fictional demo figures), decorative. */}
+          <div className="mkt-hero-app" aria-hidden="true">
+            <div className="mkt-hero-rail">
+              <div style={{ fontFamily: SERIF, fontWeight: 700, fontSize: 16, padding: '0 8px 12px' }}>Properly</div>
+              <span style={{ background: mix(INK, 7), fontWeight: 700, boxShadow: `inset 2px 0 0 ${GOLD}` }}>Dashboard</span>
+              <span>Portfolio</span><span>Rent tracker</span><span>Compliance</span><span>Reports</span><span>Deals</span>
+            </div>
+            <div style={{ flex: 1, minWidth: 0, padding: 22, display: 'flex', flexDirection: 'column', gap: 16 }}>
+              <div style={{ fontFamily: SERIF, fontWeight: 700, fontSize: 22, color: INK }}>Good morning</div>
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', border: `1px solid ${BORDER}`, borderRadius: 6 }}>
+                {[['Collected · Sep','£7,380',INK],['Arrears','£2,060',GOLD_T],['Homes let','16 / 19',INK]].map(([lab,val,col],i) => (
+                  <div key={lab} style={{ padding: '12px 14px', borderLeft: i ? `1px solid ${BORDER}` : 'none' }}>
+                    <div style={{ fontSize: 11, color: MUTED }}>{lab}</div>
+                    <div style={{ fontSize: 22, fontWeight: 700, color: col }}>{val}</div>
+                  </div>
+                ))}
+              </div>
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(12, minmax(0, 1fr))', gap: 5, height: 78 }}>
+                {[100,100,100,100,100,100,92,96,92,0,0,0].map((pc,i) => (
+                  <div key={i} style={{ borderRadius: 3, ...(pc === 0 ? { border: `1px dashed ${BORDER}` } : pc === 100 ? { background: INK } : { background: `linear-gradient(to top, ${INK} ${pc}%, ${GOLD} ${pc}%)` }) }}/>
+                ))}
+              </div>
+              <div style={{ borderTop: `1px solid ${BORDER}`, paddingTop: 12, display: 'flex', flexDirection: 'column', gap: 10, fontSize: 13, color: INK }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', gap: 8 }}><b>9 Ferndale Terrace</b><span style={{ color: GOLD_T, fontWeight: 700 }}>£1,785 owed</span></div>
+                <div style={{ display: 'flex', justifyContent: 'space-between', gap: 8 }}><b>14 Ashworth Road</b><span style={{ color: GOLD_T, fontWeight: 700 }}>Gas cert overdue</span></div>
+              </div>
+            </div>
           </div>
-          <p style={{ fontFamily: SANS, fontSize: 13, color: ON_DARK_MUTED, marginTop: 20 }}>14-day free trial · Cancel anytime · No per-user fees, ever</p>
         </div>
       </section>
 
-      <div style={{ background: SURFACE, borderBottom: `1px solid ${BORDER}`, padding: '28px 24px' }}>
-        <div className="stats-grid" style={{ maxWidth: 1000, margin: '0 auto', display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 24, textAlign: 'center' }}>
+      <div style={{ background: TINT, borderTop: `1px solid ${BORDER}`, borderBottom: `1px solid ${BORDER}`, padding: '30px 24px' }}>
+        <div className="stats-grid" style={{ maxWidth: 1180, margin: '0 auto', display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 24 }}>
           {[['From £2/mo','per property · £10/mo min'],['0','per-user fees'],['2 plans','Starter & Investor'],['14 days','free, no card']].map(([val,lab]) => (
             <div key={val}>
-              <div style={{ fontSize: 22, fontWeight: 600, color: INK, letterSpacing: '-0.02em', fontFamily: MONO }}>{val}</div>
-              <div style={{ fontFamily: MONO, fontSize: 11, color: MUTED, marginTop: 4, textTransform: 'uppercase', letterSpacing: '0.08em' }}>{lab}</div>
+              <div style={{ fontSize: 28, fontWeight: 700, color: INK, fontFamily: SANS }}>{val}</div>
+              <div style={{ fontFamily: SANS, fontSize: 14, color: MUTED, marginTop: 2 }}>{lab}</div>
             </div>
           ))}
         </div>
@@ -483,9 +507,9 @@ export default function MarketingSite({ onSignIn, onSignUp, onPrivacy }) {
         <div style={{ maxWidth: 1100, margin: '0 auto' }}>
           <div className="mkt-sec-head" style={{ textAlign: 'center', marginBottom: 36 }}>
             <div style={{ fontFamily: MONO, fontSize: 11, color: GOLD_T, textTransform: 'uppercase', letterSpacing: '0.12em', marginBottom: 12 }}>Inside Properly</div>
-            <h2 style={{ fontSize: 36, fontWeight: 600, color: INK, letterSpacing: '-0.02em', marginBottom: 14 }}>Real screens, live account</h2>
+            <h2 style={{ fontSize: 36, fontWeight: 600, color: INK, letterSpacing: '-0.02em', marginBottom: 14 }}>Real screens, <em>not mock-ups</em></h2>
             <p style={{ fontFamily: SANS, fontSize: 16, color: MUTED, lineHeight: 1.6, maxWidth: 600, margin: '0 auto' }}>
-              These are live pages from a working Properly account, not mock-ups: a two-company portfolio of houses, a block of flats, an HMO and six serviced apartments, exactly as it runs today.
+              These are the app's own pages showing our demo portfolio: two companies with houses, a block of flats, an HMO and six serviced apartments, exactly as it runs today.
             </p>
           </div>
           <div className="screen-tabs" role="tablist" aria-label="Product screens" style={{ display: 'flex', gap: 6, justifyContent: 'center', flexWrap: 'wrap', marginBottom: 22 }}>
@@ -548,9 +572,9 @@ export default function MarketingSite({ onSignIn, onSignUp, onPrivacy }) {
                 tag: 'Smart'
               },
             ].map(c => (
-              <div key={c.title} style={{ background: CREAM, border: `1px solid ${BORDER}`, borderRadius: 14, padding: '28px 26px' }}>
+              <div key={c.title} style={{ background: CREAM, border: `1px solid ${BORDER}`, borderRadius: 8, padding: '28px 26px' }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 14 }}>
-                  <div style={{ width: 44, height: 44, borderRadius: 10, background: mix(GOLD, 10), border: `1px solid ${mix(GOLD, 20)}`, display: 'flex', alignItems: 'center', justifyContent: 'center' }}><Icon name={c.icon} size={22} color={GOLD_T}/></div>
+                  <div style={{ width: 44, height: 44, borderRadius: 6, background: mix(GOLD, 10), border: `1px solid ${mix(GOLD, 20)}`, display: 'flex', alignItems: 'center', justifyContent: 'center' }}><Icon name={c.icon} size={22} color={GOLD_T}/></div>
                   <span style={{ fontFamily: MONO, fontSize: FS.xs, color: GOLD_T, background: mix(GOLD, 8), border: `1px solid ${mix(GOLD, 20)}`, borderRadius: 4, padding: '3px 8px', textTransform: 'uppercase', letterSpacing: '0.1em', fontWeight: 600 }}>{c.tag}</span>
                 </div>
                 <h3 style={{ fontSize: 17, fontWeight: 600, color: INK, marginBottom: 10, lineHeight: 1.3 }}>{c.title}</h3>
@@ -593,7 +617,7 @@ export default function MarketingSite({ onSignIn, onSignUp, onPrivacy }) {
             <FeatureCategory key={cat.cat} cat={cat} narrow={narrow} defaultOpen={i === 0} />
           ))}
 
-          <div className="mkt-also" style={{ background: CREAM, border: `1px solid ${BORDER}`, borderRadius: 16, padding: '28px 32px', marginTop: 16 }}>
+          <div className="mkt-also" style={{ background: CREAM, border: `1px solid ${BORDER}`, borderRadius: 8, padding: '28px 32px', marginTop: 16 }}>
             <div style={{ fontFamily: MONO, fontSize: FS.xs, color: MUTED, textTransform: 'uppercase', letterSpacing: '0.1em', marginBottom: 18 }}>Also included</div>
             <div className="feat-grid-3" style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 16 }}>
               {[
@@ -628,7 +652,7 @@ export default function MarketingSite({ onSignIn, onSignUp, onPrivacy }) {
             <button onClick={onSignUp} className="mkt-btn-gold" style={{ fontSize: 13, padding: '12px 24px' }}>Try it free</button>
           </div>
           <div style={{ flex: 1, minWidth: 280 }}>
-            <div style={{ background: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,255,255,0.09)', borderRadius: 14, padding: '22px 24px' }}>
+            <div style={{ background: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,255,255,0.09)', borderRadius: 8, padding: '22px 24px' }}>
               <div style={{ fontFamily: MONO, fontSize: FS.xs, color: ON_DARK_FAINT, textTransform: 'uppercase', letterSpacing: '0.1em', marginBottom: 14 }}>Generated listing · Zoopla · Warm tone</div>
               <p style={{ fontFamily: SANS, fontSize: 14, color: ON_DARK_SOFT, lineHeight: 1.65 }}>
                 "Tucked away in the heart of the city centre, this beautifully presented three-bedroom terraced home offers everything a modern family could wish for. The recently fitted kitchen floods the open-plan living space with natural light, while the south-facing garden provides a rare green retreat..."
@@ -705,7 +729,7 @@ export default function MarketingSite({ onSignIn, onSignUp, onPrivacy }) {
           </div>
 
           <div className="pricing-grid" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 24, alignItems: 'start' }}>
-            <div className="mkt-dark" style={{ background: PANEL, border: `1px solid ${BORDER}`, borderRadius: 20, padding: '36px 32px', color: ON_DARK }}>
+            <div className="mkt-dark" style={{ background: PANEL, border: `1px solid ${BORDER}`, borderRadius: 8, padding: '36px 32px', color: ON_DARK }}>
               <div style={{ fontFamily: MONO, fontSize: FS.xs, color: GOLD_ON_DARK, textTransform: 'uppercase', letterSpacing: '0.12em', marginBottom: 16 }}>Starter plan</div>
               <div style={{ display: 'flex', alignItems: 'baseline', gap: 4, marginBottom: 6 }}>
                 <span style={{ fontSize: 52, fontWeight: 600, letterSpacing: '-0.03em', color: ON_DARK }}>£2</span>
@@ -731,7 +755,7 @@ export default function MarketingSite({ onSignIn, onSignUp, onPrivacy }) {
                   </div>
                 ))}
               </div>
-              <div style={{ background: 'rgba(255,255,255,0.05)', border: `1px solid ${mix(GOLD, 30)}`, borderRadius: 10, padding: '12px 14px', marginBottom: 24 }}>
+              <div style={{ background: 'rgba(255,255,255,0.05)', border: `1px solid ${mix(GOLD, 30)}`, borderRadius: 6, padding: '12px 14px', marginBottom: 24 }}>
                 <div style={{ fontFamily: MONO, fontSize: FS.xs, fontWeight: 700, color: GOLD_ON_DARK, marginBottom: 4 }}>Investor plan · £5/property/month</div>
                 <div style={{ fontFamily: SANS, fontSize: 13, color: ON_DARK_MUTED, lineHeight: 1.55 }}>
                   Everything in Starter, plus AI portfolio insights, the AI listing writer and the deals pipeline. Same £10/month minimum.
@@ -741,7 +765,7 @@ export default function MarketingSite({ onSignIn, onSignUp, onPrivacy }) {
             </div>
 
             <div>
-              <div style={{ background: SURFACE, border: `1px solid ${BORDER}`, borderRadius: 14, padding: '24px', marginBottom: 16 }}>
+              <div style={{ background: SURFACE, border: `1px solid ${BORDER}`, borderRadius: 8, padding: '24px', marginBottom: 16 }}>
                 <div style={{ fontFamily: MONO, fontSize: FS.xs, color: MUTED, textTransform: 'uppercase', letterSpacing: '0.1em', marginBottom: 14 }}>Example costs</div>
                 {[['1 property','£10/mo (minimum)'],['5 properties','£10/mo'],['10 properties','£20/mo'],['25 properties','£50/mo'],['50 properties','£100/mo'],['100 properties','£200/mo']].map(([props,cost]) => (
                   <div key={props} style={{ display: 'flex', justifyContent: 'space-between', padding: '9px 0', borderBottom: `1px solid ${BORDER}` }}>
@@ -751,7 +775,7 @@ export default function MarketingSite({ onSignIn, onSignUp, onPrivacy }) {
                 ))}
                 <div style={{ fontFamily: SANS, fontSize: 12, color: MUTED, marginTop: 10, lineHeight: 1.5 }}>Starter plan shown — Investor is £5/property. A £10/month minimum applies to both. Prices exclude VAT where applicable.</div>
               </div>
-              <div style={{ background: SURFACE, border: `1px solid ${BORDER}`, borderRadius: 14, padding: '24px' }}>
+              <div style={{ background: SURFACE, border: `1px solid ${BORDER}`, borderRadius: 8, padding: '24px' }}>
                 <div style={{ fontFamily: MONO, fontSize: FS.xs, color: MUTED, textTransform: 'uppercase', letterSpacing: '0.1em', marginBottom: 16 }}>Common questions</div>
                 {[
                   ['What happens after the trial?', "You'll be prompted to add a card. If you don't, the account moves to read-only — your data is always safe."],
@@ -791,7 +815,7 @@ export default function MarketingSite({ onSignIn, onSignUp, onPrivacy }) {
             href="mailto:hello@ownproperly.com?subject=Onboarding%20call%20request&body=Hi%20Justin%2C%0A%0AI%27d%20like%20to%20book%20a%2015-minute%20onboarding%20call.%20A%20few%20times%20that%20work%20for%20me%3A%0A%0A"
             style={{
               display: 'inline-block', fontFamily: SANS, fontSize: 14, fontWeight: 700,
-              padding: '14px 28px', borderRadius: 10, border: `1px solid ${INK}`,
+              padding: '14px 28px', borderRadius: 6, border: `1px solid ${INK}`,
               background: INK, color: SURFACE, textDecoration: 'none',
             }}
           >
@@ -833,7 +857,7 @@ export default function MarketingSite({ onSignIn, onSignUp, onPrivacy }) {
               ['Can tenants access Properly?',
                'Yes. Each property has a branded tenant portal where tenants can see their tenancy details, payment history, request repairs with photos, and download shared documents (gas safety certificates, the How to Rent guide). The portal lives at your-company.ownproperly.com.'],
             ].map(([q, a]) => (
-              <details key={q} style={{ background: TINT, border: `1px solid ${BORDER}`, borderRadius: 14, padding: '18px 22px' }}>
+              <details key={q} style={{ background: TINT, border: `1px solid ${BORDER}`, borderRadius: 8, padding: '18px 22px' }}>
                 <summary style={{ fontFamily: SANS, fontSize: 16, fontWeight: 600, color: INK, cursor: 'pointer', listStyle: 'none', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
                   <span>{q}</span>
                   <span aria-hidden="true" style={{ color: GOLD_T, fontSize: 16, marginLeft: 12 }}>+</span>
@@ -852,7 +876,7 @@ export default function MarketingSite({ onSignIn, onSignUp, onPrivacy }) {
 
       <section className="mkt-dark mkt-sec" style={{ background: PANEL, padding: '80px 24px', textAlign: 'center' }}>
         <div style={{ maxWidth: 600, margin: '0 auto' }}>
-          <h2 style={{ fontSize: 34, fontWeight: 600, color: ON_DARK, letterSpacing: '-0.02em', marginBottom: 16 }}>Ready to switch to modern property software?</h2>
+          <h2 style={{ fontSize: 34, fontWeight: 600, color: ON_DARK, letterSpacing: '-0.02em', marginBottom: 16 }}>Own your portfolio <em>properly.</em></h2>
           <p style={{ fontFamily: SANS, fontSize: 16, color: ON_DARK_MUTED, marginBottom: 32, lineHeight: 1.6 }}>
             14 days free. No credit card. If it doesn't beat what you're using now, walk away.
           </p>

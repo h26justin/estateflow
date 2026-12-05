@@ -221,7 +221,7 @@ export function AccessModal({companies, onClose, showToast, user, permissionsMap
   const hasNone = (u) => (access[u.id]||[]).length === 0
 
   const tabStyle = (k) => ({
-    fontFamily: mono, fontSize: 11, padding: '7px 16px', borderRadius: 8,
+    fontFamily: mono, fontSize: 11, padding: '7px 16px', borderRadius: 6,
     border: 'none', cursor: 'pointer', transition: 'all 0.15s',
     background: tab===k ? T.gold+'22' : 'transparent',
     color: tab===k ? T.goldText : T.muted,
@@ -250,13 +250,13 @@ export function AccessModal({companies, onClose, showToast, user, permissionsMap
           </div>
 
           {/* ── INVITE NEW USER ── */}
-          <div style={{background:T.bg,borderRadius:10,padding:'14px 16px',marginBottom:20,border:`1px solid ${T.border}`}}>
+          <div style={{background:T.bg,borderRadius:6,padding:'14px 16px',marginBottom:20,border:`1px solid ${T.border}`}}>
             <label style={{fontFamily:SANS,fontSize:FS.sm,color:T.muted,}}>Invite user by email</label>
             <div style={{display:'flex',gap:8,marginTop:8,flexWrap:'wrap'}}>
               <input value={newEmail} onChange={e=>setNewEmail(e.target.value)}
                 onKeyDown={e=>e.key==='Enter'&&sendInvite()}
                 placeholder="colleague@example.com"
-                style={{flex:1,minWidth:200,fontFamily:SANS,fontSize:FS.sm,background:T.surface,border:`1px solid ${T.border}`,color:T.text,borderRadius:8,padding:'8px 12px'}}/>
+                style={{flex:1,minWidth:200,fontFamily:SANS,fontSize:FS.sm,background:T.surface,border:`1px solid ${T.border}`,color:T.text,borderRadius:6,padding:'8px 12px'}}/>
               <div style={{display:'flex',alignItems:'center',gap:6}}>
                 <input type="checkbox" id="invite-admin" checked={newIsAdmin} onChange={e=>setNewIsAdmin(e.target.checked)} style={{width:'auto',margin:0}}/>
                 <label htmlFor="invite-admin" style={{fontFamily:SANS,fontSize:FS.sm,color:T.muted,cursor:'pointer',whiteSpace:'nowrap'}}>Make admin</label>
@@ -279,7 +279,7 @@ export function AccessModal({companies, onClose, showToast, user, permissionsMap
                       return (
                         <button key={co.id}
                           onClick={()=>setSelectedCoIds(prev=>sel?prev.filter(id=>id!==co.id):[...prev,co.id])}
-                          style={{fontFamily:SANS,fontSize:FS.sm,padding:'5px 12px',borderRadius:20,cursor:'pointer',transition:'all 0.15s',
+                          style={{fontFamily:SANS,fontSize:FS.sm,padding:'5px 12px',borderRadius:4,cursor:'pointer',transition:'all 0.15s',
                             border:`1px solid ${sel?co.color:T.border}`,
                             background:sel?co.color+'22':'transparent',
                             color:sel?co.color:T.muted}}>
@@ -306,7 +306,7 @@ export function AccessModal({companies, onClose, showToast, user, permissionsMap
                   ? <EmptyState compact icon="users" title="No users yet" body="Send an invitation above."/>
                   : <div style={{display:'grid',gap:10}}>
                       {users.map(u=>(
-                        <div key={u.id} style={{background:T.bg,borderRadius:12,padding:'14px 16px',border:`1px solid ${T.border}`}}>
+                        <div key={u.id} style={{background:T.bg,borderRadius:8,padding:'14px 16px',border:`1px solid ${T.border}`}}>
                           <div style={{display:'flex',alignItems:'center',justifyContent:'space-between',marginBottom:10,flexWrap:'wrap',gap:8}}>
                             <div style={{display:'flex',alignItems:'center',gap:10}}>
                               <div style={{width:34,height:34,borderRadius:17,background:T.gold+'33',display:'flex',alignItems:'center',justifyContent:'center',fontFamily:mono,fontSize:13,fontWeight:700,color:T.goldText,flexShrink:0}}>
@@ -322,16 +322,16 @@ export function AccessModal({companies, onClose, showToast, user, permissionsMap
                             <div style={{display:'flex',gap:6,flexWrap:'wrap'}}>
                               <button onClick={()=>setAllCompanies(u.id,u.email,true)}
                                 disabled={!!saving||hasAll(u)}
-                                style={{fontFamily:SANS,fontSize:FS.sm,padding:'4px 10px',borderRadius:6,cursor:'pointer',border:`1px solid ${T.green}`,color:T.green,background:T.green+'11',opacity:hasAll(u)?0.4:1}}>
+                                style={{fontFamily:SANS,fontSize:FS.sm,padding:'4px 10px',borderRadius:4,cursor:'pointer',border:`1px solid ${T.green}`,color:T.green,background:T.green+'11',opacity:hasAll(u)?0.4:1}}>
                                 All ✓
                               </button>
                               <button onClick={()=>setAllCompanies(u.id,u.email,false)}
                                 disabled={!!saving||hasNone(u)}
-                                style={{fontFamily:SANS,fontSize:FS.sm,padding:'4px 10px',borderRadius:6,cursor:'pointer',border:`1px solid ${T.amber}`,color:T.amber,background:T.amber+'11',opacity:hasNone(u)?0.4:1}}>
+                                style={{fontFamily:SANS,fontSize:FS.sm,padding:'4px 10px',borderRadius:4,cursor:'pointer',border:`1px solid ${T.amber}`,color:T.amber,background:T.amber+'11',opacity:hasNone(u)?0.4:1}}>
                                 None ✗
                               </button>
                               <button onClick={()=>removeUser(u.id)}
-                                style={{fontFamily:SANS,fontSize:FS.sm,padding:'4px 10px',borderRadius:6,cursor:'pointer',border:`1px solid ${T.red}`,color:T.red,background:T.red+'11'}}>
+                                style={{fontFamily:SANS,fontSize:FS.sm,padding:'4px 10px',borderRadius:4,cursor:'pointer',border:`1px solid ${T.red}`,color:T.red,background:T.red+'11'}}>
                                 Remove
                               </button>
                             </div>
@@ -342,7 +342,7 @@ export function AccessModal({companies, onClose, showToast, user, permissionsMap
                               return (
                                 <button key={co.id} onClick={()=>toggleCompany(u.id,co.id,u.email)}
                                   disabled={!!saving}
-                                  style={{fontFamily:SANS,fontSize:FS.sm,padding:'6px 14px',borderRadius:20,cursor:'pointer',transition:'all 0.18s',
+                                  style={{fontFamily:SANS,fontSize:FS.sm,padding:'6px 14px',borderRadius:4,cursor:'pointer',transition:'all 0.18s',
                                     border:`1px solid ${has?co.color:T.border}`,
                                     background:has?co.color+'22':'transparent',
                                     color:has?co.color:T.muted}}>
@@ -373,12 +373,12 @@ export function AccessModal({companies, onClose, showToast, user, permissionsMap
                                   <div key={co.id} style={{display:'flex',alignItems:'center',gap:8,flexWrap:'wrap'}}>
                                     <span style={{fontFamily:mono,fontSize:FS.xs,color:co.color||T.goldText,minWidth:56}}>{co.abbr}</span>
                                     {locked
-                                      ? <span title={lockReason} style={{fontFamily:SANS,fontSize:FS.sm,padding:'4px 10px',borderRadius:6,border:`1px solid ${T.border}`,color:T.muted,background:T.surface}}>
+                                      ? <span title={lockReason} style={{fontFamily:SANS,fontSize:FS.sm,padding:'4px 10px',borderRadius:4,border:`1px solid ${T.border}`,color:T.muted,background:T.surface}}>
                                           {isCompanyOwner ? 'Owner' : (ROLE_OPTION_LABELS[current] || current)}
                                         </span>
                                       : <select value={current} disabled={!!saving} aria-label={`Role for ${u.email} on ${co.name}`}
                                           onChange={e=>changeRole(u,co,e.target.value)}
-                                          style={{fontFamily:SANS,fontSize:FS.sm,padding:'4px 8px',borderRadius:6,border:`1px solid ${T.border}`,background:T.surface,color:T.text,cursor:saving?'wait':'pointer'}}>
+                                          style={{fontFamily:SANS,fontSize:FS.sm,padding:'4px 8px',borderRadius:4,border:`1px solid ${T.border}`,background:T.surface,color:T.text,cursor:saving?'wait':'pointer'}}>
                                           {ROLE_OPTIONS.map(o=><option key={o.value} value={o.value}>{o.label}</option>)}
                                         </select>}
                                     {busyHere && <span style={{fontFamily:mono,fontSize:FS.xs,color:T.muted}}>Saving…</span>}
@@ -404,12 +404,12 @@ export function AccessModal({companies, onClose, showToast, user, permissionsMap
               {/* ── INVITES TAB ── */}
               {tab==='invites' && (
                 invites.length===0
-                  ? <div style={{fontFamily:SANS,fontSize:FS.sm,color:T.faint,textAlign:'center',padding:32,background:T.bg,borderRadius:10}}>
+                  ? <div style={{fontFamily:SANS,fontSize:FS.sm,color:T.faint,textAlign:'center',padding:32,background:T.bg,borderRadius:6}}>
                       No pending invitations.
                     </div>
                   : <div style={{display:'grid',gap:8}}>
                       {invites.map(inv=>(
-                        <div key={inv.id} style={{display:'flex',alignItems:'center',justifyContent:'space-between',padding:'12px 16px',background:T.bg,borderRadius:10,border:`1px solid ${T.border}`,gap:12,flexWrap:'wrap'}}>
+                        <div key={inv.id} style={{display:'flex',alignItems:'center',justifyContent:'space-between',padding:'12px 16px',background:T.bg,borderRadius:6,border:`1px solid ${T.border}`,gap:12,flexWrap:'wrap'}}>
                           <div>
                             <div style={{fontSize:13,fontWeight:600,color:T.text,marginBottom:2}}>{inv.email}</div>
                             <div style={{fontFamily:mono,fontSize:FS.xs,color:T.muted}}>
@@ -421,7 +421,7 @@ export function AccessModal({companies, onClose, showToast, user, permissionsMap
                             </div>
                           </div>
                           <button onClick={()=>cancelInvite(inv.id)}
-                            style={{fontFamily:SANS,fontSize:FS.sm,padding:'5px 12px',borderRadius:6,cursor:'pointer',border:`1px solid ${T.red}`,color:T.red,background:T.red+'11',flexShrink:0}}>
+                            style={{fontFamily:SANS,fontSize:FS.sm,padding:'5px 12px',borderRadius:4,cursor:'pointer',border:`1px solid ${T.red}`,color:T.red,background:T.red+'11',flexShrink:0}}>
                             Cancel
                           </button>
                         </div>

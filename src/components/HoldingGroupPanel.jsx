@@ -103,7 +103,7 @@ export default function HoldingGroupPanel({ company, companies = [], properties 
         ) : (
           <div style={{ display: 'grid', gap: 8 }}>
             {rows.map(r => (
-              <div key={r.c.id} style={{ display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap', padding: '10px 12px', background: T.bg, border: `1px solid ${T.border}`, borderRadius: 10 }}>
+              <div key={r.c.id} style={{ display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap', padding: '10px 12px', background: T.bg, border: `1px solid ${T.border}`, borderRadius: 6 }}>
                 <div style={{ flex: 1, minWidth: 160, display: 'flex', alignItems: 'center', gap: 8 }}>
                   <div style={{ width: 8, height: 8, borderRadius: '50%', background: r.c.color || T.gold }} />
                   <span style={{ fontSize: 13, fontWeight: 600, color: T.text }}>{r.c.name}</span>

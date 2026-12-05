@@ -63,7 +63,7 @@ export default function CalcExplain({ title, formula, inputs = [], result, note 
             position: 'absolute', top: 'calc(100% + 6px)', right: 0,
             zIndex: 100, minWidth: 260, maxWidth: 340,
             background: T.surface, border: `1px solid ${T.border}`,
-            borderRadius: 10, padding: '12px 14px',
+            borderRadius: 6, padding: '12px 14px',
             boxShadow: '0 8px 24px rgba(0,0,0,0.12)',
             textAlign: 'left',
           }}
@@ -73,7 +73,7 @@ export default function CalcExplain({ title, formula, inputs = [], result, note 
             How {title} is calculated
           </div>
           {formula && (
-            <div style={{ fontFamily: mono, fontSize: 11, color: T.text, marginBottom: 10, padding: '6px 8px', background: T.bg, borderRadius: 6 }}>
+            <div style={{ fontFamily: mono, fontSize: 11, color: T.text, marginBottom: 10, padding: '6px 8px', background: T.bg, borderRadius: 4 }}>
               {formula}
             </div>
           )}

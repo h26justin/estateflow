@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react'
 import { supabase } from '../lib/supabase'
 import { logError } from '../lib/logError'
 import { revokeAllApiTokens } from '../lib/api/apiAccess'
-import { MONO, SANS, FS, STATUS } from '../lib/styles'
+import { MONO, SANS, SERIF, FS, STATUS } from '../lib/styles'
 import { useTheme, LIGHT, DARK } from '../lib/ThemeContext'
 import { normalizeHex, readableOr, textOn } from '../lib/contrast'
 import { Icon } from '../lib/icons'
@@ -18,9 +18,9 @@ import Logo, { ChromeLogo } from './Logo'
 // brand panel is dark in both themes. Labels use the AA-safe muted token
 // (#5C6670, 5.3:1 on paper) rather than the mock's lighter #8A8E92 (2.97:1) —
 // this page is in the HMRC AA audit — and nothing is set below FS.xs (11px).
-const SLATE   = '#14202A'   // brand panel (both themes) — the "P." tile slate
+const SLATE   = '#333F48'   // brand panel (both themes): Townhouse slate
 const ON_SLATE       = LIGHT.bg     // paper on slate
-const ON_SLATE_MUTED = '#A9B4BC'    // 7.6:1 on slate
+const ON_SLATE_MUTED = '#C3CAD0'    // 6.5:1 on slate
 const ON_SLATE_SOFT  = '#E7E4DC'
 const GOLD_D  = DARK.gold           // accent on the slate panel
 
@@ -38,16 +38,16 @@ const CSS = `
   }
   .lp-scope *{box-sizing:border-box;}
   /* 16px: anything smaller makes iOS Safari zoom the page on focus. */
-  .lp-input{font-family:var(--font-sans);background:var(--surface);border:1.5px solid var(--lp-input-border);color:var(--text);border-radius:10px;padding:12px 14px;width:100%;font-size:16px;outline:none;transition:border-color 0.2s,box-shadow 0.2s;}
+  .lp-input{font-family:var(--font-sans);background:var(--surface);border:1.5px solid var(--lp-input-border);color:var(--text);border-radius:6px;padding:12px 14px;width:100%;font-size:16px;outline:none;transition:border-color 0.2s,box-shadow 0.2s;}
   .lp-input:focus{border-color:var(--text);box-shadow:0 0 0 3px var(--gold-border);}
   .lp-input::placeholder{color:var(--faint);opacity:1;}
   .lp-label{font-family:var(--font-mono);font-size:var(--fs-xs);font-weight:500;letter-spacing:0.1em;text-transform:uppercase;color:var(--muted);display:block;margin-bottom:8px;}
-  .lp-btn{font-family:var(--font-sans);font-weight:700;background:var(--lp-btn-bg);color:var(--lp-btn-fg);border:none;border-radius:10px;padding:13px 20px;font-size:var(--fs-md);width:100%;cursor:pointer;transition:filter 0.18s,opacity 0.18s;}
+  .lp-btn{font-family:var(--font-sans);font-weight:700;background:var(--lp-btn-bg);color:var(--lp-btn-fg);border:none;border-radius:6px;padding:13px 20px;font-size:var(--fs-md);width:100%;cursor:pointer;transition:filter 0.18s,opacity 0.18s;}
   .lp-btn:hover:not(:disabled){filter:brightness(0.88);}
   .lp-btn:disabled{opacity:0.55;cursor:not-allowed;}
   .lp-link{font-family:var(--font-sans);font-size:var(--fs-base);background:none;border:none;color:var(--gold-text);cursor:pointer;font-weight:600;text-decoration:underline;text-decoration-color:var(--gold-border);text-underline-offset:3px;}
   .lp-link:hover{text-decoration-color:currentColor;}
-  .lp-alert{font-family:var(--font-sans);font-size:var(--fs-base);border-radius:8px;padding:10px 14px;}
+  .lp-alert{font-family:var(--font-sans);font-size:var(--fs-base);border-radius:6px;padding:10px 14px;}
   .lp-alert-bad{color:var(--lp-bad);background:var(--lp-bad-bg);border:1px solid color-mix(in srgb,var(--lp-bad) 25%,transparent);}
   .lp-alert-ok{color:var(--lp-ok);background:var(--lp-ok-bg);border:1px solid color-mix(in srgb,var(--lp-ok) 25%,transparent);}
   .lp-scope h1{text-wrap:balance;color:var(--text);}
@@ -60,11 +60,11 @@ const CSS = `
   /* Sign-in modal. Desktop: a centred card. Under 769px: a full-screen sheet
      (fixed to the viewport, scrolls on its own) so the form never floats
      mid-screen with the keyboard pushing it about. */
-  .lp-modal{padding:28px;width:100%;max-width:440px;background:var(--bg);color:var(--text);position:relative;border-radius:16px;border:1px solid var(--border);box-shadow:0 24px 60px rgba(0,0,0,0.35);max-height:calc(100vh - 32px);overflow-y:auto;}
-  .lp-modal-close{position:absolute;top:10px;right:10px;width:40px;height:40px;display:flex;align-items:center;justify-content:center;background:none;border:none;cursor:pointer;color:var(--muted);border-radius:8px;}
+  .lp-modal{padding:28px;width:100%;max-width:440px;background:var(--bg);color:var(--text);position:relative;border-radius:8px;border:1px solid var(--border);box-shadow:0 24px 60px rgba(0,0,0,0.35);max-height:calc(100vh - 32px);overflow-y:auto;}
+  .lp-modal-close{position:absolute;top:10px;right:10px;width:40px;height:40px;display:flex;align-items:center;justify-content:center;background:none;border:none;cursor:pointer;color:var(--muted);border-radius:6px;}
   .lp-modal-close:focus-visible,.lp-link:focus-visible,.lp-btn:focus-visible,.lp-eye:focus-visible{outline:3px solid var(--gold-text);outline-offset:2px;}
-  .lp-eye{position:absolute;right:6px;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;padding:0;width:34px;height:34px;border-radius:8px;align-items:center;justify-content:center;color:var(--muted);display:flex;}
-  .lp-card{background:var(--surface);border:1.5px solid var(--lp-input-border);border-radius:16px;padding:32px 28px;box-shadow:0 10px 30px rgba(28,40,48,0.10);}
+  .lp-eye{position:absolute;right:6px;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;padding:0;width:34px;height:34px;border-radius:6px;align-items:center;justify-content:center;color:var(--muted);display:flex;}
+  .lp-card{background:var(--surface);border:1.5px solid var(--lp-input-border);border-radius:8px;padding:32px 28px;box-shadow:0 10px 30px rgba(28,40,48,0.10);}
   :root[data-theme="dark"] .lp-card{box-shadow:0 10px 30px rgba(0,0,0,0.4);}
   @media(max-width:768px){
     .lp-modal{position:fixed;inset:0;max-width:none;max-height:none;height:100%;border-radius:0;box-shadow:none;border:none;
@@ -247,7 +247,7 @@ export default function LoginPage({ initialMode = 'login', onClose, branding = n
 
       <div>
         {/* h1 — the page's single top-level heading (a11y: WCAG 2.4.1). */}
-        <h1 id="lp-title" style={{ fontSize:26, fontWeight:700, letterSpacing:'-0.02em', margin:'0 0 6px' }}>
+        <h1 id="lp-title" style={{ fontFamily:SERIF, fontSize:28, fontWeight:700, letterSpacing:'-0.01em', margin:'0 0 6px' }}>
           {branding
             ? (mode==='login' ? 'Sign in to your portal' : 'Create your account')
             : (mode==='login' ? 'Welcome back' : 'Create your free account')}

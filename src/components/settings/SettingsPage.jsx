@@ -45,7 +45,7 @@ function BookkeepingTabBody({ companies, properties = [], T, mono, permissionsMa
         <div style={{display:'flex',alignItems:'center',gap:8,flexWrap:'wrap'}}>
           <span style={{fontFamily:mono,fontSize:FS.xs,color:T.muted,textTransform:'uppercase',letterSpacing:'0.1em'}}>Company</span>
           <select value={coId} onChange={e=>setCoId(e.target.value)}
-            style={{fontFamily:SANS,fontSize:FS.sm,padding:'6px 10px',borderRadius:8,background:T.bg,color:T.text,border:`1px solid ${T.border}`}}>
+            style={{fontFamily:SANS,fontSize:FS.sm,padding:'6px 10px',borderRadius:6,background:T.bg,color:T.text,border:`1px solid ${T.border}`}}>
             {companies.map(c=><option key={c.id} value={c.id}>{c.name}</option>)}
           </select>
         </div>
@@ -229,7 +229,7 @@ export function SettingsPage({companies, setCompanies, companySettings, setCompa
   }
 
   const mono = MONO
-  const sectionStyle = { background: T.card, border: `1px solid ${T.border}`, borderRadius: 14, padding: '24px 28px', marginBottom: 16 }
+  const sectionStyle = { background: T.card, border: `1px solid ${T.border}`, borderRadius: 8, padding: '24px 28px', marginBottom: 16 }
   const fieldStyle = { marginBottom: 14 }
   const labelStyle = { fontFamily: SANS, fontSize: FS.sm, fontWeight: 600, color: T.muted, display: 'block', marginBottom: 5 }
 
@@ -314,7 +314,7 @@ export function SettingsPage({companies, setCompanies, companySettings, setCompa
                 const active = p.key===currentPage.key
                 return (
                   <button key={p.key} onClick={()=>setSettingsTab(p.key)} aria-current={active?'page':undefined} style={{
-                    fontFamily:SANS,fontSize:FS.sm,padding:'6px 13px',borderRadius:20,cursor:'pointer',
+                    fontFamily:SANS,fontSize:FS.sm,padding:'6px 13px',borderRadius:4,cursor:'pointer',
                     border:`1px solid ${active?T.gold:T.border}`,background:active?T.gold:'transparent',
                     color:active?CV.onGold:T.muted,fontWeight:active?700:400,
                   }}>{p.label}</button>
@@ -325,7 +325,7 @@ export function SettingsPage({companies, setCompanies, companySettings, setCompa
               <label style={{display:'flex',alignItems:'center',gap:8}}>
                 <span style={{fontFamily:mono,fontSize:FS.xs,color:T.muted,textTransform:'uppercase',letterSpacing:'0.1em'}}>Jump to</span>
                 <select value={activeSection} onChange={e=>setSettingsTab(e.target.value)}
-                  style={{flex:1,fontFamily:SANS,fontSize:FS.sm,padding:'6px 10px',borderRadius:8,background:T.bg,color:T.text,border:`1px solid ${T.border}`}}>
+                  style={{flex:1,fontFamily:SANS,fontSize:FS.sm,padding:'6px 10px',borderRadius:6,background:T.bg,color:T.text,border:`1px solid ${T.border}`}}>
                   {currentPage.sections.map(sec=><option key={sec.key} value={sec.key}>{sec.label}</option>)}
                 </select>
               </label>
@@ -336,7 +336,7 @@ export function SettingsPage({companies, setCompanies, companySettings, setCompa
           return (
             <div key={p.key}>
               <button onClick={()=>setSettingsTab(p.key)} aria-current={active?'page':undefined} style={{
-                fontFamily:SANS,fontSize:FS.sm,padding:'8px 11px',borderRadius:8,cursor:'pointer',textAlign:'left',width:'100%',
+                fontFamily:SANS,fontSize:FS.sm,padding:'8px 11px',borderRadius:6,cursor:'pointer',textAlign:'left',width:'100%',
                 border:'none',borderLeft:`3px solid ${active?T.gold:'transparent'}`,background:active?T.gold+'18':'transparent',
                 color:active?T.text:T.muted,fontWeight:active?700:400,transition:'background 0.15s,color 0.15s',
               }}
@@ -371,7 +371,7 @@ export function SettingsPage({companies, setCompanies, companySettings, setCompa
             return (
               <button key={c.id} onClick={()=>setSettingsCoFilter(c.id)}
                 style={{
-                  fontFamily:SANS,fontSize:FS.sm,padding:'5px 12px',borderRadius:20,cursor:'pointer',
+                  fontFamily:SANS,fontSize:FS.sm,padding:'5px 12px',borderRadius:4,cursor:'pointer',
                   border:`1px solid ${active?accent:T.border}`,
                   background:active?accent+'22':'transparent',
                   color:active?accent:T.muted,fontWeight:active?700:400,
@@ -478,14 +478,14 @@ export function SettingsPage({companies, setCompanies, companySettings, setCompa
               </div>
               <div style={{display:'flex',gap:8}}>
                 <button onClick={async()=>{setDarkMode(true);try{await api.upsertUserProfile(user?.id,user?.email,{dark_mode:true})}catch(e){}}}
-                  style={{fontFamily:SANS,fontSize:FS.sm,padding:'7px 14px',borderRadius:8,cursor:'pointer',
+                  style={{fontFamily:SANS,fontSize:FS.sm,padding:'7px 14px',borderRadius:6,cursor:'pointer',
                     border:`1px solid ${darkMode?T.gold:T.border}`,
                     background:darkMode?T.gold+'22':'transparent',
                     color:darkMode?T.goldText:T.muted,transition:'all 0.2s'}}>
                   Dark
                 </button>
                 <button onClick={async()=>{setDarkMode(false);try{await api.upsertUserProfile(user?.id,user?.email,{dark_mode:false})}catch(e){}}}
-                  style={{fontFamily:SANS,fontSize:FS.sm,padding:'7px 14px',borderRadius:8,cursor:'pointer',
+                  style={{fontFamily:SANS,fontSize:FS.sm,padding:'7px 14px',borderRadius:6,cursor:'pointer',
                     border:`1px solid ${!darkMode?T.gold:T.border}`,
                     background:!darkMode?T.gold+'22':'transparent',
                     color:!darkMode?T.goldText:T.muted,transition:'all 0.2s'}}>
@@ -508,14 +508,14 @@ export function SettingsPage({companies, setCompanies, companySettings, setCompa
               </div>
               <div style={{display:'flex',flexDirection:'column',gap:8,flexShrink:0}}>
                 <button onClick={async()=>{setYieldBasis('cost');try{await api.upsertUserProfile(user?.id,user?.email,{yield_basis:'cost'})}catch(e){}}}
-                  style={{fontFamily:SANS,fontSize:FS.sm,padding:'7px 14px',borderRadius:8,cursor:'pointer',textAlign:'left',
+                  style={{fontFamily:SANS,fontSize:FS.sm,padding:'7px 14px',borderRadius:6,cursor:'pointer',textAlign:'left',
                     border:`1px solid ${yieldBasis==='cost'?T.gold:T.border}`,
                     background:yieldBasis==='cost'?T.gold+'22':'transparent',
                     color:yieldBasis==='cost'?T.goldText:T.muted,transition:'all 0.2s'}}>
                   Purchase + refurb cost
                 </button>
                 <button onClick={async()=>{setYieldBasis('value');try{await api.upsertUserProfile(user?.id,user?.email,{yield_basis:'value'})}catch(e){}}}
-                  style={{fontFamily:SANS,fontSize:FS.sm,padding:'7px 14px',borderRadius:8,cursor:'pointer',textAlign:'left',
+                  style={{fontFamily:SANS,fontSize:FS.sm,padding:'7px 14px',borderRadius:6,cursor:'pointer',textAlign:'left',
                     border:`1px solid ${yieldBasis==='value'?T.gold:T.border}`,
                     background:yieldBasis==='value'?T.gold+'22':'transparent',
                     color:yieldBasis==='value'?T.goldText:T.muted,transition:'all 0.2s'}}>
@@ -550,7 +550,7 @@ export function SettingsPage({companies, setCompanies, companySettings, setCompa
                 background:notifs[item.key]?T.gold:T.border,position:'relative',marginLeft:16,
               }}>
                 <div style={{position:'absolute',top:3,left:notifs[item.key]?21:3,width:18,height:18,
-                  borderRadius:9,background:'white',transition:'left 0.2s',boxShadow:'0 1px 3px rgba(0,0,0,0.3)'}}/>
+                  borderRadius:6,background:'white',transition:'left 0.2s',boxShadow:'0 1px 3px rgba(0,0,0,0.3)'}}/>
               </button>
             </div>
           ))}
@@ -579,7 +579,7 @@ export function SettingsPage({companies, setCompanies, companySettings, setCompa
                 const isOn = settings[feature.key] !== false
                 const isSaving = saving===`${company.id}-${feature.key}`
                 return (
-                  <div key={feature.key} style={{display:'flex',alignItems:'center',gap:16,padding:'14px 16px',background:T.bg,borderRadius:10,flexWrap:'wrap'}}>
+                  <div key={feature.key} style={{display:'flex',alignItems:'center',gap:16,padding:'14px 16px',background:T.bg,borderRadius:6,flexWrap:'wrap'}}>
                     <span style={{flexShrink:0,display:'flex'}}>{ICON_NAMES.includes(feature.icon)?<Icon name={feature.icon} size={20} color={T.gold}/>:<span style={{fontSize:20}}>{feature.icon}</span>}</span>
                     <div style={{flex:1,minWidth:200}}>
                       <div style={{fontSize:13,fontWeight:600,marginBottom:2}}>{feature.label}</div>
@@ -619,7 +619,7 @@ export function SettingsPage({companies, setCompanies, companySettings, setCompa
                 const portalEnabled = settings['feature_tenant_portal'] !== false
                 const disabled = feature.key !== 'feature_tenant_portal' && !portalEnabled
                 return (
-                  <div key={feature.key} style={{display:'flex',alignItems:'center',gap:16,padding:'14px 16px',background:T.bg,borderRadius:10,flexWrap:'wrap',opacity:disabled?0.4:1}}>
+                  <div key={feature.key} style={{display:'flex',alignItems:'center',gap:16,padding:'14px 16px',background:T.bg,borderRadius:6,flexWrap:'wrap',opacity:disabled?0.4:1}}>
                     <span style={{flexShrink:0,display:'flex'}}>{ICON_NAMES.includes(feature.icon)?<Icon name={feature.icon} size={20} color={T.gold}/>:<span style={{fontSize:20}}>{feature.icon}</span>}</span>
                     <div style={{flex:1,minWidth:200}}>
                       <div style={{fontSize:13,fontWeight:600,marginBottom:2}}>{feature.label}</div>
@@ -685,7 +685,7 @@ export function SettingsPage({companies, setCompanies, companySettings, setCompa
                   const isOn = tracked[req.key] !== false
                   const isSaving = saving===`${company.id}-ct-${req.key}`
                   return (
-                    <div key={req.key} style={{display:'flex',alignItems:'center',gap:16,padding:'14px 16px',background:T.bg,borderRadius:10,flexWrap:'wrap'}}>
+                    <div key={req.key} style={{display:'flex',alignItems:'center',gap:16,padding:'14px 16px',background:T.bg,borderRadius:6,flexWrap:'wrap'}}>
                       <span style={{flexShrink:0,display:'flex'}}>{ICON_NAMES.includes(req.icon)?<Icon name={req.icon} size={20} color={T.gold}/>:<span style={{fontSize:20}}>{req.icon}</span>}</span>
                       <div style={{flex:1,minWidth:200}}>
                         <div style={{fontSize:13,fontWeight:600,marginBottom:2}}>{req.label}{req.cycleMonths ? <span style={{fontFamily:MONO,fontSize:FS.xs,color:T.muted,fontWeight:400,marginLeft:8}}>{req.cycleMonths>=12?`every ${req.cycleMonths/12}yr${req.cycleMonths>12?'s':''}`:`every ${req.cycleMonths}mo`}</span> : null}</div>
@@ -748,7 +748,7 @@ export function SettingsPage({companies, setCompanies, companySettings, setCompa
             {NAV_TOGGLE_OPTIONS.map(item=>{
               const enabled = (userNavPrefs||[]).includes(item.key)
               return (
-                <div key={item.key} style={{display:'flex',justifyContent:'space-between',alignItems:'center',padding:'12px 16px',background:T.bg,borderRadius:10,border:`1px solid ${T.border}`}}>
+                <div key={item.key} style={{display:'flex',justifyContent:'space-between',alignItems:'center',padding:'12px 16px',background:T.bg,borderRadius:6,border:`1px solid ${T.border}`}}>
                   <div style={{display:'flex',alignItems:'center',gap:10}}>
                     <span style={{display:'flex',color:T.muted}}>{ICON_NAMES.includes(item.icon)?<Icon name={item.icon} size={18}/>:<span style={{fontSize:18}}>{item.icon}</span>}</span>
                     <span style={{fontFamily:SANS,fontSize:FS.base,color:T.text}}>{item.label}</span>
@@ -850,7 +850,7 @@ export function SettingsPage({companies, setCompanies, companySettings, setCompa
                 showToast('Reporting period saved')
               }catch(e){showToast(e.message,'error')}
             }
-            const dateInputStyle={fontFamily:mono,fontSize:12,padding:'8px 10px',borderRadius:8,border:`1px solid ${T.border}`,background:T.bg,color:T.text}
+            const dateInputStyle={fontFamily:mono,fontSize:12,padding:'8px 10px',borderRadius:6,border:`1px solid ${T.border}`,background:T.bg,color:T.text}
             return (
               <div key={company.id} style={{marginBottom:20,paddingBottom:20,borderBottom:`1px solid ${T.border}`}}>
                 <div style={{display:'flex',alignItems:'center',gap:8,marginBottom:12}}>
@@ -860,7 +860,7 @@ export function SettingsPage({companies, setCompanies, companySettings, setCompa
                 <div style={{display:'flex',gap:10,flexWrap:'wrap'}}>
                   {[{k:'tax_year',label:'UK Tax Year',sub:'6 Apr — 5 Apr'},{k:'financial_year',label:'Financial Year',sub:'1 Apr — 31 Mar'},{k:'calendar_year',label:'Calendar Year',sub:'1 Jan — 31 Dec'},{k:'custom',label:'Custom Dates',sub:'Set your own range'}].map(opt=>(
                     <button key={opt.k} onClick={()=>saveSettings({year_type:opt.k})}
-                    style={{fontFamily:SANS,fontSize:FS.sm,padding:'10px 16px',borderRadius:10,cursor:'pointer',textAlign:'left',
+                    style={{fontFamily:SANS,fontSize:FS.sm,padding:'10px 16px',borderRadius:6,cursor:'pointer',textAlign:'left',
                       border:`2px solid ${yearType===opt.k?T.gold:T.border}`,
                       background:yearType===opt.k?T.gold+'11':T.bg,
                       color:yearType===opt.k?T.goldText:T.text,transition:'all 0.2s'}}>

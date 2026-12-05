@@ -46,7 +46,7 @@ export default function SellPropertyModal({ property, onClose, onConfirm, busy }
             <div style={{
               fontFamily:MONO,fontSize:11,
               padding:'10px 12px',marginBottom:18,
-              background:T.bg,borderRadius:8,
+              background:T.bg,borderRadius:6,
               border:`1px solid ${T.border}`}}>
               <div style={{display:'flex',justifyContent:'space-between',marginBottom:4,color:T.muted}}>
                 <span>Total invested</span>

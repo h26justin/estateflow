@@ -247,7 +247,7 @@ export default function PropertyModal({ prop, companies, onClose, onSave }) {
         </div>
         <div className="g2"><div><label htmlFor="pm-prop-type">Property type</label><input id="pm-prop-type" value={form.prop_type} onChange={e=>s('prop_type',e.target.value)} placeholder="e.g. 2-Bed Flat"/></div><div><label htmlFor="pm-status">Status</label><select id="pm-status" value={form.status} onChange={e=>s('status',e.target.value)}>{PROPERTY_STATUSES.map(x=><option key={x} value={x}>{PROPERTY_STATUS_LABELS[x]}</option>)}</select></div></div>
         {marketChange && (
-          <div style={{background:T.bg,border:`1px solid ${T.border}`,borderRadius:8,padding:'10px 12px'}}>
+          <div style={{background:T.bg,border:`1px solid ${T.border}`,borderRadius:6,padding:'10px 12px'}}>
             <label htmlFor="pm-status-date">{form.status === 'on_rental_market' ? 'On the market from' : (form.status === 'rented' || form.status === 'let_agreed') ? 'Tenancy starts' : 'Off the market from'}</label>
             <input id="pm-status-date" type="date" value={statusDate} onChange={e=>setStatusDate(e.target.value)}/>
             <span style={{fontFamily:MONO,fontSize:FS.xs,color:T.muted,display:'block',marginTop:4,lineHeight:1.5}}>
@@ -288,7 +288,7 @@ export default function PropertyModal({ prop, companies, onClose, onSave }) {
             (and is zeroed on save) so a cash buyer isn't wading through
             irrelevant fields. "Show anyway" reveals them for the bridging-
             loan edge case without un-ticking cash. */}
-        <div style={{padding:'8px 12px',background:T.bg,border:`1px solid ${T.border}`,borderRadius:8}}>
+        <div style={{padding:'8px 12px',background:T.bg,border:`1px solid ${T.border}`,borderRadius:6}}>
           <label style={{display:'flex',alignItems:'flex-start',gap:8,cursor:'pointer',fontFamily:SANS,fontSize:FS.sm,color:T.text}}>
             <input type="checkbox" checked={isCash} onChange={e=>{ setIsCash(e.target.checked); if(e.target.checked) setRevealMortgage(false) }} style={{width:'auto',margin:0,marginTop:2}}/>
             <span>
@@ -381,7 +381,7 @@ export default function PropertyModal({ prop, companies, onClose, onSave }) {
           <div><label htmlFor="pm-heating-type">Heating</label><select id="pm-heating-type" value={form.heating_type||''} onChange={e=>s('heating_type',e.target.value)}>{HEATING_TYPES.map(([v,l])=><option key={v} value={v}>{l}</option>)}</select></div>
           <div><label htmlFor="pm-licensing">Licensing</label><select id="pm-licensing" value={form.licensing_scheme||''} onChange={e=>s('licensing_scheme',e.target.value)}>{LICENSING_SCHEMES.map(([v,l])=><option key={v} value={v}>{l}</option>)}</select></div>
         </div>
-        <div style={{display:'flex',gap:18,flexWrap:'wrap',padding:'8px 12px',background:T.bg,border:`1px solid ${T.border}`,borderRadius:8}}>
+        <div style={{display:'flex',gap:18,flexWrap:'wrap',padding:'8px 12px',background:T.bg,border:`1px solid ${T.border}`,borderRadius:6}}>
           <label style={{display:'flex',alignItems:'center',gap:8,cursor:'pointer',fontFamily:SANS,fontSize:FS.sm,color:T.text}}>
             <input type="checkbox" checked={form.has_gas_supply!==false} onChange={e=>s('has_gas_supply',e.target.checked)} style={{width:'auto',margin:0}}/>
             <span>Has gas supply</span>
@@ -399,7 +399,7 @@ export default function PropertyModal({ prop, companies, onClose, onSave }) {
             in the bell as expiry approaches. The whole section
             collapses by default so the form doesn't feel longer for
             users who don't care about compliance. */}
-        <details style={{ background: T.bg, border: `1px solid ${T.border}`, borderRadius: 8, padding: '10px 14px' }}>
+        <details style={{ background: T.bg, border: `1px solid ${T.border}`, borderRadius: 6, padding: '10px 14px' }}>
           <summary style={{ cursor: 'pointer', fontFamily: SANS, fontSize: FS.sm, color: T.text, fontWeight: 700, listStyle: 'none', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
             <span>Compliance dates (optional)</span>
             <span style={{ fontSize: FS.xs, color: T.muted, fontWeight: 400 }}>tap to expand</span>

@@ -134,7 +134,7 @@ export default function ReceiptsPanel({ property, tenancies, showToast, canEdit 
       <div style={{ fontFamily: SANS, fontSize: FS.sm, color: T.faint, marginBottom: 10 }}>Money actually received, with what it paid for. Bounces and refunds are recorded against the original, never deleted.</div>
 
       {adding && form && (
-        <div style={{ border: `1px solid ${T.border}`, borderRadius: 10, padding: '14px 16px', marginBottom: 12 }}>
+        <div style={{ border: `1px solid ${T.border}`, borderRadius: 6, padding: '14px 16px', marginBottom: 12 }}>
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 12, marginBottom: 12 }}>
             <div><label>Date received</label><input aria-label="Date received" type="date" value={form.received_date} onChange={e => setForm(f => ({ ...f, received_date: e.target.value }))} /></div>
             <div><label>Amount</label><MoneyInput aria-label="Amount" prefix="£" value={form.amount} onChange={v => setForm(f => ({ ...f, amount: v }))} /></div>
@@ -185,7 +185,7 @@ export default function ReceiptsPanel({ property, tenancies, showToast, canEdit 
       {receipts && receipts.length > 0 && (
         <div style={{ display: 'grid', gap: 6 }}>
           {receipts.map(r => (
-            <div key={r.id} style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '8px 12px', background: T.bg, borderRadius: 8, borderLeft: `3px solid ${kindColor[r.kind] || T.border}` }}>
+            <div key={r.id} style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '8px 12px', background: T.bg, borderRadius: 6, borderLeft: `3px solid ${kindColor[r.kind] || T.border}` }}>
               <div style={{ fontFamily: MONO, fontSize: 11, color: T.muted, width: 84, flexShrink: 0 }}>{fmtDate(r.received_date)}</div>
               <div style={{ fontFamily: MONO, fontSize: 13, fontWeight: 700, color: r.amount < 0 ? T.red : T.text, width: 90, flexShrink: 0 }}>{money(r.amount)}</div>
               <div style={{ flex: 1, minWidth: 0 }}>
@@ -194,7 +194,7 @@ export default function ReceiptsPanel({ property, tenancies, showToast, canEdit 
                 </div>
                 <div style={{ fontFamily: SANS, fontSize: FS.sm, color: T.faint, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{allocSummary(r) || 'no allocation'}</div>
               </div>
-              {r.review_status === 'needs_review' && <span style={{ fontFamily: MONO, fontSize: FS.xs, padding: '2px 8px', borderRadius: 20, background: T.amber + '22', color: T.amber, border: `1px solid ${T.amber}44` }}>Review</span>}
+              {r.review_status === 'needs_review' && <span style={{ fontFamily: MONO, fontSize: FS.xs, padding: '2px 8px', borderRadius: 4, background: T.amber + '22', color: T.amber, border: `1px solid ${T.amber}44` }}>Review</span>}
               {canEdit && r.kind === 'receipt' && r.amount > 0 && (
                 <>
                   <Button variant="secondary" size="sm" onClick={() => reverse(r, 'bounce')}>Bounced</Button>

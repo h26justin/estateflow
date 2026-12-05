@@ -212,7 +212,7 @@ export default function InsurancePage({ user, companies = [], properties = [], s
   }
 
   // ── Render ────────────────────────────────────────────────────────────
-  const card = { background: T.card, border: `1px solid ${T.border}`, borderRadius: 14, padding: '20px 22px' }
+  const card = { background: T.card, border: `1px solid ${T.border}`, borderRadius: 8, padding: '20px 22px' }
 
   return (
     <div>
@@ -236,7 +236,7 @@ export default function InsurancePage({ user, companies = [], properties = [], s
           {[{ id: 'all', abbr: 'All', color: T.goldText }, ...companies].map(c => (
             <button key={c.id} onClick={() => setCoFilter(c.id)}
               style={{
-                fontFamily: SANS, fontSize: FS.sm, padding: '5px 12px', borderRadius: 20, cursor: 'pointer',
+                fontFamily: SANS, fontSize: FS.sm, padding: '5px 12px', borderRadius: 4, cursor: 'pointer',
                 border: `1px solid ${coFilter === c.id ? (c.color || T.gold) : T.border}`,
                 background: coFilter === c.id ? (c.color || T.gold) + '22' : 'transparent',
                 color: coFilter === c.id ? (c.color || T.goldText) : T.muted,
@@ -253,7 +253,7 @@ export default function InsurancePage({ user, companies = [], properties = [], s
         {[['by_property', 'By Property'], ['active', 'Active'], ['expiring', 'Expiring Soon'], ['expired', 'Expired'], ['all', 'All'], ['history', 'History']].map(([k, l]) => (
           <button key={k} onClick={() => setView(k)}
             style={{
-              fontFamily: SANS, fontSize: FS.sm, padding: '6px 14px', borderRadius: 8, cursor: 'pointer',
+              fontFamily: SANS, fontSize: FS.sm, padding: '6px 14px', borderRadius: 6, cursor: 'pointer',
               border: `1px solid ${view === k ? T.gold : T.border}`,
               background: view === k ? T.gold + '22' : 'transparent',
               color: view === k ? T.goldText : T.muted,
@@ -353,7 +353,7 @@ export default function InsurancePage({ user, companies = [], properties = [], s
                     onClick={() => { setEditing(pol); setPropertyPicker(null) }}
                     style={{
                       display: 'grid', gridTemplateColumns: '1fr auto', gap: 10, alignItems: 'center',
-                      padding: '10px 14px', borderRadius: 8, cursor: 'pointer',
+                      padding: '10px 14px', borderRadius: 6, cursor: 'pointer',
                       background: T.bg, border: `1px solid ${T.border}`,
                       borderLeft: `3px solid ${color}`,
                       textAlign: 'left', fontFamily: SANS,
@@ -384,7 +384,7 @@ export default function InsurancePage({ user, companies = [], properties = [], s
                   setPropertyPicker(null)
                 }}
                 style={{
-                  padding: '10px 14px', borderRadius: 8, cursor: 'pointer',
+                  padding: '10px 14px', borderRadius: 6, cursor: 'pointer',
                   background: 'transparent', border: `1px dashed ${T.gold}`,
                   color: T.goldText, fontFamily: SANS, fontSize: FS.sm, fontWeight: 700,
                   textAlign: 'center', marginTop: 4,
@@ -424,7 +424,7 @@ function PolicyRow({ policy, onEdit, onRenew, onDelete, onShowHistory, T }) {
 
   return (
     <div style={{
-      background: T.card, border: `1px solid ${T.border}`, borderRadius: 12,
+      background: T.card, border: `1px solid ${T.border}`, borderRadius: 8,
       borderLeft: `4px solid ${bucketStyle.color}`,
       padding: '14px 18px',
       display: 'grid', gridTemplateColumns: '1fr auto', gap: 14, alignItems: 'center',
@@ -466,32 +466,32 @@ function PolicyRow({ policy, onEdit, onRenew, onDelete, onShowHistory, T }) {
                 else showAppToast('Document not found', 'error')
               } catch (e) { showAppToast(e.message, 'error') }
             }}
-            style={{ fontFamily: SANS, fontSize: FS.sm, padding: '5px 10px', borderRadius: 6, cursor: 'pointer',
+            style={{ fontFamily: SANS, fontSize: FS.sm, padding: '5px 10px', borderRadius: 4, cursor: 'pointer',
               background: 'transparent', border: `1px solid ${T.border}`, color: T.muted }}>
             Doc
           </button>
         )}
         {policy.previous_policy_id && (
           <button onClick={onShowHistory} title="View history chain"
-            style={{ fontFamily: SANS, fontSize: FS.sm, padding: '5px 10px', borderRadius: 6, cursor: 'pointer',
+            style={{ fontFamily: SANS, fontSize: FS.sm, padding: '5px 10px', borderRadius: 4, cursor: 'pointer',
               background: 'transparent', border: `1px solid ${T.border}`, color: T.muted }}>
             History
           </button>
         )}
         {(bucket === 'expired' || bucket === 'urgent' || bucket === 'soon') && (
           <button onClick={onRenew} title="Create next year's renewal"
-            style={{ fontFamily: SANS, fontSize: FS.sm, padding: '5px 10px', borderRadius: 6, cursor: 'pointer',
+            style={{ fontFamily: SANS, fontSize: FS.sm, padding: '5px 10px', borderRadius: 4, cursor: 'pointer',
               background: T.gold + '22', border: `1px solid ${T.gold}`, color: T.goldText, fontWeight: 700 }}>
             ↻ Renew
           </button>
         )}
         <button onClick={onEdit}
-          style={{ fontFamily: SANS, fontSize: FS.sm, padding: '5px 10px', borderRadius: 6, cursor: 'pointer',
+          style={{ fontFamily: SANS, fontSize: FS.sm, padding: '5px 10px', borderRadius: 4, cursor: 'pointer',
             background: 'transparent', border: `1px solid ${T.border}`, color: T.text }}>
           Edit
         </button>
         <button onClick={onDelete} aria-label={`Delete policy ${policy.policy_name || ''}`.trim()}
-          style={{ fontFamily: mono, fontSize: FS.xs, padding: '5px 10px', borderRadius: 6, cursor: 'pointer',
+          style={{ fontFamily: mono, fontSize: FS.xs, padding: '5px 10px', borderRadius: 4, cursor: 'pointer',
             background: 'transparent', border: `1px solid ${T.red}44`, color: T.red }}>
           ✕
         </button>
@@ -593,7 +593,7 @@ function ByPropertyView({ properties, companies, policies, coFilter, policiesFor
     }
   }
 
-  const card = { background: T.card, border: `1px solid ${T.border}`, borderRadius: 14, padding: '16px 18px' }
+  const card = { background: T.card, border: `1px solid ${T.border}`, borderRadius: 8, padding: '16px 18px' }
 
   // Empty state
   if (groups.length === 0) {
@@ -625,7 +625,7 @@ function ByPropertyView({ properties, companies, policies, coFilter, policiesFor
             { l: 'Expired',     v: expiredCount,    c: T.red,    i: 'alert-circle' },
             { l: 'Not insured', v: notInsuredCount, c: T.red,    i: 'x' },
           ].map(item => (
-            <div key={item.l} style={{ padding: '10px 12px', background: T.bg, borderRadius: 8, borderLeft: `3px solid ${item.c}` }}>
+            <div key={item.l} style={{ padding: '10px 12px', background: T.bg, borderRadius: 6, borderLeft: `3px solid ${item.c}` }}>
               <div style={{ fontFamily: mono, fontSize: FS.xs, color: T.muted, textTransform: 'uppercase', letterSpacing: '0.1em', marginBottom: 4, display: 'flex', alignItems: 'center', gap: 5 }}>
                 <Icon name={item.i} size={12} color={item.c}/> {item.l}
               </div>
@@ -650,7 +650,7 @@ function ByPropertyView({ properties, companies, policies, coFilter, policiesFor
             {/* Group header */}
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 12, flexWrap: 'wrap', gap: 8 }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-                <span style={{ fontFamily: mono, fontSize: 11, fontWeight: 700, padding: '3px 10px', borderRadius: 6,
+                <span style={{ fontFamily: mono, fontSize: 11, fontWeight: 700, padding: '3px 10px', borderRadius: 4,
                   background: (company.color || T.gold) + '22',
                   color: company.color || T.goldText }}>
                   {company.abbr}
@@ -669,7 +669,7 @@ function ByPropertyView({ properties, companies, policies, coFilter, policiesFor
                   onClick={() => onPropertyClick(prop)}
                   style={{
                     display: 'grid', gridTemplateColumns: '1fr auto auto', gap: 12, alignItems: 'center',
-                    padding: '10px 12px', borderRadius: 8, cursor: 'pointer',
+                    padding: '10px 12px', borderRadius: 6, cursor: 'pointer',
                     background: T.bg, border: `1px solid ${T.border}`,
                     borderLeft: `3px solid ${status.color}`,
                     fontFamily: SANS, fontSize: FS.sm, color: T.text,
@@ -727,7 +727,7 @@ function HistoryView({ chain, allPolicies, onSelect, selectedId, T }) {
     return allPolicies.filter(p => !referenced.has(p.id))
   }, [allPolicies])
 
-  const card = { background: T.card, border: `1px solid ${T.border}`, borderRadius: 14, padding: '20px 22px' }
+  const card = { background: T.card, border: `1px solid ${T.border}`, borderRadius: 8, padding: '20px 22px' }
 
   if (allPolicies.length === 0) {
     return (
@@ -748,7 +748,7 @@ function HistoryView({ chain, allPolicies, onSelect, selectedId, T }) {
           {heads.map(p => (
             <button key={p.id} onClick={() => onSelect(p.id)}
               style={{
-                fontFamily: SANS, fontSize: FS.sm, padding: '6px 12px', borderRadius: 8, cursor: 'pointer',
+                fontFamily: SANS, fontSize: FS.sm, padding: '6px 12px', borderRadius: 6, cursor: 'pointer',
                 border: `1px solid ${selectedId === p.id ? T.gold : T.border}`,
                 background: selectedId === p.id ? T.gold + '22' : 'transparent',
                 color: selectedId === p.id ? T.goldText : T.text,
@@ -928,7 +928,7 @@ function PolicyModal({ policy, companies, properties, onClose, onSave }) {
   }
 
   const lbl = { fontFamily: SANS, fontSize: FS.sm, fontWeight: 600, color: T.muted, marginBottom: 4, display: 'block' }
-  const inp = { fontFamily: mono, fontSize: 12, background: T.bg, border: `1px solid ${T.border}`, color: T.text, borderRadius: 6, padding: '8px 12px', width: '100%', outline: 'none' }
+  const inp = { fontFamily: mono, fontSize: 12, background: T.bg, border: `1px solid ${T.border}`, color: T.text, borderRadius: 4, padding: '8px 12px', width: '100%', outline: 'none' }
   const errStyle = { fontFamily: mono, fontSize: FS.xs, color: T.red, display: 'block', marginTop: 4 }
   // Merge the red required-border into the shared input style when a field
   // failed the last save attempt.
@@ -1057,14 +1057,14 @@ function PolicyModal({ policy, companies, properties, onClose, onSave }) {
               {propertyIds.length > 0 && ` · ${propertyIds.length} selected`}
             </div>
             {availableProps.length === 0 ? (
-              <div style={{ background: T.bg, borderRadius: 6 }}>
+              <div style={{ background: T.bg, borderRadius: 4 }}>
                 <EmptyState compact icon="home" title="No properties in this company yet"/>
               </div>
             ) : (
               <div style={{
                 display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 4,
                 maxHeight: 200, overflowY: 'auto',
-                background: T.bg, border: `1px solid ${T.border}`, borderRadius: 6, padding: '8px',
+                background: T.bg, border: `1px solid ${T.border}`, borderRadius: 4, padding: '8px',
               }}>
                 {/* Select all / none */}
                 <div style={{ gridColumn: '1 / -1', display: 'flex', gap: 6, paddingBottom: 6, borderBottom: `1px solid ${T.border}`, marginBottom: 4 }}>

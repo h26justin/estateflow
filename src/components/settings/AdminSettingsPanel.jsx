@@ -112,14 +112,14 @@ export function AdminSettingsPanel({ user, T, showToast }) {
   }
 
   const tabBtn = k => ({
-    fontFamily: mono, fontSize: 11, padding: '7px 16px', borderRadius: 8,
+    fontFamily: mono, fontSize: 11, padding: '7px 16px', borderRadius: 6,
     border: 'none', cursor: 'pointer',
     background: tab === k ? T.gold + '22' : 'transparent',
     color: tab === k ? T.goldText : T.muted,
     fontWeight: tab === k ? 700 : 400,
   })
 
-  const card = { background: T.card, border: `1px solid ${T.border}`, borderRadius: 14, padding: '20px 22px' }
+  const card = { background: T.card, border: `1px solid ${T.border}`, borderRadius: 8, padding: '20px 22px' }
 
   return (
     <div>
@@ -132,7 +132,7 @@ export function AdminSettingsPanel({ user, T, showToast }) {
           { label: 'Past due',       value: pastDue,          color: T.amber },
           { label: 'Est. MRR',       value: fmt(mrr),         color: T.green },
         ].map(m => (
-          <div key={m.label} style={{ background: T.bg, borderRadius: 12, padding: '16px 18px', border: `1px solid ${T.border}` }}>
+          <div key={m.label} style={{ background: T.bg, borderRadius: 8, padding: '16px 18px', border: `1px solid ${T.border}` }}>
             <div style={{ fontFamily: mono, fontSize: FS.xs, color: T.muted, textTransform: 'uppercase', letterSpacing: '0.1em', marginBottom: 6 }}>{m.label}</div>
             <div style={{ fontSize: 24, fontWeight: 700, color: m.color, letterSpacing: '-0.02em' }}>{m.value}</div>
           </div>
@@ -157,9 +157,9 @@ export function AdminSettingsPanel({ user, T, showToast }) {
               <div style={{ display: 'flex', gap: 10, marginBottom: 16, flexWrap: 'wrap' }}>
                 <input value={search} onChange={e => setSearch(e.target.value)}
                   placeholder="Search by company or email…"
-                  style={{ flex: 1, minWidth: 200, fontFamily: SANS, fontSize: FS.sm, background: T.surface, border: `1px solid ${T.border}`, color: T.text, borderRadius: 8, padding: '8px 12px' }}/>
+                  style={{ flex: 1, minWidth: 200, fontFamily: SANS, fontSize: FS.sm, background: T.surface, border: `1px solid ${T.border}`, color: T.text, borderRadius: 6, padding: '8px 12px' }}/>
                 <select value={filter} onChange={e => setFilter(e.target.value)}
-                  style={{ fontFamily: SANS, fontSize: FS.sm, background: T.surface, border: `1px solid ${T.border}`, color: T.text, borderRadius: 8, padding: '8px 12px' }}>
+                  style={{ fontFamily: SANS, fontSize: FS.sm, background: T.surface, border: `1px solid ${T.border}`, color: T.text, borderRadius: 6, padding: '8px 12px' }}>
                   <option value="all">All statuses</option>
                   <option value="active">Active</option>
                   <option value="trialing">Trialing</option>
@@ -168,7 +168,7 @@ export function AdminSettingsPanel({ user, T, showToast }) {
                 </select>
               </div>
 
-              <div style={{ background: T.card, border: `1px solid ${T.border}`, borderRadius: 14, overflow: 'hidden' }}>
+              <div style={{ background: T.card, border: `1px solid ${T.border}`, borderRadius: 8, overflow: 'hidden' }}>
                 {/* Header */}
                 <div style={{ display: 'grid', gridTemplateColumns: '1fr 130px 60px 80px 120px', gap: 8, padding: '10px 20px', background: T.bg, borderBottom: `1px solid ${T.border}` }}>
                   {['Company / Owner', 'Status', 'Props', 'MRR', 'Free tier'].map(h => (
@@ -193,7 +193,7 @@ export function AdminSettingsPanel({ user, T, showToast }) {
                         <div style={{ fontFamily: mono, fontSize: FS.xs, color: T.muted }}>{co.owner_email || '—'}</div>
                       </div>
                       <div>
-                        <span style={{ fontFamily: SANS, fontSize: FS.sm, fontWeight: 700, padding: '3px 10px', borderRadius: 20, background: sc.color + '22', color: sc.color }}>{sc.label}</span>
+                        <span style={{ fontFamily: SANS, fontSize: FS.sm, fontWeight: 700, padding: '3px 10px', borderRadius: 4, background: sc.color + '22', color: sc.color }}>{sc.label}</span>
                       </div>
                       <div style={{ fontFamily: mono, fontSize: 12, color: T.text }}>{propCount}</div>
                       <div style={{ fontFamily: mono, fontSize: 12, color: monthlyRev > 0 ? T.green : T.muted }}>{monthlyRev > 0 ? fmt(monthlyRev) : '—'}</div>
@@ -219,8 +219,8 @@ export function AdminSettingsPanel({ user, T, showToast }) {
             <>
               <input value={search} onChange={e => setSearch(e.target.value)}
                 placeholder="Search by email…"
-                style={{ width: '100%', maxWidth: 340, fontFamily: SANS, fontSize: FS.sm, background: T.surface, border: `1px solid ${T.border}`, color: T.text, borderRadius: 8, padding: '8px 12px', marginBottom: 16 }}/>
-              <div style={{ background: T.card, border: `1px solid ${T.border}`, borderRadius: 14, overflow: 'hidden' }}>
+                style={{ width: '100%', maxWidth: 340, fontFamily: SANS, fontSize: FS.sm, background: T.surface, border: `1px solid ${T.border}`, color: T.text, borderRadius: 6, padding: '8px 12px', marginBottom: 16 }}/>
+              <div style={{ background: T.card, border: `1px solid ${T.border}`, borderRadius: 8, overflow: 'hidden' }}>
                 <div style={{ display: 'grid', gridTemplateColumns: '1fr 180px 100px 80px', gap: 8, padding: '10px 20px', background: T.bg, borderBottom: `1px solid ${T.border}` }}>
                   {['Email', 'Companies', 'Signed up', ''].map(h => (
                     <div key={h} style={{ fontFamily: mono, fontSize: FS.xs, color: T.muted, textTransform: 'uppercase', letterSpacing: '0.1em' }}>{h}</div>
@@ -253,7 +253,7 @@ export function AdminSettingsPanel({ user, T, showToast }) {
                           <button
                             onClick={() => { setDeleteTarget({ id: u.id, email: u.email }); setDeletePassword(''); setDeleteError('') }}
                             title="Delete user"
-                            style={{ fontFamily: SANS, fontSize: FS.sm, padding: '4px 10px', borderRadius: 6, cursor: 'pointer', border: `1px solid ${T.red}44`, background: 'transparent', color: T.red }}>
+                            style={{ fontFamily: SANS, fontSize: FS.sm, padding: '4px 10px', borderRadius: 4, cursor: 'pointer', border: `1px solid ${T.red}44`, background: 'transparent', color: T.red }}>
                             Delete
                           </button>
                         )}

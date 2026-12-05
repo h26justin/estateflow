@@ -203,7 +203,7 @@ export default function TenantInbox({ user, companies, showToast, companySetting
 
   const tabBtn = (k, label, count) => (
     <button onClick={() => { setView(k); setExpanded(null) }}
-      style={{ fontFamily:SANS, fontSize:FS.sm, padding:'6px 16px', borderRadius:20, cursor:'pointer',
+      style={{ fontFamily:SANS, fontSize:FS.sm, padding:'6px 16px', borderRadius:4, cursor:'pointer',
         border:`1px solid ${view===k ? T.gold : T.border}`,
         background: view===k ? T.gold+'22' : 'transparent',
         color: view===k ? T.goldText : T.muted }}>
@@ -222,7 +222,7 @@ export default function TenantInbox({ user, companies, showToast, companySetting
         <div style={{ display:'flex', alignItems:'center', gap:12 }}>
           <h2 style={{ fontSize:18, fontWeight:600, letterSpacing:'-0.02em', margin:0 }}>Tenant inbox</h2>
           {totalUnread > 0 && (
-            <span style={{ fontFamily:mono, fontSize:FS.xs, fontWeight:700, padding:'3px 10px', borderRadius:20, background:T.red+'22', color:T.red }}>
+            <span style={{ fontFamily:mono, fontSize:FS.xs, fontWeight:700, padding:'3px 10px', borderRadius:4, background:T.red+'22', color:T.red }}>
               {totalUnread} new
             </span>
           )}
@@ -235,7 +235,7 @@ export default function TenantInbox({ user, companies, showToast, companySetting
       </div>
 
       {!hasAnything && (
-        <div style={{ background:T.card, border:`1px solid ${T.border}`, borderRadius:12 }}>
+        <div style={{ background:T.card, border:`1px solid ${T.border}`, borderRadius:8 }}>
           <EmptyState compact icon="inbox" title="No tenant messages or repair requests yet." body="When tenants submit repairs or send messages, they'll appear here."/>
         </div>
       )}
@@ -244,7 +244,7 @@ export default function TenantInbox({ user, companies, showToast, companySetting
       {view === 'inbox' && hasAnything && (
         <div style={{ display:'grid', gap:10 }}>
           {unreadMessages === 0 && openJobs === 0 && (
-            <div style={{ background:T.card, border:`1px solid ${T.border}`, borderRadius:12, padding:'24px', textAlign:'center', fontFamily:SANS, fontSize:FS.base, color:T.green }}>
+            <div style={{ background:T.card, border:`1px solid ${T.border}`, borderRadius:8, padding:'24px', textAlign:'center', fontFamily:SANS, fontSize:FS.base, color:T.green }}>
               All caught up — no new messages or open repairs.
             </div>
           )}
@@ -268,7 +268,7 @@ export default function TenantInbox({ user, companies, showToast, companySetting
       {view === 'repairs' && (
         <div>
           {displayJobs.length === 0 && !showArchived && (
-            <div style={{ background:T.card, border:`1px solid ${T.border}`, borderRadius:12, padding:'24px', textAlign:'center', fontFamily:mono, fontSize:12, color:T.muted }}>
+            <div style={{ background:T.card, border:`1px solid ${T.border}`, borderRadius:8, padding:'24px', textAlign:'center', fontFamily:mono, fontSize:12, color:T.muted }}>
               No open repairs. {archivedJobs.length > 0 && 'See archived repairs below.'}
             </div>
           )}
@@ -282,7 +282,7 @@ export default function TenantInbox({ user, companies, showToast, companySetting
           </div>
           {archivedJobs.length > 0 && (
             <button onClick={() => setShowArchived(v => !v)}
-              style={{ fontFamily:SANS, fontSize:FS.sm, marginTop:14, background:'none', border:`1px solid ${T.border}`, color:T.muted, borderRadius:8, padding:'6px 16px', cursor:'pointer' }}>
+              style={{ fontFamily:SANS, fontSize:FS.sm, marginTop:14, background:'none', border:`1px solid ${T.border}`, color:T.muted, borderRadius:6, padding:'6px 16px', cursor:'pointer' }}>
               {showArchived ? '▲ Hide archived' : `▼ Show ${archivedJobs.length} archived (complete)`}
             </button>
           )}
@@ -293,7 +293,7 @@ export default function TenantInbox({ user, companies, showToast, companySetting
       {view === 'messages' && (
         <div style={{ display:'grid', gap:10 }}>
           {convos.length === 0 && (
-            <div style={{ background:T.card, border:`1px solid ${T.border}`, borderRadius:12, padding:'24px', textAlign:'center', fontFamily:SANS, fontSize:FS.base, color:T.muted }}>
+            <div style={{ background:T.card, border:`1px solid ${T.border}`, borderRadius:8, padding:'24px', textAlign:'center', fontFamily:SANS, fontSize:FS.base, color:T.muted }}>
               No tenant messages yet.
             </div>
           )}
@@ -324,14 +324,14 @@ function JobCard({ job, expanded, onOpen, onStatusChange, thread, loadingThread,
         onMouseEnter={e=>e.currentTarget.style.borderColor=T.gold+'88'}
         onMouseLeave={e=>e.currentTarget.style.borderColor=isExpanded?T.gold:T.border}>
         <div style={{ display:'flex', alignItems:'flex-start', gap:12 }}>
-          <div style={{ width:36, height:36, borderRadius:8, background:T.red+'22', display:'flex', alignItems:'center', justifyContent:'center', flexShrink:0, color:T.red }}><Icon name="wrench" size={17}/></div>
+          <div style={{ width:36, height:36, borderRadius:6, background:T.red+'22', display:'flex', alignItems:'center', justifyContent:'center', flexShrink:0, color:T.red }}><Icon name="wrench" size={17}/></div>
           <div style={{ flex:1, minWidth:0 }}>
             <div style={{ display:'flex', justifyContent:'space-between', alignItems:'flex-start', gap:8, marginBottom:4 }}>
               <div style={{ display:'flex', gap:8, flexWrap:'wrap', alignItems:'center' }}>
-                <span style={{ fontFamily:mono, fontSize:FS.xs, fontWeight:700, padding:'2px 8px', borderRadius:10, background:T.red+'22', color:T.red }}>Repair request</span>
-                <span style={{ fontFamily:SANS, fontSize:FS.sm, fontWeight:700, padding:'2px 8px', borderRadius:10, background:sc.bg, color:sc.color }}>{sc.label}</span>
+                <span style={{ fontFamily:mono, fontSize:FS.xs, fontWeight:700, padding:'2px 8px', borderRadius:6, background:T.red+'22', color:T.red }}>Repair request</span>
+                <span style={{ fontFamily:SANS, fontSize:FS.sm, fontWeight:700, padding:'2px 8px', borderRadius:6, background:sc.bg, color:sc.color }}>{sc.label}</span>
                 {job.priority && job.priority !== 'normal' && (
-                  <span style={{ fontFamily:SANS, fontSize:FS.sm, fontWeight:700, padding:'2px 8px', borderRadius:10, background:pc.color+'22', color:pc.color, display:'inline-flex', alignItems:'center', gap:4 }}><Icon name="flag" size={10}/>{pc.label}</span>
+                  <span style={{ fontFamily:SANS, fontSize:FS.sm, fontWeight:700, padding:'2px 8px', borderRadius:6, background:pc.color+'22', color:pc.color, display:'inline-flex', alignItems:'center', gap:4 }}><Icon name="flag" size={10}/>{pc.label}</span>
                 )}
               </div>
               <span style={{ fontFamily:mono, fontSize:FS.xs, color:T.muted, flexShrink:0 }}>
@@ -349,7 +349,7 @@ function JobCard({ job, expanded, onOpen, onStatusChange, thread, loadingThread,
         <div style={{ background:T.surface, border:`1px solid ${T.gold}44`, borderTop:'none', borderRadius:'0 0 12px 12px', padding:'20px 18px' }}>
           {/* Description */}
           {job.description && (
-            <div style={{ fontFamily:SANS, fontSize:FS.sm, color:T.text, lineHeight:1.7, marginBottom:14, padding:'10px 14px', background:T.bg, borderRadius:8 }}>
+            <div style={{ fontFamily:SANS, fontSize:FS.sm, color:T.text, lineHeight:1.7, marginBottom:14, padding:'10px 14px', background:T.bg, borderRadius:6 }}>
               {job.description}
             </div>
           )}
@@ -360,7 +360,7 @@ function JobCard({ job, expanded, onOpen, onStatusChange, thread, loadingThread,
               <div style={{ display:'flex', gap:8, flexWrap:'wrap' }}>
                 {photos.map((p,i) => (
                   <SignedPhoto key={p.path || p.url || i} path={p.path} url={p.url}
-                    style={{ width:100, height:100, objectFit:'cover', borderRadius:8, border:`1px solid ${T.border}`, cursor:'pointer' }}/>
+                    style={{ width:100, height:100, objectFit:'cover', borderRadius:6, border:`1px solid ${T.border}`, cursor:'pointer' }}/>
                 ))}
               </div>
             </div>
@@ -371,7 +371,7 @@ function JobCard({ job, expanded, onOpen, onStatusChange, thread, loadingThread,
             <div style={{ display:'flex', gap:8, flexWrap:'wrap' }}>
               {['open','in-progress','complete'].map(s => (
                 <button key={s} onClick={() => onStatusChange(job.id, s)}
-                  style={{ fontFamily:SANS, fontSize:FS.sm, padding:'5px 14px', borderRadius:20, cursor:'pointer',
+                  style={{ fontFamily:SANS, fontSize:FS.sm, padding:'5px 14px', borderRadius:4, cursor:'pointer',
                     border:`1px solid ${STATUS_CFG[s]?.color}44`,
                     background: job.status===s ? STATUS_CFG[s]?.color+'33' : 'transparent',
                     color: STATUS_CFG[s]?.color, fontWeight: job.status===s ? 700 : 400 }}>
@@ -407,12 +407,12 @@ function ConvoCard({ convo, expanded, onOpen, thread, loadingThread, replyText, 
         onMouseEnter={e=>e.currentTarget.style.borderColor=T.gold+'88'}
         onMouseLeave={e=>e.currentTarget.style.borderColor=isExpanded?T.gold:hasUnread?T.gold+'44':T.border}>
         <div style={{ display:'flex', alignItems:'flex-start', gap:12 }}>
-          <div style={{ width:36, height:36, borderRadius:8, background:T.gold+'22', display:'flex', alignItems:'center', justifyContent:'center', flexShrink:0, color:T.goldText }}><Icon name="mail" size={17}/></div>
+          <div style={{ width:36, height:36, borderRadius:6, background:T.gold+'22', display:'flex', alignItems:'center', justifyContent:'center', flexShrink:0, color:T.goldText }}><Icon name="mail" size={17}/></div>
           <div style={{ flex:1, minWidth:0 }}>
             <div style={{ display:'flex', justifyContent:'space-between', alignItems:'flex-start', gap:8, marginBottom:4 }}>
               <div style={{ display:'flex', gap:8, alignItems:'center', flexWrap:'wrap' }}>
-                <span style={{ fontFamily:mono, fontSize:FS.xs, fontWeight:700, padding:'2px 8px', borderRadius:10, background:T.gold+'22', color:T.goldText }}>Message</span>
-                {hasUnread && <span style={{ fontFamily:mono, fontSize:FS.xs, fontWeight:700, padding:'2px 8px', borderRadius:10, background:T.red+'22', color:T.red }}>{convo.unread_count} unread</span>}
+                <span style={{ fontFamily:mono, fontSize:FS.xs, fontWeight:700, padding:'2px 8px', borderRadius:6, background:T.gold+'22', color:T.goldText }}>Message</span>
+                {hasUnread && <span style={{ fontFamily:mono, fontSize:FS.xs, fontWeight:700, padding:'2px 8px', borderRadius:6, background:T.red+'22', color:T.red }}>{convo.unread_count} unread</span>}
               </div>
               <span style={{ fontFamily:mono, fontSize:FS.xs, color:T.muted, flexShrink:0 }}>
                 {new Date(lastMsg.created_at).toLocaleDateString('en-GB',{day:'numeric',month:'short'})} {new Date(lastMsg.created_at).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'})}
@@ -470,7 +470,7 @@ function MessageThread({ thread, loading, replyText, setReplyText, replying, onR
         <input value={replyText} onChange={e=>setReplyText(e.target.value)}
           onKeyDown={e=>e.key==='Enter'&&!e.shiftKey&&(e.preventDefault(),onReply())}
           placeholder="Reply to tenant…"
-          style={{ flex:1, fontFamily:SANS, fontSize:FS.sm, background:T.bg, border:`1px solid ${T.border}`, color:T.text, borderRadius:8, padding:'9px 14px' }}/>
+          style={{ flex:1, fontFamily:SANS, fontSize:FS.sm, background:T.bg, border:`1px solid ${T.border}`, color:T.text, borderRadius:6, padding:'9px 14px' }}/>
         <Button onClick={onReply} disabled={replying||!replyText.trim()} style={{ flexShrink:0 }}>
           {replying?'…':'Send'}
         </Button>

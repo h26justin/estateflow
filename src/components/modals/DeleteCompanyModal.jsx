@@ -68,7 +68,7 @@ export default function DeleteCompanyModal({ company, userId, onClose, onDeleted
         </div>
         <div style={{ padding: '0 28px 20px' }}>
           {/* What gets deleted */}
-          <div style={{ background: T.bg, border: `1px solid ${T.border}`, borderRadius: 10, padding: '14px 16px', marginBottom: 18 }}>
+          <div style={{ background: T.bg, border: `1px solid ${T.border}`, borderRadius: 6, padding: '14px 16px', marginBottom: 18 }}>
             <div style={{ fontFamily: mono, fontSize: FS.xs, color: T.muted, textTransform: 'uppercase', letterSpacing: '0.1em', marginBottom: 8 }}>
               Will be removed
             </div>
@@ -91,7 +91,7 @@ export default function DeleteCompanyModal({ company, userId, onClose, onDeleted
             </label>
             <input aria-label="Type to confirm" value={confirmText} onChange={e => setConfirmText(e.target.value)} autoFocus
               placeholder={expectedConfirm}
-              style={{ width: '100%', fontFamily: SANS, fontSize: FS.base, background: T.bg, border: `1.5px solid ${isConfirmed ? T.green : T.border}`, color: T.text, borderRadius: 8, padding: '10px 14px', boxSizing: 'border-box' }}/>
+              style={{ width: '100%', fontFamily: SANS, fontSize: FS.base, background: T.bg, border: `1.5px solid ${isConfirmed ? T.green : T.border}`, color: T.text, borderRadius: 6, padding: '10px 14px', boxSizing: 'border-box' }}/>
           </div>
 
           {error && <div style={{ fontFamily: SANS, fontSize: FS.sm, color: T.red, marginBottom: 14 }}>{error}</div>}

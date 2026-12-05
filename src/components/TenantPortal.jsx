@@ -44,7 +44,7 @@ const PORTAL_CSS = `
 .tp-tabs{position:relative;display:flex;gap:4px;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x proximity;scrollbar-width:none;-webkit-overflow-scrolling:touch;margin:0 -12px;padding:0 0}
 .tp-tabs::-webkit-scrollbar{display:none}
 .tp-tab{flex:0 0 auto;scroll-snap-align:start}
-.tp-tab:focus-visible,.tp-hbtn:focus-visible{outline:2px solid ${DARK.gold};outline-offset:-2px;border-radius:6px}
+.tp-tab:focus-visible,.tp-hbtn:focus-visible{outline:2px solid ${DARK.gold};outline-offset:-2px;border-radius:4px}
 .tp-input:focus-visible{outline:2px solid ${P.goldText} !important;outline-offset:1px}
 .tp-hinput:focus-visible{outline:2px solid ${DARK.gold} !important;outline-offset:1px}
 @media (max-width:768px),(pointer:coarse){.tp-input,.tp-hinput{font-size:16px !important}}
@@ -214,15 +214,15 @@ export default function TenantPortal({ user, onSignOut, onSwitchToLandlord }) {
 
   if (error || !profile) return (
     <div style={{minHeight:'100vh',background:T.bg,display:'flex',alignItems:'center',justifyContent:'center',padding:24,fontFamily:SANS}}>
-      <div style={{background:T.surface,border:`1px solid ${T.border}`,borderRadius:16,padding:'40px 32px',maxWidth:400,textAlign:'center',boxShadow:'0 4px 24px rgba(0,0,0,0.08)'}}>
+      <div style={{background:T.surface,border:`1px solid ${T.border}`,borderRadius:8,padding:'40px 32px',maxWidth:400,textAlign:'center',boxShadow:'0 4px 24px rgba(0,0,0,0.08)'}}>
         <div style={{display:"flex",justifyContent:"center",marginBottom:16}} aria-hidden="true"><Icon name={error ? 'alert-triangle' : 'home'} size={38} color={error ? T.red : T.muted}/></div>
         <h1 style={{fontFamily:SANS,fontSize:18,fontWeight:700,color:T.text,marginBottom:8}}>{error ? "We couldn't load your portal" : 'Not set up yet'}</h1>
         <p style={{fontFamily:SANS,fontSize:FS.sm,color:T.muted,lineHeight:1.8,marginBottom:24}}>
           {error||"Your landlord hasn't linked your account to a property yet."}
         </p>
         <div style={{display:'flex',gap:10,justifyContent:'center',flexWrap:'wrap'}}>
-          {error && <button onClick={()=>{ setError(null); loadAll() }} style={{fontFamily:SANS,fontSize:FS.sm,fontWeight:700,padding:'10px 20px',borderRadius:8,border:'none',background:T.gold,color:textOn(T.gold),cursor:'pointer'}}>Try again</button>}
-          <button onClick={onSignOut} style={{fontFamily:SANS,fontSize:FS.sm,padding:'10px 20px',borderRadius:8,border:`1px solid ${T.border}`,background:'transparent',color:T.text,cursor:'pointer'}}>Sign out</button>
+          {error && <button onClick={()=>{ setError(null); loadAll() }} style={{fontFamily:SANS,fontSize:FS.sm,fontWeight:700,padding:'10px 20px',borderRadius:6,border:'none',background:T.gold,color:textOn(T.gold),cursor:'pointer'}}>Try again</button>}
+          <button onClick={onSignOut} style={{fontFamily:SANS,fontSize:FS.sm,padding:'10px 20px',borderRadius:6,border:`1px solid ${T.border}`,background:'transparent',color:T.text,cursor:'pointer'}}>Sign out</button>
         </div>
       </div>
     </div>
@@ -375,14 +375,14 @@ export default function TenantPortal({ user, onSignOut, onSwitchToLandlord }) {
 
 // ── SHARED HELPERS ────────────────────────────────────────────────────────────
 function Card({ children, style={} }) {
-  return <div style={{background:P.surface,border:`1px solid ${HAIRLINE}`,borderRadius:16,padding:'20px 22px',boxShadow:'0 1px 2px rgba(28,40,48,.06)',...style}}>{children}</div>
+  return <div style={{background:P.surface,border:`1px solid ${HAIRLINE}`,borderRadius:8,padding:'20px 22px',boxShadow:'0 1px 2px rgba(28,40,48,.06)',...style}}>{children}</div>
 }
 function SectionLabel({ children }) {
   return <div style={{fontFamily:mono,fontSize:FS.xs,color:TENANT_MUTED,textTransform:'uppercase',letterSpacing:'0.12em',marginBottom:12}}>{children}</div>
 }
 function StatusPill({ status, cfg }) {
   const sc = cfg[status] || { bg:S('void').bg, color:S('void').text, label: status }
-  return <span style={{fontFamily:SANS,fontSize:FS.sm,fontWeight:700,padding:'3px 10px',borderRadius:20,background:sc.bg,color:sc.color}}>{sc.label}</span>
+  return <span style={{fontFamily:SANS,fontSize:FS.sm,fontWeight:700,padding:'3px 10px',borderRadius:4,background:sc.bg,color:sc.color}}>{sc.label}</span>
 }
 
 // ── HOME TAB ──────────────────────────────────────────────────────────────────
@@ -411,17 +411,17 @@ function TenantHome({ property, company, user, contactInfo, brand, bankDetails }
 
       {/* Alert banners */}
       {arrears > 0 && (
-        <div style={{display:'flex',alignItems:'center',gap:9,background:S('bad').bg,border:`1px solid ${S('bad').text}44`,borderRadius:12,padding:'12px 16px',marginBottom:12,fontFamily:SANS,fontSize:FS.base,color:S('bad').text}}>
+        <div style={{display:'flex',alignItems:'center',gap:9,background:S('bad').bg,border:`1px solid ${S('bad').text}44`,borderRadius:8,padding:'12px 16px',marginBottom:12,fontFamily:SANS,fontSize:FS.base,color:S('bad').text}}>
           <Icon name="alert-triangle" size={15} style={{flexShrink:0}}/><span>You have outstanding arrears of <strong>{fmt(arrears)}</strong> — please make payment as soon as possible.</span>
         </div>
       )}
       {openJobs > 0 && (
-        <div style={{display:'flex',alignItems:'center',gap:9,background:brand.color+'18',border:`1px solid ${brand.color}44`,borderRadius:12,padding:'12px 16px',marginBottom:12,fontFamily:SANS,fontSize:FS.base,color:brand.text}}>
+        <div style={{display:'flex',alignItems:'center',gap:9,background:brand.color+'18',border:`1px solid ${brand.color}44`,borderRadius:8,padding:'12px 16px',marginBottom:12,fontFamily:SANS,fontSize:FS.base,color:brand.text}}>
           <Icon name="wrench" size={15} style={{flexShrink:0}}/><span>You have {openJobs} repair request{openJobs!==1?'s':''} in progress.</span>
         </div>
       )}
       {endDays!=null && endDays<=90 && endDays>0 && (
-        <div style={{display:'flex',alignItems:'center',gap:9,background:S('warn').bg,border:`1px solid ${S('warn').text}44`,borderRadius:12,padding:'12px 16px',marginBottom:12,fontFamily:SANS,fontSize:FS.base,color:S('warn').text}}>
+        <div style={{display:'flex',alignItems:'center',gap:9,background:S('warn').bg,border:`1px solid ${S('warn').text}44`,borderRadius:8,padding:'12px 16px',marginBottom:12,fontFamily:SANS,fontSize:FS.base,color:S('warn').text}}>
           <Icon name="calendar" size={15} style={{flexShrink:0}}/><span>Your tenancy expires in {endDays} days. Please contact your landlord about renewal.</span>
         </div>
       )}
@@ -544,7 +544,7 @@ function TenantRent({ property, user, bankDetails }) {
 
       {/* Arrears alert */}
       {totalArrears > 0 && (
-        <div style={{background:S('bad').bg,border:`1px solid ${S('bad').text}44`,borderRadius:12,padding:'14px 18px',marginBottom:20}}>
+        <div style={{background:S('bad').bg,border:`1px solid ${S('bad').text}44`,borderRadius:8,padding:'14px 18px',marginBottom:20}}>
           <div style={{fontFamily:mono,fontSize:13,fontWeight:700,color:S('bad').text,marginBottom:4}}>Outstanding arrears: {fmt(totalArrears)}</div>
           <div style={{fontFamily:SANS,fontSize:FS.sm,color:S('bad').text,lineHeight:1.6}}>Please make payment as soon as possible. See bank details below.</div>
         </div>
@@ -573,7 +573,7 @@ function TenantRent({ property, user, bankDetails }) {
             return (
               <div key={i} style={{textAlign:'center'}}>
                 <div style={{fontFamily:SANS,fontSize:FS.sm,color:TENANT_FAINT,marginBottom:6}}>{m.label}</div>
-                <div style={{width:'100%',aspectRatio:'1',borderRadius:8,background:sc.bg,display:'flex',alignItems:'center',justifyContent:'center',fontFamily:SANS,fontSize:FS.lead,color:sc.color,fontWeight:700,border:`1px solid ${sc.color}33`}}>
+                <div style={{width:'100%',aspectRatio:'1',borderRadius:6,background:sc.bg,display:'flex',alignItems:'center',justifyContent:'center',fontFamily:SANS,fontSize:FS.lead,color:sc.color,fontWeight:700,border:`1px solid ${sc.color}33`}}>
                   {sc.label}
                 </div>
                 {!m.isFuture&&m.status!=='unknown'&&<div style={{fontFamily:mono,fontSize:FS.xs,color:TENANT_FAINT,marginTop:4}}>{fmt(m.amount)}</div>}
@@ -609,7 +609,7 @@ function TenantRent({ property, user, bankDetails }) {
               </div>
             ))}
           </div>
-          <div style={{fontFamily:SANS,fontSize:FS.sm,color:TENANT_MUTED,marginTop:10,padding:'10px 12px',background:P.card,borderRadius:8}}>
+          <div style={{fontFamily:SANS,fontSize:FS.sm,color:TENANT_MUTED,marginTop:10,padding:'10px 12px',background:P.card,borderRadius:6}}>
             Always use your reference exactly as shown so we can match your payment.
           </div>
         </Card>
@@ -634,7 +634,7 @@ function TenantRent({ property, user, bankDetails }) {
                   <div style={{fontFamily:mono,fontSize:11,color:TENANT_MUTED}}>{p.period_start?new Date(p.period_start).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'2-digit'}):'—'}</div>
                   <div style={{fontFamily:mono,fontSize:11,color:P.text}}>{p.month_label||(p.year&&p.month?`${MONTHS[Number(p.month)-1]} ${p.year}`:'—')}</div>
                   <div style={{fontFamily:mono,fontSize:12,fontWeight:700,color:P.text}}>{fmt(p.amount||property?.rent_pcm)}</div>
-                  <div><span style={{fontFamily:SANS,fontSize:FS.sm,fontWeight:700,padding:'3px 9px',borderRadius:20,background:sc.bg,color:sc.color}}>{sc.label}</span></div>
+                  <div><span style={{fontFamily:SANS,fontSize:FS.sm,fontWeight:700,padding:'3px 9px',borderRadius:4,background:sc.bg,color:sc.color}}>{sc.label}</span></div>
                 </div>
               )
             })}
@@ -725,19 +725,19 @@ function TenantMaintenance({ property, user, brand }) {
     setSubmitting(false)
   }
 
-  const inp = {fontFamily:mono,fontSize:12,background:P.card,border:`1px solid ${HAIRLINE}`,color:P.text,borderRadius:8,padding:'9px 12px',width:'100%'}
+  const inp = {fontFamily:mono,fontSize:12,background:P.card,border:`1px solid ${HAIRLINE}`,color:P.text,borderRadius:6,padding:'9px 12px',width:'100%'}
 
   return (
     <div>
       <div style={{display:'flex',justifyContent:'space-between',alignItems:'center',marginBottom:20}}>
         <h2 style={{fontFamily:SANS,fontSize:20,fontWeight:700,color:P.text,margin:0}}>Repairs & maintenance</h2>
-        <button onClick={()=>setShowForm(true)} style={{fontFamily:SANS,fontSize:FS.sm,fontWeight:700,padding:'9px 18px',borderRadius:8,border:'none',background:brand.color,color:brand.on,cursor:'pointer'}}>
+        <button onClick={()=>setShowForm(true)} style={{fontFamily:SANS,fontSize:FS.sm,fontWeight:700,padding:'9px 18px',borderRadius:6,border:'none',background:brand.color,color:brand.on,cursor:'pointer'}}>
           + Report repair
         </button>
       </div>
 
       {success && (
-        <div style={{background:S('ok').bg,border:`1px solid ${S('ok').text}44`,borderRadius:10,padding:'12px 16px',marginBottom:16,fontFamily:SANS,fontSize:FS.base,color:S('ok').text}}>
+        <div style={{background:S('ok').bg,border:`1px solid ${S('ok').text}44`,borderRadius:6,padding:'12px 16px',marginBottom:16,fontFamily:SANS,fontSize:FS.base,color:S('ok').text}}>
           Repair request submitted — your landlord has been notified.
         </div>
       )}
@@ -761,7 +761,7 @@ function TenantMaintenance({ property, user, brand }) {
             <div style={{display:'flex',gap:8,flexWrap:'wrap'}}>
               {/* AA text hues (info/warn/bad) — the old raw hues failed 4.5:1 at 11px */}
               {[['normal','Normal',S('info').text],['high','High priority',S('warn').text],['urgent','Urgent — safety risk',S('bad').text]].map(([k,l,c])=>(
-                <button key={k} onClick={()=>setPriority(k)} style={{fontFamily:SANS,fontSize:FS.sm,padding:'6px 14px',borderRadius:20,cursor:'pointer',
+                <button key={k} onClick={()=>setPriority(k)} style={{fontFamily:SANS,fontSize:FS.sm,padding:'6px 14px',borderRadius:4,cursor:'pointer',
                   border:`1px solid ${priority===k?c:HAIRLINE}`,
                   background:priority===k?c+'22':'transparent',color:priority===k?c:TENANT_MUTED}}>
                   {l}
@@ -774,7 +774,7 @@ function TenantMaintenance({ property, user, brand }) {
           <div style={{marginBottom:16}}>
             <label style={{fontFamily:SANS,fontSize:FS.sm,color:TENANT_MUTED,display:'block',marginBottom:8}}>Add photos (optional, up to 5)</label>
             <label style={{display:'inline-block',cursor:'pointer'}}>
-              <span style={{fontFamily:SANS,fontSize:FS.sm,padding:'7px 14px',borderRadius:8,border:`1px solid ${HAIRLINE}`,background:P.card,color:TENANT_MUTED}}>
+              <span style={{fontFamily:SANS,fontSize:FS.sm,padding:'7px 14px',borderRadius:6,border:`1px solid ${HAIRLINE}`,background:P.card,color:TENANT_MUTED}}>
                 {uploading?'Uploading…':'Add photos'}
               </span>
               <input type="file" accept="image/*" multiple style={{display:'none'}} onChange={handlePhotoUpload} disabled={uploading||photos.length>=5}/>
@@ -783,7 +783,7 @@ function TenantMaintenance({ property, user, brand }) {
               <div style={{display:'flex',gap:8,marginTop:10,flexWrap:'wrap'}}>
                 {photos.map((p,i)=>(
                   <div key={i} style={{position:'relative'}}>
-                    <img src={p.url} alt="" style={{width:70,height:70,objectFit:'cover',borderRadius:8,border:`1px solid ${HAIRLINE}`}}/>
+                    <img src={p.url} alt="" style={{width:70,height:70,objectFit:'cover',borderRadius:6,border:`1px solid ${HAIRLINE}`}}/>
                     {/* 44x44 transparent hit area (a11y touch target); the visible
                         18px circle is the inner span, kept at its original spot.
                         Circle bg uses the AA 'bad' hue — white on #E05555 was 3.8:1. */}
@@ -799,16 +799,16 @@ function TenantMaintenance({ property, user, brand }) {
           </div>
 
           <div style={{display:'flex',gap:10}}>
-            <button onClick={submit} disabled={submitting||!title.trim()} style={{fontFamily:SANS,fontSize:FS.sm,fontWeight:700,padding:'10px 22px',borderRadius:8,border:'none',background:submitting||!title.trim()?HAIRLINE:brand.color,color:submitting||!title.trim()?TENANT_MUTED:brand.on,cursor:'pointer'}}>
+            <button onClick={submit} disabled={submitting||!title.trim()} style={{fontFamily:SANS,fontSize:FS.sm,fontWeight:700,padding:'10px 22px',borderRadius:6,border:'none',background:submitting||!title.trim()?HAIRLINE:brand.color,color:submitting||!title.trim()?TENANT_MUTED:brand.on,cursor:'pointer'}}>
               {submitting?'Submitting…':'Submit request'}
             </button>
-            <button onClick={()=>{setShowForm(false);setPhotos([]);setSubmitErr('')}} style={{fontFamily:SANS,fontSize:FS.sm,padding:'10px 16px',borderRadius:8,border:`1px solid ${HAIRLINE}`,background:'transparent',color:TENANT_MUTED,cursor:'pointer'}}>
+            <button onClick={()=>{setShowForm(false);setPhotos([]);setSubmitErr('')}} style={{fontFamily:SANS,fontSize:FS.sm,padding:'10px 16px',borderRadius:6,border:`1px solid ${HAIRLINE}`,background:'transparent',color:TENANT_MUTED,cursor:'pointer'}}>
               Cancel
             </button>
           </div>
           {submitErr && (
             <div role="alert" aria-live="assertive"
-              style={{marginTop:12,fontFamily:SANS,fontSize:FS.sm,color:S('bad').text,background:S('bad').bg,border:`1px solid ${S('bad').text}44`,borderRadius:8,padding:'10px 14px'}}>
+              style={{marginTop:12,fontFamily:SANS,fontSize:FS.sm,color:S('bad').text,background:S('bad').bg,border:`1px solid ${S('bad').text}44`,borderRadius:6,padding:'10px 14px'}}>
               {submitErr}
             </div>
           )}
@@ -835,7 +835,7 @@ function TenantMaintenance({ property, user, brand }) {
                   <div style={{display:'flex',gap:6,marginBottom:10,flexWrap:'wrap'}}>
                     {jobPhotos.map((p,i)=>(
                       <SignedPhoto key={i} path={p.path} url={p.url}
-                        style={{width:60,height:60,objectFit:'cover',borderRadius:6,border:`1px solid ${HAIRLINE}`}}/>
+                        style={{width:60,height:60,objectFit:'cover',borderRadius:4,border:`1px solid ${HAIRLINE}`}}/>
                     ))}
                   </div>
                 )}
@@ -893,7 +893,7 @@ function TenantDocuments({ property, user, brand }) {
                 </div>
               </div>
               <button onClick={()=>openDoc(doc)} disabled={openingId===doc.id}
-                style={{fontFamily:SANS,fontSize:FS.sm,fontWeight:700,padding:'7px 16px',borderRadius:8,border:'none',background:brand.color+'22',color:brand.text,cursor:'pointer',flexShrink:0}}>
+                style={{fontFamily:SANS,fontSize:FS.sm,fontWeight:700,padding:'7px 16px',borderRadius:6,border:'none',background:brand.color+'22',color:brand.text,cursor:'pointer',flexShrink:0}}>
                 {openingId===doc.id?'Opening…':'Download'}
               </button>
             </Card>
@@ -967,9 +967,9 @@ function TenantMessages({ property, user, contactInfo, brand }) {
           <input value={newMsg} onChange={e=>setNewMsg(e.target.value)}
             onKeyDown={e=>e.key==='Enter'&&!e.shiftKey&&(e.preventDefault(),send())}
             placeholder="Type a message…" className="tp-input"
-            style={{flex:1,fontFamily:SANS,fontSize:FS.sm,background:P.card,border:`1px solid ${HAIRLINE}`,color:P.text,borderRadius:8,padding:'9px 14px'}}/>
+            style={{flex:1,fontFamily:SANS,fontSize:FS.sm,background:P.card,border:`1px solid ${HAIRLINE}`,color:P.text,borderRadius:6,padding:'9px 14px'}}/>
           <button onClick={send} disabled={sending||!newMsg.trim()}
-            style={{fontFamily:SANS,fontSize:FS.sm,fontWeight:700,padding:'9px 20px',borderRadius:8,border:'none',
+            style={{fontFamily:SANS,fontSize:FS.sm,fontWeight:700,padding:'9px 20px',borderRadius:6,border:'none',
               background:sending||!newMsg.trim()?HAIRLINE:brand.color,color:sending||!newMsg.trim()?TENANT_MUTED:brand.on,cursor:'pointer',flexShrink:0}}>
             {sending?'…':'Send'}
           </button>
@@ -1014,7 +1014,7 @@ function TenantProfile({ property, user, company }) {
           ))}
         </Card>
       )}
-      <div style={{background:S('info').bg,border:`1px solid ${S('info').text}44`,borderRadius:12,padding:'14px 16px'}}>
+      <div style={{background:S('info').bg,border:`1px solid ${S('info').text}44`,borderRadius:8,padding:'14px 16px'}}>
         <div style={{fontFamily:SANS,fontSize:FS.sm,color:S('info').text,lineHeight:1.7}}>
           To update your details or give notice to vacate, please contact your landlord via the Messages tab.
         </div>

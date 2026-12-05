@@ -146,7 +146,7 @@ export function ShareableLinksTab({ companies, showToast, T }) {
   return (
     <>
       {/* Explainer */}
-      <div style={{ background: T.bg, border: `1px solid ${T.border}`, borderRadius: 10, padding: '14px 16px', marginBottom: 16 }}>
+      <div style={{ background: T.bg, border: `1px solid ${T.border}`, borderRadius: 6, padding: '14px 16px', marginBottom: 16 }}>
         <div style={{ fontFamily: mono, fontSize: 11, color: T.muted, marginBottom: 6 }}>
           <strong style={{ color: T.text }}>Shareable invite links</strong>
         </div>
@@ -161,7 +161,7 @@ export function ShareableLinksTab({ companies, showToast, T }) {
 
       {/* Create invite form */}
       <form onSubmit={createInvite}
-        style={{ background: T.card, border: `1px solid ${T.border}`, borderRadius: 10, padding: '14px 16px', marginBottom: 20 }}>
+        style={{ background: T.card, border: `1px solid ${T.border}`, borderRadius: 6, padding: '14px 16px', marginBottom: 20 }}>
         <div style={{ fontFamily: mono, fontSize: FS.xs, color: T.muted, textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: 10 }}>
           Generate new invite
         </div>
@@ -169,7 +169,7 @@ export function ShareableLinksTab({ companies, showToast, T }) {
           <div>
             <label style={{ fontFamily: mono, fontSize: FS.xs, color: T.muted, textTransform: 'uppercase', display: 'block', marginBottom: 4 }}>Company</label>
             <select aria-label="Company" value={formCompanyId} onChange={e => setFormCompanyId(e.target.value)}
-              style={{ width: '100%', fontFamily: SANS, fontSize: FS.sm, padding: '7px 10px', borderRadius: 6, border: `1px solid ${T.border}`, background: T.surface, color: T.text }}>
+              style={{ width: '100%', fontFamily: SANS, fontSize: FS.sm, padding: '7px 10px', borderRadius: 4, border: `1px solid ${T.border}`, background: T.surface, color: T.text }}>
               {companies.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
             </select>
           </div>
@@ -177,19 +177,19 @@ export function ShareableLinksTab({ companies, showToast, T }) {
             <label style={{ fontFamily: mono, fontSize: FS.xs, color: T.muted, textTransform: 'uppercase', display: 'block', marginBottom: 4 }}>Max uses</label>
             <input aria-label="Max uses" type="number" min={1} max={1000} placeholder={`${COMPANY_INVITE_DEFAULTS.maxUses} (default)`} value={formMaxUses}
               onChange={e => setFormMaxUses(e.target.value)}
-              style={{ width: '100%', fontFamily: mono, fontSize: 12, padding: '7px 10px', borderRadius: 6, border: `1px solid ${T.border}`, background: T.surface, color: T.text }}/>
+              style={{ width: '100%', fontFamily: mono, fontSize: 12, padding: '7px 10px', borderRadius: 4, border: `1px solid ${T.border}`, background: T.surface, color: T.text }}/>
           </div>
           <div>
             <label style={{ fontFamily: mono, fontSize: FS.xs, color: T.muted, textTransform: 'uppercase', display: 'block', marginBottom: 4 }}>Expires</label>
             <select aria-label="Expires" value={formExpiry} onChange={e => setFormExpiry(e.target.value)}
-              style={{ width: '100%', fontFamily: SANS, fontSize: FS.sm, padding: '7px 10px', borderRadius: 6, border: `1px solid ${T.border}`, background: T.surface, color: T.text }}>
+              style={{ width: '100%', fontFamily: SANS, fontSize: FS.sm, padding: '7px 10px', borderRadius: 4, border: `1px solid ${T.border}`, background: T.surface, color: T.text }}>
               {EXPIRY_OPTIONS.map(o => <option key={o.v} value={o.v}>{o.l}</option>)}
             </select>
           </div>
           <div>
             <label style={{ fontFamily: mono, fontSize: FS.xs, color: T.muted, textTransform: 'uppercase', display: 'block', marginBottom: 4 }}>Label (optional)</label>
             <input aria-label="Label (optional)" value={formLabel} onChange={e => setFormLabel(e.target.value)} placeholder="e.g. WhatsApp share"
-              style={{ width: '100%', fontFamily: SANS, fontSize: FS.sm, padding: '7px 10px', borderRadius: 6, border: `1px solid ${T.border}`, background: T.surface, color: T.text }}/>
+              style={{ width: '100%', fontFamily: SANS, fontSize: FS.sm, padding: '7px 10px', borderRadius: 4, border: `1px solid ${T.border}`, background: T.surface, color: T.text }}/>
           </div>
         </div>
         <div style={{ marginBottom: 10 }}>
@@ -207,7 +207,7 @@ export function ShareableLinksTab({ companies, showToast, T }) {
                     flex: '1 1 140px', cursor: 'pointer',
                     border: `1px solid ${active ? T.gold : T.border}`,
                     background: active ? T.gold + '11' : 'transparent',
-                    borderRadius: 8, padding: '8px 12px',
+                    borderRadius: 6, padding: '8px 12px',
                     transition: 'border-color 0.15s, background 0.15s',
                   }}>
                   <input type="radio" name="formRole" value={opt.v} checked={active}
@@ -251,7 +251,7 @@ export function ShareableLinksTab({ companies, showToast, T }) {
                         const isUrl = inv.code && true  // we always have a code
                         return (
                           <div key={inv.id}
-                            style={{ background: T.bg, borderRadius: 10, border: `1px solid ${T.border}`, padding: '12px 14px' }}>
+                            style={{ background: T.bg, borderRadius: 6, border: `1px solid ${T.border}`, padding: '12px 14px' }}>
                             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 8, marginBottom: 8 }}>
                               <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
                                 <span style={{ fontFamily: mono, fontSize: 14, fontWeight: 700, color: T.text, letterSpacing: '0.05em' }}>
@@ -278,7 +278,7 @@ export function ShareableLinksTab({ companies, showToast, T }) {
                                 )}
                               </div>
                               <button onClick={() => revoke(inv)}
-                                style={{ fontFamily: SANS, fontSize: FS.sm, padding: '4px 10px', borderRadius: 6, cursor: 'pointer', border: `1px solid ${T.red}`, color: T.red, background: T.red + '11' }}>
+                                style={{ fontFamily: SANS, fontSize: FS.sm, padding: '4px 10px', borderRadius: 4, cursor: 'pointer', border: `1px solid ${T.red}`, color: T.red, background: T.red + '11' }}>
                                 Revoke
                               </button>
                             </div>
@@ -286,13 +286,13 @@ export function ShareableLinksTab({ companies, showToast, T }) {
                             <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 6 }}>
                               <input readOnly value={inviteUrl(inv.code)}
                                 onClick={e => e.target.select()}
-                                style={{ flex: 1, fontFamily: SANS, fontSize: FS.sm, padding: '6px 10px', borderRadius: 6, border: `1px solid ${T.border}`, background: T.surface, color: T.muted, minWidth: 0 }}/>
+                                style={{ flex: 1, fontFamily: SANS, fontSize: FS.sm, padding: '6px 10px', borderRadius: 4, border: `1px solid ${T.border}`, background: T.surface, color: T.muted, minWidth: 0 }}/>
                               <button onClick={() => copy(inviteUrl(inv.code), inv.id + '-url')}
-                                style={{ fontFamily: SANS, fontSize: FS.sm, padding: '6px 12px', borderRadius: 6, cursor: 'pointer', border: `1px solid ${T.border}`, background: copiedId === inv.id + '-url' ? T.green + '22' : 'transparent', color: copiedId === inv.id + '-url' ? T.green : T.text, whiteSpace: 'nowrap' }}>
+                                style={{ fontFamily: SANS, fontSize: FS.sm, padding: '6px 12px', borderRadius: 4, cursor: 'pointer', border: `1px solid ${T.border}`, background: copiedId === inv.id + '-url' ? T.green + '22' : 'transparent', color: copiedId === inv.id + '-url' ? T.green : T.text, whiteSpace: 'nowrap' }}>
                                 {copiedId === inv.id + '-url' ? 'Copied' : 'Copy URL'}
                               </button>
                               <button onClick={() => copy(inv.code, inv.id + '-code')}
-                                style={{ fontFamily: SANS, fontSize: FS.sm, padding: '6px 12px', borderRadius: 6, cursor: 'pointer', border: `1px solid ${T.border}`, background: copiedId === inv.id + '-code' ? T.green + '22' : 'transparent', color: copiedId === inv.id + '-code' ? T.green : T.text, whiteSpace: 'nowrap' }}>
+                                style={{ fontFamily: SANS, fontSize: FS.sm, padding: '6px 12px', borderRadius: 4, cursor: 'pointer', border: `1px solid ${T.border}`, background: copiedId === inv.id + '-code' ? T.green + '22' : 'transparent', color: copiedId === inv.id + '-code' ? T.green : T.text, whiteSpace: 'nowrap' }}>
                                 {copiedId === inv.id + '-code' ? 'Copied' : 'Copy code'}
                               </button>
                             </div>

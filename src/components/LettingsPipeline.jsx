@@ -224,7 +224,7 @@ export default function LettingsPipeline({ user, companies = [], properties = []
   const stageCounts = Object.fromEntries(STAGES.map(s => [s.key, lettings.filter(l => l.stage === s.key).length]))
   const totalVacantDays = lettings.filter(l => l.stage === 'vacant').reduce((s, l) => s + (daysSince(l.created_at) || 0), 0)
 
-  const inp = { fontFamily: mono, fontSize: 12, background: T.bg, border: `1px solid ${T.border}`, color: T.text, borderRadius: 7, padding: '8px 10px', outline: 'none', width: '100%', boxSizing: 'border-box' }
+  const inp = { fontFamily: mono, fontSize: 12, background: T.bg, border: `1px solid ${T.border}`, color: T.text, borderRadius: 6, padding: '8px 10px', outline: 'none', width: '100%', boxSizing: 'border-box' }
   const lbl = { fontFamily: SANS, fontSize: FS.sm, fontWeight: 600, color: T.muted, display: 'block', marginBottom: 5 }
 
   return (
@@ -237,7 +237,7 @@ export default function LettingsPipeline({ user, companies = [], properties = []
           { label: 'Moving in', value: stageCounts.movein || 0, color: T.green },
           { label: 'Rent pending', value: fmt(lettings.filter(l => l.stage !== 'vacant').reduce((s, l) => s + (l.agreed_rent || 0), 0)), color: T.goldText },
         ].map(s => (
-          <div key={s.label} style={{ background: T.card, border: `1px solid ${T.border}`, borderRadius: 10, padding: '12px 14px' }}>
+          <div key={s.label} style={{ background: T.card, border: `1px solid ${T.border}`, borderRadius: 6, padding: '12px 14px' }}>
             <div style={{ fontFamily: mono, fontSize: FS.xs, color: T.muted, textTransform: 'uppercase', letterSpacing: '0.1em', marginBottom: 5 }}>{s.label}</div>
             <div style={{ fontSize: 20, fontWeight: 700, color: s.color }}>{s.value}</div>
           </div>
@@ -247,12 +247,12 @@ export default function LettingsPipeline({ user, companies = [], properties = []
       {/* ── STAGE FILTER PILLS ── */}
       <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginBottom: 20 }}>
         <button onClick={() => setActiveStage('all')}
-          style={{ fontFamily: SANS, fontSize: FS.sm, padding: '5px 14px', borderRadius: 20, border: `1px solid ${activeStage === 'all' ? T.gold : T.border}`, background: activeStage === 'all' ? T.gold + '22' : 'transparent', color: activeStage === 'all' ? T.goldText : T.muted, cursor: 'pointer' }}>
+          style={{ fontFamily: SANS, fontSize: FS.sm, padding: '5px 14px', borderRadius: 4, border: `1px solid ${activeStage === 'all' ? T.gold : T.border}`, background: activeStage === 'all' ? T.gold + '22' : 'transparent', color: activeStage === 'all' ? T.goldText : T.muted, cursor: 'pointer' }}>
           All ({lettings.length})
         </button>
         {STAGES.map(s => (
           <button key={s.key} onClick={() => setActiveStage(s.key)}
-            style={{ fontFamily: SANS, fontSize: FS.sm, padding: '5px 14px', borderRadius: 20, border: `1px solid ${activeStage === s.key ? s.color : T.border}`, background: activeStage === s.key ? s.color + '22' : 'transparent', color: activeStage === s.key ? s.color : T.muted, cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 5 }}>
+            style={{ fontFamily: SANS, fontSize: FS.sm, padding: '5px 14px', borderRadius: 4, border: `1px solid ${activeStage === s.key ? s.color : T.border}`, background: activeStage === s.key ? s.color + '22' : 'transparent', color: activeStage === s.key ? s.color : T.muted, cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 5 }}>
             <span style={{ width: 6, height: 6, borderRadius: '50%', background: s.color, display: 'inline-block' }} />
             {s.label} {stageCounts[s.key] > 0 ? `(${stageCounts[s.key]})` : ''}
           </button>
@@ -261,7 +261,7 @@ export default function LettingsPipeline({ user, companies = [], properties = []
 
       {/* ── NEW LETTING FORM ── */}
       {showNewForm && (
-        <form onSubmit={e => { e.preventDefault(); createLetting() }} style={{ background: T.card, border: `1px solid ${T.border}`, borderRadius: 14, padding: 20, marginBottom: 20 }}>
+        <form onSubmit={e => { e.preventDefault(); createLetting() }} style={{ background: T.card, border: `1px solid ${T.border}`, borderRadius: 8, padding: 20, marginBottom: 20 }}>
           <div style={{ fontWeight: 700, fontSize: 14, marginBottom: 16 }}>Start new letting</div>
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12, marginBottom: 12 }}>
             <div>
@@ -312,12 +312,12 @@ export default function LettingsPipeline({ user, companies = [], properties = []
       {loading ? (
         <SkeletonRows rows={4} height={72}/>
       ) : loadError ? (
-        <div role="alert" style={{ background: T.card, border: `1px solid ${T.border}`, borderRadius: 14 }}>
+        <div role="alert" style={{ background: T.card, border: `1px solid ${T.border}`, borderRadius: 8 }}>
           <EmptyState icon="alert-circle" title="Couldn't load the lettings pipeline" body={loadError}
             action={<Button size="sm" variant="secondary" onClick={load}>Retry</Button>}/>
         </div>
       ) : filtered.length === 0 ? (
-        <div style={{ background: T.card, border: `1px solid ${T.border}`, borderRadius: 14 }}>
+        <div style={{ background: T.card, border: `1px solid ${T.border}`, borderRadius: 8 }}>
           <EmptyState icon="home"
             title={lettings.length === 0 ? 'No active lettings' : 'No lettings in this stage.'}
             body={lettings.length === 0 ? 'Start tracking a property.' : undefined}
@@ -342,7 +342,7 @@ export default function LettingsPipeline({ user, companies = [], properties = []
                   style={{
                     background: T.card, border: `1px solid ${isSelected ? stage.color : T.border}`,
                     borderLeft: `3px solid ${stage.color}`,
-                    borderRadius: 12, padding: '14px 16px', cursor: 'pointer',
+                    borderRadius: 8, padding: '14px 16px', cursor: 'pointer',
                     transition: 'border-color 0.15s', boxSizing: 'border-box',
                   }}>
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
@@ -352,7 +352,7 @@ export default function LettingsPipeline({ user, companies = [], properties = []
                         {coName}{coName && ' · '}{letting.agreed_rent ? fmt(letting.agreed_rent) + '/mo' : 'Rent TBC'}
                       </div>
                     </div>
-                    <span style={{ fontFamily: mono, fontSize: FS.xs, fontWeight: 700, padding: '3px 10px', borderRadius: 20, background: stage.color + '22', color: stage.color, flexShrink: 0, marginLeft: 10 }}>
+                    <span style={{ fontFamily: mono, fontSize: FS.xs, fontWeight: 700, padding: '3px 10px', borderRadius: 4, background: stage.color + '22', color: stage.color, flexShrink: 0, marginLeft: 10 }}>
                       <StageTag stage={stage}/>
                     </span>
                   </div>
@@ -390,12 +390,12 @@ export default function LettingsPipeline({ user, companies = [], properties = []
               // must remount when another letting is selected, or a typed value
               // could be saved onto the wrong one.
               <div key={selected.id} style={{ position: 'sticky', top: 80 }}>
-                <div style={{ background: T.card, border: `1px solid ${T.border}`, borderRadius: 14, padding: 18, marginBottom: 10 }}>
+                <div style={{ background: T.card, border: `1px solid ${T.border}`, borderRadius: 8, padding: 18, marginBottom: 10 }}>
                   {/* Header */}
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 14 }}>
                     <div>
                       <div style={{ fontSize: 14, fontWeight: 700, color: T.text, marginBottom: 3 }}>{propName}</div>
-                      <span style={{ fontFamily: mono, fontSize: FS.xs, fontWeight: 700, padding: '3px 10px', borderRadius: 20, background: stage.color + '22', color: stage.color }}>
+                      <span style={{ fontFamily: mono, fontSize: FS.xs, fontWeight: 700, padding: '3px 10px', borderRadius: 4, background: stage.color + '22', color: stage.color }}>
                         <StageTag stage={stage}/>
                       </span>
                     </div>
@@ -407,7 +407,7 @@ export default function LettingsPipeline({ user, companies = [], properties = []
                   <div style={{ display: 'flex', gap: 4, marginBottom: 14, borderBottom: `1px solid ${T.border}`, paddingBottom: 10 }}>
                     {['details', 'applicant', 'checklist', 'notes'].map(tab => (
                       <button key={tab} onClick={() => setDetailTab(tab)}
-                        style={{ fontFamily: SANS, fontSize: FS.sm, padding: '5px 10px', borderRadius: 6, border: `1px solid ${detailTab === tab ? T.gold : T.border}`, background: detailTab === tab ? T.gold + '18' : 'transparent', color: detailTab === tab ? T.goldText : T.muted, cursor: 'pointer', textTransform: 'capitalize' }}>
+                        style={{ fontFamily: SANS, fontSize: FS.sm, padding: '5px 10px', borderRadius: 4, border: `1px solid ${detailTab === tab ? T.gold : T.border}`, background: detailTab === tab ? T.gold + '18' : 'transparent', color: detailTab === tab ? T.goldText : T.muted, cursor: 'pointer', textTransform: 'capitalize' }}>
                         {tab}
                       </button>
                     ))}
@@ -516,18 +516,18 @@ export default function LettingsPipeline({ user, companies = [], properties = []
                 </div>
 
                 {/* Actions */}
-                <div style={{ background: T.card, border: `1px solid ${T.border}`, borderRadius: 12, padding: 14 }}>
+                <div style={{ background: T.card, border: `1px solid ${T.border}`, borderRadius: 8, padding: 14 }}>
                   <div style={{ fontFamily: mono, fontSize: FS.xs, color: T.muted, textTransform: 'uppercase', letterSpacing: '0.07em', marginBottom: 10 }}>Actions</div>
                   <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
                     {nextStage && (
                       <button onClick={() => moveStage(selected.id, nextStageKey)}
-                        style={{ fontFamily: SANS, fontSize: FS.sm, fontWeight: 700, padding: '9px 14px', borderRadius: 8, border: 'none', background: nextStage.color, color: T.bg, cursor: 'pointer', textAlign: 'left' }}>
+                        style={{ fontFamily: SANS, fontSize: FS.sm, fontWeight: 700, padding: '9px 14px', borderRadius: 6, border: 'none', background: nextStage.color, color: T.bg, cursor: 'pointer', textAlign: 'left' }}>
                         Move to <StageTag stage={nextStage} size={12}/> →
                       </button>
                     )}
                     {selected.stage === 'movein' && (
                       <button onClick={() => moveStage(selected.id, null)}
-                        style={{ fontFamily: SANS, fontSize: FS.sm, fontWeight: 700, padding: '9px 14px', borderRadius: 8, border: 'none', background: T.green, color: T.bg, cursor: 'pointer', textAlign: 'left' }}>
+                        style={{ fontFamily: SANS, fontSize: FS.sm, fontWeight: 700, padding: '9px 14px', borderRadius: 6, border: 'none', background: T.green, color: T.bg, cursor: 'pointer', textAlign: 'left' }}>
                         Mark as let agreed — archive
                       </button>
                     )}
@@ -541,7 +541,7 @@ export default function LettingsPipeline({ user, companies = [], properties = []
                       <option value="withdrawn">↩ Mark as withdrawn</option>
                     </select>
                     <button onClick={() => deleteLetting(selected.id)}
-                      style={{ fontFamily: SANS, fontSize: FS.sm, padding: '7px 14px', borderRadius: 8, border: `1px solid ${T.border}`, background: 'transparent', color: T.muted, cursor: 'pointer' }}>
+                      style={{ fontFamily: SANS, fontSize: FS.sm, padding: '7px 14px', borderRadius: 6, border: `1px solid ${T.border}`, background: 'transparent', color: T.muted, cursor: 'pointer' }}>
                       Delete letting
                     </button>
                   </div>

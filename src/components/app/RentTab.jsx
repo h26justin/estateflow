@@ -39,7 +39,7 @@ export function RentTab({selected, fmt, setEditingPayment, isAdmin, user, showTo
           {l:'Tenancy End',  v:selected.tenancy_end||'-'},
           {l:'Arrears',      v:fmt(engineArrears), accent:engineArrears>0?T.red:T.green, sub: manualArrears>0 ? `Manual note: ${fmt(manualArrears)}` : ''},
         ].map((item,i)=>(
-          <div key={i} style={{background:T.bg,borderRadius:10,padding:'14px 16px'}}>
+          <div key={i} style={{background:T.bg,borderRadius:6,padding:'14px 16px'}}>
             <div style={{fontFamily:MONO,fontSize:FS.xs,color:T.muted,textTransform:'uppercase',letterSpacing:'0.1em',marginBottom:4}}>{item.l}</div>
             <div style={{fontFamily:MONO,fontSize:18,fontWeight:700,color:item.accent||T.text}}>{item.v}</div>
             {item.sub && <div style={{fontFamily:MONO,fontSize:FS.xs,color:T.muted,marginTop:3}}>{item.sub}</div>}
@@ -56,13 +56,13 @@ export function RentTab({selected, fmt, setEditingPayment, isAdmin, user, showTo
           </div>
           <div style={{display:'flex',gap:6}}>
             <button onClick={()=>setFilterYear(null)}
-              style={{fontFamily:SANS,fontSize:FS.sm,padding:'3px 10px',borderRadius:20,cursor:'pointer',
+              style={{fontFamily:SANS,fontSize:FS.sm,padding:'3px 10px',borderRadius:4,cursor:'pointer',
                 border:`1px solid ${filterYear===null?T.gold:T.border}`,
                 background:filterYear===null?T.gold:'transparent',
                 color:filterYear===null?CV.onGold:T.muted}}>All</button>
             {years.map(yr=>(
               <button key={yr} onClick={()=>setFilterYear(yr)}
-                style={{fontFamily:MONO,fontSize:FS.xs,padding:'3px 10px',borderRadius:20,cursor:'pointer',
+                style={{fontFamily:MONO,fontSize:FS.xs,padding:'3px 10px',borderRadius:4,cursor:'pointer',
                   border:`1px solid ${filterYear===yr?T.gold:T.border}`,
                   background:filterYear===yr?T.gold:'transparent',
                   color:filterYear===yr?CV.onGold:T.muted}}>{yr}</button>
@@ -112,7 +112,7 @@ export function RentTab({selected, fmt, setEditingPayment, isAdmin, user, showTo
                 {l:'Needs backfill', v:cs.counts.needsBackfill, c: cs.counts.needsBackfill>0?T.amber:T.muted, sub: cs.needsInfo>0 ? `${fmt(cs.needsInfo)} more unverified` : cs.counts.legacy ? `${cs.counts.legacy} legacy months` : 'paid months missing an amount'},
               ]
             })().map((item,i)=>(
-              <div key={i} style={{background:T.bg,borderRadius:8,padding:'10px 12px'}}>
+              <div key={i} style={{background:T.bg,borderRadius:6,padding:'10px 12px'}}>
                 <div style={{fontFamily:MONO,fontSize:FS.xs,color:T.muted,textTransform:'uppercase',letterSpacing:'0.08em',marginBottom:3}}>{item.l}</div>
                 <div style={{fontFamily:MONO,fontSize:item.big?15:17,fontWeight:700,color:item.c}}>{item.v}</div>
                 {item.sub&&<div style={{fontFamily:SANS,fontSize:FS.sm,color:T.faint,marginTop:2}}>{item.sub}</div>}

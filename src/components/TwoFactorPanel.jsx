@@ -199,7 +199,7 @@ export default function TwoFactorPanel({ T }) {
     setBusy(null)
   }
 
-  const sectionStyle = { background: T.card, border: `1px solid ${T.border}`, borderRadius: 14, padding: '24px 28px', marginBottom: 16 }
+  const sectionStyle = { background: T.card, border: `1px solid ${T.border}`, borderRadius: 8, padding: '24px 28px', marginBottom: 16 }
   const headerStyle  = { fontFamily: mono, fontSize: FS.xs, color: T.muted, textTransform: 'uppercase', letterSpacing: '0.1em', marginBottom: 16 }
 
   if (loading) {
@@ -224,7 +224,7 @@ export default function TwoFactorPanel({ T }) {
           You'll be prompted for a 6-digit code from your authenticator app every time you sign in.
         </div>
         {factors.map(f => (
-          <div key={f.id} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '12px 14px', background: T.bg, border: `1px solid ${T.border}`, borderRadius: 8, marginBottom: 10 }}>
+          <div key={f.id} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '12px 14px', background: T.bg, border: `1px solid ${T.border}`, borderRadius: 6, marginBottom: 10 }}>
             <div>
               <div style={{ fontFamily: SANS, fontSize: FS.sm, color: T.text, fontWeight: 600 }}>{f.friendly_name || 'Authenticator'}</div>
               <div style={{ fontFamily: mono, fontSize: FS.xs, color: T.muted, marginTop: 2 }}>
@@ -235,7 +235,7 @@ export default function TwoFactorPanel({ T }) {
               onClick={() => disable(f.id)}
               disabled={busy === `unenroll-${f.id}`}
               style={{
-                fontFamily: SANS, fontSize: FS.sm, padding: '6px 14px', borderRadius: 8,
+                fontFamily: SANS, fontSize: FS.sm, padding: '6px 14px', borderRadius: 6,
                 border: `1px solid ${T.red}66`, background: T.red + '11', color: T.red,
                 cursor: busy ? 'not-allowed' : 'pointer',
               }}>
@@ -255,7 +255,7 @@ export default function TwoFactorPanel({ T }) {
                 onClick={revokeAllDevices}
                 disabled={deviceBusy === 'revoke-all'}
                 style={{
-                  fontFamily: SANS, fontSize: FS.sm, padding: '5px 12px', borderRadius: 8,
+                  fontFamily: SANS, fontSize: FS.sm, padding: '5px 12px', borderRadius: 6,
                   border: `1px solid ${T.red}66`, background: T.red + '11', color: T.red,
                   cursor: deviceBusy ? 'not-allowed' : 'pointer',
                 }}>
@@ -269,7 +269,7 @@ export default function TwoFactorPanel({ T }) {
           {devices.length === 0 ? (
             <div style={{ fontFamily: SANS, fontSize: FS.sm, color: T.muted }}>No remembered devices.</div>
           ) : devices.map(d => (
-            <div key={d.id} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '12px 14px', background: T.bg, border: `1px solid ${T.border}`, borderRadius: 8, marginBottom: 10 }}>
+            <div key={d.id} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '12px 14px', background: T.bg, border: `1px solid ${T.border}`, borderRadius: 6, marginBottom: 10 }}>
               <div style={{ minWidth: 0 }}>
                 <div style={{ fontFamily: mono, fontSize: 12, color: T.text, fontWeight: 600 }}>
                   {d.label || 'Unknown device'}
@@ -286,7 +286,7 @@ export default function TwoFactorPanel({ T }) {
                 onClick={() => revokeDevice(d.id)}
                 disabled={deviceBusy === `revoke-${d.id}`}
                 style={{
-                  fontFamily: SANS, fontSize: FS.sm, padding: '6px 14px', borderRadius: 8,
+                  fontFamily: SANS, fontSize: FS.sm, padding: '6px 14px', borderRadius: 6,
                   border: `1px solid ${T.border}`, background: 'transparent', color: T.muted,
                   cursor: deviceBusy ? 'not-allowed' : 'pointer', flexShrink: 0, marginLeft: 12,
                 }}>
@@ -310,7 +310,7 @@ export default function TwoFactorPanel({ T }) {
           <li>Open the app and scan this QR code:</li>
         </ol>
 
-        <div style={{ display: 'flex', justifyContent: 'center', padding: 20, background: '#fff', borderRadius: 12, marginBottom: 16 }}>
+        <div style={{ display: 'flex', justifyContent: 'center', padding: 20, background: '#fff', borderRadius: 8, marginBottom: 16 }}>
           {/* Supabase returns an SVG string — render via dangerouslySetInnerHTML.
               The SVG is generated server-side from a known TOTP URI; no user
               input flows in, so no XSS risk. */}
@@ -319,7 +319,7 @@ export default function TwoFactorPanel({ T }) {
 
         <details style={{ marginBottom: 16, fontFamily: mono, fontSize: 11, color: T.muted }}>
           <summary style={{ cursor: 'pointer' }}>Can't scan? Enter the secret manually</summary>
-          <div style={{ marginTop: 8, padding: '8px 10px', background: T.bg, border: `1px solid ${T.border}`, borderRadius: 6, wordBreak: 'break-all', userSelect: 'all', color: T.text }}>
+          <div style={{ marginTop: 8, padding: '8px 10px', background: T.bg, border: `1px solid ${T.border}`, borderRadius: 4, wordBreak: 'break-all', userSelect: 'all', color: T.text }}>
             {secret}
           </div>
         </details>
@@ -341,7 +341,7 @@ export default function TwoFactorPanel({ T }) {
             aria-required="true"
             style={{
               width: '100%', fontFamily: mono, fontSize: 18, letterSpacing: '0.2em',
-              textAlign: 'center', padding: '12px 14px', borderRadius: 8,
+              textAlign: 'center', padding: '12px 14px', borderRadius: 6,
               border: `1.5px solid ${T.border}`, background: T.bg, color: T.text,
               boxSizing: 'border-box',
             }}
@@ -354,7 +354,7 @@ export default function TwoFactorPanel({ T }) {
             disabled={verifying || code.length !== 6}
             style={{
               flex: 1, fontFamily: SANS, fontSize: FS.sm, fontWeight: 700,
-              padding: '11px', borderRadius: 8,
+              padding: '11px', borderRadius: 6,
               border: 'none', background: verifying || code.length !== 6 ? T.border : T.gold,
               color: '#1A2530', cursor: verifying || code.length !== 6 ? 'not-allowed' : 'pointer',
             }}>
@@ -363,7 +363,7 @@ export default function TwoFactorPanel({ T }) {
           <button
             onClick={cancelEnroll}
             style={{
-              fontFamily: SANS, fontSize: FS.sm, padding: '11px 18px', borderRadius: 8,
+              fontFamily: SANS, fontSize: FS.sm, padding: '11px 18px', borderRadius: 6,
               border: `1px solid ${T.border}`, background: 'transparent', color: T.muted, cursor: 'pointer',
             }}>
             Cancel

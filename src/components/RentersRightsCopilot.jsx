@@ -125,7 +125,7 @@ function NoticeModal({ T, property, tenantName, onClose }) {
               <div style={{ fontSize: 11, color: T.goldText, marginBottom: 6 }}>
                 {result.confidence}
               </div>
-              <pre style={{ whiteSpace: 'pre-wrap', fontFamily: "'DM Mono', monospace", fontSize: 12, background: T.bg, padding: 12, borderRadius: R.sm, maxHeight: '46vh', overflow: 'auto' }}>
+              <pre style={{ whiteSpace: 'pre-wrap', fontFamily: "'Lato',sans-serif", fontSize: 12, background: T.bg, padding: 12, borderRadius: R.sm, maxHeight: '46vh', overflow: 'auto' }}>
                 {result.draft}
               </pre>
               <div style={{ fontSize: 11, color: T.muted, marginTop: 8 }}>{result.disclaimer}</div>
@@ -164,7 +164,7 @@ function RepairTimers({ T, propertyId }) {
           <div key={t.id} className="card" style={{ padding: 10, borderColor: colour }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', gap: 8 }}>
               <strong style={{ fontSize: 13 }}>{t.title || t.description || 'Repair job'}</strong>
-              <span style={{ fontFamily: "'DM Mono', monospace", fontSize: 11, color: colour }}>
+              <span style={{ fontFamily: "'Lato',sans-serif", fontSize: 11, color: colour }}>
                 {t.severity === 'emergency' ? '24h' : '14d'} target
               </span>
             </div>
@@ -247,7 +247,7 @@ export function RentersRightsCopilot({ companyId, property }) {
         <h3 style={{ margin: 0, fontFamily: SANS }}>
           Compliance checklist {property ? `· ${property.name || property.address}` : '· portfolio'}
         </h3>
-        <span style={{ fontFamily: "'DM Mono', monospace", fontSize: 12, color: done === RRA_CHECKLIST.length ? T.green : T.goldText }}>
+        <span style={{ fontFamily: "'Lato',sans-serif", fontSize: 12, color: done === RRA_CHECKLIST.length ? T.green : T.goldText }}>
           {done}/{RRA_CHECKLIST.length} complete
         </span>
       </div>
@@ -262,7 +262,7 @@ export function RentersRightsCopilot({ companyId, property }) {
             {item.ref && row?.[item.field] && (
               <input className="card" defaultValue={row[item.ref] || ''} placeholder="Reference / registration number"
                 onBlur={(e) => saveRef(item, e.target.value)}
-                style={{ width: '100%', marginTop: 8, padding: 6, fontFamily: "'DM Mono', monospace", fontSize: 12 }} />
+                style={{ width: '100%', marginTop: 8, padding: 6, fontFamily: "'Lato',sans-serif", fontSize: 12 }} />
             )}
             {item.dateField && row?.[item.field] && row[item.dateField] && (
               <div style={{ fontSize: 11, color: T.muted, marginTop: 6 }}>

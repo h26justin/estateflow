@@ -38,16 +38,25 @@ import { supabase } from './supabase'
 //   DARK   faint #8A939E on #1B242D →  5.1:1  ✓ AA
 //   DARK   goldText #CBA64E on #1B242D → 6.8:1  ✓ AA  (dark gold already passes)
 //   DARK   purple #B98AD0 on #1B242D →  5.7:1  ✓ AA  (was #9B59B6 → 3.4:1 FAIL)
+// "Townhouse" refresh (Dec 2026) — palette shared with FortaOS: warm cream
+// ground, slate ink, redwood accent. The token is still called `gold` (880
+// call sites); it now holds the redwood accent in light mode and a blush in
+// dark mode. Text ON the accent fill is white in light mode and ink in dark
+// mode: use var(--on-gold) / CV.onGold, never a hard-coded colour.
+// Re-verified (sRGB WCAG) against the worst light background, card #F6F1EC:
+//   LIGHT  text #2A343C 11.3:1 · muted #5A6269 5.5:1 · faint #676C71 4.7:1
+//   LIGHT  goldText #9A4B3D 5.4:1 · green #3F7350 4.95:1 · white on gold #A85546 5.2:1
+//   DARK   gold / goldText #EABEB0 on card #1B242D 9.3:1 · ink on the blush fill 8.9:1
 export const DARK = {
   bg:'#0E141A', surface:'#151D25', card:'#1B242D', border:'#28333D',
   text:'#E8E5DD', muted:'#9AA6B0', faint:'#8A939E',
-  gold:'#CBA64E', goldText:'#CBA64E', green:'#34C281', red:'#E06A5E', blue:'#5B9BD8', amber:'#E2A24A', purple:'#B98AD0',
+  gold:'#EABEB0', goldText:'#EABEB0', green:'#34C281', red:'#E06A5E', blue:'#5B9BD8', amber:'#E2A24A', purple:'#B98AD0',
 }
 
 export const LIGHT = {
-  bg:'#F4F3EF', surface:'#FFFFFF', card:'#FAF9F6', border:'#E4E1D9',
-  text:'#1C2830', muted:'#5C6670', faint:'#686D72',
-  gold:'#B8902F', goldText:'#7A5E1C', green:'#167A4C', red:'#B8392D', blue:'#2D6FA8', amber:'#8A5600', purple:'#7B3FA0',
+  bg:'#FAF7F4', surface:'#FFFFFF', card:'#F6F1EC', border:'#E6DFD8',
+  text:'#2A343C', muted:'#5A6269', faint:'#676C71',
+  gold:'#A85546', goldText:'#9A4B3D', green:'#3F7350', red:'#B8392D', blue:'#2D6FA8', amber:'#8A5600', purple:'#7B3FA0',
 }
 
 export const ThemeContext = createContext({ T: LIGHT, darkMode: false, setDarkMode: () => {}, loadUserTheme: () => {} })

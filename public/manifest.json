@@ -4,8 +4,8 @@
   "description": "Property portfolio management for UK landlords",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#F4F3EF",
-  "theme_color": "#14202A",
+  "background_color": "#FAF7F4",
+  "theme_color": "#333F48",
   "icons": [
     {
       "src": "/favicon-32.png",

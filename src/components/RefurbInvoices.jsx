@@ -29,9 +29,9 @@ const mono = MONO
 const fmt2 = n => '£' + (Number(n) || 0).toLocaleString('en-GB', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
 const fmtDate = d => d ? new Date(String(d).slice(0, 10) + 'T00:00:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) : '—'
 // inputStyle sets no outline, so the global :focus-visible ring shows.
-const inputStyle = T => ({ fontFamily: mono, fontSize: 12, background: T.bg, border: `1px solid ${T.border}`, color: T.text, borderRadius: 6, padding: '6px 8px', width: '100%', boxSizing: 'border-box' })
+const inputStyle = T => ({ fontFamily: mono, fontSize: 12, background: T.bg, border: `1px solid ${T.border}`, color: T.text, borderRadius: 4, padding: '6px 8px', width: '100%', boxSizing: 'border-box' })
 const lbl = T => ({ fontFamily: mono, fontSize: FS.xs, letterSpacing: '0.1em', textTransform: 'uppercase', color: T.muted, display: 'block', marginBottom: 4 })
-const panel = T => ({ background: T.card, border: `1px solid ${T.border}`, borderRadius: 12, padding: '16px 18px', marginBottom: 14 })
+const panel = T => ({ background: T.card, border: `1px solid ${T.border}`, borderRadius: 8, padding: '16px 18px', marginBottom: 14 })
 
 function statusTone(s, T) {
   return { paid: T.green, part_paid: T.amber, approved: T.blue, awaiting_approval: T.amber, received: T.muted, credit: T.purple }[s] || T.muted
@@ -40,7 +40,7 @@ export function InvoiceStatusChip({ status, T: themeProp }) {
   const { T: themeCtx } = useTheme()
   const T = themeProp || themeCtx
   const c = statusTone(status, T)
-  return <span style={{ fontFamily: SANS, fontSize: FS.sm, fontWeight: 700, padding: '2px 8px', borderRadius: 10, background: c + '22', color: c, whiteSpace: 'nowrap' }}>{INVOICE_STATUS_LABEL[status] || status}</span>
+  return <span style={{ fontFamily: SANS, fontSize: FS.sm, fontWeight: 700, padding: '2px 8px', borderRadius: 6, background: c + '22', color: c, whiteSpace: 'nowrap' }}>{INVOICE_STATUS_LABEL[status] || status}</span>
 }
 
 // Invoices for the whole account, loaded once per page.
@@ -235,7 +235,7 @@ export function ImportRefurbInvoice({ properties, companies, invoices, canEditFo
 
   if (step === 'upload') return <div style={panel(T)}>
     {head}
-    <label style={{ display: 'block', border: `1.5px dashed ${T.border}`, borderRadius: 10, padding: 28, textAlign: 'center', cursor: 'pointer' }}
+    <label style={{ display: 'block', border: `1.5px dashed ${T.border}`, borderRadius: 6, padding: 28, textAlign: 'center', cursor: 'pointer' }}
       onDragOver={e => e.preventDefault()} onDrop={e => { e.preventDefault(); readFile(e.dataTransfer.files?.[0]) }}>
       <input type="file" accept="application/pdf,image/*" style={{ display: 'none' }} onChange={e => readFile(e.target.files?.[0])} />
       <div style={{ fontSize: 14, fontWeight: 600, marginBottom: 4 }}>{reading ? 'Reading the invoice…' : 'Drop the contractor invoice or credit note here'}</div>
@@ -248,7 +248,7 @@ export function ImportRefurbInvoice({ properties, companies, invoices, canEditFo
     const co = editableCompanies.find(c => c.id === inv.company_id)
     return <div style={panel(T)}>
       {head}
-      {readNote && <div style={{ fontFamily: SANS, fontSize: FS.sm, color: T.amber, background: T.amber + '14', borderRadius: 8, padding: '8px 10px', marginBottom: 12 }}>{readNote}</div>}
+      {readNote && <div style={{ fontFamily: SANS, fontSize: FS.sm, color: T.amber, background: T.amber + '14', borderRadius: 6, padding: '8px 10px', marginBottom: 12 }}>{readNote}</div>}
       {file && <div style={{ fontFamily: mono, fontSize: 11, color: T.muted, marginBottom: 10 }}>File: {file.name} (kept with the invoice)</div>}
       <div style={{ display: 'grid', gridTemplateColumns: isMobile ? '1fr' : 'repeat(3, 1fr)', gap: 10 }}>
         <div><label style={lbl(T)}>Type</label>
@@ -282,7 +282,7 @@ export function ImportRefurbInvoice({ properties, companies, invoices, canEditFo
           <label style={{ display: 'inline-flex', gap: 6, alignItems: 'center' }}><input type="radio" checked={inv.allocation_basis === 'net'} onChange={() => set('allocation_basis', 'net')} style={{ width: 'auto', margin: 0 }} /> Net (VAT reclaimable)</label>
         </div>
       </div>
-      {duplicate && <div role="alert" style={{ marginTop: 12, fontFamily: SANS, fontSize: FS.base, color: T.red, background: T.red + '14', borderRadius: 8, padding: '8px 10px' }}>
+      {duplicate && <div role="alert" style={{ marginTop: 12, fontFamily: SANS, fontSize: FS.base, color: T.red, background: T.red + '14', borderRadius: 6, padding: '8px 10px' }}>
         Already imported: {duplicate.supplier_name} {duplicate.invoice_number} ({fmt2(duplicate.gross_amount)}, {fmtDate(duplicate.invoice_date)}). The same invoice cannot be imported twice.
       </div>}
       {detailProblems.length > 0 && <div style={{ marginTop: 10, fontFamily: SANS, fontSize: FS.sm, color: T.amber }}>{detailProblems.join(' · ')}</div>}
@@ -311,7 +311,7 @@ export function ImportRefurbInvoice({ properties, companies, invoices, canEditFo
           })}
         </div>}
         <input value={search} onChange={e => setSearch(e.target.value)} placeholder="Search properties" style={{ ...inputStyle(T), marginBottom: 6 }} />
-        <div style={{ maxHeight: 320, overflowY: 'auto', border: `1px solid ${T.border}`, borderRadius: 8 }}>
+        <div style={{ maxHeight: 320, overflowY: 'auto', border: `1px solid ${T.border}`, borderRadius: 6 }}>
           {shown.length === 0 && <div style={{ fontFamily: SANS, fontSize: FS.sm, color: T.faint, padding: 10 }}>No properties for this company.</div>}
           {shown.map(p => <label key={p.id} style={{ display: 'flex', gap: 8, alignItems: 'center', padding: '6px 10px', borderBottom: `1px solid ${T.border}`, cursor: canEditFor(p.company_id) ? 'pointer' : 'not-allowed', fontSize: FS.base }}>
             <input type="checkbox" checked={selectedIds.has(p.id)} disabled={!canEditFor(p.company_id)} onChange={() => toggle(p)} style={{ width: 'auto', margin: 0 }} />
@@ -327,9 +327,9 @@ export function ImportRefurbInvoice({ properties, companies, invoices, canEditFo
 
       <div>
         <label style={lbl(T)}>Split</label>
-        <div style={{ display: 'inline-flex', border: `1px solid ${T.border}`, borderRadius: 8, overflow: 'hidden', marginBottom: 10 }}>
+        <div style={{ display: 'inline-flex', border: `1px solid ${T.border}`, borderRadius: 6, overflow: 'hidden', marginBottom: 10 }}>
           {[['even', 'Even split'], ['amount', 'Manual £'], ['percent', 'Manual %']].map(([k, l]) => (
-            <button key={k} onClick={() => setMethod(k)} style={{ fontFamily: SANS, fontSize: FS.sm, padding: '6px 12px', border: 'none', cursor: 'pointer', background: method === k ? T.gold : 'transparent', color: method === k ? '#fff' : T.muted }}>{l}</button>
+            <button key={k} onClick={() => setMethod(k)} style={{ fontFamily: SANS, fontSize: FS.sm, padding: '6px 12px', border: 'none', cursor: 'pointer', background: method === k ? T.gold : 'transparent', color: method === k ? 'var(--on-gold)' : T.muted }}>{l}</button>
           ))}
         </div>
         {method === 'percent' && rows.length > 0 && <Button variant="secondary" size="sm" onClick={evenPercent} style={{marginLeft: 8}}>Fill equal %</Button>}
@@ -360,7 +360,7 @@ export function ImportRefurbInvoice({ properties, companies, invoices, canEditFo
         {/* Live reconciliation */}
         <div style={{ marginTop: 12, display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 8, fontFamily: mono }}>
           {[['Invoice total', rec.total, T.text], ['Allocated', rec.allocated, T.text], ['Remaining', rec.remaining, Math.abs(rec.remaining) < 0.005 ? T.green : T.red]].map(([l, v, c]) => (
-            <div key={l} style={{ background: T.bg, borderRadius: 8, padding: '8px 10px' }}>
+            <div key={l} style={{ background: T.bg, borderRadius: 6, padding: '8px 10px' }}>
               <div style={{ fontSize: FS.xs, color: T.muted, textTransform: 'uppercase', letterSpacing: '0.1em' }}>{l}</div>
               <div style={{ fontSize: 15, fontWeight: 700, color: c }}>{fmt2(v)}</div>
             </div>

@@ -5,6 +5,7 @@ import { MONO, FS, SANS } from '../../lib/styles'
 import { Icon, ICON_NAMES } from '../../lib/icons'
 import { Button } from '../ui'
 import FocusTrap from '../../lib/FocusTrap'
+import { useClosedNavGroups } from '../../lib/navGroups'
 
 // Mobile navigation drawer (opened from the bottom nav's More button).
 // Moved verbatim from App.jsx; every value it reads is passed in explicitly.
@@ -15,6 +16,7 @@ export function MobileDrawer({
   setShowAddProp, openWorkflow, setShowAddCo, setShowReceiptScan, activeProperties, setDetailTab,
   showToast, openSettingsTab,
 }) {
+  const [closedGroups, toggleGroup] = useClosedNavGroups()
   return (
     <FocusTrap onEscape={()=>setShowDrawer(false)} style={{position:'fixed',inset:0,zIndex:300,display:'flex',width:'auto',justifyContent:'normal'}}>
       {/* Backdrop */}
@@ -33,7 +35,7 @@ export function MobileDrawer({
             the header icon; keyboard ⌘K needs a keyboard. */}
         <button onClick={()=>{setShowDrawer(false);setShowPalette(true)}}
           style={{display:'flex',alignItems:'center',gap:10,margin:'12px 16px 0',padding:'10px 12px',
-            background:T.bg,border:`1px solid ${T.border}`,borderRadius:8,cursor:'pointer',textAlign:'left'}}>
+            background:T.bg,border:`1px solid ${T.border}`,borderRadius:6,cursor:'pointer',textAlign:'left'}}>
           <Icon name="search" size={16} color={T.muted}/>
           <span style={{fontFamily:SANS,fontSize:FS.base,color:T.muted}}>Search & jump…</span>
         </button>
@@ -43,9 +45,21 @@ export function MobileDrawer({
           {navItems.map((n,i)=>{
             const active = view===n.key||(view==='detail'&&n.key==='properties')
             const newGroup = i>0 && n.group !== navItems[i-1].group
+            // A folded section hides its links, except the page you are on.
+            if (closedGroups.includes(n.group) && !active) return newGroup ? <Fragment key={n.key}><button type="button" onClick={()=>toggleGroup(n.group)} aria-expanded={!closedGroups.includes(n.group)}
+              style={{display:'flex',alignItems:'center',width:'100%',background:'none',border:'none',cursor:'pointer',textAlign:'left',minHeight:40,
+                fontFamily:MONO,fontSize:FS.xs,fontWeight:700,color:T.faint,textTransform:'uppercase',letterSpacing:'0.12em',padding:'14px 20px 4px'}}>
+              <span>{n.group}</span>
+              <span aria-hidden="true" style={{marginLeft:'auto',display:'flex',transform:closedGroups.includes(n.group)?'rotate(-90deg)':'none',transition:'transform 160ms ease'}}><Icon name="chevron-down" size={14}/></span>
+            </button></Fragment> : null
             return (
             <Fragment key={n.key}>
-            {newGroup && <div style={{fontFamily:MONO,fontSize:FS.xs,fontWeight:700,color:T.faint,textTransform:'uppercase',letterSpacing:'0.12em',padding:'14px 20px 4px'}}>{n.group}</div>}
+            {newGroup && <button type="button" onClick={()=>toggleGroup(n.group)} aria-expanded={!closedGroups.includes(n.group)}
+              style={{display:'flex',alignItems:'center',width:'100%',background:'none',border:'none',cursor:'pointer',textAlign:'left',minHeight:40,
+                fontFamily:MONO,fontSize:FS.xs,fontWeight:700,color:T.faint,textTransform:'uppercase',letterSpacing:'0.12em',padding:'14px 20px 4px'}}>
+              <span>{n.group}</span>
+              <span aria-hidden="true" style={{marginLeft:'auto',display:'flex',transform:closedGroups.includes(n.group)?'rotate(-90deg)':'none',transition:'transform 160ms ease'}}><Icon name="chevron-down" size={14}/></span>
+            </button>}
             <button aria-current={active?'page':undefined}
               onClick={()=>{setView(n.key);setSelectedId(null);setShowDrawer(false)}}
               style={{width:'100%',display:'flex',alignItems:'center',gap:14,padding:'13px 20px',
@@ -81,7 +95,7 @@ export function MobileDrawer({
           ].map(item=>(
             <button key={item.label} onClick={item.action}
               style={{width:'100%',display:'flex',alignItems:'center',gap:10,padding:'10px 12px',
-                background:T.bg,border:`1px solid ${T.border}`,borderRadius:8,cursor:'pointer',textAlign:'left'}}>
+                background:T.bg,border:`1px solid ${T.border}`,borderRadius:6,cursor:'pointer',textAlign:'left'}}>
               <span style={{display:'flex',color:T.muted}}>{ICON_NAMES.includes(item.icon)?<Icon name={item.icon} size={15}/>:<span style={{fontSize:15}}>{item.icon}</span>}</span>
               <span style={{fontFamily:SANS,fontSize:FS.sm,color:T.text,fontWeight:500}}>{item.label}</span>
             </button>

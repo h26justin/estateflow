@@ -28,28 +28,28 @@
 :root,
 :root[data-theme="light"] {
   color-scheme: light;
-  --bg: #F4F3EF;
+  --bg: #FAF7F4;
   --surface: #FFFFFF;
-  --card: #FAF9F6;
-  --border: #E4E1D9;
-  --text: #1C2830;
-  --muted: #5C6670;
-  --faint: #686D72;
-  --gold: #B8902F;
-  --gold-text: #7A5E1C;
-  --green: #167A4C;
+  --card: #F6F1EC;
+  --border: #E6DFD8;
+  --text: #2A343C;
+  --muted: #5A6269;
+  --faint: #676C71;
+  --gold: #A85546;
+  --gold-text: #9A4B3D;
+  --green: #3F7350;
   --red: #B8392D;
   --blue: #2D6FA8;
   --amber: #8A5600;
   --purple: #7B3FA0;
   /* Derived */
-  --on-gold: #1C2830;          /* text on a gold fill (same in both themes) */
+  --on-gold: #FFFFFF;          /* text on the accent fill: white in light, ink in dark */
   --on-danger: #FFFFFF;
   --danger-fill: #B8392D;      /* Danger button fill — white on it 5.7:1 */
   --input-border: #8A877F;     /* input boundary: 3.6:1 on surface, 3.4 on card, 3.2 on bg (WCAG 1.4.11) */
-  --gold-hover: #B8902Fdd;     /* gold fill, hover */
-  --gold-border: #B8902F55;    /* gold-tinted hover border */
-  --shimmer: #E4E1D999;        /* skeleton sweep */
+  --gold-hover: #A85546dd;     /* gold fill, hover */
+  --gold-border: #A8554655;    /* gold-tinted hover border */
+  --shimmer: #E6DFD899;        /* skeleton sweep */
   --scrim: rgba(10, 15, 20, 0.6);/* modal backdrop — one value, both themes */
   --shadow-modal: 0 10px 30px rgba(28, 40, 48, 0.10);
 }
@@ -63,8 +63,8 @@
   --text: #E8E5DD;
   --muted: #9AA6B0;
   --faint: #8A939E;
-  --gold: #CBA64E;
-  --gold-text: #CBA64E;
+  --gold: #EABEB0;
+  --gold-text: #EABEB0;
   --green: #34C281;
   --red: #E06A5E;
   --blue: #5B9BD8;
@@ -77,8 +77,8 @@
      (white 5.7:1), like the notification badge. */
   --danger-fill: #B8392D;
   --input-border: #66737F;     /* 3.5:1 on surface, 3.2 on card, 3.8 on bg (WCAG 1.4.11) */
-  --gold-hover: #CBA64Edd;
-  --gold-border: #CBA64E55;
+  --gold-hover: #EABEB0dd;
+  --gold-border: #EABEB055;
   --shimmer: #28333D99;
   --scrim: rgba(10, 15, 20, 0.6);
   --shadow-modal: 0 10px 30px rgba(0, 0, 0, 0.4);
@@ -86,12 +86,13 @@
 
 /* Theme-independent tokens. Mirror FS / R / SP in src/lib/styles.js. */
 :root {
-  --font-sans: 'Schibsted Grotesk', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
-  --font-mono: 'DM Mono', monospace;
+  --font-sans: 'Lato', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  --font-mono: var(--font-sans);   /* was DM Mono; figures stay aligned via tabular-nums on body */
+  --font-serif: 'Playfair Display', Georgia, 'Times New Roman', serif;
   /* Type scale (px). Nothing below --fs-xs (11px). */
   --fs-xs: 11px; --fs-sm: 12px; --fs-base: 13px; --fs-body: 14px; --fs-md: 15px; --fs-lead: 16px; --fs-lg: 18px; --fs-h3: 20px; --fs-xl: 24px; --fs-xxl: 30px;
   /* Radius */
-  --r-sm: 8px; --r-md: 12px; --r-lg: 16px; --r-xl: 18px; --r-pill: 999px;
+  --r-sm: 4px; --r-md: 6px; --r-lg: 8px; --r-xl: 8px; --r-pill: 999px;
   /* Spacing, 4-pt */
   --sp-1: 4px; --sp-2: 8px; --sp-3: 12px; --sp-4: 16px; --sp-5: 20px; --sp-6: 24px; --sp-8: 32px; --sp-10: 40px; --sp-12: 48px;
 }
@@ -101,18 +102,19 @@ body { background: var(--bg); }
 /* ── App shell: element + layout rules (only while .ef-app is on <html>) ── */
 html:where(.ef-app), :where(.ef-app) body, :where(.ef-app) #root { width: 100%; max-width: 100%; overflow-x: hidden; }
 :where(.ef-app) * { box-sizing: border-box; margin: 0; padding: 0; }
-:where(.ef-app) body { font-family: var(--font-sans); -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; }
+:where(.ef-app) body { font-family: var(--font-sans); font-variant-numeric: tabular-nums lining-nums; -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; }
 /* Typography rule: sans for words (body, buttons, labels, menus, nav), mono
    only for numbers/dates in data, eyebrow labels, keyboard hints and codes.
    Buttons don't inherit font-family by default, so make them. */
 :where(.ef-app) button { font-family: inherit; }
-:where(.ef-app) h1, :where(.ef-app) h2, :where(.ef-app) h3, :where(.ef-app) h4 { font-family: var(--font-sans); letter-spacing: -0.02em; }
+:where(.ef-app) h1, :where(.ef-app) h2 { font-family: var(--font-serif); font-weight: 700; letter-spacing: -0.01em; }
+:where(.ef-app) h3, :where(.ef-app) h4 { font-family: var(--font-sans); letter-spacing: -0.01em; }
 :where(.ef-app)::-webkit-scrollbar, :where(.ef-app) ::-webkit-scrollbar { width: 5px; }
 :where(.ef-app)::-webkit-scrollbar-track, :where(.ef-app) ::-webkit-scrollbar-track { background: var(--bg); }
 :where(.ef-app)::-webkit-scrollbar-thumb, :where(.ef-app) ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
 /* Checkboxes, radios, ranges and colour pickers keep their native box: the
    text-field look (full width, padding, border) is only for typed fields. */
-:where(.ef-app) input:where(:not([type="checkbox"], [type="radio"], [type="range"], [type="color"])), :where(.ef-app) select, :where(.ef-app) textarea { font-family: var(--font-sans); background: var(--surface); border: 1px solid var(--input-border); color: var(--text); border-radius: 8px; padding: 8px 12px; width: 100%; font-size: 13px; outline: none; transition: border-color 0.2s; }
+:where(.ef-app) input:where(:not([type="checkbox"], [type="radio"], [type="range"], [type="color"])), :where(.ef-app) select, :where(.ef-app) textarea { font-family: var(--font-sans); background: var(--surface); border: 1px solid var(--input-border); color: var(--text); border-radius: 6px; padding: 8px 12px; width: 100%; font-size: 13px; outline: none; transition: border-color 0.2s; }
 :where(.ef-app) input:is([type="number"], [type="date"], [type="month"], [type="time"], [inputmode="decimal"], [inputmode="numeric"]) { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
 :where(.ef-app) input:focus, :where(.ef-app) select:focus, :where(.ef-app) textarea:focus { border-color: var(--gold); }
 :where(.ef-app) :focus-visible { outline: 2px solid var(--gold-text); outline-offset: 2px; }
@@ -125,20 +127,20 @@ html:where(.ef-app), :where(.ef-app) body, :where(.ef-app) #root { width: 100%; 
 :where(.ef-app) label { font-family: var(--font-sans); font-size: var(--fs-sm); font-weight: 600; letter-spacing: 0; color: var(--muted); display: block; margin-bottom: 5px; }
 
 /* ── Component classes (global, opt-in) ───────────────────────────────── */
-.skip-link { position: absolute; left: -9999px; top: 8px; z-index: 3000; background: var(--surface); color: var(--text); border: 2px solid var(--gold-text); border-radius: 8px; padding: 10px 16px; font-family: var(--font-sans); font-size: var(--fs-base); font-weight: 600; text-decoration: none; }
+.skip-link { position: absolute; left: -9999px; top: 8px; z-index: 3000; background: var(--surface); color: var(--text); border: 2px solid var(--gold-text); border-radius: 6px; padding: 10px 16px; font-family: var(--font-sans); font-size: var(--fs-base); font-weight: 600; text-decoration: none; }
 .skip-link:focus { left: 16px; }
 
 /* Legacy .btn / .btn-gold / .btn-ghost / .btn-danger are aliases of the
    <Button> rules (.ui-btn*) further down — same tokens, same look. */
 
-.card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; }
+.card { background: var(--card); border: 1px solid var(--border); border-radius: 8px; }
 .pcard { cursor: pointer; transition: border-color 0.18s, transform 0.18s; }
 .pcard:hover { border-color: var(--gold-border); transform: translateY(-1px); }
 
 .fade { animation: fadeIn 0.25s ease; }
 @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
 @keyframes spin { to { transform: rotate(360deg); } }
-.skeleton { position: relative; overflow: hidden; background: var(--card); border-radius: 8px; }
+.skeleton { position: relative; overflow: hidden; background: var(--card); border-radius: 6px; }
 .skeleton::after { content: ''; position: absolute; inset: 0; transform: translateX(-100%); background: linear-gradient(90deg, transparent, var(--shimmer), transparent); animation: shimmer 1.3s infinite; }
 @keyframes shimmer { 100% { transform: translateX(100%); } }
 
@@ -158,7 +160,7 @@ html:where(.ef-app), :where(.ef-app) body, :where(.ef-app) #root { width: 100%; 
 .ui-modal__footer { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: var(--sp-2); padding: var(--sp-4) 24px; border-top: 1px solid var(--border); background: var(--surface); flex-shrink: 0; }
 .ui-modal__body + .ui-modal__footer { margin-top: 0; }
 
-.tab { font-family: var(--font-sans); font-weight: 500; font-size: 13px; background: none; border: none; color: var(--muted); cursor: pointer; padding: 8px 14px; border-radius: 8px; transition: all 0.18s; letter-spacing: 0; }
+.tab { font-family: var(--font-sans); font-weight: 500; font-size: 13px; background: none; border: none; color: var(--muted); cursor: pointer; padding: 8px 14px; border-radius: 6px; transition: all 0.18s; letter-spacing: 0; }
 .tab.active { background: var(--border); color: var(--gold-text); }
 .tab:hover { color: var(--text); }
 
@@ -183,7 +185,7 @@ html:where(.ef-app), :where(.ef-app) body, :where(.ef-app) #root { width: 100%; 
   :where(.ef-app) .pcard { padding: 12px 14px !important; }
   :where(.ef-app) main { padding: 16px 12px 90px !important; }
   .tab { padding: 6px 10px !important; font-size: 12px !important; }
-  .card { border-radius: 10px !important; }
+  .card { border-radius: 6px !important; }
   :where(.ef-app) input:where(:not([type="checkbox"], [type="radio"], [type="range"], [type="color"])), :where(.ef-app) select, :where(.ef-app) textarea { font-size: 16px !important; }
 
   /* Modals become a full-width bottom sheet. Tall content grows to (almost)

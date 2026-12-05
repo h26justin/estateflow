@@ -53,7 +53,7 @@ export function MilestoneSettingsPanel({ user, config, onChange, showToast, T })
 
   return (
     <div>
-      <div style={{ background: T.card, border: `1px solid ${T.border}`, borderRadius: 14, padding: '20px 24px', marginBottom: 16 }}>
+      <div style={{ background: T.card, border: `1px solid ${T.border}`, borderRadius: 8, padding: '20px 24px', marginBottom: 16 }}>
         <div style={{ fontFamily: mono, fontSize: FS.xs, color: T.muted, textTransform: 'uppercase', letterSpacing: '0.1em', marginBottom: 8 }}>Master deal milestone defaults</div>
         <div style={{ fontFamily: SANS, fontSize: FS.base, color: T.text, marginBottom: 16, lineHeight: 1.7 }}>
           Configure which steps appear by default when you create a new deal. You can still toggle individual steps on or off inside each deal — these are just the starting defaults.
@@ -72,7 +72,7 @@ export function MilestoneSettingsPanel({ user, config, onChange, showToast, T })
       {stages.map(stage => {
         const stageMilestones = ALL_MILESTONES.filter(m => m.stage === stage)
         return (
-          <div key={stage} style={{ background: T.card, border: `1px solid ${T.border}`, borderRadius: 14, overflow: 'hidden', marginBottom: 12 }}>
+          <div key={stage} style={{ background: T.card, border: `1px solid ${T.border}`, borderRadius: 8, overflow: 'hidden', marginBottom: 12 }}>
             <div style={{ padding: '10px 20px', background: T.bg, borderBottom: `1px solid ${T.border}` }}>
               <span style={{ fontFamily: mono, fontSize: FS.xs, fontWeight: 700, color: T.muted, textTransform: 'uppercase', letterSpacing: '0.1em' }}>
                 {STAGE_LABELS[stage] || stage}

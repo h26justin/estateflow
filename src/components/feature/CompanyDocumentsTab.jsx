@@ -122,7 +122,7 @@ export function CompanyDocumentsTab({companyId, showToast, isAdmin, user}) {
         onClick={()=>inputRef.current?.click()}
         role="button" tabIndex={0} aria-label="Upload company documents: drop files here or press Enter to browse"
         onKeyDown={e=>{ if(e.target===e.currentTarget&&(e.key==='Enter'||e.key===' ')){e.preventDefault();inputRef.current?.click()} }}
-        style={{border:`2px dashed ${dragOver?T.gold:T.border}`,borderRadius:12,
+        style={{border:`2px dashed ${dragOver?T.gold:T.border}`,borderRadius:8,
           padding:'20px',textAlign:'center',cursor:'pointer',marginBottom:14,
           background:dragOver?T.gold+'11':'transparent',transition:'all 0.2s'}}>
         <div style={{display:'flex',justifyContent:'center',marginBottom:6}}><Icon name="upload" size={24} color={T.muted}/></div>
@@ -150,14 +150,14 @@ export function CompanyDocumentsTab({companyId, showToast, isAdmin, user}) {
               {docs.map(doc=>{
                 const cat = getCat(doc.category)
                 return (
-                  <div key={doc.id} style={{background:T.bg,borderRadius:10,padding:'12px 16px',
+                  <div key={doc.id} style={{background:T.bg,borderRadius:6,padding:'12px 16px',
                     display:'flex',alignItems:'center',gap:12,border:`1px solid ${T.border}`,flexWrap:'wrap'}}>
                     <div style={{flexShrink:0,color:T.muted}}><Icon name={cat.icon} size={22}/></div>
                     <div style={{flex:1,minWidth:150}}>
                       <div style={{fontSize:13,fontWeight:600,color:T.text,marginBottom:2}}>{doc.name}</div>
                       <div style={{display:'flex',gap:8,flexWrap:'wrap'}}>
                         <span style={{fontFamily:SANS,fontSize:FS.sm,color:T.goldText,
-                          background:T.gold+'22',padding:'1px 6px',borderRadius:20}}>
+                          background:T.gold+'22',padding:'1px 6px',borderRadius:4}}>
                           <Icon name={cat.icon} size={12} style={{display:'inline-block',verticalAlign:'-2px'}}/> {cat.label}
                         </span>
                         <span style={{fontFamily:MONO,fontSize:FS.xs,color:T.muted}}>

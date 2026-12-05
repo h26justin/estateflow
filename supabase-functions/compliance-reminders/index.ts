@@ -326,13 +326,13 @@ serve(async (req) => {
           const urgency = days < 0 ? `<span style="color:#DC2626;font-weight:700">EXPIRED ${Math.abs(days)} days ago</span>`
             : days === 0 ? `<span style="color:#DC2626;font-weight:700">EXPIRES TODAY</span>`
             : days <= 7 ? `<span style="color:#E0943A;font-weight:700">${days} days</span>`
-            : `<span style="color:#5A6A7A">${days} days</span>`
+            : `<span style="color:#5A6269">${days} days</span>`
           const booking = renewalBookingUrl(i.cert_type || i.item_type, i.property?.postcode)
           const bookingLink = booking
-            ? `<br><a href="${esc(booking.url)}" target="_blank" rel="noreferrer" style="color:#C8A84B;font-size:11px;text-decoration:underline">${esc(booking.label)} →</a>`
+            ? `<br><a href="${esc(booking.url)}" target="_blank" rel="noreferrer" style="color:#9A4B3D;font-size:11px;text-decoration:underline">${esc(booking.label)} →</a>`
             : ''
           return `
-          <tr style="border-bottom:1px solid #E5E7EB">
+          <tr style="border-bottom:1px solid #E6DFD8">
             <td style="padding:10px 6px;font-size:13px">${esc(certTypeLabel(i.cert_type || i.item_type))}${bookingLink}</td>
             <td style="padding:10px 6px;font-size:13px">${esc(i.property?.name || i.property?.address || '—')}</td>
             <td style="padding:10px 6px;font-size:13px">${esc(new Date(i.expiry_date).toLocaleDateString('en-GB'))}</td>
@@ -348,17 +348,17 @@ serve(async (req) => {
           : `⚠ ${userItems.length} compliance certificates need attention`).replace(/[\r\n]+/g, ' ')
 
         const html = `
-              <div style="font-family: system-ui, -apple-system, sans-serif; max-width: 640px; margin: 0 auto; padding: 32px 24px; color: #1A2530;">
+              <div style="font-family: system-ui, -apple-system, sans-serif; max-width: 640px; margin: 0 auto; padding: 32px 24px; color: #2A343C;">
                 <div style="text-align:center;margin-bottom:24px">
                   <img src="https://www.ownproperly.com/brand/email-lockup.png" alt="Properly" style="height:40px;width:auto"/>
                 </div>
                 <h2 style="margin:0 0 8px;font-size:22px">Hi ${esc(firstName)},</h2>
-                <p style="color:#5A6A7A;line-height:1.6;margin-top:0">
+                <p style="color:#5A6269;line-height:1.6;margin-top:0">
                   ${userItems.length === 1 ? 'One of your compliance certificates' : `${userItems.length} of your compliance certificates`} ${userItems.length === 1 ? 'is' : 'are'} approaching expiry or already overdue. Non-compliance can result in fines of up to £30,000 and invalidates your insurance.
                 </p>
-                <table style="width:100%;border-collapse:collapse;margin:20px 0;background:#F4F3EF;border-radius:10px;overflow:hidden">
+                <table style="width:100%;border-collapse:collapse;margin:20px 0;background:#F6F1EC;border-radius:8px;overflow:hidden">
                   <thead>
-                    <tr style="background:#1A2530;color:white">
+                    <tr style="background:#333F48;color:white">
                       <th style="padding:10px 6px;text-align:left;font-size:11px;text-transform:uppercase;letter-spacing:0.1em">Certificate</th>
                       <th style="padding:10px 6px;text-align:left;font-size:11px;text-transform:uppercase;letter-spacing:0.1em">Property</th>
                       <th style="padding:10px 6px;text-align:left;font-size:11px;text-transform:uppercase;letter-spacing:0.1em">Expires</th>
@@ -368,15 +368,15 @@ serve(async (req) => {
                   <tbody>${itemRows}</tbody>
                 </table>
                 <div style="text-align:center;margin:28px 0">
-                  <a href="https://www.ownproperly.com/#/properties" style="display:inline-block;background:#C8A84B;color:#1A2530;padding:12px 28px;border-radius:8px;text-decoration:none;font-weight:700">Review in Properly</a>
+                  <a href="https://www.ownproperly.com/#/properties" style="display:inline-block;background:#A85546;color:#FFFFFF;padding:12px 28px;border-radius:6px;text-decoration:none;font-weight:700">Review in Properly</a>
                 </div>
                 <div style="background:#FEF3C7;border-left:4px solid #E0943A;padding:14px 18px;border-radius:6px;margin:24px 0">
                   <strong style="color:#92400E">Quick tip:</strong>
                   <span style="color:#78350F">Book renewals before they expire to avoid service disruption. Most contractors can schedule within 7-14 days.</span>
                 </div>
-                <p style="color:#9CA3AF;font-size:12px;margin-top:32px;text-align:center">
+                <p style="color:#676C71;font-size:12px;margin-top:32px;text-align:center">
                   You're receiving this because compliance reminders are enabled.<br>
-                  Manage preferences in <a href="https://www.ownproperly.com/#/settings/notifications" style="color:#C8A84B">Settings → Notifications</a>
+                  Manage preferences in <a href="https://www.ownproperly.com/#/settings/notifications" style="color:#9A4B3D">Settings → Notifications</a>
                 </p>
               </div>
             `

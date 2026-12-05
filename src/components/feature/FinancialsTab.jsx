@@ -138,7 +138,7 @@ export function FinancialsTab({selected, fmt, calcMonthlyMortgage, calcGrossYiel
             <div style={{fontFamily:MONO,fontSize:FS.xs,color:T.muted,textTransform:'uppercase',letterSpacing:'0.1em',marginBottom:12}}>{section.title}</div>
             <div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:8}}>
               {section.items.map((item,i)=>(
-                <div key={i} style={{display:'flex',justifyContent:'space-between',padding:'8px 10px',background:T.bg,borderRadius:8}}>
+                <div key={i} style={{display:'flex',justifyContent:'space-between',padding:'8px 10px',background:T.bg,borderRadius:6}}>
                   <span style={{fontFamily:MONO,fontSize:11,color:T.muted}}>{item.l}</span>
                   <span style={{fontFamily:MONO,fontSize:11,fontWeight:item.bold?700:600,color:item.color||T.text,display:'inline-flex',alignItems:'center',gap:2}}>
                     {item.v||'—'}

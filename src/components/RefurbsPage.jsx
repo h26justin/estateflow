@@ -115,13 +115,13 @@ function useRefurbMutations({ properties, onPropertyPatch, showToast }) {
 // ── Small presentational bits ──────────────────────────────────────────────
 function StageChip({ stage, T }) {
   const c = STAGE_CFG[stage] || STAGE_CFG.planned
-  return <span style={{ fontFamily: SANS, fontSize: FS.sm, fontWeight: 700, padding: '2px 8px', borderRadius: 20, background: c.color + '22', color: c.color, border: `1px solid ${c.color}44`, whiteSpace: 'nowrap' }}>{c.label}</span>
+  return <span style={{ fontFamily: SANS, fontSize: FS.sm, fontWeight: 700, padding: '2px 8px', borderRadius: 4, background: c.color + '22', color: c.color, border: `1px solid ${c.color}44`, whiteSpace: 'nowrap' }}>{c.label}</span>
 }
 
 function CoChip({ company, T }) {
   if (!company) return null
   const col = company.color || T.gold
-  return <span style={{ fontFamily: SANS, fontSize: FS.sm, fontWeight: 700, padding: '2px 8px', borderRadius: 20, background: col + '22', color: col, whiteSpace: 'nowrap' }}>{company.abbr || company.name}</span>
+  return <span style={{ fontFamily: SANS, fontSize: FS.sm, fontWeight: 700, padding: '2px 8px', borderRadius: 4, background: col + '22', color: col, whiteSpace: 'nowrap' }}>{company.abbr || company.name}</span>
 }
 
 function Progress({ pct, tone, T, height = 6, max = 420 }) {
@@ -145,7 +145,7 @@ function toneFor(project, t, today) {
 }
 
 // No outline here: the global :focus-visible ring must show on these fields.
-const inputStyle = T => ({ fontFamily: mono, fontSize: 12, background: T.bg, border: `1px solid ${T.border}`, color: T.text, borderRadius: 6, padding: '6px 8px', width: '100%' })
+const inputStyle = T => ({ fontFamily: mono, fontSize: 12, background: T.bg, border: `1px solid ${T.border}`, color: T.text, borderRadius: 4, padding: '6px 8px', width: '100%' })
 
 // ── New refurb form ────────────────────────────────────────────────────────
 function NewRefurbForm({ properties, companies, fixedPropertyId, defaultType = 'residential', templates = [], people = [], onCreate, onCancel, T }) {
@@ -190,7 +190,7 @@ function NewRefurbForm({ properties, companies, fixedPropertyId, defaultType = '
   }
 
   const lbl = { fontFamily: SANS, fontSize: FS.sm, fontWeight: 600, color: T.muted, display: 'block', marginBottom: 4 }
-  return <div style={{ background: T.card, border: `1px solid ${T.gold}66`, borderRadius: 12, padding: 18, marginBottom: 16 }}>
+  return <div style={{ background: T.card, border: `1px solid ${T.gold}66`, borderRadius: 8, padding: 18, marginBottom: 16 }}>
     <div style={{ fontFamily: mono, fontSize: 11, color: T.goldText, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.1em', marginBottom: 12 }}>New refurb</div>
     <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: 12 }}>
       {!fixedPropertyId && <div>
@@ -361,13 +361,13 @@ function ProjectDetail({ project, property, company, canEdit, payees, mutations,
     try { await api.updateRefurbMilestone(m.id, fields) } catch (e) { setMilestones(ms => ms.map(x => x.id === m.id ? m : x)) }
   }
 
-  const panel = { background: T.card, border: `1px solid ${T.border}`, borderRadius: 12, padding: '14px 16px', marginBottom: 12 }
+  const panel = { background: T.card, border: `1px solid ${T.border}`, borderRadius: 8, padding: '14px 16px', marginBottom: 12 }
   const ph = { fontFamily: mono, fontSize: FS.xs, letterSpacing: '0.1em', textTransform: 'uppercase', color: T.muted, marginBottom: 10, display: 'flex', justifyContent: 'space-between', alignItems: 'center' }
   const lineRow = { display: 'grid', gridTemplateColumns: '1fr auto auto', gap: 10, alignItems: 'center', padding: '8px 0', borderBottom: `1px solid ${T.border}`, fontSize: 13 }
   const lbl = { fontFamily: SANS, fontSize: FS.sm, fontWeight: 600, color: T.muted, display: 'block', marginBottom: 4 }
 
   const renderLine = (l, showKind) => editingLine === l.id ? (
-    <div key={l.id} style={{ ...lineRow, gridTemplateColumns: '1fr', border: `1px solid ${T.gold}44`, borderRadius: 8, padding: 10, marginBottom: 6 }}>
+    <div key={l.id} style={{ ...lineRow, gridTemplateColumns: '1fr', border: `1px solid ${T.gold}44`, borderRadius: 6, padding: 10, marginBottom: 6 }}>
       <div style={{ display: 'grid', gridTemplateColumns: isMobile ? '1fr 1fr' : '1fr 1fr 1.2fr 1.4fr', gap: 8 }}>
         <div><label style={lbl}>Amount</label><MoneyInput aria-label="Amount" prefix="£" value={lineEdit.amount} onChange={v => setLineEdit(e => ({ ...e, amount: v == null ? '' : v }))} allowDecimals style={inputStyle(T)} /></div>
         <div><label style={lbl}>Date</label><input aria-label="Date" type="date" value={lineEdit.date} onChange={e => setLineEdit(x => ({ ...x, date: e.target.value }))} style={inputStyle(T)} /></div>
@@ -408,7 +408,7 @@ function ProjectDetail({ project, property, company, canEdit, payees, mutations,
           {embedded && <h3 style={{ margin: 0, fontSize: 16, fontWeight: 700 }}>{project.title || 'Refurbishment'}</h3>}
           <StageChip stage={project.stage} T={T} />
           {!embedded && <CoChip company={company} T={T} />}
-          {t.over && <span style={{ fontFamily: mono, fontSize: FS.xs, fontWeight: 700, padding: '2px 8px', borderRadius: 20, background: T.red + '22', color: T.red }}>{fmt(t.extras)} over original</span>}
+          {t.over && <span style={{ fontFamily: mono, fontSize: FS.xs, fontWeight: 700, padding: '2px 8px', borderRadius: 4, background: T.red + '22', color: T.red }}>{fmt(t.extras)} over original</span>}
         </div>
         <div style={{ fontFamily: mono, fontSize: 11, color: T.muted, marginTop: 4 }}>
           {!embedded && property.address && property.address !== property.name ? `${property.address} · ` : ''}
@@ -426,7 +426,7 @@ function ProjectDetail({ project, property, company, canEdit, payees, mutations,
     </div>}
 
     {suggest === 'complete' && project.stage !== 'complete' && (
-      <div style={{ background: T.green + '15', border: `1px solid ${T.green}55`, borderRadius: 10, padding: '10px 14px', marginBottom: 12, display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
+      <div style={{ background: T.green + '15', border: `1px solid ${T.green}55`, borderRadius: 6, padding: '10px 14px', marginBottom: 12, display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
         <span style={{ fontFamily: SANS, fontSize: FS.base, color: T.text }}>Paid in full. Mark this refurb as complete?</span>
         <div style={{ display: 'flex', gap: 8 }}>
           <Button variant="primary" size="sm" onClick={() => changeStage('complete')}>Mark complete</Button>
@@ -538,7 +538,7 @@ function ProjectDetail({ project, property, company, canEdit, payees, mutations,
 function QuickAdd({ quick, setQuick, onAdd, onCancel, T, isMobile, allowCredit = false, busy = false }) {
   const isExtra = quick.kind === 'extra'
   const lbl = { fontFamily: SANS, fontSize: FS.sm, fontWeight: 600, color: T.muted, display: 'block', marginBottom: 4 }
-  return <div style={{ marginTop: 12, padding: 10, background: T.bg, border: `1px solid ${T.border}`, borderRadius: 8 }}>
+  return <div style={{ marginTop: 12, padding: 10, background: T.bg, border: `1px solid ${T.border}`, borderRadius: 6 }}>
     <div style={{ fontFamily: mono, fontSize: FS.xs, color: isExtra ? T.amber : T.goldText, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.1em', marginBottom: 8 }}>{isExtra ? 'Add an extra' : 'Log a payment'}</div>
     <div style={{ display: 'grid', gridTemplateColumns: isMobile ? '1fr 1fr' : '1fr 1fr 1.2fr 1.6fr auto', gap: 8, alignItems: 'end' }}>
       <div><label style={lbl}>Amount</label><MoneyInput aria-label="Amount" prefix="£" value={quick.amount} onChange={v => setQuick(q => ({ ...q, amount: v == null ? '' : v }))} allowDecimals placeholder="0" style={inputStyle(T)}
@@ -566,17 +566,17 @@ function ProjectRow({ project, journey, canEdit, onOpen, onQuickPay, T, isMobile
   const tone = toneFor(project, t, today)
   const stripe = tone === 'bad' ? T.red : tone === 'warn' ? T.amber : (STAGE_CFG[project.stage]?.color || T.blue)
   const p = project.property
-  return <div style={{ background: T.card, border: `1px solid ${T.border}`, borderLeft: `4px solid ${stripe}`, borderRadius: 12, padding: '14px 18px', marginBottom: 10, display: 'grid', gridTemplateColumns: isMobile ? '1fr' : '1fr auto', gap: 12, alignItems: 'center' }}>
+  return <div style={{ background: T.card, border: `1px solid ${T.border}`, borderLeft: `4px solid ${stripe}`, borderRadius: 8, padding: '14px 18px', marginBottom: 10, display: 'grid', gridTemplateColumns: isMobile ? '1fr' : '1fr auto', gap: 12, alignItems: 'center' }}>
     <div style={{ minWidth: 0, cursor: 'pointer' }} {...pressable(onOpen)}>
       <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
         <b style={{ fontSize: 15 }}>{p?.name || p?.address || 'Property'}</b>
         <StageChip stage={project.stage} T={T} />
         <CoChip company={p?.company} T={T} />
-        {project.contractor_name && <span style={{ fontFamily: SANS, fontSize: FS.sm, padding: '2px 8px', borderRadius: 20, background: T.bg, color: T.muted, border: `1px solid ${T.border}` }}>{project.contractor_name}</span>}
-        {t.over && <span style={{ fontFamily: mono, fontSize: FS.xs, fontWeight: 700, padding: '2px 8px', borderRadius: 20, background: T.red + '22', color: T.red }}>{fmt(t.extras)} over</span>}
-        {t.agreed <= 0 && <span style={{ fontFamily: SANS, fontSize: FS.sm, fontWeight: 700, padding: '2px 8px', borderRadius: 20, background: T.amber + '22', color: T.amber }}>No price yet</span>}
-        {journey?.overdueTasks?.length > 0 && <span style={{ fontFamily: mono, fontSize: FS.xs, fontWeight: 700, padding: '2px 8px', borderRadius: 20, background: T.red + '22', color: T.red }}>{journey.overdueTasks.length} overdue</span>}
-        {journey?.blocked?.length > 0 && <span style={{ fontFamily: mono, fontSize: FS.xs, fontWeight: 700, padding: '2px 8px', borderRadius: 20, background: T.red + '22', color: T.red }}>{journey.blocked.length} blocked</span>}
+        {project.contractor_name && <span style={{ fontFamily: SANS, fontSize: FS.sm, padding: '2px 8px', borderRadius: 4, background: T.bg, color: T.muted, border: `1px solid ${T.border}` }}>{project.contractor_name}</span>}
+        {t.over && <span style={{ fontFamily: mono, fontSize: FS.xs, fontWeight: 700, padding: '2px 8px', borderRadius: 4, background: T.red + '22', color: T.red }}>{fmt(t.extras)} over</span>}
+        {t.agreed <= 0 && <span style={{ fontFamily: SANS, fontSize: FS.sm, fontWeight: 700, padding: '2px 8px', borderRadius: 4, background: T.amber + '22', color: T.amber }}>No price yet</span>}
+        {journey?.overdueTasks?.length > 0 && <span style={{ fontFamily: mono, fontSize: FS.xs, fontWeight: 700, padding: '2px 8px', borderRadius: 4, background: T.red + '22', color: T.red }}>{journey.overdueTasks.length} overdue</span>}
+        {journey?.blocked?.length > 0 && <span style={{ fontFamily: mono, fontSize: FS.xs, fontWeight: 700, padding: '2px 8px', borderRadius: 4, background: T.red + '22', color: T.red }}>{journey.blocked.length} blocked</span>}
       </div>
       <div style={{ fontFamily: mono, fontSize: 11, color: T.muted, marginTop: 3 }}>
         {journey?.current ? `${journey.current.name} · works ${journey.progress.pct}% · ` : journey?.progress?.hasJourney ? `All stages complete · ` : ''}
@@ -616,7 +616,7 @@ function Board({ projects, canEdit, onOpen, onStage, T }) {
         return <div key={stage}
           onDragOver={e => { if (canEdit) e.preventDefault() }}
           onDrop={e => { e.preventDefault(); if (dragId && canEdit) onStage(dragId, stage); setDragId(null) }}
-          style={{ background: T.bg, border: `1px solid ${T.border}`, borderRadius: 12, padding: 10, minHeight: 200 }}>
+          style={{ background: T.bg, border: `1px solid ${T.border}`, borderRadius: 8, padding: 10, minHeight: 200 }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8, padding: '0 2px' }}>
             <StageChip stage={stage} T={T} />
             <span style={{ fontFamily: mono, fontSize: FS.xs, color: T.muted }}>{items.length}{stage !== 'complete' && total > 0 ? ` · ${fmt(total)} to pay` : ''}</span>
@@ -625,7 +625,7 @@ function Board({ projects, canEdit, onOpen, onStage, T }) {
             const t = projectTotals(p)
             const tone = toneFor(p, t, new Date())
             return <div key={p.id} draggable={canEdit} onDragStart={() => setDragId(p.id)} onDragEnd={() => setDragId(null)} {...pressable(() => onOpen(p))}
-              style={{ background: T.card, border: `1px solid ${T.border}`, borderRadius: 8, padding: '10px 12px', marginBottom: 8, cursor: 'pointer', opacity: dragId === p.id ? 0.5 : 1 }}>
+              style={{ background: T.card, border: `1px solid ${T.border}`, borderRadius: 6, padding: '10px 12px', marginBottom: 8, cursor: 'pointer', opacity: dragId === p.id ? 0.5 : 1 }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', gap: 6, alignItems: 'center' }}>
                 <b style={{ fontSize: 13, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{p.property?.name || p.property?.address}</b>
                 <CoChip company={p.property?.company} T={T} />
@@ -677,7 +677,7 @@ function Ledger({ projects, onOpen, T }) {
       <span style={{ fontFamily: mono, fontSize: 11, color: T.muted, marginLeft: 'auto' }}>{rows.length} {rows.length === 1 ? 'line' : 'lines'}{kind !== 'extra' ? ` · ${fmt(total)}` : ''}</span>
       <Button variant="secondary" size="sm" onClick={exportCsv} disabled={rows.length === 0}>Export CSV</Button>
     </div>
-    <div style={{ overflowX: 'auto', background: T.card, border: `1px solid ${T.border}`, borderRadius: 12 }}>
+    <div style={{ overflowX: 'auto', background: T.card, border: `1px solid ${T.border}`, borderRadius: 8 }}>
       <table className="table-stack" style={{ borderCollapse: 'collapse', width: '100%' }}>
         <thead><tr><th style={th}>Date</th><th style={th}>Refurb</th><th style={th}>Type</th><th style={th}>Paid to</th><th style={th}>Note</th><th style={{ ...th, textAlign: 'right' }}>Amount</th></tr></thead>
         <tbody>
@@ -705,14 +705,14 @@ function ProjectCard({ project, journey, coverUrl, cover, invoiced, onOpen, T })
   const wp = journey?.progress
   const overdue = journey?.overdueTasks?.length || 0
   const blocked = journey?.blocked?.length || 0
-  return <button onClick={onOpen} style={{ textAlign: 'left', background: T.card, border: `1px solid ${T.border}`, borderRadius: 14, padding: 0, overflow: 'hidden', cursor: 'pointer', color: T.text, display: 'flex', flexDirection: 'column', minWidth: 0 }}>
+  return <button onClick={onOpen} style={{ textAlign: 'left', background: T.card, border: `1px solid ${T.border}`, borderRadius: 8, padding: 0, overflow: 'hidden', cursor: 'pointer', color: T.text, display: 'flex', flexDirection: 'column', minWidth: 0 }}>
     <div style={{ position: 'relative', height: 150, overflow: 'hidden', background: T.bg }}>
       <CoverImage url={coverUrl} crop={cover?.crop} T={T} compact />
       <div style={{ position: 'absolute', top: 8, left: 8, display: 'flex', gap: 5 }}>
         <StageChip stage={project.stage} T={T} />
-        {project.archived_at && <span style={{ fontFamily: SANS, fontSize: FS.sm, fontWeight: 700, padding: '2px 8px', borderRadius: 20, background: '#000a', color: '#fff' }}>Archived</span>}
+        {project.archived_at && <span style={{ fontFamily: SANS, fontSize: FS.sm, fontWeight: 700, padding: '2px 8px', borderRadius: 4, background: '#000a', color: '#fff' }}>Archived</span>}
       </div>
-      {(overdue > 0 || blocked > 0) && <div style={{ position: 'absolute', top: 8, right: 8, fontFamily: SANS, fontSize: FS.sm, fontWeight: 700, padding: '2px 8px', borderRadius: 20, background: T.red, color: T.bg }}>
+      {(overdue > 0 || blocked > 0) && <div style={{ position: 'absolute', top: 8, right: 8, fontFamily: SANS, fontSize: FS.sm, fontWeight: 700, padding: '2px 8px', borderRadius: 4, background: T.red, color: T.bg }}>
         {[overdue ? `${overdue} overdue` : null, blocked ? `${blocked} blocked` : null].filter(Boolean).join(' · ')}
       </div>}
     </div>
@@ -904,7 +904,7 @@ export default function RefurbsPage({ user, companies = [], properties = [], per
     await mutations.updateProject(p.property_id, projectId, fields)
   }
 
-  const typeToggle = <div role="tablist" aria-label="Project type" style={{ display: 'inline-flex', background: T.card, border: `1px solid ${T.border}`, borderRadius: 10, overflow: 'hidden' }}>
+  const typeToggle = <div role="tablist" aria-label="Project type" style={{ display: 'inline-flex', background: T.card, border: `1px solid ${T.border}`, borderRadius: 6, overflow: 'hidden' }}>
     {PROJECT_TYPES.map(o => <button key={o.value} role="tab" aria-selected={filters.type === o.value} onClick={() => { setFilter('type', o.value); setSelectedId(null) }}
       style={{ fontSize: 13, fontWeight: filters.type === o.value ? 700 : 500, padding: '8px 18px', border: 'none', cursor: 'pointer', background: filters.type === o.value ? T.gold : 'transparent', color: filters.type === o.value ? CV.onGold : T.muted }}>{o.label}</button>)}
   </div>
@@ -920,7 +920,7 @@ export default function RefurbsPage({ user, companies = [], properties = [], per
       {typeToggle}
     </div>
     <div style={{ display: 'flex', gap: 10, alignItems: 'center', flexWrap: 'wrap' }}>
-      <div style={{ display: 'inline-flex', background: T.card, border: `1px solid ${T.border}`, borderRadius: 8, overflow: 'hidden', flexWrap: 'wrap' }}>
+      <div style={{ display: 'inline-flex', background: T.card, border: `1px solid ${T.border}`, borderRadius: 6, overflow: 'hidden', flexWrap: 'wrap' }}>
         {VIEWS.map(([k, l]) => (
           <button key={k} onClick={() => { setSub(k); setSelectedId(null); setInvoiceId(null); setImporting(false) }}
             style={{ fontFamily: SANS, fontSize: FS.sm, padding: '7px 14px', border: 'none', cursor: 'pointer', background: sub === k && !selectedId ? T.gold : 'transparent', color: sub === k && !selectedId ? CV.onGold : T.muted }}>{l}</button>
@@ -957,7 +957,7 @@ export default function RefurbsPage({ user, companies = [], properties = [], per
 
   if (selectedId && !selected) return <div className="fade">
     {pageHead}
-    <div style={{ background: T.card, border: `1px dashed ${T.border}`, borderRadius: 12, padding: 24, textAlign: 'center' }}>
+    <div style={{ background: T.card, border: `1px dashed ${T.border}`, borderRadius: 8, padding: 24, textAlign: 'center' }}>
       <div style={{ fontSize: 14, fontWeight: 700, marginBottom: 6 }}>{properties.length ? 'This refurb is not available' : 'Loading…'}</div>
       {properties.length > 0 && <div style={{ fontFamily: SANS, fontSize: FS.sm, color: T.muted, marginBottom: 12 }}>It may have been deleted, or it belongs to a company you no longer have access to.</div>}
       <Button variant="secondary" size="sm" onClick={() => setSelectedId(null)}>← All refurbs</Button>
@@ -984,7 +984,7 @@ export default function RefurbsPage({ user, companies = [], properties = [], per
     </div>
   }
 
-  const stat = (label, value, color) => <div style={{ background: T.card, border: `1px solid ${T.border}`, borderRadius: 10, padding: '12px 14px' }}>
+  const stat = (label, value, color) => <div style={{ background: T.card, border: `1px solid ${T.border}`, borderRadius: 6, padding: '12px 14px' }}>
     <div style={{ fontFamily: mono, fontSize: FS.xs, letterSpacing: '0.1em', textTransform: 'uppercase', color: T.muted, marginBottom: 4 }}>{label}</div>
     <div style={{ fontFamily: mono, fontSize: 19, fontWeight: 700, color: color || T.text, fontVariantNumeric: 'tabular-nums' }}>{value}</div>
   </div>
@@ -1039,7 +1039,7 @@ export default function RefurbsPage({ user, companies = [], properties = [], per
       onCreate={handleCreate} onCancel={() => setCreating(false)} T={T} />}
     <datalist id="refurb-payees">{payees.map(p => <option key={p} value={p} />)}</datalist>
 
-    {(sub === 'cards' || sub === 'list') && listed.length === 0 && !creating && <div style={{ background: T.card, border: `1px dashed ${T.border}`, borderRadius: 12, padding: 28, textAlign: 'center' }}>
+    {(sub === 'cards' || sub === 'list') && listed.length === 0 && !creating && <div style={{ background: T.card, border: `1px dashed ${T.border}`, borderRadius: 8, padding: 28, textAlign: 'center' }}>
       <div style={{ fontSize: 15, fontWeight: 700, marginBottom: 6 }}>{filters.archived ? 'Nothing archived' : activeFilters ? 'No refurbs match these filters' : `No ${filters.type} refurbs on the go`}</div>
       <div style={{ fontFamily: SANS, fontSize: FS.sm, color: T.muted, marginBottom: 14 }}>{activeFilters ? 'Clear the filters to see everything.' : 'Start one with the property and, if you have it, the price agreed with the builder.'}</div>
       {!filters.archived && <Button variant="primary" size="sm" onClick={() => setCreating(true)} icon="plus">New refurb</Button>}
@@ -1146,7 +1146,7 @@ export function RefurbPropertyTab({ property, companies = [], properties = [], p
         {projects.length > 1 && projects.map(p => {
           const t = projectTotals(p)
           return <button key={p.id} onClick={() => setSelectedId(p.id)}
-            style={{ fontFamily: mono, fontSize: 11, padding: '5px 12px', borderRadius: 20, cursor: 'pointer', border: `1px solid ${selectedId === p.id ? T.gold : T.border}`, background: selectedId === p.id ? T.gold + '22' : 'transparent', color: selectedId === p.id ? T.goldText : T.muted }}>
+            style={{ fontFamily: mono, fontSize: 11, padding: '5px 12px', borderRadius: 4, cursor: 'pointer', border: `1px solid ${selectedId === p.id ? T.gold : T.border}`, background: selectedId === p.id ? T.gold + '22' : 'transparent', color: selectedId === p.id ? T.goldText : T.muted }}>
             {STAGE_CFG[p.stage]?.label} · {fmt(t.agreed)}
           </button>
         })}
@@ -1158,7 +1158,7 @@ export function RefurbPropertyTab({ property, companies = [], properties = [], p
       </div>
     </div>
     {creating && <NewRefurbForm properties={[property]} companies={companies} fixedPropertyId={property.id} onCreate={handleCreate} onCancel={() => setCreating(false)} T={T} />}
-    {!selected && !creating && <div style={{ background: T.card, border: `1px dashed ${T.border}`, borderRadius: 12, padding: 24, textAlign: 'center' }}>
+    {!selected && !creating && <div style={{ background: T.card, border: `1px dashed ${T.border}`, borderRadius: 8, padding: 24, textAlign: 'center' }}>
       <div style={{ fontSize: 14, fontWeight: 700, marginBottom: 6 }}>No refurb on this property</div>
       <div style={{ fontFamily: mono, fontSize: 11, color: T.muted }}>
         {Number(property.refurb_cost) > 0 ? `${fmt(property.refurb_cost)} of historic refurb spend is recorded on the property. ` : ''}

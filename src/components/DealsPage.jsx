@@ -77,7 +77,7 @@ function InputRow({ label, field, type='number', prefix='£', suffix='', min=0, 
             allowDecimals={step !== 1}
             min={min}
             placeholder={placeholder}
-            style={{fontFamily:mono,fontSize:13,width:110,background:T.bg,border:`1px solid ${T.border}`,color:T.text,borderRadius:6,padding:'5px 8px',textAlign:'right'}}
+            style={{fontFamily:mono,fontSize:13,width:110,background:T.bg,border:`1px solid ${T.border}`,color:T.text,borderRadius:4,padding:'5px 8px',textAlign:'right'}}
           />
         ) : (
           <input
@@ -86,7 +86,7 @@ function InputRow({ label, field, type='number', prefix='£', suffix='', min=0, 
             placeholder={placeholder}
             onChange={e => set(field, e.target.value)}
             onBlur={onBlur}
-            style={{fontFamily:SANS,fontSize:FS.base,width:110,background:T.bg,border:`1px solid ${T.border}`,color:T.text,borderRadius:6,padding:'5px 8px',textAlign:'right'}}
+            style={{fontFamily:SANS,fontSize:FS.base,width:110,background:T.bg,border:`1px solid ${T.border}`,color:T.text,borderRadius:4,padding:'5px 8px',textAlign:'right'}}
           />
         )}
         {suffix && <span style={{fontFamily:mono,fontSize:11,color:T.muted}}>{suffix}</span>}
@@ -113,7 +113,7 @@ function DocCountBadge({ counts, T }) {
   if (!parts.length) return null
   return (
     <span title="Photos and documents attached to this deal"
-      style={{fontFamily:mono,fontSize:FS.xs,padding:'2px 7px',borderRadius:10,background:T.surface,border:`1px solid ${T.border}`,color:T.muted,display:'inline-flex',alignItems:'center',gap:4,whiteSpace:'nowrap'}}>
+      style={{fontFamily:mono,fontSize:FS.xs,padding:'2px 7px',borderRadius:6,background:T.surface,border:`1px solid ${T.border}`,color:T.muted,display:'inline-flex',alignItems:'center',gap:4,whiteSpace:'nowrap'}}>
       <Icon name="folder" size={10} color={T.muted}/>{parts.join(' · ')}
     </span>
   )
@@ -127,7 +127,7 @@ function GroupBadge({ deal, groups, T }) {
   const c = T.blue
   return (
     <span title={b.kind === 'parent' ? 'Group purchase: this deal carries the cash commitment for its units' : 'Unit of a group purchase: its costs are counted on the parent deal'}
-      style={{fontFamily:SANS,fontSize:FS.xs,fontWeight:700,padding:'2px 7px',borderRadius:10,background:c+'1a',border:`1px solid ${c}44`,color:c,whiteSpace:'nowrap',maxWidth:220,overflow:'hidden',textOverflow:'ellipsis',display:'inline-block'}}>
+      style={{fontFamily:SANS,fontSize:FS.xs,fontWeight:700,padding:'2px 7px',borderRadius:6,background:c+'1a',border:`1px solid ${c}44`,color:c,whiteSpace:'nowrap',maxWidth:220,overflow:'hidden',textOverflow:'ellipsis',display:'inline-block'}}>
       {b.label}
     </span>
   )
@@ -138,7 +138,7 @@ function GroupBadge({ deal, groups, T }) {
 // how much cash comes back, what is left in, and what the deal earns after.
 function RefinanceCard({ deal, T }) {
   const r = refinanceScenarios(deal)
-  const cardStyle = {background:T.card,border:`1px solid ${T.border}`,borderRadius:14,padding:'20px 22px',marginBottom:12}
+  const cardStyle = {background:T.card,border:`1px solid ${T.border}`,borderRadius:8,padding:'20px 22px',marginBottom:12}
   const sectStyle = { fontFamily:mono, fontSize:FS.xs, color:T.muted, textTransform:'uppercase', letterSpacing:'0.1em', marginBottom:8, display:'block' }
   if (!r) return (
     <div style={cardStyle}>
@@ -188,7 +188,7 @@ function ProjectionCard({ deal, T }) {
   const th = { fontFamily:mono, fontSize:FS.xs, color:T.muted, textTransform:'uppercase', letterSpacing:'0.08em', textAlign:'right', padding:'6px 8px', borderBottom:`1px solid ${T.border}`, whiteSpace:'nowrap' }
   const td = { fontFamily:mono, fontSize:11, color:T.text, textAlign:'right', padding:'6px 8px', borderBottom:`1px solid ${T.border}`, whiteSpace:'nowrap' }
   return (
-    <div style={{background:T.card,border:`1px solid ${T.border}`,borderRadius:14,padding:'20px 22px',marginTop:8}}>
+    <div style={{background:T.card,border:`1px solid ${T.border}`,borderRadius:8,padding:'20px 22px',marginTop:8}}>
       <div style={{display:'flex',justifyContent:'space-between',alignItems:'flex-start',gap:12,flexWrap:'wrap',marginBottom:12}}>
         <div>
           <span style={sectStyle}>10-year projection</span>
@@ -282,7 +282,7 @@ function PortfolioModellerInDeals({ properties = [], T }) {
   ]
 
   return (
-    <div style={{background:T.card, border:`1px solid ${T.border}`, borderRadius:14, padding:'20px 22px'}}>
+    <div style={{background:T.card, border:`1px solid ${T.border}`, borderRadius:8, padding:'20px 22px'}}>
       <div style={{display:'flex', alignItems:'center', gap:10, marginBottom:16}}>
         <span aria-hidden="true" style={{display:'flex',color:T.goldText}}><Icon name="trending-up" size={20}/></span>
         <div>
@@ -313,7 +313,7 @@ function PortfolioModellerInDeals({ properties = [], T }) {
           {label:'Monthly take-home after', value:f(totalIncome/12)+'/mo', sub:'gross, before costs', color:T.green},
           {label:'In '+yrs+' years ('+growth+'% growth)', value:f(futureIncome/12)+'/mo', sub:f(futureValue)+' portfolio', color:T.goldText},
         ].map(k => (
-          <div key={k.label} style={{background:T.bg, borderRadius:10, padding:'12px 14px', borderLeft:`3px solid ${k.color}`}}>
+          <div key={k.label} style={{background:T.bg, borderRadius:6, padding:'12px 14px', borderLeft:`3px solid ${k.color}`}}>
             <div style={{fontFamily:mono, fontSize:FS.xs, color:T.muted, textTransform:'uppercase', letterSpacing:'0.1em', marginBottom:4}}>{k.label}</div>
             <div style={{fontSize:16, fontWeight:800, color:k.color, marginBottom:2}}>{k.value}</div>
             <div style={{fontFamily:SANS, fontSize:FS.sm, color:T.muted}}>{k.sub}</div>
@@ -564,7 +564,7 @@ export default function DealsPage({ user, companies, properties = [], onConvertT
     : d.company_id === coFilter, [coFilter])
   // width:auto overrides the app-wide `select { width: 100% }` so the filters
   // sit side by side and wrap, instead of stacking one per row.
-  const filterSelect = {fontFamily:SANS,fontSize:FS.sm,background:T.surface,border:`1px solid ${T.border}`,color:T.text,borderRadius:8,padding:'7px 12px',width:'auto',maxWidth:'100%',flex:'0 1 auto'}
+  const filterSelect = {fontFamily:SANS,fontSize:FS.sm,background:T.surface,border:`1px solid ${T.border}`,color:T.text,borderRadius:6,padding:'7px 12px',width:'auto',maxWidth:'100%',flex:'0 1 auto'}
   const listFilters = useMemo(() => ({ company: coFilter, status: statusFilter, attention: attentionFilter, owner: ownerFilter, due: dueFilter, sort: sortBy }),
     [coFilter, statusFilter, attentionFilter, ownerFilter, dueFilter, sortBy])
   const filtered = useMemo(() => {
@@ -655,7 +655,7 @@ export default function DealsPage({ user, companies, properties = [], onConvertT
       <span style={{fontFamily:mono,fontSize:FS.xs,color:T.muted,textTransform:'uppercase',letterSpacing:'0.1em',marginRight:4}}>Filter:</span>
       {[{id:'all',abbr:'All',color:T.goldText},...companies,{id:'',abbr:'Unassigned',color:T.muted}].map(c=>(
         <button key={c.id||'unassigned'} onClick={()=>setCoFilter(c.id)}
-          style={{fontFamily:SANS,fontSize:FS.sm,padding:'5px 12px',borderRadius:20,cursor:'pointer',
+          style={{fontFamily:SANS,fontSize:FS.sm,padding:'5px 12px',borderRadius:4,cursor:'pointer',
             border:`1px solid ${coFilter===c.id?(c.color||T.gold):T.border}`,
             background:coFilter===c.id?(c.color||T.gold)+'22':'transparent',
             color:coFilter===c.id?(c.color||T.goldText):T.muted,
@@ -687,7 +687,7 @@ export default function DealsPage({ user, companies, properties = [], onConvertT
               Compare ({compareIds.length})
             </Button>
           )}
-          <div style={{display:'flex',background:T.surface,borderRadius:8,border:`1px solid ${T.border}`,overflow:'hidden'}}>
+          <div style={{display:'flex',background:T.surface,borderRadius:6,border:`1px solid ${T.border}`,overflow:'hidden'}}>
             {[['list','List'],['pipeline','Pipeline'],['lettings','Lettings'],['tools','Tools']].map(([k,l])=>(
               <button key={k} onClick={()=>setDealView(k)}
                 style={{fontFamily:SANS,fontSize:FS.sm,padding:'7px 14px',border:'none',cursor:'pointer',
@@ -833,14 +833,14 @@ export default function DealsPage({ user, companies, properties = [], onConvertT
                     <div style={{display:'flex',justifyContent:'space-between',alignItems:'flex-start',flexWrap:'wrap',gap:10}}>
                       {counts?.cover && (
                         <SignedPhoto path={counts.cover} alt="" wrapAnchor={false}
-                          style={{width:64,height:64,objectFit:'cover',borderRadius:8,border:`1px solid ${T.border}`,flexShrink:0}}/>
+                          style={{width:64,height:64,objectFit:'cover',borderRadius:6,border:`1px solid ${T.border}`,flexShrink:0}}/>
                       )}
                       {/* flex-basis lets the action buttons drop to their own
                           row on a phone instead of squeezing the figures. */}
                       <div style={{flex:'1 1 260px',minWidth:0}}>
                         <div style={{display:'flex',alignItems:'center',gap:8,marginBottom:4,flexWrap:'wrap'}}>
                           <span style={{fontSize:15,fontWeight:700,color:T.text}}>{deal.name}</span>
-                          <span style={{fontFamily:SANS,fontSize:FS.sm,fontWeight:700,padding:'2px 8px',borderRadius:10,background:sc.color+'22',color:sc.color}}>{sc.label}</span>
+                          <span style={{fontFamily:SANS,fontSize:FS.sm,fontWeight:700,padding:'2px 8px',borderRadius:6,background:sc.color+'22',color:sc.color}}>{sc.label}</span>
                           {co && <span style={{fontFamily:mono,fontSize:FS.xs,fontWeight:700,padding:'2px 8px',borderRadius:4,background:(co.color||T.gold)+'22',color:co.color||T.goldText}}>{co.abbr}</span>}
                           <span style={{fontFamily:SANS,fontSize:FS.sm,color:T.muted}}>{DEAL_TYPE_LABELS[deal.deal_type]||'BTL'}{deal.is_auction?' · Auction':''}</span>
                           <DocCountBadge counts={counts} T={T}/>
@@ -871,7 +871,7 @@ export default function DealsPage({ user, companies, properties = [], onConvertT
                       </div>
                       <div style={{display:'flex',gap:8,alignItems:'center'}} onClick={e=>e.stopPropagation()}>
                         <button onClick={()=>openDeal(deal)}
-                          style={{fontFamily:SANS,fontSize:FS.sm,padding:'4px 12px',borderRadius:6,cursor:'pointer',border:`1px solid ${T.gold}`,background:T.gold+'22',color:T.goldText}}>
+                          style={{fontFamily:SANS,fontSize:FS.sm,padding:'4px 12px',borderRadius:4,cursor:'pointer',border:`1px solid ${T.gold}`,background:T.gold+'22',color:T.goldText}}>
                           Edit →
                         </button>
                         {/* Compare stays visible: it's a multi-select toggle
@@ -881,7 +881,7 @@ export default function DealsPage({ user, companies, properties = [], onConvertT
                           aria-pressed={inCompare}
                           disabled={!inCompare && compareIds.length>=3}
                           title={!inCompare && compareIds.length>=3 ? 'You can compare up to 3 deals' : undefined}
-                          style={{fontFamily:SANS,fontSize:FS.sm,padding:'4px 10px',borderRadius:6,cursor:'pointer',
+                          style={{fontFamily:SANS,fontSize:FS.sm,padding:'4px 10px',borderRadius:4,cursor:'pointer',
                             border:`1px solid ${inCompare?T.gold:T.border}`,background:inCompare?T.gold+'22':'transparent',color:inCompare?T.goldText:T.muted}}>
                           {inCompare?'✓ Comparing':'Compare'}
                         </button>
@@ -1039,7 +1039,7 @@ function CashflowPanel({ deals, properties, coFilter = 'all', T }) {
   // are useful because they tell the user "you have N drafts, set numbers".
   if (agg.totalCount === 0) return null
 
-  const card = { background: T.card, border: `1px solid ${T.border}`, borderRadius: 14, padding: '20px 22px', marginBottom: 20 }
+  const card = { background: T.card, border: `1px solid ${T.border}`, borderRadius: 8, padding: '20px 22px', marginBottom: 20 }
 
   if (collapsed) {
     return (
@@ -1068,7 +1068,7 @@ function CashflowPanel({ deals, properties, coFilter = 'all', T }) {
         <div style={{display:'flex',gap:6,alignItems:'center'}}>
           {[['group','By stage'],['timeline','By date']].map(([v,l])=>(
             <button key={v} onClick={()=>{setView(v); setExpanded(null)}}
-              style={{fontFamily:SANS,fontSize:FS.sm,padding:'5px 10px',borderRadius:6,cursor:'pointer',
+              style={{fontFamily:SANS,fontSize:FS.sm,padding:'5px 10px',borderRadius:4,cursor:'pointer',
                 border:`1px solid ${view===v?T.gold:T.border}`,
                 background:view===v?T.gold+'22':'transparent',
                 color:view===v?T.goldText:T.muted}}>
@@ -1076,7 +1076,7 @@ function CashflowPanel({ deals, properties, coFilter = 'all', T }) {
             </button>
           ))}
           <button onClick={()=>setCollapsed(true)}
-            style={{fontFamily:SANS,fontSize:FS.sm,padding:'5px 10px',borderRadius:6,cursor:'pointer',border:`1px solid ${T.border}`,background:'transparent',color:T.muted}}>
+            style={{fontFamily:SANS,fontSize:FS.sm,padding:'5px 10px',borderRadius:4,cursor:'pointer',border:`1px solid ${T.border}`,background:'transparent',color:T.muted}}>
             ▲ Collapse
           </button>
         </div>
@@ -1110,7 +1110,7 @@ function CashflowPanel({ deals, properties, coFilter = 'all', T }) {
             const countLabel = countParts.join(' + ') || 'No items'
 
             if (row.count === 0) return (
-              <div key={g} style={{display:'flex',justifyContent:'space-between',alignItems:'center',padding:'10px 12px',background:T.bg,borderRadius:8,opacity:0.5}}>
+              <div key={g} style={{display:'flex',justifyContent:'space-between',alignItems:'center',padding:'10px 12px',background:T.bg,borderRadius:6,opacity:0.5}}>
                 <div>
                   <div style={{fontFamily:SANS,fontSize:FS.sm,fontWeight:700,color:T.muted}}>{STATUS_GROUP_LABEL[g]}</div>
                   <div style={{fontFamily:SANS,fontSize:FS.sm,color:T.faint,marginTop:1}}>{STATUS_GROUP_DESC[g]}</div>
@@ -1123,7 +1123,7 @@ function CashflowPanel({ deals, properties, coFilter = 'all', T }) {
               <div key={g}>
                 {/* Clickable header row — entire row is the click target,
                     chevron on the left signposts the action. */}
-                <div {...pressable(()=>toggleExpanded(`g:${g}`))} style={{display:'grid',gridTemplateColumns:'auto 1fr auto auto',gap:14,alignItems:'center',padding:'10px 12px',background:T.bg,borderRadius:8,cursor:'pointer',userSelect:'none'}}>
+                <div {...pressable(()=>toggleExpanded(`g:${g}`))} style={{display:'grid',gridTemplateColumns:'auto 1fr auto auto',gap:14,alignItems:'center',padding:'10px 12px',background:T.bg,borderRadius:6,cursor:'pointer',userSelect:'none'}}>
                   <span style={{fontFamily:mono,fontSize:FS.xs,color:T.muted,width:12,display:'inline-block',transition:'transform 0.15s',transform:isOpen?'rotate(90deg)':'none'}}>▶</span>
                   <div>
                     <div style={{fontFamily:SANS,fontSize:FS.sm,fontWeight:700,color:T.text}}>{STATUS_GROUP_LABEL[g]}</div>
@@ -1169,7 +1169,7 @@ function CashflowPanel({ deals, properties, coFilter = 'all', T }) {
             const isOpen = expanded === `b:${b}`
             return (
               <div key={b}>
-                <div {...pressable(()=>toggleExpanded(`b:${b}`))} style={{display:'grid',gridTemplateColumns:'auto 1fr auto auto',gap:14,alignItems:'center',padding:'10px 12px',background:urgent?(b==='overdue'?T.red+'11':T.amber+'11'):T.bg,borderRadius:8,borderLeft:urgent?`3px solid ${b==='overdue'?T.red:T.amber}`:'none',cursor:'pointer',userSelect:'none'}}>
+                <div {...pressable(()=>toggleExpanded(`b:${b}`))} style={{display:'grid',gridTemplateColumns:'auto 1fr auto auto',gap:14,alignItems:'center',padding:'10px 12px',background:urgent?(b==='overdue'?T.red+'11':T.amber+'11'):T.bg,borderRadius:6,borderLeft:urgent?`3px solid ${b==='overdue'?T.red:T.amber}`:'none',cursor:'pointer',userSelect:'none'}}>
                   <span style={{fontFamily:mono,fontSize:FS.xs,color:T.muted,width:12,display:'inline-block',transition:'transform 0.15s',transform:isOpen?'rotate(90deg)':'none'}}>▶</span>
                   <div>
                     <div style={{fontFamily:mono,fontSize:11,fontWeight:700,color:labelColor}}>{TIME_BUCKET_LABEL[b]}</div>
@@ -1249,7 +1249,7 @@ function DealDetail({ deal, companies, user, showToast, onBack, onSave, onDelete
   if (!deal) return null
 
   const sect = { fontFamily:mono, fontSize:FS.xs, color:T.muted, textTransform:'uppercase', letterSpacing:'0.1em', marginBottom:8, display:'block' }
-  const sectionCard = { background:T.card, border:`1px solid ${T.border}`, borderRadius:14, padding:'20px 22px' }
+  const sectionCard = { background:T.card, border:`1px solid ${T.border}`, borderRadius:8, padding:'20px 22px' }
 
   const set = (field, value) => setForm(prev => ({ ...prev, [field]: value }))
   // Change a field and save it straight away. The ref is updated first: the
@@ -1355,7 +1355,7 @@ function DealDetail({ deal, companies, user, showToast, onBack, onSave, onDelete
   const linkedRefurb = form.refurb_project_id ? (refurbProjects.find(p => p.id === form.refurb_project_id && !p.deleted_at) || null) : null
 
   const tabStyle = (k) => ({
-    fontFamily:mono, fontSize:11, padding:'7px 14px', borderRadius:8, border:'none',
+    fontFamily:mono, fontSize:11, padding:'7px 14px', borderRadius:6, border:'none',
     cursor:'pointer', background: tab===k ? T.gold+'22' : 'transparent',
     color: tab===k ? T.goldText : T.muted, fontWeight: tab===k ? 700 : 400,
   })
@@ -1392,7 +1392,7 @@ function DealDetail({ deal, companies, user, showToast, onBack, onSave, onDelete
             <span style={{fontFamily:mono,fontSize:FS.xs,color:T.green}}>Saved ✓</span>
           ) : null}
           <select value={form.status} onChange={e=>setAndSave('status',e.target.value)} aria-label="Deal stage"
-            style={{fontFamily:SANS,fontSize:FS.sm,background:sc.color+'22',border:`1px solid ${sc.color}44`,color:sc.color,borderRadius:8,padding:'6px 10px',fontWeight:700}}>
+            style={{fontFamily:SANS,fontSize:FS.sm,background:sc.color+'22',border:`1px solid ${sc.color}44`,color:sc.color,borderRadius:6,padding:'6px 10px',fontWeight:700}}>
             {Object.entries(STATUS_CFG).map(([k,v])=>(<option key={k} value={k}>{v.label}</option>))}
           </select>
           <Button variant="primary" size="sm" onClick={handleSave} disabled={saving}>
@@ -1445,9 +1445,9 @@ function DealDetail({ deal, companies, user, showToast, onBack, onSave, onDelete
             }
           }}
           placeholder="Property address (auto-names deal)"
-          style={{flex:2,minWidth:200,fontFamily:SANS,fontSize:FS.sm,background:T.surface,border:`1px solid ${T.border}`,color:T.text,borderRadius:8,padding:'8px 12px'}}/>
+          style={{flex:2,minWidth:200,fontFamily:SANS,fontSize:FS.sm,background:T.surface,border:`1px solid ${T.border}`,color:T.text,borderRadius:6,padding:'8px 12px'}}/>
         <select value={form.company_id||''} onChange={e=>setAndSave('company_id',e.target.value||null)}
-          style={{flex:1,minWidth:160,fontFamily:SANS,fontSize:FS.sm,background:T.surface,border:`1px solid ${T.border}`,color:T.text,borderRadius:8,padding:'8px 12px'}}>
+          style={{flex:1,minWidth:160,fontFamily:SANS,fontSize:FS.sm,background:T.surface,border:`1px solid ${T.border}`,color:T.text,borderRadius:6,padding:'8px 12px'}}>
           <option value="">Unassigned company</option>
           {companies.map(c=>(<option key={c.id} value={c.id}>{c.name}</option>))}
         </select>
@@ -1461,7 +1461,7 @@ function DealDetail({ deal, companies, user, showToast, onBack, onSave, onDelete
           <label style={{flex:1,minWidth:220}}>
             <span style={sect}>Current legal step (optional)</span>
             <select value={form.legal_step||''} onChange={e=>setAndSave('legal_step',e.target.value||null)} aria-label="Current legal step"
-              style={{width:'100%',fontFamily:SANS,fontSize:FS.sm,background:T.surface,border:`1px solid ${T.border}`,color:T.text,borderRadius:8,padding:'8px 12px'}}>
+              style={{width:'100%',fontFamily:SANS,fontSize:FS.sm,background:T.surface,border:`1px solid ${T.border}`,color:T.text,borderRadius:6,padding:'8px 12px'}}>
               <option value="">Not set</option>
               {LEGAL_STEPS.map((st,i)=>(<option key={st.key} value={st.key}>{i+1}. {st.label}</option>))}
             </select>
@@ -1475,14 +1475,14 @@ function DealDetail({ deal, companies, user, showToast, onBack, onSave, onDelete
           <input value={form.next_action||''} onChange={e=>set('next_action',e.target.value)} onBlur={autoSave}
             aria-label="Next action or blocker" maxLength={500}
             placeholder="e.g. Waiting on seller's replies to enquiries"
-            style={{width:'100%',boxSizing:'border-box',fontFamily:SANS,fontSize:FS.sm,background:T.surface,border:`1px solid ${form.next_action?T.amber+'88':T.border}`,color:T.text,borderRadius:8,padding:'8px 12px'}}/>
+            style={{width:'100%',boxSizing:'border-box',fontFamily:SANS,fontSize:FS.sm,background:T.surface,border:`1px solid ${form.next_action?T.amber+'88':T.border}`,color:T.text,borderRadius:6,padding:'8px 12px'}}/>
         </label>
         {/* Attention is separate from the stage: a delay never moves the
             deal backwards through the lifecycle. */}
         <label style={{flex:1,minWidth:170}}>
           <span style={sect}>Attention</span>
           <select value={form.attention_status||''} onChange={e=>setAndSave('attention_status',e.target.value||null)} aria-label="Attention status"
-            style={{width:'100%',fontFamily:SANS,fontSize:FS.sm,background:form.attention_status?(ATTENTION_CFG[form.attention_status]?.color||T.muted)+'18':T.surface,border:`1px solid ${form.attention_status?(ATTENTION_CFG[form.attention_status]?.color||T.border)+'66':T.border}`,color:T.text,borderRadius:8,padding:'8px 12px'}}>
+            style={{width:'100%',fontFamily:SANS,fontSize:FS.sm,background:form.attention_status?(ATTENTION_CFG[form.attention_status]?.color||T.muted)+'18':T.surface,border:`1px solid ${form.attention_status?(ATTENTION_CFG[form.attention_status]?.color||T.border)+'66':T.border}`,color:T.text,borderRadius:6,padding:'8px 12px'}}>
             <option value="">Not set</option>
             {ATTENTION_STATUSES.map(a=>(<option key={a.key} value={a.key}>{a.label}</option>))}
           </select>
@@ -1491,13 +1491,13 @@ function DealDetail({ deal, companies, user, showToast, onBack, onSave, onDelete
           <span style={sect}>Action owner</span>
           <input value={form.next_action_owner||''} onChange={e=>set('next_action_owner',e.target.value)} onBlur={autoSave}
             aria-label="Next action owner" maxLength={120} placeholder="e.g. Tiffany"
-            style={{width:'100%',boxSizing:'border-box',fontFamily:SANS,fontSize:FS.sm,background:T.surface,border:`1px solid ${T.border}`,color:T.text,borderRadius:8,padding:'8px 12px'}}/>
+            style={{width:'100%',boxSizing:'border-box',fontFamily:SANS,fontSize:FS.sm,background:T.surface,border:`1px solid ${T.border}`,color:T.text,borderRadius:6,padding:'8px 12px'}}/>
         </label>
         <label style={{flex:1,minWidth:150}}>
           <span style={sect}>Due</span>
           <input type="date" value={form.next_action_due||''} onChange={e=>setAndSave('next_action_due',e.target.value||null)}
             aria-label="Next action due date"
-            style={{width:'100%',boxSizing:'border-box',fontFamily:SANS,fontSize:FS.sm,background:T.surface,border:`1px solid ${form.next_action_due && form.next_action_due < new Date().toISOString().slice(0,10) ? T.red+'88' : T.border}`,color:T.text,borderRadius:8,padding:'8px 12px'}}/>
+            style={{width:'100%',boxSizing:'border-box',fontFamily:SANS,fontSize:FS.sm,background:T.surface,border:`1px solid ${form.next_action_due && form.next_action_due < new Date().toISOString().slice(0,10) ? T.red+'88' : T.border}`,color:T.text,borderRadius:6,padding:'8px 12px'}}/>
         </label>
       </div>
 
@@ -1531,7 +1531,7 @@ function DealDetail({ deal, companies, user, showToast, onBack, onSave, onDelete
           <div style={{display:'grid',gap:16}}>
 
             {/* Deal type & purchase type */}
-            <div style={{background:T.card,border:`1px solid ${T.border}`,borderRadius:14,padding:'20px 22px'}}>
+            <div style={{background:T.card,border:`1px solid ${T.border}`,borderRadius:8,padding:'20px 22px'}}>
               <span style={sect}>Deal type</span>
               <div style={{display:'flex',gap:8,flexWrap:'wrap',marginBottom:14}}>
                 {DEAL_TYPES.map(t=>(
@@ -1540,7 +1540,7 @@ function DealDetail({ deal, companies, user, showToast, onBack, onSave, onDelete
                     set('deal_type',t); setTimeout(autoSave,0)
                     if (changed) offerTrackerRebuild({ ...formRef.current, deal_type: t })
                   }}
-                    style={{fontFamily:SANS,fontSize:FS.sm,padding:'6px 14px',borderRadius:20,cursor:'pointer',
+                    style={{fontFamily:SANS,fontSize:FS.sm,padding:'6px 14px',borderRadius:4,cursor:'pointer',
                       border:`1px solid ${form.deal_type===t?T.gold:T.border}`,
                       background:form.deal_type===t?T.gold+'22':'transparent',
                       color:form.deal_type===t?T.goldText:T.muted}}>
@@ -1551,7 +1551,7 @@ function DealDetail({ deal, companies, user, showToast, onBack, onSave, onDelete
               <div style={{display:'flex',gap:8,flexWrap:'wrap',marginBottom:10}}>
                 {Object.entries(PURCHASE_TYPES).map(([k,l])=>(
                   <button key={k} onClick={()=>{set('purchase_type',k); setTimeout(autoSave,0)}}
-                    style={{fontFamily:SANS,fontSize:FS.sm,padding:'6px 14px',borderRadius:20,cursor:'pointer',
+                    style={{fontFamily:SANS,fontSize:FS.sm,padding:'6px 14px',borderRadius:4,cursor:'pointer',
                       border:`1px solid ${form.purchase_type===k?T.blue:T.border}`,
                       background:form.purchase_type===k?T.blue+'22':'transparent',
                       color:form.purchase_type===k?T.blue:T.muted}}>
@@ -1597,7 +1597,7 @@ function DealDetail({ deal, companies, user, showToast, onBack, onSave, onDelete
             </div>
 
             {/* Acquisition costs */}
-            <div style={{background:T.card,border:`1px solid ${T.border}`,borderRadius:14,padding:'20px 22px'}}>
+            <div style={{background:T.card,border:`1px solid ${T.border}`,borderRadius:8,padding:'20px 22px'}}>
               <span style={sect}>Acquisition costs</span>
               <InputRow label="Purchase price" field="purchase_price"form={form} set={set} onBlur={autoSave} T={T}/>
               <div style={{display:'grid',gridTemplateColumns:'1fr auto',gap:12,alignItems:'center',padding:'8px 0',borderBottom:`1px solid ${T.border}`}}>
@@ -1619,7 +1619,7 @@ function DealDetail({ deal, companies, user, showToast, onBack, onSave, onDelete
                     <MoneyInput value={form.stamp_duty_override} min={0}
                       onChange={v=>set('stamp_duty_override',v||0)}
                       onBlur={autoSave}
-                      style={{fontFamily:mono,fontSize:13,width:110,background:T.bg,border:`1px solid ${T.gold}`,color:T.text,borderRadius:6,padding:'4px 8px',textAlign:'right'}}/>
+                      style={{fontFamily:mono,fontSize:13,width:110,background:T.bg,border:`1px solid ${T.gold}`,color:T.text,borderRadius:4,padding:'4px 8px',textAlign:'right'}}/>
                   )}
                 </div>
               </div>
@@ -1644,7 +1644,7 @@ function DealDetail({ deal, companies, user, showToast, onBack, onSave, onDelete
 
             {/* Finance */}
             {form.purchase_type !== 'cash' && (
-              <div style={{background:T.card,border:`1px solid ${T.border}`,borderRadius:14,padding:'20px 22px'}}>
+              <div style={{background:T.card,border:`1px solid ${T.border}`,borderRadius:8,padding:'20px 22px'}}>
                 <span style={sect}>Finance</span>
                 <InputRow label="Deposit" field="deposit_percent" prefix="" suffix="%" min={0} step={1} form={form} set={set} onBlur={autoSave} T={T}/>
                 {/* Mortgage type toggle */}
@@ -1653,7 +1653,7 @@ function DealDetail({ deal, companies, user, showToast, onBack, onSave, onDelete
                   <div style={{display:'flex',gap:6}}>
                     {[['interest_only','Interest only'],['repayment','Repayment']].map(([k,l])=>(
                       <button key={k} onClick={()=>{set('mortgage_type',k); setTimeout(autoSave,0)}}
-                        style={{fontFamily:SANS,fontSize:FS.sm,padding:'4px 12px',borderRadius:20,cursor:'pointer',
+                        style={{fontFamily:SANS,fontSize:FS.sm,padding:'4px 12px',borderRadius:4,cursor:'pointer',
                           border:`1px solid ${(form.mortgage_type||'interest_only')===k?T.gold:T.border}`,
                           background:(form.mortgage_type||'interest_only')===k?T.gold+'22':'transparent',
                           color:(form.mortgage_type||'interest_only')===k?T.goldText:T.muted}}>
@@ -1682,7 +1682,7 @@ function DealDetail({ deal, companies, user, showToast, onBack, onSave, onDelete
             )}
 
             {/* Income */}
-            <div style={{background:T.card,border:`1px solid ${T.border}`,borderRadius:14,padding:'20px 22px'}}>
+            <div style={{background:T.card,border:`1px solid ${T.border}`,borderRadius:8,padding:'20px 22px'}}>
               <span style={sect}>Rental income</span>
               {(form.deal_type==='btl'||form.deal_type==='brrr') && (
                 <InputRow label="Monthly rent" field="monthly_rent"form={form} set={set} onBlur={autoSave} T={T}/>
@@ -1695,7 +1695,7 @@ function DealDetail({ deal, companies, user, showToast, onBack, onSave, onDelete
                   <div style={{display:'flex',gap:6}}>
                     {[['same','Same rate'],['individual','Per room']].map(([k,l])=>(
                       <button key={k} onClick={()=>{set('hmo_rent_mode',k); setTimeout(autoSave,0)}}
-                        style={{fontFamily:SANS,fontSize:FS.sm,padding:'3px 10px',borderRadius:20,cursor:'pointer',
+                        style={{fontFamily:SANS,fontSize:FS.sm,padding:'3px 10px',borderRadius:4,cursor:'pointer',
                           border:`1px solid ${(form.hmo_rent_mode||'same')===k?T.gold:T.border}`,
                           background:(form.hmo_rent_mode||'same')===k?T.gold+'22':'transparent',
                           color:(form.hmo_rent_mode||'same')===k?T.goldText:T.muted}}>
@@ -1725,7 +1725,7 @@ function DealDetail({ deal, companies, user, showToast, onBack, onSave, onDelete
                                 set('hmo_room_rents',r)
                               }}
                               onBlur={autoSave}
-                              style={{fontFamily:mono,fontSize:13,width:100,background:T.bg,border:`1px solid ${T.border}`,color:T.text,borderRadius:6,padding:'4px 8px',textAlign:'right'}}/>
+                              style={{fontFamily:mono,fontSize:13,width:100,background:T.bg,border:`1px solid ${T.border}`,color:T.text,borderRadius:4,padding:'4px 8px',textAlign:'right'}}/>
                             <span style={{fontFamily:mono,fontSize:11,color:T.muted}}>/mo</span>
                           </div>
                         </div>
@@ -1746,7 +1746,7 @@ function DealDetail({ deal, companies, user, showToast, onBack, onSave, onDelete
             </div>
 
             {/* Running costs */}
-            <div style={{background:T.card,border:`1px solid ${T.border}`,borderRadius:14,padding:'20px 22px'}}>
+            <div style={{background:T.card,border:`1px solid ${T.border}`,borderRadius:8,padding:'20px 22px'}}>
               <span style={sect}>Monthly running costs</span>
               {/* Agent fee with VAT toggle */}
               <div style={{padding:'8px 0',borderBottom:`1px solid ${T.border}`}}>
@@ -1757,7 +1757,7 @@ function DealDetail({ deal, companies, user, showToast, onBack, onSave, onDelete
                       value={form.agent_fee_percent??10}
                       onChange={e=>set('agent_fee_percent',parseFloat(e.target.value)||0)}
                       onBlur={autoSave}
-                      style={{fontFamily:mono,fontSize:13,width:52,background:T.bg,border:`1px solid ${T.border}`,color:T.text,borderRadius:6,padding:'4px 6px',textAlign:'right'}}/>
+                      style={{fontFamily:mono,fontSize:13,width:52,background:T.bg,border:`1px solid ${T.border}`,color:T.text,borderRadius:4,padding:'4px 6px',textAlign:'right'}}/>
                     <span style={{fontFamily:SANS,fontSize:FS.sm,color:T.muted}}>% of rent</span>
                   </div>
                 </div>
@@ -1766,7 +1766,7 @@ function DealDetail({ deal, companies, user, showToast, onBack, onSave, onDelete
                   <div style={{display:'flex',gap:5}}>
                     {[['ex_vat','+ VAT (20%)'],['inc_vat','Inc. VAT']].map(([k,l])=>(
                       <button key={k} onClick={()=>{set('agent_fee_vat',k); setTimeout(autoSave,0)}}
-                        style={{fontFamily:SANS,fontSize:FS.sm,padding:'3px 9px',borderRadius:20,cursor:'pointer',
+                        style={{fontFamily:SANS,fontSize:FS.sm,padding:'3px 9px',borderRadius:4,cursor:'pointer',
                           border:`1px solid ${(form.agent_fee_vat||'ex_vat')===k?T.amber:T.border}`,
                           background:(form.agent_fee_vat||'ex_vat')===k?T.amber+'22':'transparent',
                           color:(form.agent_fee_vat||'ex_vat')===k?T.amber:T.muted}}>
@@ -1795,7 +1795,7 @@ function DealDetail({ deal, companies, user, showToast, onBack, onSave, onDelete
             {/* Refinance / remortgage — every deal type. Drives the LTV
                 scenarios card in the results column (and the BRRR analysis
                 when the deal is a BRRR). */}
-            <div style={{background:T.card,border:`1px solid ${T.border}`,borderRadius:14,padding:'20px 22px'}}>
+            <div style={{background:T.card,border:`1px solid ${T.border}`,borderRadius:8,padding:'20px 22px'}}>
               <span style={sect}>{form.deal_type==='brrr' ? 'BRRR — Refinance' : 'Refurb & remortgage'}</span>
               <div style={{fontFamily:SANS,fontSize:FS.sm,color:T.muted,marginBottom:10,lineHeight:1.5}}>
                 Enter what the property should be worth after the refurb to see how much cash a remortgage at 55–75% LTV would return.
@@ -1811,7 +1811,7 @@ function DealDetail({ deal, companies, user, showToast, onBack, onSave, onDelete
             </div>
 
             {/* Growth assumptions — feed the 10-year projection below. */}
-            <div style={{background:T.card,border:`1px solid ${T.border}`,borderRadius:14,padding:'20px 22px'}}>
+            <div style={{background:T.card,border:`1px solid ${T.border}`,borderRadius:8,padding:'20px 22px'}}>
               <span style={sect}>Growth assumptions (10-year projection)</span>
               <InputRow label="Rent growth per year" field="rent_growth_percent" prefix="" suffix="%" min={0} step={0.5} placeholder="5" form={form} set={set} onBlur={autoSave} T={T}/>
               <InputRow label="Capital growth per year" field="capital_growth_percent" prefix="" suffix="%" min={0} step={0.5} placeholder="3" form={form} set={set} onBlur={autoSave} T={T}/>
@@ -1823,7 +1823,7 @@ function DealDetail({ deal, companies, user, showToast, onBack, onSave, onDelete
             {/* Timeline — drives the cashflow panel on the Deals list page.
                 These dates are optional but if set they let us bucket
                 upcoming cash needs by 30/60/90 day urgency. */}
-            <div style={{background:T.card,border:`1px solid ${T.border}`,borderRadius:14,padding:'20px 22px'}}>
+            <div style={{background:T.card,border:`1px solid ${T.border}`,borderRadius:8,padding:'20px 22px'}}>
               <span style={sect}>Timeline</span>
               <div style={{fontFamily:SANS,fontSize:FS.sm,color:T.muted,marginBottom:12,lineHeight:1.5}}>
                 Optional dates. Help with cashflow forecasting on the main Deals page.
@@ -1832,32 +1832,32 @@ function DealDetail({ deal, companies, user, showToast, onBack, onSave, onDelete
                 <div>
                   <div style={{fontFamily:mono,fontSize:FS.xs,color:T.muted,marginBottom:4}}>Exchanged on</div>
                   <input type="date" value={form.exchanged_date||''} onChange={e=>set('exchanged_date',e.target.value||null)} onBlur={autoSave}
-                    style={{fontFamily:mono,fontSize:12,background:T.bg,border:`1px solid ${T.border}`,color:T.text,borderRadius:6,padding:'6px 10px',width:'100%'}}/>
+                    style={{fontFamily:mono,fontSize:12,background:T.bg,border:`1px solid ${T.border}`,color:T.text,borderRadius:4,padding:'6px 10px',width:'100%'}}/>
                 </div>
                 <div>
                   <div style={{fontFamily:mono,fontSize:FS.xs,color:T.muted,marginBottom:4}}>Expected completion</div>
                   <input type="date" value={form.expected_completion_date||''} onChange={e=>set('expected_completion_date',e.target.value||null)} onBlur={autoSave}
-                    style={{fontFamily:mono,fontSize:12,background:T.bg,border:`1px solid ${T.border}`,color:T.text,borderRadius:6,padding:'6px 10px',width:'100%'}}/>
+                    style={{fontFamily:mono,fontSize:12,background:T.bg,border:`1px solid ${T.border}`,color:T.text,borderRadius:4,padding:'6px 10px',width:'100%'}}/>
                 </div>
                 <div>
                   <div style={{fontFamily:mono,fontSize:FS.xs,color:T.muted,marginBottom:4}}>Refurb start</div>
                   <input type="date" value={form.refurb_start_date||''} onChange={e=>set('refurb_start_date',e.target.value||null)} onBlur={autoSave}
-                    style={{fontFamily:mono,fontSize:12,background:T.bg,border:`1px solid ${T.border}`,color:T.text,borderRadius:6,padding:'6px 10px',width:'100%'}}/>
+                    style={{fontFamily:mono,fontSize:12,background:T.bg,border:`1px solid ${T.border}`,color:T.text,borderRadius:4,padding:'6px 10px',width:'100%'}}/>
                 </div>
                 <div>
                   <div style={{fontFamily:mono,fontSize:FS.xs,color:T.muted,marginBottom:4}}>Refurb end</div>
                   <input type="date" value={form.refurb_end_date||''} onChange={e=>set('refurb_end_date',e.target.value||null)} onBlur={autoSave}
-                    style={{fontFamily:mono,fontSize:12,background:T.bg,border:`1px solid ${T.border}`,color:T.text,borderRadius:6,padding:'6px 10px',width:'100%'}}/>
+                    style={{fontFamily:mono,fontSize:12,background:T.bg,border:`1px solid ${T.border}`,color:T.text,borderRadius:4,padding:'6px 10px',width:'100%'}}/>
                 </div>
               </div>
             </div>
 
             {/* Notes */}
-            <div style={{background:T.card,border:`1px solid ${T.border}`,borderRadius:14,padding:'20px 22px'}}>
+            <div style={{background:T.card,border:`1px solid ${T.border}`,borderRadius:8,padding:'20px 22px'}}>
               <span style={sect}>Notes</span>
               <textarea value={form.notes||''} onChange={e=>set('notes',e.target.value)} onBlur={autoSave} rows={4}
                 placeholder="Vendor motivation, planning notes, estate agent contact, viewing notes…"
-                style={{width:'100%',fontFamily:SANS,fontSize:FS.sm,background:T.bg,border:`1px solid ${T.border}`,color:T.text,borderRadius:8,padding:'10px 12px',resize:'vertical'}}/>
+                style={{width:'100%',fontFamily:SANS,fontSize:FS.sm,background:T.bg,border:`1px solid ${T.border}`,color:T.text,borderRadius:6,padding:'10px 12px',resize:'vertical'}}/>
             </div>
 
             <div style={{display:'flex',gap:10,justifyContent:'flex-end'}}>
@@ -1867,7 +1867,7 @@ function DealDetail({ deal, companies, user, showToast, onBack, onSave, onDelete
 
           {/* ── RESULTS PANEL ── */}
           <div style={isMobile?undefined:{position:'sticky',top:80}}>
-            <div style={{background:T.card,border:`1px solid ${T.border}`,borderRadius:14,padding:'20px 22px',marginBottom:12}}>
+            <div style={{background:T.card,border:`1px solid ${T.border}`,borderRadius:8,padding:'20px 22px',marginBottom:12}}>
               <span style={sect}>Acquisition summary</span>
               <ResultRow label="Purchase price" value={fmt(num('purchase_price'))} T={T}/>
               <ResultRow label="Stamp duty" value={fmt(sd)} color={T.amber} T={T}/>
@@ -1881,7 +1881,7 @@ function DealDetail({ deal, companies, user, showToast, onBack, onSave, onDelete
               </>)}
             </div>
 
-            <div style={{background:T.card,border:`1px solid ${T.border}`,borderRadius:14,padding:'20px 22px',marginBottom:12}}>
+            <div style={{background:T.card,border:`1px solid ${T.border}`,borderRadius:8,padding:'20px 22px',marginBottom:12}}>
               <span style={sect}>Returns</span>
               <ResultRow label="Gross monthly rent" value={fmt(grossMonthlyRent)} T={T}/>
               <ResultRow label="Effective rent (after void)" value={fmt(effectiveRent)} T={T}/>
@@ -1892,7 +1892,7 @@ function DealDetail({ deal, companies, user, showToast, onBack, onSave, onDelete
               {notAssessed && <div style={{fontFamily:SANS,fontSize:FS.sm,color:T.muted,marginTop:6}}>{notAssessed}.</div>}
             </div>
 
-            <div style={{background:T.card,border:`1px solid ${T.border}`,borderRadius:14,padding:'20px 22px',marginBottom:12}}>
+            <div style={{background:T.card,border:`1px solid ${T.border}`,borderRadius:8,padding:'20px 22px',marginBottom:12}}>
               <span style={sect}>Yield &amp; return metrics</span>
               <ResultRow label="Gross yield" value={notAssessed ? NA : fmtPct(grossYield)} color={notAssessed ? T.muted : grossYield>=6?T.green:grossYield>=4?T.amber:T.red} big T={T}/>
               <ResultRow label="Net yield (after all costs)" value={notAssessed ? NA : fmtPct(netYield)} color={notAssessed ? T.muted : netYield>=4?T.green:netYield>=2?T.amber:T.red} T={T}/>
@@ -1905,7 +1905,7 @@ function DealDetail({ deal, companies, user, showToast, onBack, onSave, onDelete
             {(() => {
               const scoreData = api.calcDealScore({ ...form, expected_rent: grossMonthlyRent })
               if (scoreData.score == null) return (
-                <div style={{background:T.card,border:`1px solid ${T.border}`,borderRadius:14,padding:'20px 22px',marginBottom:12}}>
+                <div style={{background:T.card,border:`1px solid ${T.border}`,borderRadius:8,padding:'20px 22px',marginBottom:12}}>
                   <span style={sect}>Deal score &amp; stress test</span>
                   <div style={{fontFamily:SANS,fontSize:FS.sm,color:T.muted,marginTop:8}}>Unassessed. {scoreData.reason}. Enter the expected rent to see the score, its breakdown and the stress test.</div>
                 </div>
@@ -1913,7 +1913,7 @@ function DealDetail({ deal, companies, user, showToast, onBack, onSave, onDelete
               const scoreColor = scoreData.score >= 70 ? T.green : scoreData.score >= 55 ? T.amber : T.red
               const stressData = form.purchase_type === 'cash' ? null : api.calcStressTest(loanAmount, num('mortgage_term') || 25, grossMonthlyRent * 12, num('mortgage_rate') || 5)
               return (
-                <div style={{background:T.card,border:`2px solid ${scoreColor}44`,borderRadius:14,padding:'20px 22px',marginBottom:12}}>
+                <div style={{background:T.card,border:`2px solid ${scoreColor}44`,borderRadius:8,padding:'20px 22px',marginBottom:12}}>
                   <div style={{display:'flex',justifyContent:'space-between',alignItems:'center',marginBottom:16,flexWrap:'wrap',gap:10}}>
                     <span style={sect}>Deal score &amp; stress test</span>
                     <div style={{display:'flex',alignItems:'center',gap:12}}>
@@ -1932,7 +1932,7 @@ function DealDetail({ deal, companies, user, showToast, onBack, onSave, onDelete
                       const labels = { yield:'Yield', dscr:'DSCR', stress:'Stress test', cash_on_cash:'Cash-on-cash', ltv:'LTV' }
                       const c = pct >= 80 ? T.green : pct >= 60 ? T.amber : T.red
                       return (
-                        <div key={key} style={{background:T.bg,borderRadius:8,padding:'10px 12px'}}>
+                        <div key={key} style={{background:T.bg,borderRadius:6,padding:'10px 12px'}}>
                           <div style={{fontFamily:mono,fontSize:FS.xs,color:T.muted,textTransform:'uppercase',letterSpacing:'0.1em',marginBottom:2}}>{labels[key] || key}</div>
                           <div style={{fontFamily:mono,fontSize:12,fontWeight:700,color:T.text,marginBottom:4}}>{b.value}</div>
                           <div style={{height:4,background:T.border,borderRadius:2,overflow:'hidden'}}>
@@ -1950,7 +1950,7 @@ function DealDetail({ deal, companies, user, showToast, onBack, onSave, onDelete
                       <div style={{fontFamily:SANS,fontSize:FS.sm,color:T.muted,marginBottom:10}}>Interest rate stress test (DSCR at higher rates)</div>
                       <div style={{display:'grid',gridTemplateColumns:'repeat(4, 1fr)',gap:8}}>
                         {stressData.map((row, i) => (
-                          <div key={i} style={{background:T.bg,borderRadius:8,padding:'10px 12px',borderLeft:`3px solid ${row.passes?T.green:T.red}`}}>
+                          <div key={i} style={{background:T.bg,borderRadius:6,padding:'10px 12px',borderLeft:`3px solid ${row.passes?T.green:T.red}`}}>
                             <div style={{fontFamily:mono,fontSize:FS.xs,color:T.muted}}>@{row.rate}%</div>
                             <div style={{fontFamily:mono,fontSize:15,fontWeight:700,color:row.passes?T.green:T.red,margin:'2px 0'}}>{row.dscr?.toFixed(2) || '—'}</div>
                             <div style={{fontFamily:mono,fontSize:FS.xs,color:T.muted}}>{fmt(row.monthlyPayment)}/mo</div>
@@ -1968,7 +1968,7 @@ function DealDetail({ deal, companies, user, showToast, onBack, onSave, onDelete
             })()}
 
             {form.deal_type === 'brrr' && (
-              <div style={{background:T.card,border:`1px solid ${T.border}`,borderRadius:14,padding:'20px 22px'}}>
+              <div style={{background:T.card,border:`1px solid ${T.border}`,borderRadius:8,padding:'20px 22px'}}>
                 <span style={sect}>BRRR analysis</span>
                 <ResultRow label="New loan at refinance" value={fmt(brrrNewLoan)} color={T.blue} T={T}/>
                 <ResultRow label="New monthly repayment" value={fmt(brrrNewRepayment)} color={T.amber} T={T}/>
@@ -1994,7 +1994,7 @@ function DealDetail({ deal, companies, user, showToast, onBack, onSave, onDelete
             <div style={{display:'flex',gap:6}}>
               {[['personal','Personal'],['ltd','Ltd Co']].map(([k,l])=>(
                 <button key={k} onClick={()=>{set('ownership_type',k); setTimeout(autoSave,0)}}
-                  style={{fontFamily:SANS,fontSize:FS.sm,padding:'3px 10px',borderRadius:20,cursor:'pointer',
+                  style={{fontFamily:SANS,fontSize:FS.sm,padding:'3px 10px',borderRadius:4,cursor:'pointer',
                     border:`1px solid ${(form.ownership_type||'personal')===k?T.gold:T.border}`,
                     background:(form.ownership_type||'personal')===k?T.gold+'22':'transparent',
                     color:(form.ownership_type||'personal')===k?T.goldText:T.muted}}>
@@ -2025,7 +2025,7 @@ function DealDetail({ deal, companies, user, showToast, onBack, onSave, onDelete
               <div style={{display:'flex',gap:6,marginBottom:10,flexWrap:'wrap'}}>
                 {[[20,'20% Basic'],[40,'40% Higher'],[45,'45% Additional']].map(([r,l])=>(
                   <button key={r} onClick={()=>{set('section24_rate',r); setTimeout(autoSave,0)}}
-                    style={{fontFamily:SANS,fontSize:FS.sm,padding:'3px 10px',borderRadius:20,cursor:'pointer',
+                    style={{fontFamily:SANS,fontSize:FS.sm,padding:'3px 10px',borderRadius:4,cursor:'pointer',
                       border:`1px solid ${(form.section24_rate||40)===r?T.amber:T.border}`,
                       background:(form.section24_rate||40)===r?T.amber+'22':'transparent',
                       color:(form.section24_rate||40)===r?T.amber:T.muted}}>
@@ -2096,7 +2096,7 @@ function GroupPurchaseCard({ deal, allDeals, parent, units, onChangeParent, onOp
   const options = groupParentOptions(deal, allDeals)
   const current = deal.parent_deal_id ? allDeals.find(d => d.id === deal.parent_deal_id) : null
   const currentMissing = deal.parent_deal_id && !options.some(o => o.id === deal.parent_deal_id)
-  const card = { background:T.card, border:`1px solid ${T.border}`, borderRadius:14, padding:'16px 18px', minWidth:0 }
+  const card = { background:T.card, border:`1px solid ${T.border}`, borderRadius:8, padding:'16px 18px', minWidth:0 }
   const eyebrow = { fontFamily:mono, fontSize:FS.xs, color:T.muted, textTransform:'uppercase', letterSpacing:'0.1em', marginBottom:8, display:'block' }
   const link = { fontFamily:SANS, fontSize:FS.sm, color:T.goldText, background:'none', border:'none', padding:0, cursor:'pointer', textAlign:'left', fontWeight:700 }
   const nm = d => d.name || d.address || 'Untitled deal'
@@ -2105,7 +2105,7 @@ function GroupPurchaseCard({ deal, allDeals, parent, units, onChangeParent, onOp
       <label style={{display:'block'}}>
         <span style={eyebrow}>Part of group purchase</span>
         <select value={deal.parent_deal_id || ''} onChange={e=>onChangeParent(e.target.value || null)} aria-label="Part of group purchase"
-          style={{width:'100%',fontFamily:SANS,fontSize:FS.sm,background:T.surface,border:`1px solid ${T.border}`,color:T.text,borderRadius:8,padding:'8px 12px'}}>
+          style={{width:'100%',fontFamily:SANS,fontSize:FS.sm,background:T.surface,border:`1px solid ${T.border}`,color:T.text,borderRadius:6,padding:'8px 12px'}}>
           <option value="">Not part of a group purchase</option>
           {currentMissing && (
             <option value={deal.parent_deal_id}>{current ? `${nm(current)} (not available)` : 'Deal not found'}</option>
@@ -2163,9 +2163,9 @@ function RefurbLinkCard({ deal, allDeals, properties, refurbProjects, linked, sh
   const propertyOptions = useMemo(() => propertiesForRefurb(deal, properties), [deal, properties])
   const extraProjects = useMemo(() => refurbProjects.filter(p => !(properties || []).some(pr => pr.id === p.property_id && (pr.refurb_projects || []).some(x => x.id === p.id))), [refurbProjects, properties])
 
-  const card = { background:T.card, border:`1px solid ${T.border}`, borderRadius:14, padding:'16px 18px', minWidth:0 }
+  const card = { background:T.card, border:`1px solid ${T.border}`, borderRadius:8, padding:'16px 18px', minWidth:0 }
   const eyebrow = { fontFamily:mono, fontSize:FS.xs, color:T.muted, textTransform:'uppercase', letterSpacing:'0.1em', marginBottom:8, display:'block' }
-  const field = { width:'100%', fontFamily:SANS, fontSize:FS.sm, background:T.surface, border:`1px solid ${T.border}`, color:T.text, borderRadius:8, padding:'8px 12px' }
+  const field = { width:'100%', fontFamily:SANS, fontSize:FS.sm, background:T.surface, border:`1px solid ${T.border}`, color:T.text, borderRadius:6, padding:'8px 12px' }
   const propName = p => p ? (p.name || p.address || 'Property') : ''
 
   async function create() {
@@ -2209,7 +2209,7 @@ function RefurbLinkCard({ deal, allDeals, properties, refurbProjects, linked, sh
         {linked ? (<>
           <div style={{display:'flex',alignItems:'center',gap:8,flexWrap:'wrap',marginBottom:6}}>
             <span style={{fontFamily:SANS,fontSize:FS.body,fontWeight:700,color:T.text}}>{linked.title || 'Refurbishment'}</span>
-            <span style={{fontFamily:SANS,fontSize:FS.xs,fontWeight:700,padding:'2px 8px',borderRadius:10,background:st.color+'22',color:st.color}}>{st.label}</span>
+            <span style={{fontFamily:SANS,fontSize:FS.xs,fontWeight:700,padding:'2px 8px',borderRadius:6,background:st.color+'22',color:st.color}}>{st.label}</span>
           </div>
           {linked.property && <div style={{fontFamily:SANS,fontSize:FS.sm,color:T.muted,marginBottom:8}}>{propName(linked.property)}</div>}
           <div style={{display:'flex',gap:16,flexWrap:'wrap',fontFamily:mono,fontSize:12}}>
@@ -2381,7 +2381,7 @@ function PurchaseTracker({ deal, onUpdate, showToast }) {
   return (
     <div>
       {/* Progress header */}
-      <div style={{background:T.card,border:`1px solid ${T.border}`,borderRadius:14,padding:'20px 24px',marginBottom:20}}>
+      <div style={{background:T.card,border:`1px solid ${T.border}`,borderRadius:8,padding:'20px 24px',marginBottom:20}}>
         <div style={{display:'flex',justifyContent:'space-between',marginBottom:10}}>
           <span style={{fontFamily:mono,fontSize:12,color:T.text,fontWeight:700}}>Purchase progress</span>
           <span style={{fontFamily:mono,fontSize:12,color:T.goldText}}>{completed} / {enabled.length} complete</span>
@@ -2395,7 +2395,7 @@ function PurchaseTracker({ deal, onUpdate, showToast }) {
             <input type="date" value={targetDraft} min="1970-01-01" max="2100-12-31"
               onChange={e=>setTargetDraft(e.target.value)}
               onBlur={saveTargetDate}
-              style={{display:'block',fontFamily:mono,fontSize:12,marginTop:4,background:T.bg,border:`1px solid ${T.border}`,color:T.text,borderRadius:6,padding:'4px 8px'}}/>
+              style={{display:'block',fontFamily:mono,fontSize:12,marginTop:4,background:T.bg,border:`1px solid ${T.border}`,color:T.text,borderRadius:4,padding:'4px 8px'}}/>
           </div>
           {deal.target_completion_date && (
             <div>
@@ -2418,7 +2418,7 @@ function PurchaseTracker({ deal, onUpdate, showToast }) {
         const stageOff = !stageMilestones.some(m=>m.is_enabled)
         const stageOpen = !stageOff || openOffStages.includes(stage)
         return (
-          <div key={stage} style={{background:T.card,border:`1px solid ${T.border}`,borderRadius:14,overflow:'hidden',marginBottom:12,opacity:stageOff&&!stageOpen?0.7:1}}>
+          <div key={stage} style={{background:T.card,border:`1px solid ${T.border}`,borderRadius:8,overflow:'hidden',marginBottom:12,opacity:stageOff&&!stageOpen?0.7:1}}>
             <div style={{padding:'12px 20px',background:T.bg,borderBottom:stageOpen?`1px solid ${T.border}`:'none',display:'flex',justifyContent:'space-between',alignItems:'center',gap:10}}>
               <span style={{fontFamily:mono,fontSize:FS.xs,fontWeight:700,color:T.muted,textTransform:'uppercase',letterSpacing:'0.1em'}}>{STAGE_LABELS[stage]||stage}</span>
               {stageOff ? (
@@ -2442,7 +2442,7 @@ function PurchaseTracker({ deal, onUpdate, showToast }) {
                 </div>
                 {/* Tick */}
                 <div {...pressable(()=>m.is_enabled&&toggleMilestone(m), { role: 'checkbox', 'aria-checked': !!m.completed, 'aria-disabled': !m.is_enabled, 'aria-label': `${m.label || 'Milestone'} done` })}
-                  style={{width:20,height:20,borderRadius:5,flexShrink:0,cursor:m.is_enabled?'pointer':'default',
+                  style={{width:20,height:20,borderRadius:4,flexShrink:0,cursor:m.is_enabled?'pointer':'default',
                     background:m.completed?T.green:T.surface,
                     border:`2px solid ${m.completed?T.green:T.border}`,
                     display:'flex',alignItems:'center',justifyContent:'center',transition:'all 0.15s'}}>
@@ -2460,7 +2460,7 @@ function PurchaseTracker({ deal, onUpdate, showToast }) {
                 {/* Date */}
                 {m.is_enabled && (
                   <input type="date" value={m.completed_date||''} onChange={e=>setDate(m,e.target.value)}
-                    style={{fontFamily:mono,fontSize:11,background:T.bg,border:`1px solid ${T.border}`,color:T.muted,borderRadius:6,padding:'3px 6px'}}/>
+                    style={{fontFamily:mono,fontSize:11,background:T.bg,border:`1px solid ${T.border}`,color:T.muted,borderRadius:4,padding:'3px 6px'}}/>
                 )}
               </div>
             ))}
@@ -2545,13 +2545,13 @@ function ContactsTab({ dealId, userId, showToast }) {
   )
 
   const label = { fontFamily: SANS, fontSize: FS.sm, fontWeight: 600, color:T.muted, display:'block', marginBottom:4 }
-  const inp = { fontFamily:mono, fontSize:12, background:T.surface, border:`1px solid ${T.border}`, color:T.text, borderRadius:8, padding:'8px 10px', outline:'none', width:'100%' }
+  const inp = { fontFamily:mono, fontSize:12, background:T.surface, border:`1px solid ${T.border}`, color:T.text, borderRadius:6, padding:'8px 10px', outline:'none', width:'100%' }
 
   return (
     <div>
       {/* Tab switcher */}
       <div style={{display:'flex',justifyContent:'space-between',alignItems:'center',marginBottom:16,flexWrap:'wrap',gap:10}}>
-        <div style={{display:'flex',background:T.surface,border:`1px solid ${T.border}`,borderRadius:8,overflow:'hidden'}}>
+        <div style={{display:'flex',background:T.surface,border:`1px solid ${T.border}`,borderRadius:6,overflow:'hidden'}}>
           {[['deal','This deal'],['book','Address book']].map(([k,l])=>(
             <button key={k} onClick={()=>setAbView(k)} style={{fontFamily:SANS,fontSize:FS.sm,padding:'7px 16px',border:'none',cursor:'pointer',background:abView===k?T.gold+'22':'transparent',color:abView===k?T.goldText:T.muted,fontWeight:abView===k?700:400}}>{l}</button>
           ))}
@@ -2571,7 +2571,7 @@ function ContactsTab({ dealId, userId, showToast }) {
             </div>
           )}
           {contacts.map(c=>(
-            <div key={c.id} style={{background:T.card,border:`1px solid ${T.border}`,borderRadius:12,padding:'16px 20px'}}>
+            <div key={c.id} style={{background:T.card,border:`1px solid ${T.border}`,borderRadius:8,padding:'16px 20px'}}>
               <div style={{display:'flex',justifyContent:'space-between',marginBottom:8,flexWrap:'wrap',gap:8}}>
                 <div style={{display:'flex',alignItems:'center',gap:10}}>
                   <div style={{width:36,height:36,borderRadius:18,background:T.gold+'33',display:'flex',alignItems:'center',justifyContent:'center',fontFamily:mono,fontSize:14,fontWeight:700,color:T.goldText}}>
@@ -2596,7 +2596,7 @@ function ContactsTab({ dealId, userId, showToast }) {
           ))}
 
           {editing&&(
-            <div style={{background:T.card,border:`1px solid ${T.gold}44`,borderRadius:12,padding:'20px 22px'}}>
+            <div style={{background:T.card,border:`1px solid ${T.gold}44`,borderRadius:8,padding:'20px 22px'}}>
               <div style={{fontFamily:mono,fontSize:FS.xs,color:T.goldText,textTransform:'uppercase',letterSpacing:'0.1em',marginBottom:14}}>{editing==='new'?'New contact':'Edit contact'}</div>
               <div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:12,marginBottom:12}}>
                 <div><label style={label}>Role</label>
@@ -2628,7 +2628,7 @@ function ContactsTab({ dealId, userId, showToast }) {
           <div style={{display:'flex',gap:10,marginBottom:16}}>
             <input value={bookFilter} onChange={e=>setBookFilter(e.target.value)}
               placeholder="Search by name, company or role…"
-              style={{flex:1,fontFamily:SANS,fontSize:FS.sm,background:T.surface,border:`1px solid ${T.border}`,color:T.text,borderRadius:8,padding:'8px 12px'}}/>
+              style={{flex:1,fontFamily:SANS,fontSize:FS.sm,background:T.surface,border:`1px solid ${T.border}`,color:T.text,borderRadius:6,padding:'8px 12px'}}/>
           </div>
           {filteredBook.length===0&&(
             <div className="card" style={{padding:32,textAlign:'center',fontFamily:mono,fontSize:12,color:T.muted}}>
@@ -2637,7 +2637,7 @@ function ContactsTab({ dealId, userId, showToast }) {
           )}
           <div style={{display:'grid',gap:10}}>
             {filteredBook.map(entry=>(
-              <div key={entry.id} style={{background:T.card,border:`1px solid ${T.border}`,borderRadius:12,padding:'14px 18px',display:'flex',alignItems:'center',gap:12,flexWrap:'wrap'}}>
+              <div key={entry.id} style={{background:T.card,border:`1px solid ${T.border}`,borderRadius:8,padding:'14px 18px',display:'flex',alignItems:'center',gap:12,flexWrap:'wrap'}}>
                 <div style={{width:36,height:36,borderRadius:18,background:T.gold+'33',display:'flex',alignItems:'center',justifyContent:'center',fontFamily:mono,fontSize:14,fontWeight:700,color:T.goldText,flexShrink:0}}>
                   {(entry.name?.[0]||'?').toUpperCase()}
                 </div>
@@ -2809,9 +2809,9 @@ function DocumentsTab({ dealId, userId, showToast }) {
 
   return (
     <div onDragOver={onDragOver} onDragLeave={onDragLeave} onDrop={onDrop}
-      style={{border:`2px dashed ${dragging ? T.gold : 'transparent'}`, borderRadius:14, padding:dragging ? 10 : 0, transition:'all 0.15s', position:'relative'}}>
+      style={{border:`2px dashed ${dragging ? T.gold : 'transparent'}`, borderRadius:8, padding:dragging ? 10 : 0, transition:'all 0.15s', position:'relative'}}>
       {dragging && (
-        <div style={{position:'absolute', inset:0, display:'flex', alignItems:'center', justifyContent:'center', background:T.gold+'11', borderRadius:14, pointerEvents:'none', zIndex:2}}>
+        <div style={{position:'absolute', inset:0, display:'flex', alignItems:'center', justifyContent:'center', background:T.gold+'11', borderRadius:8, pointerEvents:'none', zIndex:2}}>
           <span style={{fontFamily:SANS, fontSize:FS.base, fontWeight:700, color:T.goldText}}>Drop to add to this deal</span>
         </div>
       )}
@@ -2845,14 +2845,14 @@ function DocumentsTab({ dealId, userId, showToast }) {
         </div>
       ) : (<>
         {/* ── PHOTOS ── */}
-        <div style={{background:T.card, border:`1px solid ${T.border}`, borderRadius:14, padding:'18px 20px', marginBottom:16}}>
+        <div style={{background:T.card, border:`1px solid ${T.border}`, borderRadius:8, padding:'18px 20px', marginBottom:16}}>
           <div style={{display:'flex', justifyContent:'space-between', alignItems:'center', marginBottom:12}}>
             <span style={sectStyle}>Photos ({photos.length})</span>
             {photos.length > 0 && <span style={{fontFamily:SANS, fontSize:FS.sm, color:T.muted}}>Click a photo to view · click a caption to edit</span>}
           </div>
           {photos.length === 0 ? (
             <button onClick={() => photoInputRef.current?.click()} disabled={!!uploading}
-              style={{width:'100%', padding:'28px 16px', borderRadius:10, border:`1px dashed ${T.border}`, background:T.bg, cursor:'pointer', textAlign:'center'}}>
+              style={{width:'100%', padding:'28px 16px', borderRadius:6, border:`1px dashed ${T.border}`, background:T.bg, cursor:'pointer', textAlign:'center'}}>
               <div style={{display:'flex', justifyContent:'center', marginBottom:8}}><Icon name="upload" size={22} color={T.gold}/></div>
               <div style={{fontFamily:SANS, fontSize:FS.base, color:T.text, marginBottom:4}}>No photos yet</div>
               <div style={{fontFamily:SANS, fontSize:FS.sm, color:T.muted, lineHeight:1.6}}>
@@ -2867,7 +2867,7 @@ function DocumentsTab({ dealId, userId, showToast }) {
                   <button onClick={() => setLightbox(i)} aria-label={`View photo ${i + 1}${p.caption ? ': ' + p.caption : ''}`}
                     style={{display:'block', width:'100%', padding:0, border:'none', background:'none', cursor:'zoom-in'}}>
                     <SignedPhoto path={p.file_path} url={p.url} alt={p.caption || p.name} wrapAnchor={false}
-                      style={{width:'100%', aspectRatio:'4 / 3', objectFit:'cover', borderRadius:10, border:`1px solid ${T.border}`, display:'block'}}/>
+                      style={{width:'100%', aspectRatio:'4 / 3', objectFit:'cover', borderRadius:6, border:`1px solid ${T.border}`, display:'block'}}/>
                   </button>
                   <button onClick={() => remove(p)} aria-label="Remove photo" title="Remove photo"
                     style={{position:'absolute', top:6, right:6, width:22, height:22, borderRadius:11, border:'none', background:'rgba(0,0,0,0.6)', color:'white', cursor:'pointer', fontSize:12, lineHeight:1, padding:0}}>×</button>
@@ -2877,7 +2877,7 @@ function DocumentsTab({ dealId, userId, showToast }) {
                       onBlur={saveCaption}
                       onKeyDown={e => { if (e.key === 'Enter') e.currentTarget.blur(); if (e.key === 'Escape') setCaptionEdit(null) }}
                       placeholder="Caption"
-                      style={{width:'100%', marginTop:6, fontFamily:SANS, fontSize:FS.sm, background:T.bg, border:`1px solid ${T.gold}`, color:T.text, borderRadius:6, padding:'4px 8px'}}/>
+                      style={{width:'100%', marginTop:6, fontFamily:SANS, fontSize:FS.sm, background:T.bg, border:`1px solid ${T.gold}`, color:T.text, borderRadius:4, padding:'4px 8px'}}/>
                   ) : (
                     <button onClick={() => setCaptionEdit({ id: p.id, value: p.caption || '' })} title="Edit caption"
                       style={{display:'block', width:'100%', marginTop:6, padding:0, border:'none', background:'none', cursor:'text', textAlign:'left', fontFamily:SANS, fontSize:FS.sm, color:p.caption ? T.text : T.muted, fontStyle:p.caption ? 'normal' : 'italic', whiteSpace:'nowrap', overflow:'hidden', textOverflow:'ellipsis'}}>
@@ -2892,16 +2892,16 @@ function DocumentsTab({ dealId, userId, showToast }) {
         </div>
 
         {/* ── DOCUMENTS ── */}
-        <div style={{background:T.card, border:`1px solid ${T.border}`, borderRadius:14, padding:'18px 20px'}}>
+        <div style={{background:T.card, border:`1px solid ${T.border}`, borderRadius:8, padding:'18px 20px'}}>
           <span style={{...sectStyle, marginBottom:12}}>Documents ({files.length})</span>
           {files.length === 0 ? (
-            <div style={{padding:'20px 16px', textAlign:'center', fontFamily:SANS, fontSize:FS.sm, color:T.muted, background:T.bg, borderRadius:10, border:`1px dashed ${T.border}`}}>
+            <div style={{padding:'20px 16px', textAlign:'center', fontFamily:SANS, fontSize:FS.sm, color:T.muted, background:T.bg, borderRadius:6, border:`1px dashed ${T.border}`}}>
               No documents yet. Upload the survey report, mortgage offer, legal pack or contracts.
             </div>
           ) : (
             <div style={{display:'grid', gap:8}}>
               {files.map(doc => (
-                <div key={doc.id} style={{background:T.bg, border:`1px solid ${T.border}`, borderRadius:10, padding:'10px 14px', display:'flex', alignItems:'center', gap:12}}>
+                <div key={doc.id} style={{background:T.bg, border:`1px solid ${T.border}`, borderRadius:6, padding:'10px 14px', display:'flex', alignItems:'center', gap:12}}>
                   <Icon name={docIcon(doc)} size={18} color={T.gold}/>
                   <div style={{flex:1, minWidth:0}}>
                     <button onClick={() => openOriginal(doc)}
@@ -3054,7 +3054,7 @@ function DealProgressLine({ deal, T, compact = false }) {
 function AttentionChip({ k }) {
   const a = ATTENTION_CFG[k]
   if (!a) return null
-  return <span style={{fontFamily:SANS,fontSize:FS.xs,fontWeight:700,padding:'2px 8px',borderRadius:10,background:a.color+'22',color:a.color,border:`1px solid ${a.color}44`}}>{a.label}</span>
+  return <span style={{fontFamily:SANS,fontSize:FS.xs,fontWeight:700,padding:'2px 8px',borderRadius:6,background:a.color+'22',color:a.color,border:`1px solid ${a.color}44`}}>{a.label}</span>
 }
 
 // Horizontal lifecycle tracker at the top of a deal: done / current / to come,
@@ -3069,7 +3069,7 @@ function DealLifecycleTracker({ status, events, T }) {
   return (
     <div style={{marginBottom:20}}>
       {status === 'dead' && (
-        <div role="status" style={{fontFamily:SANS,fontSize:FS.sm,fontWeight:700,color:DEAL_STATUS_CFG.dead.color,background:DEAL_STATUS_CFG.dead.color+'14',border:`1px solid ${DEAL_STATUS_CFG.dead.color}44`,borderRadius:8,padding:'8px 12px',marginBottom:10}}>
+        <div role="status" style={{fontFamily:SANS,fontSize:FS.sm,fontWeight:700,color:DEAL_STATUS_CFG.dead.color,background:DEAL_STATUS_CFG.dead.color+'14',border:`1px solid ${DEAL_STATUS_CFG.dead.color}44`,borderRadius:6,padding:'8px 12px',marginBottom:10}}>
           Fallen through. The history below is kept.
         </div>
       )}
@@ -3093,7 +3093,7 @@ function DealLifecycleTracker({ status, events, T }) {
         {open ? '▾' : '▸'} Stage history{events ? ` (${events.length})` : ''}
       </button>
       {open && (
-        <div style={{marginTop:6,border:`1px solid ${T.border}`,borderRadius:10,padding:'8px 12px',background:T.card}}>
+        <div style={{marginTop:6,border:`1px solid ${T.border}`,borderRadius:6,padding:'8px 12px',background:T.card}}>
           {events == null ? <div style={{fontFamily:SANS,fontSize:FS.sm,color:T.muted}}>Loading…</div>
             : !events.length ? <div style={{fontFamily:SANS,fontSize:FS.sm,color:T.muted}}>No stage changes recorded yet. Changes are logged from 19 Nov 2026.</div>
             : events.map(e => (
@@ -3135,7 +3135,7 @@ function DealPipeline({ deals, groups = null, companies, docCounts = {}, onOpen,
           { label:'Active', value: deals.filter(d=>(d.status||'analysing')!=='dead' && !isPostCompletion(d.status)).length, color: T.blue },
           { label:'Completed', value: deals.filter(d=>isPostCompletion(d.status)).length, color: STATUS_CFG.completed.color },
         ].map(k => (
-          <div key={k.label} style={{ background:T.card, border:`1px solid ${T.border}`, borderRadius:10, padding:'10px 16px' }}>
+          <div key={k.label} style={{ background:T.card, border:`1px solid ${T.border}`, borderRadius:6, padding:'10px 16px' }}>
             <div style={{ fontFamily:MONO, fontSize:FS.xs, color:T.muted, textTransform:'uppercase', letterSpacing:'0.1em', marginBottom:4 }}>{k.label}</div>
             <div style={{ fontSize:18, fontWeight:700, color:k.color }}>{k.value}</div>
           </div>
@@ -3162,7 +3162,7 @@ function DealPipeline({ deals, groups = null, companies, docCounts = {}, onOpen,
                   const counts = docCounts[deal.id]
                   return (
                     <div key={deal.id} {...pressable(()=>onOpen(deal))}
-                      style={{ background:T.card, border:`1px solid ${T.border}`, borderRadius:8, padding:'10px 12px', marginBottom:8, cursor:'pointer', transition:'border-color 0.15s' }}
+                      style={{ background:T.card, border:`1px solid ${T.border}`, borderRadius:6, padding:'10px 12px', marginBottom:8, cursor:'pointer', transition:'border-color 0.15s' }}
                       onMouseEnter={e=>e.currentTarget.style.borderColor=stage.color}
                       onMouseLeave={e=>e.currentTarget.style.borderColor=T.border}>
                       {/* Deal name */}
@@ -3200,7 +3200,7 @@ function DealPipeline({ deals, groups = null, companies, docCounts = {}, onOpen,
                   </div>
                 )}
                 {stage.key === 'analysing' && (
-                  <button onClick={onNew} style={{ width:'100%', fontFamily:SANS, fontSize:FS.sm, padding:'7px', borderRadius:6, border:`1px dashed ${T.border}`, background:'transparent', color:T.muted, cursor:'pointer', marginTop:4 }}>
+                  <button onClick={onNew} style={{ width:'100%', fontFamily:SANS, fontSize:FS.sm, padding:'7px', borderRadius:4, border:`1px dashed ${T.border}`, background:'transparent', color:T.muted, cursor:'pointer', marginTop:4 }}>
                     + Add deal
                   </button>
                 )}

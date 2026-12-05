@@ -141,7 +141,7 @@ export default function NotificationCentre() {
         style={{
           background: open ? T.bg : 'none',
           border: `1px solid ${open ? T.gold : T.border}`,
-          borderRadius: 8,
+          borderRadius: 6,
           padding: '6px 10px',
           cursor: 'pointer',
           color: T.text,
@@ -157,7 +157,7 @@ export default function NotificationCentre() {
             position: 'absolute', top: -4, right: -4,
             background: '#B8392D', color: 'white', // fixed deep red: white on it is 5.7:1 in both themes
             fontFamily: mono, fontSize: FS.xs, fontWeight: 700,
-            borderRadius: 10, minWidth: 16, height: 16,
+            borderRadius: 6, minWidth: 16, height: 16,
             padding: '0 4px',
             display: 'flex', alignItems: 'center', justifyContent: 'center',
             border: `1.5px solid ${T.surface}`,
@@ -172,7 +172,7 @@ export default function NotificationCentre() {
           {/* Panel */}
           <div role="dialog" aria-label="Notifications" style={{
             position: 'absolute', right: 0, top: 'calc(100% + 6px)', zIndex: 200,
-            background: T.surface, border: `1px solid ${T.border}`, borderRadius: 12,
+            background: T.surface, border: `1px solid ${T.border}`, borderRadius: 8,
             // min() keeps the right-anchored panel on-screen on 360px phones —
             // a fixed 360px width would push its left edge past the viewport
             // and get clipped by the global overflow-x:hidden.
@@ -245,7 +245,7 @@ export default function NotificationCentre() {
                         cursor: n.link ? 'pointer' : 'default',
                       }}>
                     <div style={{
-                      width: 30, height: 30, borderRadius: 8,
+                      width: 30, height: 30, borderRadius: 6,
                       background: T.bg, border: `1px solid ${T.border}`,
                       display: 'flex', alignItems: 'center', justifyContent: 'center',
                       flexShrink: 0, marginTop: 1, color: T.muted,
@@ -271,7 +271,7 @@ export default function NotificationCentre() {
                           style={{
                             display: 'inline-block', marginTop: 6, marginLeft: 42,
                             fontFamily: SANS, fontSize: FS.sm, fontWeight: 600,
-                            padding: '4px 9px', borderRadius: 6,
+                            padding: '4px 9px', borderRadius: 4,
                             background: T.gold + '14', color: T.goldText,
                             border: `1px solid ${T.gold}55`,
                             textDecoration: 'none',

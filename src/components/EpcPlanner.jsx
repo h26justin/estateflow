@@ -45,7 +45,7 @@ function RatingBadge({ rating, label, T }) {
   return (
     <div style={{ textAlign: 'center' }}>
       <div style={{
-        width: 56, height: 56, borderRadius: 12, background: bg,
+        width: 56, height: 56, borderRadius: 8, background: bg,
         display: 'flex', alignItems: 'center', justifyContent: 'center',
         fontFamily: mono, fontSize: 26, fontWeight: 700, color: BAND_COLOR[r] ? readableOn(bg) : T.text,
       }}>{r}</div>
@@ -183,9 +183,9 @@ export default function EpcPlanner({ property, T: TProp, canWrite = true }) {
   const targetRating = plan?.target_rating || 'C'
   const certExpired = cert?.expiry_date && new Date(cert.expiry_date + 'T00:00:00') < new Date()
 
-  const inp = { fontFamily: mono, fontSize: 12, background: T.bg, border: '1px solid var(--input-border)', color: T.text, borderRadius: 8, padding: '8px 12px', width: '100%' }
+  const inp = { fontFamily: mono, fontSize: 12, background: T.bg, border: '1px solid var(--input-border)', color: T.text, borderRadius: 6, padding: '8px 12px', width: '100%' }
   const lbl = { fontFamily: SANS, fontSize: FS.sm, fontWeight: 600, color: T.muted, display: 'block', marginBottom: 5 }
-  const card = { background: T.card, border: `1px solid ${T.border}`, borderRadius: 14, padding: '20px 22px' }
+  const card = { background: T.card, border: `1px solid ${T.border}`, borderRadius: 8, padding: '20px 22px' }
 
   if (loading) {
     return <div style={card} aria-busy="true" aria-label="Loading EPC plan"><Skeleton w="35%" h={14} style={{ marginBottom: 12 }}/><Skeleton w="70%" h={10} style={{ marginBottom: 8 }}/><Skeleton w="55%" h={10}/></div>

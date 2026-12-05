@@ -149,7 +149,7 @@ export default function InspectionsPanel({ propertyId, canEdit = true, user }) {
       ) : (
         <>
           {adding && (
-            <div style={{ background: T.card, border: `1px solid ${T.gold}66`, borderRadius: 10, padding: '14px 16px', marginBottom: 12 }}>
+            <div style={{ background: T.card, border: `1px solid ${T.gold}66`, borderRadius: 6, padding: '14px 16px', marginBottom: 12 }}>
               <div style={{ fontFamily: MONO, fontSize: FS.xs, color: T.muted, textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: 10 }}>
                 {editingId ? 'Edit inspection' : 'New inspection'}
               </div>
@@ -194,7 +194,7 @@ export default function InspectionsPanel({ propertyId, canEdit = true, user }) {
                 <label style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                   <span>Photo evidence ({form.photos?.length || 0})</span>
                   <button onClick={() => fileRef.current?.click()} disabled={uploadingPhoto}
-                    style={{ fontFamily: SANS, fontSize: FS.sm, padding: '4px 10px', borderRadius: 6, border: `1px solid ${T.border}`, background: T.surface, color: T.text, cursor: 'pointer' }}>
+                    style={{ fontFamily: SANS, fontSize: FS.sm, padding: '4px 10px', borderRadius: 4, border: `1px solid ${T.border}`, background: T.surface, color: T.text, cursor: 'pointer' }}>
                     {uploadingPhoto ? 'Uploading…' : 'Add photo'}
                   </button>
                 </label>
@@ -204,9 +204,9 @@ export default function InspectionsPanel({ propertyId, canEdit = true, user }) {
                   <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(80px, 1fr))', gap: 6, marginTop: 8 }}>
                     {form.photos.map((p, i) => (
                       <div key={p.path || p.url || i} style={{ position: 'relative' }}>
-                        <SignedPhoto path={p.path} url={p.url} wrapAnchor={false} style={{ width: '100%', aspectRatio: '1', objectFit: 'cover', borderRadius: 6, border: `1px solid ${T.border}` }}/>
+                        <SignedPhoto path={p.path} url={p.url} wrapAnchor={false} style={{ width: '100%', aspectRatio: '1', objectFit: 'cover', borderRadius: 4, border: `1px solid ${T.border}` }}/>
                         <button onClick={() => removePhoto(i)} title="Remove"
-                          aria-label="Remove photo" style={{ position: 'absolute', top: 2, right: 2, background: 'rgba(0,0,0,0.6)', color: 'white', border: 'none', borderRadius: 10, width: 18, height: 18, fontSize: 11, lineHeight: 1, cursor: 'pointer', padding: 0 }}>×</button>
+                          aria-label="Remove photo" style={{ position: 'absolute', top: 2, right: 2, background: 'rgba(0,0,0,0.6)', color: 'white', border: 'none', borderRadius: 6, width: 18, height: 18, fontSize: 11, lineHeight: 1, cursor: 'pointer', padding: 0 }}>×</button>
                       </div>
                     ))}
                   </div>
@@ -245,7 +245,7 @@ export default function InspectionsPanel({ propertyId, canEdit = true, user }) {
           )}
 
           {items.length === 0 && !adding && (
-            <div style={{ background: T.bg, border: `1px solid ${T.border}`, borderRadius: 10, padding: '20px 16px', textAlign: 'center', fontFamily: MONO, fontSize: 11, color: T.muted }}>
+            <div style={{ background: T.bg, border: `1px solid ${T.border}`, borderRadius: 6, padding: '20px 16px', textAlign: 'center', fontFamily: MONO, fontSize: 11, color: T.muted }}>
               No inspections recorded yet. {canEdit && 'Schedule one above.'}
             </div>
           )}
@@ -262,13 +262,13 @@ function InspectionRow({ item, T, canEdit, onEdit, onDelete }) {
   const isPast = item.scheduled_date && !item.completed_date && new Date(item.scheduled_date) < new Date()
 
   return (
-    <div style={{ background: T.card, border: `1px solid ${isPast ? T.amber + '66' : T.border}`, borderLeft: `3px solid ${item.completed_date ? T.green : (isPast ? T.amber : T.blue)}`, borderRadius: 10, padding: '12px 14px' }}>
+    <div style={{ background: T.card, border: `1px solid ${isPast ? T.amber + '66' : T.border}`, borderLeft: `3px solid ${item.completed_date ? T.green : (isPast ? T.amber : T.blue)}`, borderRadius: 6, padding: '12px 14px' }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 8, flexWrap: 'wrap' }}>
         <div style={{ flex: 1, minWidth: 0 }}>
           <div style={{ fontFamily: MONO, fontSize: 12, fontWeight: 700, color: T.text, marginBottom: 4 }}>
             {typeLabel}
             {isPast && <span style={{ marginLeft: 8, color: T.amber, fontSize: FS.xs }}>· OVERDUE</span>}
-            {condLabel && <span style={{ marginLeft: 8, color: condColor, fontSize: FS.xs, padding: '1px 6px', background: condColor + '22', borderRadius: 8 }}>{condLabel}</span>}
+            {condLabel && <span style={{ marginLeft: 8, color: condColor, fontSize: FS.xs, padding: '1px 6px', background: condColor + '22', borderRadius: 6 }}>{condLabel}</span>}
           </div>
           <div style={{ fontFamily: MONO, fontSize: FS.xs, color: T.muted }}>
             {item.completed_date

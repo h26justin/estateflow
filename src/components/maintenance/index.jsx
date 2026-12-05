@@ -163,10 +163,10 @@ function JobCard({job, fmt, onEdit, onDelete, PRIORITIES, STATUSES, canEdit = tr
           <div style={{display:'flex',alignItems:'center',gap:8,marginBottom:4,flexWrap:'wrap'}}>
             <span style={{fontSize:13,fontWeight:600}}>{job.title}</span>
             <span style={{fontFamily:MONO,fontSize:FS.xs,fontWeight:700,color:pCol,textTransform:'uppercase'}}>{job.priority}</span>
-            <span style={{fontFamily:MONO,fontSize:FS.xs,color:st?.c||T.muted,background:st?.c+'22',padding:'1px 8px',borderRadius:20}}>{st?.l}</span>
+            <span style={{fontFamily:MONO,fontSize:FS.xs,color:st?.c||T.muted,background:st?.c+'22',padding:'1px 8px',borderRadius:4}}>{st?.l}</span>
             {job.reported_by_tenant && (
               <span title="Submitted by tenant via portal"
-                style={{fontFamily:MONO,fontSize:FS.xs,fontWeight:700,color:T.blue,background:T.blue+'22',padding:'1px 8px',borderRadius:20,letterSpacing:'0.05em'}}>
+                style={{fontFamily:MONO,fontSize:FS.xs,fontWeight:700,color:T.blue,background:T.blue+'22',padding:'1px 8px',borderRadius:4,letterSpacing:'0.05em'}}>
                 TENANT
               </span>
             )}

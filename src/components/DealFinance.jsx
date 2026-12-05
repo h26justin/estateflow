@@ -33,12 +33,12 @@ export function StateBadge({ state, T }) {
   const c = stateColor(T, state)
   const label = COST_STATE_LABEL[state] || (state.charAt(0).toUpperCase() + state.slice(1))
   return (
-    <span style={{fontFamily:SANS,fontSize:FS.xs,fontWeight:700,padding:'2px 8px',borderRadius:10,background:c+'22',color:c,whiteSpace:'nowrap'}}>{label}</span>
+    <span style={{fontFamily:SANS,fontSize:FS.xs,fontWeight:700,padding:'2px 8px',borderRadius:6,background:c+'22',color:c,whiteSpace:'nowrap'}}>{label}</span>
   )
 }
 
 const eyebrow = T => ({ fontFamily:mono, fontSize:FS.xs, color:T.muted, textTransform:'uppercase', letterSpacing:'0.1em' })
-const fieldStyle = T => ({ fontFamily:SANS, fontSize:FS.sm, background:T.surface, border:`1px solid ${T.border}`, color:T.text, borderRadius:8, padding:'7px 10px', boxSizing:'border-box', minWidth:0 })
+const fieldStyle = T => ({ fontFamily:SANS, fontSize:FS.sm, background:T.surface, border:`1px solid ${T.border}`, color:T.text, borderRadius:6, padding:'7px 10px', boxSizing:'border-box', minWidth:0 })
 
 // ── COSTS & FUNDING TAB ─────────────────────────────────────────────────────
 
@@ -81,7 +81,7 @@ function EditableRow({ row, columns, onSave, onDelete, T }) {
   const setAndSave = (field, value) => { const next = { ...draft, [field]: value }; setDraft(next); save(next) }
   const label = text => <span style={{...eyebrow(T),display:'block',marginBottom:3,fontSize:10}}>{text}</span>
   return (
-    <div style={{display:'flex',flexWrap:'wrap',gap:8,alignItems:'flex-end',padding:'10px 12px',background:T.bg,borderRadius:8,borderLeft:`3px solid ${stateColor(T, draft.state)}`}}>
+    <div style={{display:'flex',flexWrap:'wrap',gap:8,alignItems:'flex-end',padding:'10px 12px',background:T.bg,borderRadius:6,borderLeft:`3px solid ${stateColor(T, draft.state)}`}}>
       <label style={{flex:columns.select[0].flex,minWidth:0}}>
         {label(columns.select[0].label)}
         <select value={draft[columns.select[0].field] || ''} onChange={e=>setAndSave(columns.select[0].field, e.target.value)} style={{...f,width:'100%'}}>
@@ -184,7 +184,7 @@ export function CostsFundingTab({ deal, showToast, refurbProject = null, group =
     } catch (e) { showToast(e.message || 'Could not delete', 'error') }
   }
 
-  const card = { background:T.card, border:`1px solid ${T.border}`, borderRadius:14, padding:'20px 22px' }
+  const card = { background:T.card, border:`1px solid ${T.border}`, borderRadius:8, padding:'20px 22px' }
   if (loadError) return <div style={{...card,fontFamily:mono,fontSize:12,color:T.red}}>Couldn't load costs and funding: {loadError}</div>
   if (!lines || !funding) return <div style={{...card,fontFamily:SANS,fontSize:FS.sm,color:T.muted}}>Loading costs and funding…</div>
 
@@ -197,16 +197,16 @@ export function CostsFundingTab({ deal, showToast, refurbProject = null, group =
           <div style={{...eyebrow(T),color:T.goldText,fontWeight:700}}>Completion cash</div>
           <div style={{display:'flex',gap:6,alignItems:'center'}}>
             <StateBadge state={position.state} T={T}/>
-            {isEstimate && <span style={{fontFamily:SANS,fontSize:FS.xs,fontWeight:700,padding:'2px 8px',borderRadius:10,background:T.amber+'22',color:T.amber}}>Estimate from deal fields</span>}
+            {isEstimate && <span style={{fontFamily:SANS,fontSize:FS.xs,fontWeight:700,padding:'2px 8px',borderRadius:6,background:T.amber+'22',color:T.amber}}>Estimate from deal fields</span>}
           </div>
         </div>
         {isEstimate && position.missing.length > 0 && (
-          <div role="note" style={{fontFamily:SANS,fontSize:FS.sm,color:T.amber,background:T.amber+'14',border:`1px solid ${T.amber}44`,borderRadius:8,padding:'8px 12px',marginBottom:14}}>
+          <div role="note" style={{fontFamily:SANS,fontSize:FS.sm,color:T.amber,background:T.amber+'14',border:`1px solid ${T.amber}44`,borderRadius:6,padding:'8px 12px',marginBottom:14}}>
             {position.missing.join(' · ')}. Add the completion statement below to replace the estimate.
           </div>
         )}
         {group?.parent && (
-          <div role="note" style={{fontFamily:SANS,fontSize:FS.sm,color:T.text,background:T.blue+'14',border:`1px solid ${T.blue}44`,borderRadius:8,padding:'8px 12px',marginBottom:14}}>
+          <div role="note" style={{fontFamily:SANS,fontSize:FS.sm,color:T.text,background:T.blue+'14',border:`1px solid ${T.blue}44`,borderRadius:6,padding:'8px 12px',marginBottom:14}}>
             Unit of the group purchase{' '}
             <button type="button" onClick={()=>onOpenDeal && onOpenDeal(group.parent)}
               style={{fontFamily:SANS,fontSize:FS.sm,fontWeight:700,color:T.goldText,background:'none',border:'none',padding:0,cursor:onOpenDeal?'pointer':'default'}}>
@@ -215,7 +215,7 @@ export function CostsFundingTab({ deal, showToast, refurbProject = null, group =
           </div>
         )}
         {group?.units?.length > 0 && (
-          <div role="note" style={{fontFamily:SANS,fontSize:FS.sm,color:T.text,background:T.blue+'14',border:`1px solid ${T.blue}44`,borderRadius:8,padding:'8px 12px',marginBottom:14}}>
+          <div role="note" style={{fontFamily:SANS,fontSize:FS.sm,color:T.text,background:T.blue+'14',border:`1px solid ${T.blue}44`,borderRadius:6,padding:'8px 12px',marginBottom:14}}>
             Group purchase covering {group.units.length} unit{group.units.length === 1 ? '' : 's'}. This deal carries the cash commitment for the whole acquisition; enter the purchase cost lines and funding here.
           </div>
         )}
@@ -457,7 +457,7 @@ function CompanyFundingPanel({ group, funding, positions, deals, companies, onOp
     catch (err) { showToast(err.message || 'Could not delete', 'error') }
   }
 
-  const card = { background:T.card, border:`1px solid ${T.border}`, borderRadius:14, padding:'18px 20px', marginTop:12 }
+  const card = { background:T.card, border:`1px solid ${T.border}`, borderRadius:8, padding:'18px 20px', marginTop:12 }
   const f = fieldStyle(T)
   const dealLink = id => {
     const r = rowsById[id]

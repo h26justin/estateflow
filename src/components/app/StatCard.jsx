@@ -19,7 +19,7 @@ const BreakdownRow = memo(({item, T}) => {
     // and a hit area that doesn't shift the non-clickable rows around it.
     ...(clickable && {
       width:'100%', background:hover?T.gold+'14':'none', border:'none',
-      borderRadius:5, cursor:'pointer', textAlign:'left', font:'inherit',
+      borderRadius:4, cursor:'pointer', textAlign:'left', font:'inherit',
       padding:`3px ${item.indent?0:5}px 3px ${item.indent?16:5}px`,
       margin:'-3px 0', transition:'background 0.15s',
     }),
@@ -84,13 +84,13 @@ export const StatCard = memo(({icon,label,value,sub,strip,table,accent,breakdown
   return (
     <div ref={rootRef} className="kpi-card"
       onMouseEnter={()=>setHover(true)} onMouseLeave={()=>setHover(false)}
-      style={{position:'relative',zIndex:open?30:undefined,display:'flex',flexDirection:'column',minWidth:0,height:'100%',boxSizing:'border-box',background:T.card,border:`1px solid ${open?T.gold:hover&&action?T.gold+'88':T.border}`,borderRadius:12,padding:'18px 20px',transition:'border-color 0.2s',cursor:action?'pointer':'default'}}
+      style={{position:'relative',zIndex:open?30:undefined,display:'flex',flexDirection:'column',minWidth:0,height:'100%',boxSizing:'border-box',background:T.card,border:`1px solid ${open?T.gold:hover&&action?T.gold+'88':T.border}`,borderRadius:8,padding:'18px 20px',transition:'border-color 0.2s',cursor:action?'pointer':'default'}}
       {...pressable(action, a11y)}>
       <div style={{display:'flex',justifyContent:'space-between',alignItems:'flex-start',gap:8,marginBottom:8}}>
         {/* Redesign: a known icon name renders the hairline glyph in a tinted
             accent tile; legacy emoji strings still render as-is. */}
         {ICON_NAMES.includes(icon)
-          ? <div style={{width:34,height:34,borderRadius:9,background:(accent||T.gold)+'1A',display:'flex',alignItems:'center',justifyContent:'center',flexShrink:0}}><Icon name={icon} size={18} color={accent||T.gold}/></div>
+          ? <div style={{width:34,height:34,borderRadius:6,background:((accent&&accent!==T.gold)?accent:T.muted)+'1A',display:'flex',alignItems:'center',justifyContent:'center',flexShrink:0}}><Icon name={icon} size={18} color={(accent&&accent!==T.gold)?accent:T.muted}/></div>
           : <div style={{fontSize:20}}>{icon}</div>}
         {action&&(
           <span aria-hidden="true" style={{display:'inline-flex',color:open||hover?T.goldText:T.faint,transition:'color 0.2s, transform 0.2s',transform:breakdown&&open?'rotate(90deg)':'none',marginTop:2}}>
@@ -99,7 +99,7 @@ export const StatCard = memo(({icon,label,value,sub,strip,table,accent,breakdown
         )}
       </div>
       <div title={label} style={{fontFamily:MONO,fontSize:FS.xs,color:T.muted,textTransform:'uppercase',letterSpacing:'0.1em',marginBottom:4,overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap'}}>{label}</div>
-      <div style={{fontSize:22,fontWeight:700,color:(!accent||accent===T.gold)?T.goldText:accent,letterSpacing:'-0.02em',marginBottom:2,overflowWrap:'anywhere'}}>{value}</div>
+      <div style={{fontSize:22,fontWeight:700,color:(!accent||accent===T.gold)?T.text:accent,letterSpacing:'-0.02em',marginBottom:2,overflowWrap:'anywhere'}}>{value}</div>
       {sub&&<div style={{fontFamily:SANS,fontSize:FS.sm,color:T.faint,lineHeight:1.5,overflowWrap:'anywhere'}}>{sub}</div>}
       {/* Optional 2-column strip of small label/value pairs on the card face,
           for cards whose story needs a few figures at a glance (e.g. the last
@@ -144,7 +144,7 @@ export const StatCard = memo(({icon,label,value,sub,strip,table,accent,breakdown
         <div onClick={e=>e.stopPropagation()}
           style={{position:'absolute',top:'calc(100% + 6px)',...(alignRight?{right:0}:{left:0}),
             width:`max(100%, min(${PANEL_MIN}px, calc(100vw - 32px)))`,
-            zIndex:30,background:T.card,border:`1px solid ${T.gold}`,borderRadius:12,padding:'14px 18px 16px',boxShadow:'0 12px 32px rgba(0,0,0,0.14)',display:'grid',gap:5,cursor:'default'}}>
+            zIndex:30,background:T.card,border:`1px solid ${T.gold}`,borderRadius:8,padding:'14px 18px 16px',boxShadow:'0 12px 32px rgba(0,0,0,0.14)',display:'grid',gap:5,cursor:'default'}}>
           {breakdown.map((item,i)=>(
             <div key={i} style={{minWidth:0}}>
               {item.separator&&<div style={{borderTop:`1px solid ${T.border}`,margin:'4px 0'}}/>}

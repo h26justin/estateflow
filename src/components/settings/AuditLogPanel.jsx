@@ -105,18 +105,18 @@ export function AuditLogPanel({ user, companies, T }) {
         <div style={{ display: 'flex', gap: 10 }}>
           {companies.length > 1 && (
             <select value={companyFilter} onChange={e => setCompanyFilter(e.target.value)}
-              style={{ fontFamily: SANS, fontSize: FS.sm, background: T.surface, border: `1px solid ${T.border}`, color: T.text, borderRadius: 8, padding: '7px 12px' }}>
+              style={{ fontFamily: SANS, fontSize: FS.sm, background: T.surface, border: `1px solid ${T.border}`, color: T.text, borderRadius: 6, padding: '7px 12px' }}>
               <option value="">All companies</option>
               {companies.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
             </select>
           )}
-          <button onClick={exportAuditCSV} style={{ fontFamily: SANS, fontSize: FS.sm, padding: '7px 14px', borderRadius: 8, border: `1px solid ${T.border}`, background: 'transparent', color: T.muted, cursor: 'pointer' }}>
+          <button onClick={exportAuditCSV} style={{ fontFamily: SANS, fontSize: FS.sm, padding: '7px 14px', borderRadius: 6, border: `1px solid ${T.border}`, background: 'transparent', color: T.muted, cursor: 'pointer' }}>
             ↓ Export
           </button>
         </div>
       </div>
 
-      <div style={{ background: T.card, border: `1px solid ${T.border}`, borderRadius: 14, overflow: 'hidden' }}>
+      <div style={{ background: T.card, border: `1px solid ${T.border}`, borderRadius: 8, overflow: 'hidden' }}>
         <div style={{ display: 'grid', gridTemplateColumns: '140px 160px 1fr 1fr', gap: 8, padding: '10px 20px', background: T.bg, borderBottom: `1px solid ${T.border}` }}>
           {['Date & time', 'Action', 'Item', 'Details'].map(h => (
             <div key={h} style={{ fontFamily: mono, fontSize: FS.xs, color: T.muted, textTransform: 'uppercase', letterSpacing: '0.1em' }}>{h}</div>
@@ -142,7 +142,7 @@ export function AuditLogPanel({ user, companies, T }) {
                 <div style={{ minWidth: 0 }}>
                   {/* inline-block + max-width so long labels truncate inside their column
                       instead of overlapping into the entity column */}
-                  <span style={{ display: 'inline-block', maxWidth: '100%', fontFamily: SANS, fontSize: FS.sm, fontWeight: 700, padding: '3px 10px', borderRadius: 20, background: cfg.color + '22', color: cfg.color, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', boxSizing: 'border-box' }}
+                  <span style={{ display: 'inline-block', maxWidth: '100%', fontFamily: SANS, fontSize: FS.sm, fontWeight: 700, padding: '3px 10px', borderRadius: 4, background: cfg.color + '22', color: cfg.color, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', boxSizing: 'border-box' }}
                     title={log.action}>
                     {cfg.label}
                   </span>

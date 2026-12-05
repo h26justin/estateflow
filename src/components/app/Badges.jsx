@@ -46,7 +46,7 @@ export const Badge = memo(({status}) => {
   const key = cfg[status] ? status : 'purchased'
   const c = cfg[key]
   const fg = textFor(key, c, T, darkMode)
-  return <span style={{display:'inline-flex',alignItems:'center',gap:5,padding:'3px 10px',borderRadius:R.pill,background:c.fg+'22',border:`1px solid ${c.fg}44`,color:fg,fontSize:FS.sm,fontFamily:SANS,fontWeight:600}}>
+  return <span style={{display:'inline-flex',alignItems:'center',gap:5,padding:'3px 10px',borderRadius:R.sm,background:c.fg+'22',border:`1px solid ${c.fg}44`,color:fg,fontSize:FS.sm,fontFamily:SANS,fontWeight:600}}>
     <span style={{width:6,height:6,borderRadius:'50%',background:c.dot,flexShrink:0}}/>{c.label}
   </span>
 })
@@ -55,7 +55,7 @@ export const HealthBadge = memo(({property, tenancy=null}) => {
   const h = api.calcPropertyHealthScore(property, property.compliance_items||[], tenancy||property.tenancy||null, property.maintenance_jobs||[], property.rent_payments||[])
   return (
     <span title={`Health: ${h.score}/100${h.issues.length ? ' · ' + h.issues[0].text : ''}`}
-      style={{display:'inline-flex',alignItems:'center',gap:4,padding:'3px 8px',borderRadius:20,
+      style={{display:'inline-flex',alignItems:'center',gap:4,padding:'3px 8px',borderRadius:4,
         background:h.color+'22',color:h.color,fontSize:FS.xs,fontFamily:MONO,fontWeight:700,cursor:'default'}}>
       {h.grade} {h.score}
     </span>

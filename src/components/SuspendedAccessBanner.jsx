@@ -55,7 +55,7 @@ export default function SuspendedAccessBanner({ suspended = [], user, T, onSignO
         {/* Headline */}
         <div style={{
           background: T.amber + '11', border: `1px solid ${T.amber}44`,
-          borderRadius: 14, padding: '24px 26px', marginBottom: 18,
+          borderRadius: 8, padding: '24px 26px', marginBottom: 18,
         }}>
           <div style={{ fontSize: 18, fontWeight: 700, color: T.text, marginBottom: 8 }}>
             Your access has been paused
@@ -72,7 +72,7 @@ export default function SuspendedAccessBanner({ suspended = [], user, T, onSignO
           {ownerEntries.map(([ownerEmail, cos]) => (
             <div key={ownerEmail} style={{
               background: T.card, border: `1px solid ${T.border}`,
-              borderRadius: 12, padding: '18px 20px',
+              borderRadius: 8, padding: '18px 20px',
             }}>
               <div style={{ fontFamily: MONO, fontSize: FS.xs, color: T.muted, textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: 10 }}>
                 Account owner
@@ -102,7 +102,7 @@ export default function SuspendedAccessBanner({ suspended = [], user, T, onSignO
                   <div key={co.id} style={{
                     display: 'flex', alignItems: 'center', gap: 10,
                     padding: '8px 12px', background: T.bg,
-                    border: `1px solid ${T.border}`, borderRadius: 8,
+                    border: `1px solid ${T.border}`, borderRadius: 6,
                   }}>
                     {co.abbr && (
                       <span style={{
@@ -125,7 +125,7 @@ export default function SuspendedAccessBanner({ suspended = [], user, T, onSignO
         {/* Reassurance + footer */}
         <div style={{
           background: T.card, border: `1px solid ${T.border}`,
-          borderRadius: 12, padding: '16px 18px', marginBottom: 18,
+          borderRadius: 8, padding: '16px 18px', marginBottom: 18,
           fontFamily: SANS, fontSize: FS.sm, color: T.muted, lineHeight: 1.7,
         }}>
           <strong style={{ color: T.text }}>Your data is safe.</strong> Nothing is deleted while
@@ -142,7 +142,7 @@ export default function SuspendedAccessBanner({ suspended = [], user, T, onSignO
           <button onClick={onSignOut}
             style={{
               fontFamily: SANS, fontSize: FS.sm, padding: '8px 16px',
-              borderRadius: 8, border: `1px solid ${T.border}`,
+              borderRadius: 6, border: `1px solid ${T.border}`,
               background: 'transparent', color: T.muted, cursor: 'pointer',
             }}>
             Sign out

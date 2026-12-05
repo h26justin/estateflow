@@ -98,7 +98,7 @@ export function BrandingSettingsPanel({ companies, setCompanies, companySettings
           <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
             {companies.map(c => (
               <button key={c.id} onClick={() => setSelectedCo(c.id)}
-                style={{ fontFamily: SANS, fontSize: FS.sm, padding: '6px 14px', borderRadius: 20, cursor: 'pointer',
+                style={{ fontFamily: SANS, fontSize: FS.sm, padding: '6px 14px', borderRadius: 4, cursor: 'pointer',
                   border: `1px solid ${selectedCo === c.id ? (c.color || T.gold) : T.border}`,
                   background: selectedCo === c.id ? (c.color || T.gold) + '22' : 'transparent',
                   color: selectedCo === c.id ? readableOr(normalizeHex(c.color), T.card, T.text) : T.muted,
@@ -114,11 +114,11 @@ export function BrandingSettingsPanel({ companies, setCompanies, companySettings
         <div style={{ display: 'grid', gap: 16 }}>
 
           {/* Logo upload */}
-          <div style={{ background: T.card, border: `1px solid ${T.border}`, borderRadius: 14, padding: '24px' }}>
+          <div style={{ background: T.card, border: `1px solid ${T.border}`, borderRadius: 8, padding: '24px' }}>
             <div style={{ fontFamily: mono, fontSize: FS.xs, color: T.muted, textTransform: 'uppercase', letterSpacing: '0.1em', marginBottom: 16 }}>Company logo for reports</div>
             <div style={{ display: 'flex', gap: 20, alignItems: 'flex-start', flexWrap: 'wrap' }}>
               {/* Preview */}
-              <div style={{ width: 160, height: 80, background: T.bg, border: `1px dashed ${T.border}`, borderRadius: 10, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0, overflow: 'hidden' }}>
+              <div style={{ width: 160, height: 80, background: T.bg, border: `1px dashed ${T.border}`, borderRadius: 6, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0, overflow: 'hidden' }}>
                 {logoPreview
                   ? <img src={logoPreview} alt="Company logo" style={{ maxWidth: '100%', maxHeight: '100%', objectFit: 'contain' }}/>
                   : <span style={{ fontFamily: mono, fontSize: FS.xs, color: T.muted }}>No logo</span>
@@ -146,7 +146,7 @@ export function BrandingSettingsPanel({ companies, setCompanies, companySettings
           </div>
 
           {/* Report accent colour */}
-          <div style={{ background: T.card, border: `1px solid ${T.border}`, borderRadius: 14, padding: '24px' }}>
+          <div style={{ background: T.card, border: `1px solid ${T.border}`, borderRadius: 8, padding: '24px' }}>
             <div style={{ fontFamily: mono, fontSize: FS.xs, color: T.muted, textTransform: 'uppercase', letterSpacing: '0.1em', marginBottom: 12 }}>Report colour</div>
             <div style={{ fontFamily: SANS, fontSize: FS.base, color: T.text, marginBottom: 16, lineHeight: 1.7 }}>
               PDF report headers and accents will use this colour. It is also used as the accent colour for this company throughout the app.
@@ -159,7 +159,7 @@ export function BrandingSettingsPanel({ companies, setCompanies, companySettings
                 return (
                   <button key={c} onClick={() => updateCompanyColor(c)}
                     disabled={savingColor} aria-label={`Colour ${name}`} aria-pressed={selected}
-                    style={{ width: 36, height: 36, borderRadius: 8, cursor: savingColor ? 'wait' : 'pointer',
+                    style={{ width: 36, height: 36, borderRadius: 6, cursor: savingColor ? 'wait' : 'pointer',
                       border: `2px solid ${selected ? T.text : 'transparent'}`,
                       background: c, padding: 0, boxShadow: selected ? `0 0 0 2px ${T.card}, 0 0 0 3px ${c}` : 'none' }}
                     title={`${name} ${c}`}/>
@@ -173,7 +173,7 @@ export function BrandingSettingsPanel({ companies, setCompanies, companySettings
                 <input type="color"
                   value={colorDraft && /^#[0-9A-Fa-f]{6}$/.test(colorDraft) ? colorDraft : (co.color || DEFAULT_COMPANY_COLOR)}
                   onChange={e => pickCustomColor(e.target.value)}
-                  style={{ width: 48, height: 36, border: `1px solid ${T.border}`, borderRadius: 8, cursor: 'pointer', background: 'transparent', padding: 2 }}/>
+                  style={{ width: 48, height: 36, border: `1px solid ${T.border}`, borderRadius: 6, cursor: 'pointer', background: 'transparent', padding: 2 }}/>
                 <span style={{ fontFamily: mono, fontSize: 11, color: T.muted }}>Custom</span>
               </label>
               <input type="text" aria-label="Hex colour" value={colorDraft !== null ? colorDraft : (co.color || DEFAULT_COMPANY_COLOR)}
@@ -181,13 +181,13 @@ export function BrandingSettingsPanel({ companies, setCompanies, companySettings
                 onBlur={() => { if (colorDraft && /^#[0-9A-Fa-f]{6}$/.test(colorDraft)) updateCompanyColor(colorDraft); else setColorDraft(null) }}
                 onKeyDown={e => { if (e.key === 'Enter') e.target.blur() }}
                 placeholder={DEFAULT_COMPANY_COLOR}
-                style={{ fontFamily: SANS, fontSize: FS.sm, background: T.bg, border: `1px solid ${T.border}`, color: T.text, borderRadius: 8, padding: '8px 12px', width: 110 }}/>
+                style={{ fontFamily: SANS, fontSize: FS.sm, background: T.bg, border: `1px solid ${T.border}`, color: T.text, borderRadius: 6, padding: '8px 12px', width: 110 }}/>
               {savingColor && <span style={{ fontFamily: mono, fontSize: 11, color: T.muted }}>Saving…</span>}
             </div>
 
             <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginTop: 16, paddingTop: 16, borderTop: `1px solid ${T.border}` }}>
               <div style={{ fontFamily: mono, fontSize: FS.xs, color: T.muted, textTransform: 'uppercase', letterSpacing: '0.08em' }}>Current:</div>
-              <div style={{ width: 48, height: 24, borderRadius: 6, background: co.color || T.gold }}/>
+              <div style={{ width: 48, height: 24, borderRadius: 4, background: co.color || T.gold }}/>
               <span style={{ fontFamily: mono, fontSize: 11, color: T.text, fontWeight: 700 }}>{co.color || DEFAULT_COMPANY_COLOR}</span>
             </div>
           </div>
@@ -230,7 +230,7 @@ function BrandingPanel({ companies, companySettings, setCompanySettings, user, s
 
   return (
     <div>
-      <div style={{ background: T.card, border: `1px solid ${T.border}`, borderRadius: 14, padding: '20px 24px', marginBottom: 20 }}>
+      <div style={{ background: T.card, border: `1px solid ${T.border}`, borderRadius: 8, padding: '20px 24px', marginBottom: 20 }}>
         <div style={{ fontFamily: mono, fontSize: FS.xs, color: T.muted, textTransform: 'uppercase', letterSpacing: '0.1em', marginBottom: 8 }}>Company logos for PDF reports</div>
         <div style={{ fontFamily: SANS, fontSize: FS.base, color: T.text, lineHeight: 1.7 }}>
           Upload a logo for each company. It will appear on all PDF reports generated for that company. Supported formats: PNG, JPG, WebP, GIF. Recommended: PNG with transparent background, at least 400px wide.
@@ -242,7 +242,7 @@ function BrandingPanel({ companies, companySettings, setCompanySettings, user, s
           const cs = companySettings?.[co.id] || {}
           const isUploading = uploading === co.id
           return (
-            <div key={co.id} style={{ background: T.card, border: `1px solid ${T.border}`, borderRadius: 14, padding: '20px 24px', borderLeft: `3px solid ${co.color||T.gold}` }}>
+            <div key={co.id} style={{ background: T.card, border: `1px solid ${T.border}`, borderRadius: 8, padding: '20px 24px', borderLeft: `3px solid ${co.color||T.gold}` }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 16 }}>
                 <span style={{ fontFamily: mono, fontSize: 11, fontWeight: 700, color: readableOr(normalizeHex(co.color), T.card, T.goldText), background: (normalizeHex(co.color)||T.gold)+'22', padding: '3px 10px', borderRadius: 4 }}>{co.abbr}</span>
                 <span style={{ fontSize: 15, fontWeight: 700, color: T.text }}>{co.name}</span>
@@ -250,7 +250,7 @@ function BrandingPanel({ companies, companySettings, setCompanySettings, user, s
 
               <div style={{ display: 'flex', alignItems: 'flex-start', gap: 20, flexWrap: 'wrap' }}>
                 {/* Logo preview */}
-                <div style={{ width: 180, height: 80, background: T.bg, border: `1px solid ${T.border}`, borderRadius: 10, display: 'flex', alignItems: 'center', justifyContent: 'center', overflow: 'hidden', flexShrink: 0 }}>
+                <div style={{ width: 180, height: 80, background: T.bg, border: `1px solid ${T.border}`, borderRadius: 6, display: 'flex', alignItems: 'center', justifyContent: 'center', overflow: 'hidden', flexShrink: 0 }}>
                   {cs.logo_url
                     ? <img src={cs.logo_url} alt={co.name} style={{ maxWidth: '90%', maxHeight: '70%', objectFit: 'contain' }}/>
                     : <span style={{ fontFamily: SANS, fontSize: FS.sm, color: T.muted }}>No logo uploaded</span>

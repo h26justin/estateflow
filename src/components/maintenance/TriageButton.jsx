@@ -115,7 +115,7 @@ export default function TriageButton({ job, canTriage = true, onTriaged, onApply
               <div style={{ fontFamily: mono, fontSize: FS.xs, color: T.muted, textTransform: 'uppercase', letterSpacing: '0.1em', marginBottom: 4 }}>
                 Contractor brief
               </div>
-              <div style={{ fontFamily: mono, fontSize: 11, color: T.muted, lineHeight: 1.5, background: T.bg, border: `1px solid ${T.border}`, borderRadius: 6, padding: '8px 10px', whiteSpace: 'pre-wrap' }}>
+              <div style={{ fontFamily: mono, fontSize: 11, color: T.muted, lineHeight: 1.5, background: T.bg, border: `1px solid ${T.border}`, borderRadius: 4, padding: '8px 10px', whiteSpace: 'pre-wrap' }}>
                 {triage.contractor_brief}
               </div>
               <Button variant="secondary" size="sm" onClick={copyBrief} style={{marginTop: 6}}>

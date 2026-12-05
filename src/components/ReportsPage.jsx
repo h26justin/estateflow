@@ -336,10 +336,10 @@ export default function ReportsPage({ properties, companies, companySettings, us
   // Shown in both views when one or more datasets failed to load, so a
   // partial failure never masquerades as "no data".
   const errorBanner = loadErrors.length > 0 && (
-    <div style={{display:'flex',alignItems:'center',gap:12,flexWrap:'wrap',background:T.red+'18',border:`1px solid ${T.red}44`,borderRadius:10,padding:'10px 16px',marginBottom:16}}>
+    <div style={{display:'flex',alignItems:'center',gap:12,flexWrap:'wrap',background:T.red+'18',border:`1px solid ${T.red}44`,borderRadius:6,padding:'10px 16px',marginBottom:16}}>
       <span style={{fontFamily:SANS,fontSize:FS.sm,color:T.red,flex:1}}>Couldn't load: {loadErrors.join(', ')} — figures shown may be incomplete.</span>
       <button onClick={loadAll} disabled={loading}
-        style={{fontFamily:SANS,fontSize:FS.sm,fontWeight:700,padding:'5px 14px',borderRadius:8,border:`1px solid ${T.red}`,background:'transparent',color:T.red,cursor:loading?'wait':'pointer'}}>
+        style={{fontFamily:SANS,fontSize:FS.sm,fontWeight:700,padding:'5px 14px',borderRadius:6,border:`1px solid ${T.red}`,background:'transparent',color:T.red,cursor:loading?'wait':'pointer'}}>
         {loading ? 'Retrying…' : 'Retry'}
       </button>
     </div>
@@ -359,14 +359,14 @@ export default function ReportsPage({ properties, companies, companySettings, us
           <div style={{display:'flex',gap:10,flexWrap:'wrap',alignItems:'center'}}>
             {companies.length > 1 && (
               <select value={selectedCompany} onChange={e=>setSelectedCompany(e.target.value)} aria-label="Company"
-                style={{fontFamily:SANS,fontSize:FS.sm,background:T.surface,border:`1px solid ${T.border}`,color:T.text,borderRadius:8,padding:'7px 12px'}}>
+                style={{fontFamily:SANS,fontSize:FS.sm,background:T.surface,border:`1px solid ${T.border}`,color:T.text,borderRadius:6,padding:'7px 12px'}}>
                 <option value="all">All companies</option>
                 {companies.map(c=><option key={c.id} value={c.id}>{c.name}</option>)}
               </select>
             )}
             <select value={year} onChange={e=>setYear(Number(e.target.value))}
               aria-label="Year for the Year-End Pack" title="Year (and basis) applied to the Year-End Pack"
-              style={{fontFamily:SANS,fontSize:FS.sm,background:T.surface,border:`1px solid ${T.border}`,color:T.text,borderRadius:8,padding:'7px 12px'}}>
+              style={{fontFamily:SANS,fontSize:FS.sm,background:T.surface,border:`1px solid ${T.border}`,color:T.text,borderRadius:6,padding:'7px 12px'}}>
               {years.map(y=><option key={y} value={y}>{getYearRange(y,yearType).label}</option>)}
             </select>
             <YearEndPackButton
@@ -379,9 +379,9 @@ export default function ReportsPage({ properties, companies, companySettings, us
 
         {/* Category filter pills */}
         <div style={{display:'flex',gap:8,flexWrap:'wrap',marginBottom:24}}>
-          <button onClick={()=>setCatFilter('all')} style={{fontFamily:SANS,fontSize:FS.sm,padding:'5px 14px',borderRadius:20,cursor:'pointer',border:`1px solid ${catFilter==='all'?T.gold:T.border}`,background:catFilter==='all'?T.gold+'22':'transparent',color:catFilter==='all'?T.goldText:T.muted}}>All reports</button>
+          <button onClick={()=>setCatFilter('all')} style={{fontFamily:SANS,fontSize:FS.sm,padding:'5px 14px',borderRadius:4,cursor:'pointer',border:`1px solid ${catFilter==='all'?T.gold:T.border}`,background:catFilter==='all'?T.gold+'22':'transparent',color:catFilter==='all'?T.goldText:T.muted}}>All reports</button>
           {Object.entries(CAT_LABELS).map(([k,l])=>(
-            <button key={k} onClick={()=>setCatFilter(k)} style={{fontFamily:SANS,fontSize:FS.sm,padding:'5px 14px',borderRadius:20,cursor:'pointer',border:`1px solid ${catFilter===k?CAT_COLORS[k]:T.border}`,background:catFilter===k?CAT_COLORS[k]+'22':'transparent',color:catFilter===k?CAT_COLORS[k]:T.muted}}>{l}</button>
+            <button key={k} onClick={()=>setCatFilter(k)} style={{fontFamily:SANS,fontSize:FS.sm,padding:'5px 14px',borderRadius:4,cursor:'pointer',border:`1px solid ${catFilter===k?CAT_COLORS[k]:T.border}`,background:catFilter===k?CAT_COLORS[k]+'22':'transparent',color:catFilter===k?CAT_COLORS[k]:T.muted}}>{l}</button>
           ))}
         </div>
 
@@ -395,12 +395,12 @@ export default function ReportsPage({ properties, companies, companySettings, us
               {REPORT_CATALOGUE.filter(r=>r.cat===cat).map(report=>(
                 <div key={report.id}
                   {...pressable(()=>openReport(report))}
-                  style={{background:T.card,border:`1px solid ${T.border}`,borderRadius:14,padding:'18px 20px',cursor:'pointer',transition:'all 0.18s',borderLeft:`3px solid ${CAT_COLORS[cat]}`}}
+                  style={{background:T.card,border:`1px solid ${T.border}`,borderRadius:8,padding:'18px 20px',cursor:'pointer',transition:'all 0.18s',borderLeft:`3px solid ${CAT_COLORS[cat]}`}}
                   onMouseEnter={e=>{e.currentTarget.style.transform='translateY(-2px)';e.currentTarget.style.boxShadow='0 4px 16px rgba(0,0,0,0.08)'}}
                   onMouseLeave={e=>{e.currentTarget.style.transform='none';e.currentTarget.style.boxShadow='none'}}>
                   <div style={{display:'flex',justifyContent:'space-between',alignItems:'flex-start',marginBottom:8}}>
-                    <span style={{width:38,height:38,borderRadius:9,background:CAT_COLORS[cat]+'18',display:'flex',alignItems:'center',justifyContent:'center'}}><Icon name={report.icon} size={19} color={CAT_COLORS[cat]}/></span>
-                    <span style={{fontFamily:mono,fontSize:FS.xs,color:CAT_COLORS[cat],background:CAT_COLORS[cat]+'18',padding:'2px 8px',borderRadius:10,textTransform:'uppercase',letterSpacing:'0.08em'}}>{CAT_LABELS[cat].split(' ')[0]}</span>
+                    <span style={{width:38,height:38,borderRadius:6,background:CAT_COLORS[cat]+'18',display:'flex',alignItems:'center',justifyContent:'center'}}><Icon name={report.icon} size={19} color={CAT_COLORS[cat]}/></span>
+                    <span style={{fontFamily:mono,fontSize:FS.xs,color:CAT_COLORS[cat],background:CAT_COLORS[cat]+'18',padding:'2px 8px',borderRadius:6,textTransform:'uppercase',letterSpacing:'0.08em'}}>{CAT_LABELS[cat].split(' ')[0]}</span>
                   </div>
                   <div style={{fontSize:14,fontWeight:700,color:T.text,marginBottom:5}}>{report.name}</div>
                   <div style={{fontFamily:SANS,fontSize:FS.sm,color:T.muted,lineHeight:1.6}}>{report.desc}</div>
@@ -421,20 +421,20 @@ export default function ReportsPage({ properties, companies, companySettings, us
     <div className="fade">
       {/* Header */}
       <div style={{display:'flex',alignItems:'center',gap:12,marginBottom:20,flexWrap:'wrap'}}>
-        <button onClick={backToCatalogue} style={{fontFamily:SANS,fontSize:FS.sm,background:'none',border:`1px solid ${T.border}`,color:T.muted,borderRadius:8,padding:'6px 12px',cursor:'pointer'}}>← All reports</button>
+        <button onClick={backToCatalogue} style={{fontFamily:SANS,fontSize:FS.sm,background:'none',border:`1px solid ${T.border}`,color:T.muted,borderRadius:6,padding:'6px 12px',cursor:'pointer'}}>← All reports</button>
         <div style={{flex:1}}>
           <h1 style={{fontSize:22,fontWeight:700,letterSpacing:'-0.02em',margin:0,display:'flex',alignItems:'center',gap:10}}>{activeReport&&<Icon name={activeReport.icon} size={22} color={accent}/>} {activeReport?.name}</h1>
         </div>
         <div style={{display:'flex',gap:8,flexWrap:'wrap',alignItems:'center'}}>
           {companies.length > 1 && (
             <select value={selectedCompany} onChange={e=>setSelectedCompany(e.target.value)} aria-label="Company"
-              style={{fontFamily:SANS,fontSize:FS.sm,background:T.surface,border:`1px solid ${T.border}`,color:T.text,borderRadius:8,padding:'7px 12px'}}>
+              style={{fontFamily:SANS,fontSize:FS.sm,background:T.surface,border:`1px solid ${T.border}`,color:T.text,borderRadius:6,padding:'7px 12px'}}>
               <option value="all">All companies</option>
               {companies.map(c=><option key={c.id} value={c.id}>{c.name}</option>)}
             </select>
           )}
           {/* Year type toggle */}
-          <div style={{display:'flex',background:T.surface,border:`1px solid ${T.border}`,borderRadius:8,overflow:'hidden'}}>
+          <div style={{display:'flex',background:T.surface,border:`1px solid ${T.border}`,borderRadius:6,overflow:'hidden'}}>
             {YEAR_TYPE_OPTIONS.map(([k,l])=>(
               <button key={k} onClick={()=>saveYearType(k)} aria-pressed={yearType===k} style={{fontFamily:SANS,fontSize:FS.sm,padding:'7px 14px',border:'none',cursor:'pointer',background:yearType===k?accent+'22':'transparent',color:yearType===k?accent:T.muted,fontWeight:yearType===k?700:400}}>{l}</button>
             ))}
@@ -447,7 +447,7 @@ export default function ReportsPage({ properties, companies, companySettings, us
                   if(customEnd && s && s>customEnd) return
                   saveCustomDates(s, customEnd)
                 }}
-                style={{fontFamily:mono,fontSize:12,background:T.surface,border:`1px solid ${T.border}`,color:T.text,borderRadius:8,padding:'6px 10px'}}/>
+                style={{fontFamily:mono,fontSize:12,background:T.surface,border:`1px solid ${T.border}`,color:T.text,borderRadius:6,padding:'6px 10px'}}/>
               <span style={{fontFamily:mono,fontSize:11,color:T.muted}}>—</span>
               <input type="date" aria-label="Custom range end" value={customEnd} min={customStart||undefined}
                 onChange={e=>{
@@ -455,11 +455,11 @@ export default function ReportsPage({ properties, companies, companySettings, us
                   if(customStart && en && en<customStart) return
                   saveCustomDates(customStart, en)
                 }}
-                style={{fontFamily:mono,fontSize:12,background:T.surface,border:`1px solid ${T.border}`,color:T.text,borderRadius:8,padding:'6px 10px'}}/>
+                style={{fontFamily:mono,fontSize:12,background:T.surface,border:`1px solid ${T.border}`,color:T.text,borderRadius:6,padding:'6px 10px'}}/>
             </div>
           ) : (
             <select value={year} onChange={e=>setYear(Number(e.target.value))} aria-label="Report year"
-              style={{fontFamily:SANS,fontSize:FS.sm,background:T.surface,border:`1px solid ${T.border}`,color:T.text,borderRadius:8,padding:'7px 12px'}}>
+              style={{fontFamily:SANS,fontSize:FS.sm,background:T.surface,border:`1px solid ${T.border}`,color:T.text,borderRadius:6,padding:'7px 12px'}}>
               {years.map(y=><option key={y} value={y}>{getYearRange(y,yearType).label}</option>)}
             </select>
           )}
@@ -522,7 +522,7 @@ function StatCards({ items, T }) {
   return (
     <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(160px,1fr))',gap:12,marginBottom:24}}>
       {items.map((item,i)=>(
-        <div key={i} style={{background:T.bg,border:`1px solid ${T.border}`,borderRadius:12,padding:'16px 18px'}}>
+        <div key={i} style={{background:T.bg,border:`1px solid ${T.border}`,borderRadius:8,padding:'16px 18px'}}>
           <div style={{fontFamily:mono,fontSize:FS.xs,color:T.muted,textTransform:'uppercase',letterSpacing:'0.1em',marginBottom:6}}>{item.label}</div>
           <div style={{fontSize:22,fontWeight:700,color:item.color||T.goldText,letterSpacing:'-0.02em'}}>{item.value}</div>
           {item.sub && <div style={{fontFamily:SANS,fontSize:FS.sm,color:T.muted,marginTop:3}}>{item.sub}</div>}
@@ -552,7 +552,7 @@ function ReportTable({ headers, rows, T, accent, totals }) {
   }
   const val = cell => (typeof cell === 'object' && cell !== null ? cell.v : cell)
   return (
-    <div style={{background:T.card,border:`1px solid ${T.border}`,borderRadius:14,overflow:'hidden'}}>
+    <div style={{background:T.card,border:`1px solid ${T.border}`,borderRadius:8,overflow:'hidden'}}>
       {/* Horizontal scroll on narrow screens — same pattern as the compliance matrix */}
       <div style={{overflowX:'auto',WebkitOverflowScrolling:'touch'}}>
         <table className="table-stack" style={{width:'100%',borderCollapse:'collapse'}}>
@@ -596,7 +596,7 @@ function SectionTitle({ title, T }) {
 // and ReportTable.
 function ChartCard({ title, T, children, padding = '16px 18px 20px' }) {
   return (
-    <div style={{background:T.card,border:`1px solid ${T.border}`,borderRadius:14,padding,marginBottom:18}}>
+    <div style={{background:T.card,border:`1px solid ${T.border}`,borderRadius:8,padding,marginBottom:18}}>
       {title && (
         <div style={{fontFamily:mono,fontSize:FS.xs,color:T.muted,textTransform:'uppercase',letterSpacing:'0.1em',marginBottom:10}}>
           {title}
@@ -669,10 +669,10 @@ function ExportButtons({ reportId, filtProps, filtExp, filtRent, filtComp, filtM
   return (
     <div style={{display:'flex',gap:8}}>
       <button onClick={exportPDF} disabled={exporting}
-        style={{fontFamily:SANS,fontSize:FS.sm,padding:'7px 14px',borderRadius:8,border:`1px solid ${T.gold}`,background:T.gold+'22',color:T.goldText,cursor:exporting?'wait':'pointer',fontWeight:700}}>
+        style={{fontFamily:SANS,fontSize:FS.sm,padding:'7px 14px',borderRadius:6,border:`1px solid ${T.gold}`,background:T.gold+'22',color:T.goldText,cursor:exporting?'wait':'pointer',fontWeight:700}}>
         {exporting?'Generating...':'↓ PDF'}
       </button>
-      <button onClick={exportCSV} style={{fontFamily:SANS,fontSize:FS.sm,padding:'7px 14px',borderRadius:8,border:`1px solid ${T.border}`,background:'transparent',color:T.muted,cursor:'pointer'}}>↓ CSV</button>
+      <button onClick={exportCSV} style={{fontFamily:SANS,fontSize:FS.sm,padding:'7px 14px',borderRadius:6,border:`1px solid ${T.border}`,background:'transparent',color:T.muted,cursor:'pointer'}}>↓ CSV</button>
     </div>
   )
 }
@@ -1411,7 +1411,7 @@ function ReportCompanyPnL({ filtProps, filtExp, filtRent, range, T, accent, fmt,
   const passiveHoldcos = companies.length - assocCount
 
   const disclaimer = (
-    <div style={{fontFamily:SANS,fontSize:FS.sm,color:T.muted,lineHeight:1.7,marginTop:18,padding:'10px 14px',border:`1px dashed ${T.border}`,borderRadius:10}}>
+    <div style={{fontFamily:SANS,fontSize:FS.sm,color:T.muted,lineHeight:1.7,marginTop:18,padding:'10px 14px',border:`1px dashed ${T.border}`,borderRadius:6}}>
       Estimates for planning, not tax advice. Corporation tax uses the 19% small-profits / 25% main rate with marginal
       relief, thresholds split across {assocCount} associated {assocCount===1?'company':'companies'}
       {passiveHoldcos > 0 && <> ({passiveHoldcos} passive holding {passiveHoldcos===1?'company':'companies'} excluded per HMRC's rule)</>}.
@@ -1434,7 +1434,7 @@ function ReportCompanyPnL({ filtProps, filtExp, filtRent, range, T, accent, fmt,
         ]}/>
         <SectionTitle title="Group holdings" T={T}/>
         {h.rows.length === 0 ? (
-          <div style={{fontFamily:SANS,fontSize:FS.base,color:T.muted,padding:'18px 20px',background:T.card,border:`1px solid ${T.border}`,borderRadius:12,lineHeight:1.7}}>
+          <div style={{fontFamily:SANS,fontSize:FS.base,color:T.muted,padding:'18px 20px',background:T.card,border:`1px solid ${T.border}`,borderRadius:8,lineHeight:1.7}}>
             No holdings linked yet. On each company this one owns, add "{selectedCo.name}" as a Company
             shareholder and link it to this record (Portfolio → Companies → Shareholders) — its stake and
             dividend income will appear here.
@@ -1453,7 +1453,7 @@ function ReportCompanyPnL({ filtProps, filtExp, filtRent, range, T, accent, fmt,
         )}
         <SectionTitle title="Shareholder split" T={T}/>
         {h.split.length === 0 ? (
-          <div style={{fontFamily:SANS,fontSize:FS.base,color:T.muted,padding:'18px 20px',background:T.card,border:`1px solid ${T.border}`,borderRadius:12,lineHeight:1.7}}>
+          <div style={{fontFamily:SANS,fontSize:FS.base,color:T.muted,padding:'18px 20px',background:T.card,border:`1px solid ${T.border}`,borderRadius:8,lineHeight:1.7}}>
             No shareholders recorded for this holding company yet — add them under Portfolio → Companies →
             Shareholders to see who the group income flows to.
           </div>
@@ -1479,7 +1479,7 @@ function ReportCompanyPnL({ filtProps, filtExp, filtRent, range, T, accent, fmt,
             />
           </>
         )}
-        <div style={{fontFamily:SANS,fontSize:FS.sm,color:T.muted,lineHeight:1.7,marginTop:18,padding:'10px 14px',border:`1px dashed ${T.border}`,borderRadius:10}}>
+        <div style={{fontFamily:SANS,fontSize:FS.sm,color:T.muted,lineHeight:1.7,marginTop:18,padding:'10px 14px',border:`1px dashed ${T.border}`,borderRadius:6}}>
           {HOLDING_PNL_NOTE}
         </div>
       </>
@@ -1511,7 +1511,7 @@ function ReportCompanyPnL({ filtProps, filtExp, filtRent, range, T, accent, fmt,
           {label:'Companies you hold shares in', value:`${holdings} of ${opCos.length}`, color:accent},
         ]}/>
         {holdings === 0 && (
-          <div style={{fontFamily:SANS,fontSize:FS.base,color:T.muted,padding:'18px 20px',background:T.card,border:`1px solid ${T.border}`,borderRadius:12,marginBottom:16,lineHeight:1.7}}>
+          <div style={{fontFamily:SANS,fontSize:FS.base,color:T.muted,padding:'18px 20px',background:T.card,border:`1px solid ${T.border}`,borderRadius:8,marginBottom:16,lineHeight:1.7}}>
             None of your companies has a shareholder entry linked to you yet. Add yourself (with your login email)
             under Portfolio → Companies → Shareholders and your personal income will appear here. Holdings via a
             holding company count too — add the holding company as a corporate shareholder, link it to its own
@@ -1621,7 +1621,7 @@ function ReportCompanyPnL({ filtProps, filtExp, filtRent, range, T, accent, fmt,
 
       <SectionTitle title="Shareholder split" T={T}/>
       {pnl.shareholders.length === 0 ? (
-        <div style={{fontFamily:SANS,fontSize:FS.base,color:T.muted,padding:'18px 20px',background:T.card,border:`1px solid ${T.border}`,borderRadius:12,lineHeight:1.7}}>
+        <div style={{fontFamily:SANS,fontSize:FS.base,color:T.muted,padding:'18px 20px',background:T.card,border:`1px solid ${T.border}`,borderRadius:8,lineHeight:1.7}}>
           No shareholders recorded for this company. Add them under Portfolio → Companies → Shareholders to see
           each owner's share of the profit here.
         </div>
@@ -1683,7 +1683,7 @@ function ReportFullPnL({ filtProps, filtExp, filtRent, range, year, yearType, T,
   const fc = data.forecast
 
   const pillGroup = (value, setValue, options) => (
-    <div style={{display:'flex',background:T.surface,border:`1px solid ${T.border}`,borderRadius:8,overflow:'hidden'}}>
+    <div style={{display:'flex',background:T.surface,border:`1px solid ${T.border}`,borderRadius:6,overflow:'hidden'}}>
       {options.map(([v,l])=>(
         <button key={l} onClick={()=>setValue(v)}
           style={{fontFamily:SANS,fontSize:FS.sm,padding:'7px 14px',border:'none',cursor:'pointer',background:value===v?accent+'22':'transparent',color:value===v?accent:T.muted,fontWeight:value===v?700:400}}>
@@ -1716,7 +1716,7 @@ function ReportFullPnL({ filtProps, filtExp, filtRent, range, year, yearType, T,
           return (
             <button key={k} disabled={!!o.disabled} title={o.title}
               onClick={()=>setPnlInc({ ...pnlInc, [k]: !on })}
-              style={{fontFamily:SANS,fontSize:FS.sm,padding:'5px 12px',borderRadius:20,cursor:o.disabled?'not-allowed':'pointer',opacity:o.disabled?0.4:1,
+              style={{fontFamily:SANS,fontSize:FS.sm,padding:'5px 12px',borderRadius:4,cursor:o.disabled?'not-allowed':'pointer',opacity:o.disabled?0.4:1,
                 border:`1px solid ${on?accent:T.border}`,background:on?accent+'18':'transparent',color:on?accent:T.muted,
                 textDecoration:!on&&!o.disabled?'line-through':'none'}}>
               {on ? '✓ ' : ''}{l}
@@ -1731,7 +1731,7 @@ function ReportFullPnL({ filtProps, filtExp, filtRent, range, year, yearType, T,
     return (
       <>
         {controls}
-        <div style={{fontFamily:SANS,fontSize:FS.sm,color:T.muted,padding:32,textAlign:'center',background:T.card,border:`1px solid ${T.border}`,borderRadius:12,lineHeight:1.7}}>
+        <div style={{fontFamily:SANS,fontSize:FS.sm,color:T.muted,padding:32,textAlign:'center',background:T.card,border:`1px solid ${T.border}`,borderRadius:8,lineHeight:1.7}}>
           {mine
             ? <>No shareholder entry is linked to your login, so there's nothing to show for "My share".<br/>
                Add yourself (with your login email) under Portfolio → Companies → Shareholders — directly, or as a
@@ -1818,7 +1818,7 @@ function ReportFullPnL({ filtProps, filtExp, filtRent, range, year, yearType, T,
       {data.companies.some(b => b.mortgageExcludedFromCt > 0) && (
         <div style={{fontFamily:SANS,fontSize:FS.sm,color:T.muted,marginTop:8}}>{CT_MORTGAGE_NOTE}</div>
       )}
-      <div style={{fontFamily:SANS,fontSize:FS.sm,color:T.muted,lineHeight:1.7,marginTop:14,padding:'10px 14px',border:`1px dashed ${T.border}`,borderRadius:10}}>
+      <div style={{fontFamily:SANS,fontSize:FS.sm,color:T.muted,lineHeight:1.7,marginTop:14,padding:'10px 14px',border:`1px dashed ${T.border}`,borderRadius:6}}>
         {FULL_PNL_NOTE}
       </div>
     </>
@@ -1853,7 +1853,7 @@ function ReportFullPnL({ filtProps, filtExp, filtRent, range, year, yearType, T,
         {cards}
         <TaxMonthNote T={T} yearType={yearType}/>
         <div style={{overflowX:'auto',WebkitOverflowScrolling:'touch'}}>
-          <div style={{background:T.card,border:`1px solid ${T.border}`,borderRadius:14,overflow:'hidden',minWidth}}>
+          <div style={{background:T.card,border:`1px solid ${T.border}`,borderRadius:8,overflow:'hidden',minWidth}}>
             <div style={{display:'grid',gridTemplateColumns:cols,background:T.bg,borderBottom:`1px solid ${T.border}`,padding:'10px 16px'}}>
               <div style={cell({fontSize:FS.xs,color:T.muted,textTransform:'uppercase',letterSpacing:'0.1em'})}>Company / Property</div>
               {monthKeys.map(({m,y},i)=><div key={i} style={cell({fontSize:FS.xs,color:isFc(i)?T.amber:T.muted,textAlign:'center'})}>{monthLabel(m,y,yearType)}{isFc(i)?'*':''}</div>)}
@@ -1905,7 +1905,7 @@ function ReportFullPnL({ filtProps, filtExp, filtRent, range, year, yearType, T,
       {controls}
       {cards}
       <div style={{overflowX:'auto',WebkitOverflowScrolling:'touch'}}>
-        <div style={{background:T.card,border:`1px solid ${T.border}`,borderRadius:14,overflow:'hidden',minWidth:960}}>
+        <div style={{background:T.card,border:`1px solid ${T.border}`,borderRadius:8,overflow:'hidden',minWidth:960}}>
           <div style={{display:'grid',gridTemplateColumns:cols,gap:12,background:T.bg,borderBottom:`1px solid ${T.border}`,padding:'10px 16px'}}>
             {['Company / Property','Income','Costs','Pre-tax profit','Tax (est.)','Post-tax','Per month'].map((h,i)=>(
               <div key={h} style={cell({fontSize:FS.xs,color:T.muted,textTransform:'uppercase',letterSpacing:'0.1em',textAlign:i?'right':'left'})}>{h}</div>
@@ -1963,7 +1963,7 @@ function ReportFullPnL({ filtProps, filtExp, filtRent, range, year, yearType, T,
 // than the grid can sensibly display (or both custom dates aren't set yet).
 function GridTooWide({ T }) {
   return (
-    <div style={{fontFamily:SANS,fontSize:FS.base,color:T.muted,padding:40,textAlign:'center',border:`1px dashed ${T.border}`,borderRadius:14,lineHeight:1.7}}>
+    <div style={{fontFamily:SANS,fontSize:FS.base,color:T.muted,padding:40,textAlign:'center',border:`1px dashed ${T.border}`,borderRadius:8,lineHeight:1.7}}>
       This month-by-month view supports up to {MAX_GRID_MONTHS} months.<br/>
       Set both custom dates and keep the range within {MAX_GRID_MONTHS/12} years to see it, or switch to a tax/calendar year.
     </div>
@@ -1978,7 +1978,7 @@ function TaxMonthNote({ T, yearType }) {
 }
 function NoRentNote({ T }) {
   return (
-    <div style={{fontFamily:SANS,fontSize:FS.sm,color:T.muted,margin:'-6px 0 14px',padding:'10px 14px',border:`1px dashed ${T.border}`,borderRadius:10,lineHeight:1.6}}>
+    <div style={{fontFamily:SANS,fontSize:FS.sm,color:T.muted,margin:'-6px 0 14px',padding:'10px 14px',border:`1px dashed ${T.border}`,borderRadius:6,lineHeight:1.6}}>
       No rent received is recorded for this period, so income shows as £0. Record rent in the Rent tracker to populate it.
     </div>
   )
@@ -2004,7 +2004,7 @@ function ReportIncomeSchedule({ filtProps, filtRent, range, year, yearType, T, a
       {d.noRentRecorded && <NoRentNote T={T}/>}
       <TaxMonthNote T={T} yearType={yearType}/>
       <div style={{overflowX:'auto',WebkitOverflowScrolling:'touch'}}>
-        <div style={{background:T.card,border:`1px solid ${T.border}`,borderRadius:14,overflow:'hidden',minWidth:900}}>
+        <div style={{background:T.card,border:`1px solid ${T.border}`,borderRadius:8,overflow:'hidden',minWidth:900}}>
           <div style={{display:'grid',gridTemplateColumns:cols,background:T.bg,borderBottom:`1px solid ${T.border}`,padding:'10px 16px'}}>
             <div style={{fontFamily:mono,fontSize:FS.xs,color:T.muted,textTransform:'uppercase',letterSpacing:'0.1em'}}>Property</div>
             {months.map(({m,y},i)=><div key={i} style={{fontFamily:mono,fontSize:FS.xs,color:T.muted,textAlign:'center'}}>{monthLabel(m,y,yearType)}</div>)}
@@ -2071,7 +2071,7 @@ function ReportMortgageInterest({ filtProps, T, accent, fmt, fmtPct }) {
   const totalCredit = rows.reduce((s,r)=>s+r.taxCredit,0)
   return (
     <>
-      <div style={{background:T.amber+'18',border:`1px solid ${T.amber}44`,borderRadius:10,padding:'12px 16px',marginBottom:20,fontFamily:SANS,fontSize:FS.base,color:T.text,lineHeight:1.7}}>
+      <div style={{background:T.amber+'18',border:`1px solid ${T.amber}44`,borderRadius:6,padding:'12px 16px',marginBottom:20,fontFamily:SANS,fontSize:FS.base,color:T.text,lineHeight:1.7}}>
         <strong style={{color:T.amber}}>Section 24 note:</strong> Since April 2020, mortgage interest can no longer be deducted as an expense. You receive a 20% tax credit on the finance cost instead. Repayment figures are year-one approximations — re-run annually for accuracy.
       </div>
       <StatCards T={T} items={[
@@ -2106,7 +2106,7 @@ function ReportCapitalGains({ filtProps, T, accent, fmt }) {
   const totalGain = totalValue - totalCost
   return (
     <>
-      <div style={{background:T.blue+'18',border:`1px solid ${T.blue}44`,borderRadius:10,padding:'12px 16px',marginBottom:20,fontFamily:SANS,fontSize:FS.base,color:T.text}}>
+      <div style={{background:T.blue+'18',border:`1px solid ${T.blue}44`,borderRadius:6,padding:'12px 16px',marginBottom:20,fontFamily:SANS,fontSize:FS.base,color:T.text}}>
         These are unrealised gains based on estimated values. Actual CGT is calculated at the point of sale. Consult your accountant for CGT planning.
       </div>
       <StatCards T={T} items={[
@@ -2184,7 +2184,7 @@ function ReportPropertyOwnership({ filtProps, companies, shareholders, selectedC
 
   return (
     <>
-      <div style={{background:T.blue+'18',border:`1px solid ${T.blue}44`,borderRadius:10,padding:'12px 16px',marginBottom:20,fontFamily:SANS,fontSize:FS.sm,color:T.text,lineHeight:1.6}}>
+      <div style={{background:T.blue+'18',border:`1px solid ${T.blue}44`,borderRadius:6,padding:'12px 16px',marginBottom:20,fontFamily:SANS,fontSize:FS.sm,color:T.text,lineHeight:1.6}}>
         {OWNERSHIP_NOTE}
       </div>
 
@@ -2580,7 +2580,7 @@ function AgentMonthTiles({ months, T }) {
         const c = !m.future && pair(m.state)
         return (
           <span key={m.month} title={m.future ? 'future' : (RENT_LABEL[m.state] || 'no rent row')}
-            style={{width:38,height:24,borderRadius:6,display:'inline-flex',alignItems:'center',justifyContent:'center',position:'relative',
+            style={{width:38,height:24,borderRadius:4,display:'inline-flex',alignItems:'center',justifyContent:'center',position:'relative',
               fontFamily:SANS,fontSize:FS.sm,fontWeight:700,color:c ? c[0] : T.faint,
               background:m.future ? `repeating-linear-gradient(135deg, ${T.border} 0 4px, transparent 4px 8px)` : m.state==='not_collectible' ? `repeating-linear-gradient(135deg, ${T.muted}22 0 4px, ${c[1]} 4px 8px)` : c ? c[1] : 'transparent',
               border:m.current ? `2px solid ${T.gold}` : m.future ? `1px dashed ${T.border}` : `1px solid ${c ? c[0] + '55' : T.border}`}}>
@@ -2604,7 +2604,7 @@ function ReportAgentWeekly({ filtProps, agents, companies, companySettings, repo
       <div style={{display:'flex',alignItems:'center',gap:10,marginBottom:16,flexWrap:'wrap'}}>
         <span style={{fontFamily:mono,fontSize:11,color:T.muted}}>Letting agent</span>
         <select value={model.agent.id} onChange={e=>setReportAgentId(e.target.value)}
-          style={{fontFamily:SANS,fontSize:FS.sm,background:T.surface,border:`1px solid ${T.border}`,color:T.text,borderRadius:8,padding:'6px 10px'}}>
+          style={{fontFamily:SANS,fontSize:FS.sm,background:T.surface,border:`1px solid ${T.border}`,color:T.text,borderRadius:6,padding:'6px 10px'}}>
           {list.map(a=><option key={a.id} value={a.id}>{a.name} ({a.count})</option>)}
         </select>
         <span style={{fontFamily:SANS,fontSize:FS.sm,color:T.muted}}>Rent tracker for {model.year}, position at {model.asOf}. The PDF is the one the agent gets by email.</span>
@@ -2663,7 +2663,7 @@ function ReportAgentWeekly({ filtProps, agents, companies, companySettings, repo
                       {!c.stl && (
                         <div style={{display:'flex',gap:6,flexWrap:'wrap',marginTop:6,fontFamily:mono,fontSize:FS.xs}}>
                           {c.recent.map(r => (
-                            <span key={`${r.year}-${r.month}`} style={{padding:'3px 8px',borderRadius:6,background:(r.shortfall>0?T.red:r.stillDue>0?T.amber:T.green)+'14',color:T.text}}>
+                            <span key={`${r.year}-${r.month}`} style={{padding:'3px 8px',borderRadius:4,background:(r.shortfall>0?T.red:r.stillDue>0?T.amber:T.green)+'14',color:T.text}}>
                               {r.label} {r.due>0 ? `${fmt(r.collected)} of ${fmt(r.due)}${r.assumed?'*':''}` : 'nothing due'}
                               {r.shortfall>0 && <b style={{color:T.red,marginLeft:6}}>-{fmt(r.shortfall)}</b>}
                               {r.stillDue>0 && <b style={{color:T.amber,marginLeft:6}}>due</b>}
@@ -2831,7 +2831,7 @@ function ReportArrears({ filtProps, T, accent, fmt }) {
         {d.manualDiffers>0 && ` ${d.manualDiffers} ${d.manualDiffers===1?'property has':'properties have'} a hand-entered arrears figure that differs from the tracker; it is shown as a note only.`}
       </div>
       {rows.length===0
-        ? <div style={{background:T.green+'18',border:`1px solid ${T.green}44`,borderRadius:12,padding:'24px 20px',textAlign:'center',fontFamily:SANS,fontSize:FS.base,color:T.green}}>No arrears in the rent tracker — all clear.</div>
+        ? <div style={{background:T.green+'18',border:`1px solid ${T.green}44`,borderRadius:8,padding:'24px 20px',textAlign:'center',fontFamily:SANS,fontSize:FS.base,color:T.green}}>No arrears in the rent tracker — all clear.</div>
         : <ReportTable T={T} accent={accent}
             headers={[{label:'Property'},{label:'Overdue rent',right:true,width:'130px'},{label:'Historic arrears',right:true,width:'130px'},{label:'Total arrears',right:true,width:'130px'},{label:'Monthly rent',right:true,width:'120px'},{label:'Note',width:'200px'}]}
             rows={rows.map(r=>[
@@ -2870,7 +2870,7 @@ function ReportCompliance({ filtComp, T, accent }) {
           highlighted block at the top of this one. Skipped when nothing's
           expired or expiring. */}
       {(expired.length + expiring.length) > 0 && (
-        <div style={{background:T.red+'11',border:`1px solid ${T.red}33`,borderRadius:12,padding:'16px 18px',marginBottom:20}}>
+        <div style={{background:T.red+'11',border:`1px solid ${T.red}33`,borderRadius:8,padding:'16px 18px',marginBottom:20}}>
           <div style={{display:'flex',alignItems:'center',gap:10,marginBottom:10}}>
             <Icon name="clock" size={16} color={T.red}/>
             <h3 style={{fontSize:13,fontWeight:700,color:T.text,margin:0}}>Action needed — {expired.length + expiring.length} certificates need attention</h3>
@@ -2908,7 +2908,7 @@ function ReportCompliance({ filtComp, T, accent }) {
 function ReportEpcUpgrade({ filtProps, filtEpc, T, accent }) {
   const d = computeEpcUpgrade(filtProps, filtEpc)
   const Band = ({ b }) => (
-    <span style={{width:22,height:22,borderRadius:6,background:EPC_BAND_COLOR[b]||T.border,color:EPC_BAND_COLOR[b]?readableOn(EPC_BAND_COLOR[b]):T.text,display:'inline-flex',alignItems:'center',justifyContent:'center',fontFamily:mono,fontSize:12,fontWeight:700}}>{b||'?'}</span>
+    <span style={{width:22,height:22,borderRadius:4,background:EPC_BAND_COLOR[b]||T.border,color:EPC_BAND_COLOR[b]?readableOn(EPC_BAND_COLOR[b]):T.text,display:'inline-flex',alignItems:'center',justifyContent:'center',fontFamily:mono,fontSize:12,fontWeight:700}}>{b||'?'}</span>
   )
   return (
     <>
@@ -2923,7 +2923,7 @@ function ReportEpcUpgrade({ filtProps, filtEpc, T, accent }) {
       {/* One card per below-C property: the register's own works list with
           indicative costs, cut off at the measure that reaches band C. */}
       {d.belowC.map(({ p, cert, expired, plan }) => (
-        <div key={p.id} style={{background:T.card,border:`1px solid ${T.border}`,borderRadius:14,marginBottom:14,overflow:'hidden'}}>
+        <div key={p.id} style={{background:T.card,border:`1px solid ${T.border}`,borderRadius:8,marginBottom:14,overflow:'hidden'}}>
           <div style={{display:'flex',alignItems:'center',gap:12,flexWrap:'wrap',padding:'14px 18px',borderBottom:`1px solid ${T.border}`,background:T.bg}}>
             <Band b={cert.current_rating}/>
             <div style={{flex:1,minWidth:200}}>
@@ -2944,7 +2944,7 @@ function ReportEpcUpgrade({ filtProps, filtEpc, T, accent }) {
             </div>
             {cert.certificate_url && (
               <a href={cert.certificate_url} target="_blank" rel="noopener noreferrer"
-                style={{fontFamily:SANS,fontSize:FS.sm,color:accent,border:`1px solid ${accent}44`,borderRadius:6,padding:'4px 10px',textDecoration:'none',whiteSpace:'nowrap'}}>
+                style={{fontFamily:SANS,fontSize:FS.sm,color:accent,border:`1px solid ${accent}44`,borderRadius:4,padding:'4px 10px',textDecoration:'none',whiteSpace:'nowrap'}}>
                 Certificate ↗
               </a>
             )}
@@ -2974,7 +2974,7 @@ function ReportEpcUpgrade({ filtProps, filtEpc, T, accent }) {
         </div>
       ))}
       {d.belowC.length === 0 && (
-        <div style={{background:T.card,border:`1px solid ${T.border}`,borderRadius:12,padding:'18px 20px',fontFamily:SANS,fontSize:FS.base,color:T.green,marginBottom:18}}>
+        <div style={{background:T.card,border:`1px solid ${T.border}`,borderRadius:8,padding:'18px 20px',fontFamily:SANS,fontSize:FS.base,color:T.green,marginBottom:18}}>
           ✓ Every property with an EPC is already band C or better.
         </div>
       )}

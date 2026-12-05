@@ -61,7 +61,7 @@ export function PropertiesView({
   const activeCount = activeChips.length
   function clearFilters() { setCoFilter('all'); setStatusFilter('all'); setShowArchived(false) }
 
-  const chip = {fontFamily:MONO,fontSize:11,padding:'5px 12px',minHeight:30,borderRadius:20,cursor:'pointer',transition:'all 0.18s',whiteSpace:'nowrap'}
+  const chip = {fontFamily:MONO,fontSize:11,padding:'5px 12px',minHeight:30,borderRadius:4,cursor:'pointer',transition:'all 0.18s',whiteSpace:'nowrap'}
   const groupLbl = {fontFamily:MONO,fontSize:FS.xs,color:T.muted,textTransform:'uppercase',letterSpacing:'0.1em',minWidth:isMobile?'100%':72}
 
   return (
@@ -88,7 +88,7 @@ export function PropertiesView({
       <div role="group" aria-label="Portfolio section" style={{display:'flex',gap:6,marginBottom:14,overflowX:'auto',scrollbarWidth:'none'}}>
         {[['properties','building','Properties'],['companies','grid','Companies'],['map','map','Map'],['contractors','wrench','Contractors']].map(([k,ic,l])=>(
           <button key={k} type="button" onClick={()=>setPortfolioTab(k)} aria-pressed={portfolioTab===k}
-            style={{display:'inline-flex',alignItems:'center',gap:6,flexShrink:0,fontFamily:SANS,fontSize:FS.sm,padding:isMobile?'6px 11px':'6px 14px',borderRadius:8,cursor:'pointer',
+            style={{display:'inline-flex',alignItems:'center',gap:6,flexShrink:0,fontFamily:SANS,fontSize:FS.sm,padding:isMobile?'6px 11px':'6px 14px',borderRadius:6,cursor:'pointer',
               border:`1px solid ${portfolioTab===k?T.gold:T.border}`,
               background:portfolioTab===k?T.gold:'transparent',
               color:portfolioTab===k?CV.onGold:T.muted,fontWeight:portfolioTab===k?700:400}}>
@@ -106,7 +106,7 @@ export function PropertiesView({
         <div style={{display:'flex',gap:6,flexWrap:'wrap',marginBottom:18,alignItems:'center'}}>
           <span style={{fontFamily:MONO,fontSize:FS.xs,color:T.muted,textTransform:'uppercase',letterSpacing:'0.1em',marginRight:4}}>Filter:</span>
           {[{id:'all',abbr:'All',color:T.goldText},...companies].map(c=>(
-            <button key={c.id} onClick={()=>setCoFilter(c.id)} aria-pressed={coFilter===c.id} style={{fontFamily:SANS,fontSize:FS.sm,padding:'5px 12px',borderRadius:20,cursor:'pointer',border:`1px solid ${coFilter===c.id?(c.color||T.gold):T.border}`,background:coFilter===c.id?(c.color||T.gold)+'22':'transparent',color:coFilter===c.id?(c.color||T.goldText):T.muted,transition:'all 0.18s'}}>{c.abbr||c.name}</button>
+            <button key={c.id} onClick={()=>setCoFilter(c.id)} aria-pressed={coFilter===c.id} style={{fontFamily:SANS,fontSize:FS.sm,padding:'5px 12px',borderRadius:4,cursor:'pointer',border:`1px solid ${coFilter===c.id?(c.color||T.gold):T.border}`,background:coFilter===c.id?(c.color||T.gold)+'22':'transparent',color:coFilter===c.id?(c.color||T.goldText):T.muted,transition:'all 0.18s'}}>{c.abbr||c.name}</button>
           ))}
         </div>
         <PropertyMap
@@ -142,10 +142,10 @@ export function PropertiesView({
           <Button variant="ghost" size="sm" onClick={resetCustomOrder} title="Reset to the default order (company → building → unit)" aria-label="Reset custom order">↺{!isMobile&&' Reset order'}</Button>
         )}
         {/* List / Grid layout toggle (grid is the redesign card view) */}
-        <div role="group" aria-label="Layout" style={{display:'flex',gap:2,background:T.card,border:`1px solid ${T.border}`,borderRadius:9,padding:2,marginLeft:isMobile?0:'auto'}}>
+        <div role="group" aria-label="Layout" style={{display:'flex',gap:2,background:T.card,border:`1px solid ${T.border}`,borderRadius:6,padding:2,marginLeft:isMobile?0:'auto'}}>
           {[['list','list','List'],['grid','grid-2','Grid']].map(([k,ic,lbl])=>(
             <button key={k} type="button" onClick={()=>setPropLayout(k)} title={`${lbl} view`} aria-label={`${lbl} view`} aria-pressed={propLayout===k}
-              style={{display:'inline-flex',alignItems:'center',gap:5,padding:'4px 10px',minHeight:28,minWidth:36,justifyContent:'center',borderRadius:7,cursor:'pointer',border:'none',
+              style={{display:'inline-flex',alignItems:'center',gap:5,padding:'4px 10px',minHeight:28,minWidth:36,justifyContent:'center',borderRadius:6,cursor:'pointer',border:'none',
                 background:propLayout===k?T.gold:'transparent',color:propLayout===k?CV.onGold:T.muted,
                 fontFamily:SANS,fontSize:FS.sm,fontWeight:propLayout===k?700:400}}>
               <Icon name={ic} size={14}/>{!isMobile&&lbl}

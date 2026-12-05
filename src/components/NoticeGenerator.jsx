@@ -196,7 +196,7 @@ export default function NoticeGenerator({ property, userId, onClose, showToast, 
             </h2>
           </div>
           <div style={{ padding: '0 28px 24px' }}>
-            <div style={{ background: T.amber + '11', border: `1px solid ${T.amber}55`, borderRadius: 10, padding: '16px 18px', marginBottom: 18, fontSize: 13, color: T.text, lineHeight: 1.65 }}>
+            <div style={{ background: T.amber + '11', border: `1px solid ${T.amber}55`, borderRadius: 6, padding: '16px 18px', marginBottom: 18, fontSize: 13, color: T.text, lineHeight: 1.65 }}>
               <strong>This is a drafting tool, not legal advice.</strong>{' '}
               {type === 's8' ? (
                 <>
@@ -259,7 +259,7 @@ export default function NoticeGenerator({ property, userId, onClose, showToast, 
                 <div key={it.id} role="group" aria-label={it.label} style={{
                   border: `1px solid ${answer ? T.gold + '55' : T.border}`,
                   background: answer === 'yes' ? T.green + '0A' : answer === 'na' ? T.bg : 'transparent',
-                  borderRadius: 10, padding: '12px 14px', marginBottom: 8,
+                  borderRadius: 6, padding: '12px 14px', marginBottom: 8,
                   display: 'flex', gap: 12, alignItems: 'flex-start',
                 }}>
                   <div style={{ flex: 1, fontSize: 13, color: T.text, lineHeight: 1.55 }}>{it.label}</div>
@@ -274,7 +274,7 @@ export default function NoticeGenerator({ property, userId, onClose, showToast, 
                           onClick={() => setChecklist(c => ({ ...c, [it.id]: opt.v }))}
                           style={{
                             fontFamily: SANS, fontSize: FS.sm, fontWeight: 700, minWidth: 44, minHeight: 32,
-                            padding: '4px 10px', borderRadius: 6,
+                            padding: '4px 10px', borderRadius: 4,
                             border: `1px solid ${active ? opt.activeBd : T.border}`,
                             background: active ? opt.activeBg : 'transparent',
                             color: active ? opt.activeFg : T.muted, cursor: 'pointer',
@@ -287,7 +287,7 @@ export default function NoticeGenerator({ property, userId, onClose, showToast, 
             })}
 
             {hasNotApplicable && (
-              <div style={{ background: T.amber + '11', border: `1px solid ${T.amber}55`, borderRadius: 8, padding: '10px 14px', marginTop: 10, fontSize: 12, color: T.text, lineHeight: 1.6 }}>
+              <div style={{ background: T.amber + '11', border: `1px solid ${T.amber}55`, borderRadius: 6, padding: '10px 14px', marginTop: 10, fontSize: 12, color: T.text, lineHeight: 1.6 }}>
                 You marked at least one item &ldquo;N/A&rdquo;. Be sure it genuinely doesn&rsquo;t apply. If unsure, get advice <em>before</em> serving.
               </div>
             )}
@@ -310,7 +310,7 @@ export default function NoticeGenerator({ property, userId, onClose, showToast, 
   const inp = {
     fontFamily: mono, fontSize: 13,
     background: T.bg, border: `1px solid ${T.border}`, color: T.text,
-    borderRadius: 8, padding: '10px 12px', outline: 'none', width: '100%', boxSizing: 'border-box',
+    borderRadius: 6, padding: '10px 12px', outline: 'none', width: '100%', boxSizing: 'border-box',
   }
   const lbl = { fontSize: 11, fontWeight: 600, color: T.muted, textTransform: 'uppercase', letterSpacing: '0.06em', display: 'block', marginBottom: 5 }
   const hint = { fontSize: 11, color: T.muted, marginTop: 4, lineHeight: 1.5 }
@@ -380,7 +380,7 @@ export default function NoticeGenerator({ property, userId, onClose, showToast, 
             <>
               <fieldset style={{ border: 'none', padding: 0, margin: 0 }}>
                 <legend style={lbl}>Grounds (tick all that apply)</legend>
-                <div style={{ display: 'grid', gap: 4, maxHeight: 260, overflowY: 'auto', padding: '6px 10px', background: T.bg, border: `1px solid ${T.border}`, borderRadius: 8 }}>
+                <div style={{ display: 'grid', gap: 4, maxHeight: 260, overflowY: 'auto', padding: '6px 10px', background: T.bg, border: `1px solid ${T.border}`, borderRadius: 6 }}>
                   {GROUNDS.map(g => (
                     <label key={g.id} style={{ display: 'flex', alignItems: 'flex-start', gap: 10, fontFamily: SANS, fontSize: 13, fontWeight: 400, textTransform: 'none', letterSpacing: 'normal', marginBottom: 0, color: T.text, cursor: 'pointer', lineHeight: 1.45, padding: '6px 0' }}>
                       <input type="checkbox" checked={form.grounds.includes(g.id)} onChange={() => toggleGround(g.id)} style={{ marginTop: 3, width: 16, height: 16 }}/>
@@ -464,10 +464,10 @@ export default function NoticeGenerator({ property, userId, onClose, showToast, 
           {(check.errors.length > 0 || check.warnings.length > 0) && (
             <div role="status" aria-live="polite" style={{ display: 'grid', gap: 6 }}>
               {check.errors.map(m => (
-                <div key={m} style={{ fontSize: 12, color: T.red, background: T.red + '10', border: `1px solid ${T.red}44`, borderRadius: 8, padding: '8px 12px' }}>{m}</div>
+                <div key={m} style={{ fontSize: 12, color: T.red, background: T.red + '10', border: `1px solid ${T.red}44`, borderRadius: 6, padding: '8px 12px' }}>{m}</div>
               ))}
               {check.warnings.map(m => (
-                <div key={m} style={{ fontSize: 12, color: T.text, background: T.amber + '14', border: `1px solid ${T.amber}55`, borderRadius: 8, padding: '8px 12px' }}>{m}</div>
+                <div key={m} style={{ fontSize: 12, color: T.text, background: T.amber + '14', border: `1px solid ${T.amber}55`, borderRadius: 6, padding: '8px 12px' }}>{m}</div>
               ))}
             </div>
           )}

@@ -16,7 +16,15 @@
 // style objects. Callers can spread their own overrides on top, e.g.
 //   style={{ ...card(T), maxWidth: 480 }}
 
-export const MONO = "'DM Mono',monospace"
+// "Townhouse" refresh (Dec 2026): the typewriter face is gone. MONO is kept as
+// a name because ~1,600 call sites use it for figures and small labels; it now
+// resolves to Lato, and tabular figures come from `font-variant-numeric:
+// tabular-nums` on <body> (src/styles/app.css, MarketingSite, LoginPage).
+export const MONO = "'Lato',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif"
+
+// Page and section headings (h1 / h2). Lining figures so numbers in a heading
+// sit on the baseline (Playfair's default figures are old-style).
+export const SERIF = "'Playfair Display',Georgia,'Times New Roman',serif"
 
 // UI / heading / body / button face — OwnProperly redesign (design/redesign-2026).
 //
@@ -31,7 +39,7 @@ export const MONO = "'DM Mono',monospace"
 // Recipes: `eyebrow` / `monoLabel` (mono caps), `fieldLabel`, `bodyText`,
 // `helpText` (sans).
 export const SANS =
-  "'Schibsted Grotesk',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif"
+  "'Lato',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif"
 
 // ── SCALES ────────────────────────────────────────────────────────────────
 // Canonical type / radius / spacing scales. Mirrored as CSS custom properties
@@ -45,9 +53,10 @@ export const SANS =
 export const FS = { xs: 11, sm: 12, base: 13, body: 14, md: 15, lead: 16, lg: 18, h3: 20, xl: 24, xxl: 30 }
 
 // Corner radius (px) — design/redesign-2026 spec:
-//   sm 8 chips / inputs / small buttons · md 12 buttons / tiles
-//   lg 16 cards / modals · xl 18 hero cards · pill 999 fully rounded pills
-export const R = { sm: 8, md: 12, lg: 16, xl: 18, pill: 999 }
+//   sm 4 chips / inputs / small buttons · md 6 buttons / tiles
+//   lg 8 cards / modals · xl 8 hero cards · pill 999 true circles only
+//   (Townhouse: status tags and filter chips are 4px rectangles, not pills)
+export const R = { sm: 4, md: 6, lg: 8, xl: 8, pill: 999 }
 
 // Spacing, 4-pt scale (px): SP[1] = 4, SP[2] = 8 … SP[12] = 48.
 export const SP = { 1: 4, 2: 8, 3: 12, 4: 16, 5: 20, 6: 24, 8: 32, 10: 40, 12: 48 }
@@ -226,7 +235,7 @@ export const pill = (accent) => ({
   alignItems: 'center',
   gap: 5,
   padding: '3px 10px',
-  borderRadius: R.pill,
+  borderRadius: R.sm,
   background: accent + '22',
   border: `1px solid ${accent}44`,
   color: accent,
@@ -290,7 +299,7 @@ export const statusPill = (key, darkMode) => {
     alignItems: 'center',
     gap: 5,
     padding: '3px 10px',
-    borderRadius: R.pill,
+    borderRadius: R.sm,
     background: c.bg,
     color: c.text,
     border: `1px solid ${c.text}33`,

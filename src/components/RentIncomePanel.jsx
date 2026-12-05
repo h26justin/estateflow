@@ -52,7 +52,7 @@ export default function RentIncomePanel({ months = [], companies = [], onOpenRen
   const tdFirst = { ...td, textAlign: 'left', padding: '7px 0', color: T.muted }
 
   const tile = (label, value, sub, color) => (
-    <div style={{ background: T.bg, borderRadius: 10, padding: '12px 14px', minWidth: 0 }}>
+    <div style={{ background: T.bg, borderRadius: 6, padding: '12px 14px', minWidth: 0 }}>
       <div style={{ fontFamily: MONO, fontSize: FS.xs, color: T.muted, textTransform: 'uppercase', letterSpacing: '0.1em', marginBottom: 4 }}>{label}</div>
       <div style={{ fontSize: 20, fontWeight: 700, color: color || T.text, letterSpacing: '-0.02em', lineHeight: 1.1 }}>{value}</div>
       {sub && <div style={{ fontFamily: SANS, fontSize: FS.sm, color: T.faint, marginTop: 4 }}>{sub}</div>}
@@ -83,7 +83,7 @@ export default function RentIncomePanel({ months = [], companies = [], onOpenRen
         </div>
         {onOpenRent && (
           <button onClick={onOpenRent} aria-label="Open Rent Tracker"
-            style={{ background: 'none', border: `1px solid ${T.border}`, borderRadius: 8, padding: '6px 10px', cursor: 'pointer', fontFamily: SANS, fontSize: FS.sm, color: T.muted, display: 'inline-flex', alignItems: 'center', gap: 5 }}>
+            style={{ background: 'none', border: `1px solid ${T.border}`, borderRadius: 6, padding: '6px 10px', cursor: 'pointer', fontFamily: SANS, fontSize: FS.sm, color: T.muted, display: 'inline-flex', alignItems: 'center', gap: 5 }}>
             Rent tracker <Icon name="arrow-right" size={11} />
           </button>
         )}

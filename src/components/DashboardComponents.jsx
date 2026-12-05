@@ -175,7 +175,7 @@ export function SmartAlerts({properties, companies, fmt, openDetail}) {
       <div style={{display:'flex',alignItems:'center',justifyContent:'space-between',marginBottom:14}}>
         <h2 style={{fontSize:18,fontWeight:600,letterSpacing:'-0.02em'}}>
           Needs attention
-          {alerts.length>0&&<span style={{marginLeft:8,background:T.red,color:T.bg,borderRadius:20,fontSize:11,fontFamily:MONO,padding:'2px 8px',fontWeight:700}}>{alerts.length}</span>}
+          {alerts.length>0&&<span style={{marginLeft:8,background:T.red,color:T.bg,borderRadius:4,fontSize:11,fontFamily:MONO,padding:'2px 8px',fontWeight:700}}>{alerts.length}</span>}
         </h2>
       </div>
       <div style={{display:'grid',gap:8,maxHeight:520,overflowY:'auto',paddingRight:4}}>
@@ -187,11 +187,11 @@ export function SmartAlerts({properties, companies, fmt, openDetail}) {
               <div style={{fontSize:13,fontWeight:600,marginBottom:1,overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap'}}>{alert.title}</div>
               <div style={{fontFamily:SANS,fontSize:FS.sm,color:T.muted}}>{alert.detail}</div>
             </div>
-            <span style={{fontFamily:MONO,fontSize:FS.xs,fontWeight:700,color:badgeColor(alert.badge),background:badgeColor(alert.badge)+'22',padding:'2px 6px',borderRadius:20,flexShrink:0}}>{alert.badge}</span>
+            <span style={{fontFamily:MONO,fontSize:FS.xs,fontWeight:700,color:badgeColor(alert.badge),background:badgeColor(alert.badge)+'22',padding:'2px 6px',borderRadius:4,flexShrink:0}}>{alert.badge}</span>
           </div>
         ))}
         {alerts.length===0&&(
-          <div style={{fontFamily:SANS,color:T.green,fontSize:FS.base,textAlign:'center',padding:32,background:T.card,borderRadius:12}}>
+          <div style={{fontFamily:SANS,color:T.green,fontSize:FS.base,textAlign:'center',padding:32,background:T.card,borderRadius:8}}>
             All properties healthy — no alerts
           </div>
         )}
@@ -595,7 +595,7 @@ export function ReportsPage({properties, companies, fmt, onImport, companySettin
           {l:'Mortgage Debt',        v:fmt(totalMortgage), c:T.purple, sub:`Equity ${fmt(totalEquity)}`},
           {l:'Average Gross Yield',  v:avgYield.toFixed(2)+'%', c:T.blue, sub:'By estimated value'},
         ].map((item,i)=>(
-          <div key={i} style={{background:T.card,border:`1px solid ${T.border}`,borderRadius:12,padding:'16px 18px'}}>
+          <div key={i} style={{background:T.card,border:`1px solid ${T.border}`,borderRadius:8,padding:'16px 18px'}}>
             <div style={{fontFamily:MONO,fontSize:FS.xs,color:T.muted,textTransform:'uppercase',letterSpacing:'0.1em',marginBottom:4}}>{item.l}</div>
             <div style={{fontFamily:MONO,fontSize:20,fontWeight:700,color:item.c,marginBottom:2}}>{item.v}</div>
             <div style={{fontFamily:SANS,fontSize:FS.sm,color:T.faint}}>{item.sub}</div>
@@ -797,7 +797,7 @@ export function ContractorsPage({companies, showToast}) {
               const selected = form.company_ids.includes(co.id)
               return (
                 <button key={co.id} type="button" onClick={()=>toggleCompany(co.id)}
-                  style={{fontFamily:SANS,fontSize:FS.sm,padding:'5px 12px',borderRadius:20,cursor:'pointer',
+                  style={{fontFamily:SANS,fontSize:FS.sm,padding:'5px 12px',borderRadius:4,cursor:'pointer',
                     border:`1px solid ${selected?co.color:T.border}`,
                     background:selected?co.color+'22':'transparent',
                     color:selected?co.color:T.muted,transition:'all 0.18s'}}>
@@ -835,7 +835,7 @@ export function ContractorsPage({companies, showToast}) {
                         </div>
                         <div style={{fontFamily:SANS,fontSize:FS.sm,color:T.muted}}>{c.trade}</div>
                       </div>
-                      <button onClick={()=>handleDelete(c)} style={{fontFamily:SANS,fontSize:FS.sm,background:T.red+'15',color:T.red,border:`1px solid ${T.red}44`,borderRadius:6,padding:'2px 8px',cursor:'pointer',flexShrink:0}}>Remove</button>
+                      <button onClick={()=>handleDelete(c)} style={{fontFamily:SANS,fontSize:FS.sm,background:T.red+'15',color:T.red,border:`1px solid ${T.red}44`,borderRadius:4,padding:'2px 8px',cursor:'pointer',flexShrink:0}}>Remove</button>
                     </div>
                     {c.phone&&<a href={`tel:${c.phone}`} style={{display:'block',fontFamily:MONO,fontSize:12,color:T.blue,marginBottom:2,textDecoration:'none'}}><Icon name="phone" size={12} style={{verticalAlign:'-2px',marginRight:4}}/>{c.phone}</a>}
                     {c.email&&<a href={`mailto:${c.email}`} style={{display:'block',fontFamily:MONO,fontSize:11,color:T.muted,marginBottom:4,textDecoration:'none'}}><Icon name="mail" size={12} style={{verticalAlign:'-2px',marginRight:4}}/>{c.email}</a>}
@@ -885,7 +885,7 @@ export function PortfolioChart({properties, companies}) {
           {l:'Monthly Rent Roll', v:fmt(properties.filter(p=>isPropertyEarningRent(p.status)).reduce((s,p)=>s+(p.rent_pcm||0),0)), c:T.green},
           {l:'Est. Portfolio Value', v:`£${(properties.reduce((s,p)=>s+propValue(p),0)/1000000).toFixed(1)}m`, c:T.gold},
         ].map((item,i)=>(
-          <div key={i} style={{background:T.bg,borderRadius:10,padding:'14px 16px',textAlign:'center'}}>
+          <div key={i} style={{background:T.bg,borderRadius:6,padding:'14px 16px',textAlign:'center'}}>
             <div style={{fontFamily:MONO,fontSize:FS.xs,color:T.muted,textTransform:'uppercase',letterSpacing:'0.1em',marginBottom:6}}>{item.l}</div>
             <div style={{fontFamily:MONO,fontSize:24,fontWeight:700,color:item.c}}>{item.v}</div>
           </div>
@@ -1033,7 +1033,7 @@ export function RentReviewModal({ properties, companies, fmt, yieldBasis, onClos
       </>}>
 
         {/* Summary bar */}
-        <div style={{ background:T.bg, border:`1px solid ${T.border}`, borderRadius:12, padding:'18px 22px', marginBottom:20 }}>
+        <div style={{ background:T.bg, border:`1px solid ${T.border}`, borderRadius:8, padding:'18px 22px', marginBottom:20 }}>
           <div style={{ display:'grid', gridTemplateColumns:'repeat(auto-fit, minmax(150px, 1fr))', gap:16 }}>
             <div>
               <div style={{ fontFamily:mono, fontSize:FS.xs, color:T.muted, textTransform:'uppercase', letterSpacing:'0.1em', marginBottom:4 }}>Current monthly</div>
@@ -1065,7 +1065,7 @@ export function RentReviewModal({ properties, companies, fmt, yieldBasis, onClos
         </div>
 
         {/* Slider + presets */}
-        <div style={{ background:T.card, border:`1px solid ${T.border}`, borderRadius:12, padding:'18px 22px', marginBottom:16 }}>
+        <div style={{ background:T.card, border:`1px solid ${T.border}`, borderRadius:8, padding:'18px 22px', marginBottom:16 }}>
           <div style={{ display:'flex', alignItems:'center', justifyContent:'space-between', marginBottom:14, flexWrap:'wrap', gap:8 }}>
             <div style={{ fontFamily:mono, fontSize:FS.xs, color:T.muted, textTransform:'uppercase', letterSpacing:'0.1em' }}>Global rent change</div>
             <div style={{ fontFamily:mono, fontSize:22, fontWeight:700, color: globalPct === 0 ? T.muted : globalPct > 0 ? T.green : T.red }}>
@@ -1081,7 +1081,7 @@ export function RentReviewModal({ properties, companies, fmt, yieldBasis, onClos
           <div style={{ display:'flex', gap:6, flexWrap:'wrap' }}>
             {presets.map(p => (
               <button key={p.value} onClick={() => setGlobalPct(p.value)}
-                style={{ fontFamily:SANS, fontSize:FS.sm, padding:'6px 14px', borderRadius:20, cursor:'pointer',
+                style={{ fontFamily:SANS, fontSize:FS.sm, padding:'6px 14px', borderRadius:4, cursor:'pointer',
                   border:`1px solid ${Math.abs(globalPct - p.value) < 0.05 ? T.gold : T.border}`,
                   background: Math.abs(globalPct - p.value) < 0.05 ? T.gold+'22' : 'transparent',
                   color: Math.abs(globalPct - p.value) < 0.05 ? T.goldText : T.muted,
@@ -1091,7 +1091,7 @@ export function RentReviewModal({ properties, companies, fmt, yieldBasis, onClos
             ))}
             {Object.keys(overrides).length > 0 && (
               <button onClick={() => setOverrides({})}
-                style={{ fontFamily:SANS, fontSize:FS.sm, padding:'6px 14px', borderRadius:20, cursor:'pointer',
+                style={{ fontFamily:SANS, fontSize:FS.sm, padding:'6px 14px', borderRadius:4, cursor:'pointer',
                   border:`1px solid ${T.red}44`, background:T.red+'11', color:T.red, marginLeft:'auto' }}>
                 Clear {Object.keys(overrides).length} override{Object.keys(overrides).length > 1 ? 's' : ''}
               </button>
@@ -1104,7 +1104,7 @@ export function RentReviewModal({ properties, companies, fmt, yieldBasis, onClos
           <span style={{ fontFamily:mono, fontSize:FS.xs, color:T.muted, marginRight:4 }}>SCOPE:</span>
           {[{ k:'all', l:'All' }, { k:'rented', l:'Rented only' }, ...companies.map(c => ({ k:c.id, l:c.abbr || c.name }))].map(opt => (
             <button key={opt.k} onClick={() => setScope(opt.k)}
-              style={{ fontFamily:SANS, fontSize:FS.sm, padding:'5px 12px', borderRadius:20, cursor:'pointer',
+              style={{ fontFamily:SANS, fontSize:FS.sm, padding:'5px 12px', borderRadius:4, cursor:'pointer',
                 border:`1px solid ${scope === opt.k ? T.gold : T.border}`,
                 background: scope === opt.k ? T.gold+'22' : 'transparent',
                 color: scope === opt.k ? T.goldText : T.muted, fontWeight: scope === opt.k ? 700 : 400 }}>
@@ -1112,7 +1112,7 @@ export function RentReviewModal({ properties, companies, fmt, yieldBasis, onClos
             </button>
           ))}
           <button onClick={() => setShowOverrides(s => !s)}
-            style={{ fontFamily:SANS, fontSize:FS.sm, padding:'5px 12px', borderRadius:20, cursor:'pointer', marginLeft:'auto',
+            style={{ fontFamily:SANS, fontSize:FS.sm, padding:'5px 12px', borderRadius:4, cursor:'pointer', marginLeft:'auto',
               border:`1px solid ${showOverrides ? T.gold : T.border}`,
               background: showOverrides ? T.gold+'22' : 'transparent',
               color: showOverrides ? T.goldText : T.muted }}>
@@ -1126,7 +1126,7 @@ export function RentReviewModal({ properties, companies, fmt, yieldBasis, onClos
             No properties with rent in this scope.
           </div>
         ) : (
-          <div style={{ background:T.card, border:`1px solid ${T.border}`, borderRadius:12, overflow:'hidden' }}>
+          <div style={{ background:T.card, border:`1px solid ${T.border}`, borderRadius:8, overflow:'hidden' }}>
             <div style={{ display:'grid', gridTemplateColumns: showOverrides ? '1fr 70px 90px 90px 90px 110px 180px' : '1fr 70px 90px 90px 90px 140px',
               gap:10, padding:'12px 18px', background:T.bg, fontFamily:mono, fontSize:FS.xs, color:T.muted, textTransform:'uppercase', letterSpacing:'0.08em', fontWeight:700 }}>
               <div>Property</div>

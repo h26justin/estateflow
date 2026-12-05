@@ -374,7 +374,7 @@ export default function RefurbWorkspace({
   const occupancy = PROPERTY_STATUS_LABELS[property?.status] || property?.status || 'Unknown'
 
   // ── Hero ──
-  const hero = <div style={{ display: 'grid', gridTemplateColumns: isMobile ? '1fr' : 'minmax(0, 1.15fr) minmax(0, 1fr)', gap: 0, background: T.card, border: `1px solid ${T.border}`, borderRadius: 14, overflow: 'hidden', marginBottom: 12 }}>
+  const hero = <div style={{ display: 'grid', gridTemplateColumns: isMobile ? '1fr' : 'minmax(0, 1.15fr) minmax(0, 1fr)', gap: 0, background: T.card, border: `1px solid ${T.border}`, borderRadius: 8, overflow: 'hidden', marginBottom: 12 }}>
     <CoverPhoto file={cover} url={coverSrc} canEdit={canEdit} T={T} height={isMobile ? 220 : 340} aspect={isMobile ? 16 / 9 : 1.3}
       alt={ws.propertyName} onUpload={ops.uploadCover} onCropSave={ops.saveCrop} />
     <div style={{ padding: isMobile ? 14 : '18px 22px', minWidth: 0 }}>

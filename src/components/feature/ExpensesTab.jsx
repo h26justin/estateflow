@@ -103,7 +103,7 @@ export function ExpensesTab({propertyId, showToast, fmt, rentPcm, isAdmin, user,
           {l:'Annual Rent Income',  v:fmt(annualRent),    c:T.green},
           {l:'Net Profit (Est.)',   v:fmt(netProfit),     c:netProfit>0?T.green:T.red},
         ].map((item,i)=>(
-          <div key={i} style={{background:T.bg,borderRadius:10,padding:'12px 14px'}}>
+          <div key={i} style={{background:T.bg,borderRadius:6,padding:'12px 14px'}}>
             <div style={{fontFamily:MONO,fontSize:FS.xs,color:T.muted,textTransform:'uppercase',letterSpacing:'0.1em',marginBottom:4}}>{item.l}</div>
             <div style={{fontFamily:MONO,fontSize:17,fontWeight:700,color:item.c}}>{item.v}</div>
           </div>

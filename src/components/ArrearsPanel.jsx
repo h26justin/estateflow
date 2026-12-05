@@ -75,7 +75,7 @@ export default function ArrearsPanel({ property, showToast, canEdit = true, onCh
   }
 
   const tile = (l, v, c, sub) => (
-    <div style={{ background: T.bg, borderRadius: 10, padding: '12px 14px' }}>
+    <div style={{ background: T.bg, borderRadius: 6, padding: '12px 14px' }}>
       <div style={{ fontFamily: MONO, fontSize: FS.xs, color: T.muted, textTransform: 'uppercase', letterSpacing: '0.1em', marginBottom: 4 }}>{l}</div>
       <div style={{ fontFamily: MONO, fontSize: 17, fontWeight: 700, color: c }}>{v}</div>
       {sub && <div style={{ fontFamily: SANS, fontSize: FS.sm, color: T.faint, marginTop: 2 }}>{sub}</div>}
@@ -102,9 +102,9 @@ export default function ArrearsPanel({ property, showToast, canEdit = true, onCh
       {owing && <ArrearsNotesPanel property={property} canEdit={canEdit} showToast={showToast} />}
 
       {prog && plan && (
-        <div style={{ border: `1px solid ${T.border}`, borderRadius: 10, padding: '12px 14px', marginBottom: 10 }}>
+        <div style={{ border: `1px solid ${T.border}`, borderRadius: 6, padding: '12px 14px', marginBottom: 10 }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap', marginBottom: 8 }}>
-            <span style={{ fontFamily: SANS, fontSize: FS.sm, padding: '2px 8px', borderRadius: 20, background: statusColor[prog.status] + '22', color: statusColor[prog.status], border: `1px solid ${statusColor[prog.status]}44` }}>{PLAN_STATUS_LABEL[prog.status]}</span>
+            <span style={{ fontFamily: SANS, fontSize: FS.sm, padding: '2px 8px', borderRadius: 4, background: statusColor[prog.status] + '22', color: statusColor[prog.status], border: `1px solid ${statusColor[prog.status]}44` }}>{PLAN_STATUS_LABEL[prog.status]}</span>
             <span style={{ fontSize: 12, color: T.text }}>{money(plan.instalment_amount)} {PLAN_FREQUENCIES.find(f => f.v === plan.frequency)?.l.toLowerCase()} from {fmtDate(plan.start_date)}{plan.due_day ? `, due on the ${plan.due_day}` : ''}</span>
             <div style={{ marginLeft: 'auto', display: 'flex', gap: 6 }}>
               {canEdit && <Button variant="secondary" size="sm" onClick={() => startPlan(plan)}>Edit</Button>}
@@ -127,7 +127,7 @@ export default function ArrearsPanel({ property, showToast, canEdit = true, onCh
       )}
 
       {form && (
-        <div style={{ border: `1px solid ${T.border}`, borderRadius: 10, padding: '12px 14px', marginBottom: 10 }}>
+        <div style={{ border: `1px solid ${T.border}`, borderRadius: 6, padding: '12px 14px', marginBottom: 10 }}>
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 12, marginBottom: 10 }}>
             <div><label>Opening arrears balance</label><MoneyInput aria-label="Opening arrears balance" prefix="£" value={form.opening_balance} onChange={v => setForm(f => ({ ...f, opening_balance: v }))} /></div>
             <div><label>Plan start</label><input aria-label="Plan start" type="date" value={form.start_date} onChange={e => setForm(f => ({ ...f, start_date: e.target.value }))} /></div>

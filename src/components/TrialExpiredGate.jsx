@@ -125,7 +125,7 @@ export default function TrialExpiredGate({ companies, subs, properties = [], use
         {/* Headline card */}
         <div style={{
           background:T.amber+'11', border:`1px solid ${T.amber}44`,
-          borderRadius:14, padding:'24px 26px', marginBottom:18,
+          borderRadius:8, padding:'24px 26px', marginBottom:18,
         }}>
           <div style={{ fontSize:18, fontWeight:700, color:T.text, marginBottom:8 }}>
             {noTrialOnly ? (companies.length === 1 ? 'Subscribe to activate this company' : 'Subscribe to activate these companies') : 'Your free trial has ended'}
@@ -141,7 +141,7 @@ export default function TrialExpiredGate({ companies, subs, properties = [], use
         {error && (
           <div style={{
             background:T.red+'11', border:`1px solid ${T.red}66`,
-            borderRadius:10, padding:'12px 14px', marginBottom:14,
+            borderRadius:6, padding:'12px 14px', marginBottom:14,
             fontFamily:SANS, fontSize:FS.sm, color:T.red, lineHeight:1.6,
           }}>
             <strong>Couldn't open Stripe checkout:</strong><br/>{error}
@@ -165,7 +165,7 @@ export default function TrialExpiredGate({ companies, subs, properties = [], use
             return (
               <div key={co.id} style={{
                 background:T.card, border:`1px solid ${T.border}`,
-                borderRadius:12, padding:'16px 18px',
+                borderRadius:8, padding:'16px 18px',
                 display:'flex', alignItems:'center', justifyContent:'space-between',
                 gap:14, flexWrap:'wrap',
               }}>

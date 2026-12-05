@@ -130,7 +130,7 @@ export function AppHeader({
                   {/* Dropdown */}
                   <HeaderMenu label="New" onClose={()=>setShowNewMenu(false)} triggerRef={newBtnRef}
                     style={{position:'absolute',right:0,top:'calc(100% + 6px)',zIndex:200,
-                    background:T.surface,border:`1px solid ${T.border}`,borderRadius:12,
+                    background:T.surface,border:`1px solid ${T.border}`,borderRadius:8,
                     padding:'6px',minWidth:210,boxShadow:'0 8px 32px rgba(0,0,0,0.18)'}}>
                     {[
                       {icon:'home',label:'Add property',    action:()=>{setEditProp(null);setShowAddProp(true)}},
@@ -160,7 +160,7 @@ export function AppHeader({
                     ].map((item,i,arr)=>(
                       <button key={item.label} type="button" role="menuitem" onClick={()=>{item.action();setShowNewMenu(false)}}
                         style={{width:'100%',display:'flex',alignItems:'center',gap:12,padding:'10px 14px',
-                          background:'none',border:'none',borderRadius:8,cursor:'pointer',textAlign:'left',
+                          background:'none',border:'none',borderRadius:6,cursor:'pointer',textAlign:'left',
                           borderBottom:i<arr.length-1?`1px solid ${T.border}`:'none',
                           transition:'background 0.15s'}}
                         {...highlight(T)}>
@@ -206,7 +206,7 @@ export function AppHeader({
                   : `Trial ends in ${soonest.days} day${soonest.days===1?'':'s'} (${soonest.c.name})`}
                 style={{
                   fontFamily:SANS, fontSize:FS.sm, fontWeight:600,
-                  padding:'5px 12px', borderRadius:20, cursor:'pointer',
+                  padding:'5px 12px', borderRadius:4, cursor:'pointer',
                   border:`1px solid ${tone}`, background:tone+'22', color:toneText,
                   whiteSpace:'nowrap',
                 }}>
@@ -229,7 +229,7 @@ export function AppHeader({
                   <div style={{position:'fixed',inset:0,zIndex:199}} onClick={()=>setShowMoreMenu(false)}/>
                   <HeaderMenu label="More options" onClose={()=>setShowMoreMenu(false)} triggerRef={moreBtnRef}
                     style={{position:'absolute',right:0,top:'calc(100% + 6px)',zIndex:200,
-                    background:T.surface,border:`1px solid ${T.border}`,borderRadius:12,
+                    background:T.surface,border:`1px solid ${T.border}`,borderRadius:8,
                     padding:'6px',minWidth:180,boxShadow:'0 8px 32px rgba(0,0,0,0.18)'}}>
                     {[
                       {icon:'search', label:'Search & jump…', hint:'⌘K', action:()=>setShowPalette(true)},
@@ -241,7 +241,7 @@ export function AppHeader({
                       <button key={item.label} type="button" role="menuitem"
                         onClick={()=>{item.action();setShowMoreMenu(false)}}
                         style={{width:'100%',display:'flex',alignItems:'center',gap:12,padding:'10px 14px',
-                          background:'none',border:'none',borderRadius:8,cursor:'pointer',textAlign:'left',
+                          background:'none',border:'none',borderRadius:6,cursor:'pointer',textAlign:'left',
                           borderTop:item.divider?`1px solid ${T.border}`:'none',
                           marginTop:item.divider?4:0,paddingTop:item.divider?12:'10px',
                           transition:'background 0.15s'}}
@@ -258,12 +258,12 @@ export function AppHeader({
           )}
           {/* Search - mobile only (desktop has ⌘K + the ⋯ menu entry) */}
           {isMobile&&<button onClick={()=>setShowPalette(true)}
-            aria-label="Search and jump" style={{background:'none',border:`1px solid ${T.border}`,borderRadius:8,cursor:'pointer',color:T.text,display:'flex',alignItems:'center',justifyContent:'center',width:36,height:36}}>
+            aria-label="Search and jump" style={{background:'none',border:`1px solid ${T.border}`,borderRadius:6,cursor:'pointer',color:T.text,display:'flex',alignItems:'center',justifyContent:'center',width:36,height:36}}>
             <Icon name="search" size={16}/>
           </button>}
           {/* Hamburger - mobile only */}
           {isMobile&&<button onClick={()=>setShowDrawer(true)}
-            aria-label="Open menu" style={{background:'none',border:`1px solid ${T.border}`,borderRadius:8,padding:'6px 10px',cursor:'pointer',color:T.text,fontSize:16,display:'flex',flexDirection:'column',gap:4,alignItems:'center',justifyContent:'center',width:36,height:36}}>
+            aria-label="Open menu" style={{background:'none',border:`1px solid ${T.border}`,borderRadius:6,padding:'6px 10px',cursor:'pointer',color:T.text,fontSize:16,display:'flex',flexDirection:'column',gap:4,alignItems:'center',justifyContent:'center',width:36,height:36}}>
             <span style={{display:'block',width:16,height:1.5,background:T.text,borderRadius:1}}/>
             <span style={{display:'block',width:16,height:1.5,background:T.text,borderRadius:1}}/>
             <span style={{display:'block',width:16,height:1.5,background:T.text,borderRadius:1}}/>

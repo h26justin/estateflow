@@ -112,7 +112,7 @@ export default function ApiAccessPanel({ T }) {
   const fmtDate = d => d ? new Date(d).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) : '—'
 
   return (
-    <div style={{ background: T.card, border: `1px solid ${T.border}`, borderRadius: 14, padding: 24, marginBottom: 20 }}>
+    <div style={{ background: T.card, border: `1px solid ${T.border}`, borderRadius: 8, padding: 24, marginBottom: 20 }}>
       <div style={{ fontFamily: mono, fontSize: FS.xs, color: T.muted, textTransform: 'uppercase', letterSpacing: '0.1em', marginBottom: 8 }}>
         API Access
       </div>
@@ -124,14 +124,14 @@ export default function ApiAccessPanel({ T }) {
       </div>
 
       {freshToken && (
-        <div style={{ border: `1px solid ${T.gold}`, background: T.gold + '11', borderRadius: 10, padding: 16, marginBottom: 16 }}>
+        <div style={{ border: `1px solid ${T.gold}`, background: T.gold + '11', borderRadius: 6, padding: 16, marginBottom: 16 }}>
           <div style={{ fontFamily: SANS, fontSize: FS.sm, color: T.text, fontWeight: 700, marginBottom: 6 }}>
             Token created — copy it now
           </div>
           <div style={{ fontFamily: SANS, fontSize: FS.sm, color: T.muted, marginBottom: 10 }}>
             This is the only time it will be shown. Store it somewhere safe.
           </div>
-          <div style={{ fontFamily: mono, fontSize: 11, color: T.text, wordBreak: 'break-all', background: T.bg, border: `1px solid ${T.border}`, borderRadius: 8, padding: '10px 12px', marginBottom: 10 }}>
+          <div style={{ fontFamily: mono, fontSize: 11, color: T.text, wordBreak: 'break-all', background: T.bg, border: `1px solid ${T.border}`, borderRadius: 6, padding: '10px 12px', marginBottom: 10 }}>
             {freshToken.token}
           </div>
           <div style={{ display: 'flex', gap: 8 }}>

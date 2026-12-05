@@ -160,7 +160,7 @@ export default function BankConnectionsModal({ onClose }) {
           </div>
           <span style={{
             fontFamily: SANS, fontSize: FS.sm, fontWeight: 700, 
-            padding: '4px 9px', borderRadius: 12,
+            padding: '4px 9px', borderRadius: 8,
             background: T.amber + '22', color: T.amber, border: `1px solid ${T.amber}44`,
             flexShrink: 0,
           }}>{mode === 'live' ? 'BETA' : 'EARLY ACCESS'}</span>
@@ -178,7 +178,7 @@ export default function BankConnectionsModal({ onClose }) {
             <>
               <div style={{
                 background: T.amber + '11', border: `1px solid ${T.amber}44`,
-                borderRadius: 10, padding: '12px 14px', marginBottom: 16,
+                borderRadius: 6, padding: '12px 14px', marginBottom: 16,
                 fontFamily: SANS, fontSize: FS.sm, color: T.text, lineHeight: 1.65,
               }}>
                 <strong>Coming soon.</strong> We're finalising a UK Open
@@ -188,7 +188,7 @@ export default function BankConnectionsModal({ onClose }) {
                 your interest below and we'll prioritise launching for your bank.
               </div>
 
-              <div style={{ background: T.bg, border: `1px solid ${T.border}`, borderRadius: 12, padding: '14px 16px', marginBottom: 16 }}>
+              <div style={{ background: T.bg, border: `1px solid ${T.border}`, borderRadius: 8, padding: '14px 16px', marginBottom: 16 }}>
                 <div style={{ fontFamily: SANS, fontSize: FS.sm, color: T.muted, marginBottom: 8 }}>
                   Which bank do you use? (Optional)
                 </div>
@@ -198,7 +198,7 @@ export default function BankConnectionsModal({ onClose }) {
                     style={{
                       flex: 1, fontFamily: SANS, fontSize: FS.base,
                       background: T.surface, border: `1px solid ${T.border}`, color: T.text,
-                      borderRadius: 8, padding: '10px 12px', }}/>
+                      borderRadius: 6, padding: '10px 12px', }}/>
                   <Button variant="primary" size="sm" onClick={registerInterest} disabled={busy}>
                     {busy ? 'Saving…' : 'Register interest'}
                   </Button>
@@ -214,7 +214,7 @@ export default function BankConnectionsModal({ onClose }) {
             <>
               <div style={{
                 background: T.green + '11', border: `1px solid ${T.green}44`,
-                borderRadius: 10, padding: '12px 14px', marginBottom: 16,
+                borderRadius: 6, padding: '12px 14px', marginBottom: 16,
                 fontFamily: SANS, fontSize: FS.sm, color: T.text, lineHeight: 1.65,
               }}>
                 <strong>Open Banking</strong> — FCA-regulated, read-only access.
@@ -234,7 +234,7 @@ export default function BankConnectionsModal({ onClose }) {
                   user clicks here, gets redirected to TrueLayer's page,
                   picks their bank, signs in, consents, and comes back to
                   ?bank_callback=1&code=…&state=… which App.jsx finalises. */}
-              <div style={{ background: T.bg, border: `1px solid ${T.border}`, borderRadius: 12, padding: '16px 18px', marginBottom: 16 }}>
+              <div style={{ background: T.bg, border: `1px solid ${T.border}`, borderRadius: 8, padding: '16px 18px', marginBottom: 16 }}>
                 <div style={{ fontFamily: mono, fontSize: FS.xs, color: T.muted, textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: 6 }}>
                   Add a connection
                 </div>
@@ -260,20 +260,20 @@ export default function BankConnectionsModal({ onClose }) {
           {loading ? (
             <SkeletonRows rows={2} height={56}/>
           ) : rows.length === 0 ? (
-            <div style={{ background: T.bg, border: `1px solid ${T.border}`, borderRadius: 10 }}>
+            <div style={{ background: T.bg, border: `1px solid ${T.border}`, borderRadius: 6 }}>
               <EmptyState compact icon="landmark" title="No bank connections yet"/>
             </div>
           ) : (
             <div style={{ display: 'grid', gap: 8 }}>
               {rows.map(r => (
-                <div key={r.id} style={{ background: T.card, border: `1px solid ${T.border}`, borderRadius: 10, padding: '12px 14px', display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 10 }}>
+                <div key={r.id} style={{ background: T.card, border: `1px solid ${T.border}`, borderRadius: 6, padding: '12px 14px', display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 10 }}>
                   <div style={{ flex: 1, minWidth: 0 }}>
                     <div style={{ fontSize: 13, fontWeight: 600, color: T.text, marginBottom: 4 }}>
                       {r.institution_name || 'Bank not specified'}
                     </div>
                     <span style={{
                       fontFamily: SANS, fontSize: FS.sm, fontWeight: 700,
-                      padding: '2px 8px', borderRadius: 10,
+                      padding: '2px 8px', borderRadius: 6,
                       background: (T[STATUS_TONE[r.status]] || T.muted) + '22',
                       color: T[STATUS_TONE[r.status]] || T.muted,
                     }}>{STATUS_LABEL[r.status] || r.status}</span>

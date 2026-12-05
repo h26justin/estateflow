@@ -80,7 +80,7 @@ export function AutopilotWidget({ companyId = null, companies = [], onOpenFull }
         <h2 style={{ fontSize: 16, fontWeight: 600, letterSpacing: '-0.02em', display: 'flex', alignItems: 'center', gap: 8 }}>
           Portfolio Autopilot
           {actions.length > 0 && (
-            <span style={{ background: highCount > 0 ? T.red : T.amber, color: readableOn(highCount > 0 ? T.red : T.amber), borderRadius: 20, fontSize: 11, fontFamily: MONO, padding: '2px 8px', fontWeight: 700 }}>
+            <span style={{ background: highCount > 0 ? T.red : T.amber, color: readableOn(highCount > 0 ? T.red : T.amber), borderRadius: 4, fontSize: 11, fontFamily: MONO, padding: '2px 8px', fontWeight: 700 }}>
               {actions.length}
             </span>
           )}
@@ -93,7 +93,7 @@ export function AutopilotWidget({ companyId = null, companies = [], onOpenFull }
           const meta = KIND_META[a.kind] || { icon: '•', label: a.kind }
           const col = a.severity === 'high' ? T.red : a.severity === 'medium' ? T.amber : T.muted
           return (
-            <div key={a.id} style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '6px 10px', borderLeft: `3px solid ${col}`, background: T.bg, borderRadius: 8 }}>
+            <div key={a.id} style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '6px 10px', borderLeft: `3px solid ${col}`, background: T.bg, borderRadius: 6 }}>
               <span style={{ display:'inline-flex', color:T.muted }}>{ICON_NAMES.includes(meta.icon)?<Icon name={meta.icon} size={14}/>:meta.icon}</span>
               <div style={{ flex: 1, minWidth: 0, fontSize: 12, fontWeight: 600, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{a.title}</div>
             </div>
@@ -259,7 +259,7 @@ export function AutopilotPage({ companyId = null, companies = [] }) {
             return (
               <button key={c.id} onClick={() => setCoFilter(c.id)}
                 style={{
-                  fontFamily: SANS, fontSize: FS.sm, padding: '5px 12px', borderRadius: 20, cursor: 'pointer',
+                  fontFamily: SANS, fontSize: FS.sm, padding: '5px 12px', borderRadius: 4, cursor: 'pointer',
                   border: `1px solid ${coFilter === c.id ? (c.color || T.gold) : T.border}`,
                   background: coFilter === c.id ? (c.color || T.gold) + '22' : 'transparent',
                   color: coFilter === c.id ? (c.color || T.goldText) : T.muted,
@@ -283,7 +283,7 @@ export function AutopilotPage({ companyId = null, companies = [] }) {
             return (
               <button key={k} onClick={() => setKindFilter(k)}
                 style={{
-                  fontFamily: SANS, fontSize: FS.sm, padding: '5px 12px', borderRadius: 20, cursor: 'pointer',
+                  fontFamily: SANS, fontSize: FS.sm, padding: '5px 12px', borderRadius: 4, cursor: 'pointer',
                   border: `1px solid ${kindFilter === k ? T.gold : T.border}`,
                   background: kindFilter === k ? T.gold + '22' : 'transparent',
                   color: kindFilter === k ? T.goldText : T.muted,
@@ -331,7 +331,7 @@ export function AutopilotPage({ companyId = null, companies = [] }) {
                           {due && <span>· due {due}</span>}
                         </div>
                         {a.draft_body && (
-                          <div style={{ marginTop: 10, fontSize: 13, lineHeight: 1.5, color: T.text, background: T.bg, borderRadius: 8, padding: '10px 12px', whiteSpace: 'pre-wrap' }}>
+                          <div style={{ marginTop: 10, fontSize: 13, lineHeight: 1.5, color: T.text, background: T.bg, borderRadius: 6, padding: '10px 12px', whiteSpace: 'pre-wrap' }}>
                             {a.draft_body}
                           </div>
                         )}

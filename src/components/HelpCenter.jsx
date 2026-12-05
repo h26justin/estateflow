@@ -688,7 +688,7 @@ export default function HelpCenter() {
 
   return (
     <div>
-      <div style={{ background: T.card, border: `1px solid ${T.border}`, borderRadius: 14, padding: '20px 24px', marginBottom: 16 }}>
+      <div style={{ background: T.card, border: `1px solid ${T.border}`, borderRadius: 8, padding: '20px 24px', marginBottom: 16 }}>
         <div style={{ fontFamily: mono, fontSize: FS.xs, color: T.muted, textTransform: 'uppercase', letterSpacing: '0.1em', marginBottom: 8 }}>Getting started</div>
         <div style={{ fontFamily: SANS, fontSize: FS.base, color: T.text, marginBottom: 14, lineHeight: 1.7 }}>
           Step-by-step guides for every feature in Properly. Search or browse by category.
@@ -707,13 +707,13 @@ export default function HelpCenter() {
       <div style={{ marginBottom: 16 }}>
         <input value={search} onChange={e => setSearch(e.target.value)}
           placeholder="Search guides... e.g. mortgage, deposit, tenant"
-          style={{ width: '100%', fontFamily: SANS, fontSize: FS.sm, background: T.bg, border: `1px solid ${T.border}`, color: T.text, borderRadius: 10, padding: '10px 16px', boxSizing: 'border-box' }}/>
+          style={{ width: '100%', fontFamily: SANS, fontSize: FS.sm, background: T.bg, border: `1px solid ${T.border}`, color: T.text, borderRadius: 6, padding: '10px 16px', boxSizing: 'border-box' }}/>
       </div>
 
       {/* Category filter */}
       <div style={{ display: 'flex', gap: 5, flexWrap: 'wrap', marginBottom: 20 }}>
         <button onClick={() => setActiveCat('all')}
-          style={{ fontFamily: SANS, fontSize: FS.sm, padding: '5px 12px', borderRadius: 20, cursor: 'pointer',
+          style={{ fontFamily: SANS, fontSize: FS.sm, padding: '5px 12px', borderRadius: 4, cursor: 'pointer',
             border: `1px solid ${activeCat === 'all' ? T.gold : T.border}`,
             background: activeCat === 'all' ? T.gold + '22' : 'transparent',
             color: activeCat === 'all' ? T.goldText : T.muted, fontWeight: activeCat === 'all' ? 700 : 400 }}>
@@ -723,7 +723,7 @@ export default function HelpCenter() {
           const count = GUIDES.filter(g => g.cat === c.key).length
           return (
             <button key={c.key} onClick={() => setActiveCat(c.key)}
-              style={{ fontFamily: SANS, fontSize: FS.sm, padding: '5px 12px', borderRadius: 20, cursor: 'pointer',
+              style={{ fontFamily: SANS, fontSize: FS.sm, padding: '5px 12px', borderRadius: 4, cursor: 'pointer',
                 border: `1px solid ${activeCat === c.key ? T.gold : T.border}`,
                 background: activeCat === c.key ? T.gold + '22' : 'transparent',
                 color: activeCat === c.key ? T.goldText : T.muted, fontWeight: activeCat === c.key ? 700 : 400 }}>
@@ -750,7 +750,7 @@ export default function HelpCenter() {
               {group.guides.map(guide => {
                 const isOpen = openGuide === guide.id
                 return (
-                  <div key={guide.id} style={{ background: T.card, border: `1px solid ${isOpen ? T.gold : T.border}`, borderRadius: 10, overflow: 'hidden', transition: 'border-color 0.2s' }}>
+                  <div key={guide.id} style={{ background: T.card, border: `1px solid ${isOpen ? T.gold : T.border}`, borderRadius: 6, overflow: 'hidden', transition: 'border-color 0.2s' }}>
                     <div {...pressable(() => setOpenGuide(isOpen ? null : guide.id), { 'aria-expanded': isOpen })}
                       style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '14px 18px', cursor: 'pointer', gap: 12 }}>
                       <div style={{ flex: 1 }}>
@@ -797,7 +797,7 @@ export default function HelpCenter() {
         ))
       )}
 
-      <div style={{ background: T.card, border: `1px solid ${T.border}`, borderRadius: 14, padding: '20px 24px', marginTop: 8 }}>
+      <div style={{ background: T.card, border: `1px solid ${T.border}`, borderRadius: 8, padding: '20px 24px', marginTop: 8 }}>
         <div style={{ fontFamily: mono, fontSize: FS.xs, color: T.muted, textTransform: 'uppercase', letterSpacing: '0.1em', marginBottom: 8 }}>Need more help?</div>
         <div style={{ fontFamily: SANS, fontSize: FS.base, color: T.text, lineHeight: 1.7 }}>
           {"Email us at "}

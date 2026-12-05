@@ -74,7 +74,7 @@ export default function CompanyModal({ onClose, onSave }) {
 
         {/* Similar-companies warning */}
         {similarCompanies.length > 0 && (
-          <div style={{ background:T.amber+'11', border:`1px solid ${T.amber}55`, borderRadius:10, padding:'12px 14px' }}>
+          <div style={{ background:T.amber+'11', border:`1px solid ${T.amber}55`, borderRadius:6, padding:'12px 14px' }}>
             <div style={{ fontFamily:SANS, fontSize:FS.sm, fontWeight:700, color:T.amber, marginBottom:6 }}>
               A company with a similar name already exists
             </div>
@@ -83,7 +83,7 @@ export default function CompanyModal({ onClose, onSave }) {
             </div>
             <div style={{ display:'flex', flexDirection:'column', gap:4 }}>
               {similarCompanies.map(co => (
-                <div key={co.id} style={{ fontFamily:SANS, fontSize:FS.sm, color:T.text, padding:'6px 10px', background:T.bg, borderRadius:6 }}>
+                <div key={co.id} style={{ fontFamily:SANS, fontSize:FS.sm, color:T.text, padding:'6px 10px', background:T.bg, borderRadius:4 }}>
                   <strong>{co.name}</strong>
                 </div>
               ))}
@@ -105,7 +105,7 @@ export default function CompanyModal({ onClose, onSave }) {
             {[['operating','Operating','Owns properties directly'],['holding','Holding company','Owns other companies — no properties, shows a group view instead']].map(([v,l,d])=>(
               <button key={v} type="button" onClick={()=>s('companyType',v)}
                 title={d}
-                style={{flex:1,fontFamily:SANS,fontSize:FS.sm,padding:'9px 10px',borderRadius:8,cursor:'pointer',textAlign:'left',
+                style={{flex:1,fontFamily:SANS,fontSize:FS.sm,padding:'9px 10px',borderRadius:6,cursor:'pointer',textAlign:'left',
                   border:`1px solid ${form.companyType===v?T.gold:T.border}`,
                   background:form.companyType===v?T.gold+'18':'transparent',
                   color:form.companyType===v?T.goldText:T.muted}}>
@@ -124,7 +124,7 @@ export default function CompanyModal({ onClose, onSave }) {
             light backgrounds. */}
         <div><label id="cm-colour-label">Colour</label><div role="radiogroup" aria-labelledby="cm-colour-label" style={{display:'flex',gap:10,flexWrap:'wrap',padding:3}}>{COMPANY_COLORS.map(({name,hex})=>{
           const on = (form.color||'').toLowerCase()===hex.toLowerCase()
-          return <div key={hex} {...pressable(()=>s('color',hex), { role: 'radio', 'aria-checked': on, 'aria-label': `Colour ${name}` })} title={name} style={{width:32,height:32,borderRadius:8,background:hex,cursor:'pointer',boxShadow:on?`0 0 0 2px ${T.surface}, 0 0 0 4px ${T.text}`:'none',transition:'box-shadow 0.15s'}}/>
+          return <div key={hex} {...pressable(()=>s('color',hex), { role: 'radio', 'aria-checked': on, 'aria-label': `Colour ${name}` })} title={name} style={{width:32,height:32,borderRadius:6,background:hex,cursor:'pointer',boxShadow:on?`0 0 0 2px ${T.surface}, 0 0 0 4px ${T.text}`:'none',transition:'box-shadow 0.15s'}}/>
         })}</div></div>
       </form>
     </Modal>

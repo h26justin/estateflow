@@ -80,7 +80,7 @@ export function RevenueAnalyticsPanel({ companies, T, showToast }) {
           { label:'Total properties', value: stats.totalProperties, color:T.blue, sub:`across ${plural(stats.totalCompanies,'company','companies')}`},
           { label:'Signups (30d)', value: stats.signupsLast30, color:T.goldText, sub:`${stats.signupsLast7} last 7 days`},
         ].map((k,i) => (
-          <div key={i} style={{background:T.card,border:`1px solid ${T.border}`,borderRadius:10,padding:14}}>
+          <div key={i} style={{background:T.card,border:`1px solid ${T.border}`,borderRadius:6,padding:14}}>
             <div style={{fontFamily:mono,fontSize:FS.xs,color:T.muted,textTransform:'uppercase',letterSpacing:'0.1em',marginBottom:4}}>{k.label}</div>
             <div style={{fontFamily:mono,fontSize:20,fontWeight:700,color:k.color,marginBottom:4}}>{k.value}</div>
             <div style={{fontFamily:SANS,fontSize:FS.sm,color:T.muted}}>{k.sub}</div>
@@ -89,7 +89,7 @@ export function RevenueAnalyticsPanel({ companies, T, showToast }) {
       </div>
 
       {/* Monthly signup cohorts */}
-      <div style={{background:T.card,border:`1px solid ${T.border}`,borderRadius:10,padding:16,marginBottom:20}}>
+      <div style={{background:T.card,border:`1px solid ${T.border}`,borderRadius:6,padding:16,marginBottom:20}}>
         <div style={{fontFamily:mono,fontSize:11,color:T.muted,textTransform:'uppercase',letterSpacing:'0.1em',marginBottom:12}}>Monthly cohort performance</div>
         <div style={{overflowX:'auto'}}>
           <table className="table-stack" style={{width:'100%',borderCollapse:'collapse',fontFamily:mono,fontSize:11}}>

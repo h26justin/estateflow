@@ -2,12 +2,14 @@ import { Fragment } from 'react'
 import { ChromeLogo, ChromeIcon } from '../Logo'
 import { MONO, SANS, FS } from '../../lib/styles'
 import { Icon, ICON_NAMES } from '../../lib/icons'
+import { useClosedNavGroups } from '../../lib/navGroups'
 
 // Desktop left navigation rail (redesign app shell). Moved verbatim from
 // App.jsx; every value it reads is passed in explicitly.
 export function LeftRail({
   railWidth, T, railCollapsed, navItems, view, setView, setSelectedId, setRailCollapsed,
 }) {
+  const [closedGroups, toggleGroup] = useClosedNavGroups()
   return (
     <aside style={{position:'fixed',left:0,top:0,bottom:0,width:railWidth,background:T.surface,borderRight:`1px solid ${T.border}`,display:'flex',flexDirection:'column',zIndex:120}}>
       {/* Brand block — Properly mark (design/properly-brand): tile only
@@ -25,14 +27,22 @@ export function LeftRail({
           const newGroup = i>0 && n.group !== navItems[i-1].group
           const header = newGroup && (railCollapsed
             ? <div key={`hdr-${n.group}`} aria-hidden="true" style={{height:1,background:T.border,margin:'8px 10px'}}/>
-            : <div key={`hdr-${n.group}`} style={{fontFamily:MONO,fontSize:FS.xs,fontWeight:700,color:T.faint,textTransform:'uppercase',letterSpacing:'0.12em',padding:'12px 11px 4px'}}>{n.group}</div>)
+            : <button key={`hdr-${n.group}`} type="button" onClick={()=>toggleGroup(n.group)} aria-expanded={!closedGroups.includes(n.group)}
+                style={{display:'flex',alignItems:'center',width:'100%',background:'none',border:'none',cursor:'pointer',textAlign:'left',
+                  fontFamily:MONO,fontSize:FS.xs,fontWeight:700,color:T.faint,textTransform:'uppercase',letterSpacing:'0.12em',padding:'12px 11px 4px'}}>
+                <span>{n.group}</span>
+                <span aria-hidden="true" style={{marginLeft:'auto',display:'flex',transform:closedGroups.includes(n.group)?'rotate(-90deg)':'none',transition:'transform 160ms ease'}}><Icon name="chevron-down" size={13}/></span>
+              </button>)
+          // A folded section hides its links, except the page you are on.
+          // The icon-only rail ignores folding: every icon stays reachable.
+          if (!railCollapsed && closedGroups.includes(n.group) && !active) return header ? <Fragment key={n.key}>{header}</Fragment> : null
           return (
             <Fragment key={n.key}>
             {header}
             <button title={railCollapsed?n.label:undefined} aria-current={active?'page':undefined}
               onClick={()=>{setView(n.key);if(n.key!=='detail')setSelectedId(null)}}
               style={{display:'flex',alignItems:'center',gap:11,padding:railCollapsed?'10px 0':'10px 11px',justifyContent:railCollapsed?'center':'flex-start',
-                borderRadius:10,border:'none',cursor:'pointer',width:'100%',textAlign:'left',
+                borderRadius:6,border:'none',cursor:'pointer',width:'100%',textAlign:'left',
                 background:active?T.card:'transparent',color:active?T.text:T.muted,
                 fontFamily:SANS,fontSize:FS.body,fontWeight:active?700:500,transition:'background 0.15s,color 0.15s'}}
               onMouseEnter={e=>{if(!active)e.currentTarget.style.color=T.text}}

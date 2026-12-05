@@ -81,7 +81,7 @@ export default function Gantt({ stages, today = new Date(), onOpen, T, maxRows, 
       })}
       {maxRows && rows.length > maxRows && <div style={{ fontFamily: mono, fontSize: FS.xs, color: T.faint, padding: '6px 4px' }}>+ {rows.length - maxRows} more stages</div>}
       <div style={{ display: 'flex', gap: 14, flexWrap: 'wrap', fontFamily: SANS, fontSize: FS.sm, color: T.muted, marginTop: 8 }}>
-        <span><span style={{ display: 'inline-block', width: 18, height: 9, border: `1.5px dashed ${T.muted}`, borderRadius: 5, verticalAlign: 'middle', marginRight: 5 }} />Planned</span>
+        <span><span style={{ display: 'inline-block', width: 18, height: 9, border: `1.5px dashed ${T.muted}`, borderRadius: 4, verticalAlign: 'middle', marginRight: 5 }} />Planned</span>
         <span><span style={{ display: 'inline-block', width: 18, height: 8, background: T.gold, borderRadius: 4, verticalAlign: 'middle', marginRight: 5 }} />Forecast</span>
         <span><span style={{ display: 'inline-block', width: 18, height: 4, background: T.text, borderRadius: 2, verticalAlign: 'middle', marginRight: 5 }} />Actual</span>
         <span><span style={{ display: 'inline-block', width: 8, height: 8, background: T.red, borderRadius: 4, verticalAlign: 'middle', marginRight: 5 }} />Delayed or overdue</span>

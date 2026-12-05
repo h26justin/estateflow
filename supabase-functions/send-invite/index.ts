@@ -156,13 +156,13 @@ Deno.serve(async (req) => {
     const acceptUrl   = `${APP_URL}?invite=${encodeURIComponent(inv.token)}`
 
     // Company colour lands in a style attribute — accept a plain hex colour only.
-    const colourOf = (c: unknown) => (typeof c === 'string' && /^#[0-9a-f]{3,8}$/i.test(c) ? c : '#C8A84B')
+    const colourOf = (c: unknown) => (typeof c === 'string' && /^#[0-9a-f]{3,8}$/i.test(c) ? c : '#9A4B3D')
     const companyRows = invites.map(i => `
       <tr>
-        <td style="padding:10px 12px;border-bottom:1px solid #E2DFD8;">
-          <span style="display:inline-block;background:${colourOf(i.company?.color)}22;color:${colourOf(i.company?.color)};font-family:'Courier New',monospace;font-size:10px;font-weight:700;padding:2px 8px;border-radius:4px;margin-right:8px;">${esc(subjectSafe(i.company?.abbr, '?', 8))}</span>
-          <span style="font-size:13px;color:#1A1C26;">${esc(subjectSafe(i.company?.name, 'Unknown', 80))}</span>
-          ${i.is_admin ? '<span style="margin-left:8px;font-family:monospace;font-size:10px;background:#C8A84B22;color:#A8862E;padding:2px 6px;border-radius:4px;">Admin</span>' : ''}
+        <td style="padding:10px 12px;border-bottom:1px solid #E6DFD8;">
+          <span style="display:inline-block;background:${colourOf(i.company?.color)}22;color:${colourOf(i.company?.color)};font-family:Arial,sans-serif;font-size:10px;font-weight:700;padding:2px 8px;border-radius:4px;margin-right:8px;">${esc(subjectSafe(i.company?.abbr, '?', 8))}</span>
+          <span style="font-size:13px;color:#2A343C;">${esc(subjectSafe(i.company?.name, 'Unknown', 80))}</span>
+          ${i.is_admin ? '<span style="margin-left:8px;font-family:Arial,sans-serif;font-size:10px;background:#A8554622;color:#9A4B3D;padding:2px 6px;border-radius:4px;">Admin</span>' : ''}
         </td>
       </tr>
     `).join('')
@@ -178,28 +178,28 @@ Deno.serve(async (req) => {
   <meta name="viewport" content="width=device-width,initial-scale=1.0">
   <title>You're invited to ${BRAND}</title>
 </head>
-<body style="margin:0;padding:0;background:#F4F3EF;font-family:Arial,sans-serif;">
+<body style="margin:0;padding:0;background:#FAF7F4;font-family:Arial,sans-serif;">
 <div style="max-width:560px;margin:0 auto;padding:24px 16px;">
-  <div style="background:#14202A;border-radius:14px 14px 0 0;padding:20px 28px;">
+  <div style="background:#333F48;border-radius:8px 8px 0 0;padding:20px 28px;">
     <span style="display:inline-block;color:#ffffff;font-size:20px;font-weight:700;letter-spacing:-0.02em;">${BRAND}</span>
   </div>
-  <div style="background:#ffffff;padding:32px 28px;border-left:1px solid #E2DFD8;border-right:1px solid #E2DFD8;">
-    <p style="color:#6B7191;font-size:13px;font-family:'Courier New',monospace;margin:0 0 16px;">Hi there,</p>
-    <h2 style="color:#1A1C26;font-size:22px;margin:0 0 12px;font-weight:600;">You've been invited to join ${BRAND}</h2>
+  <div style="background:#ffffff;padding:32px 28px;border-left:1px solid #E6DFD8;border-right:1px solid #E6DFD8;">
+    <p style="color:#5A6269;font-size:13px;font-family:'Courier New',monospace;margin:0 0 16px;">Hi there,</p>
+    <h2 style="color:#2A343C;font-size:22px;margin:0 0 12px;font-weight:600;">You've been invited to join ${BRAND}</h2>
     <p style="color:#4A4A4A;line-height:1.7;font-family:'Courier New',monospace;font-size:13px;margin:0 0 20px;">
       <strong>${inviterName}</strong> has invited you to access <strong>${companySummary}</strong> on ${BRAND}, a property portfolio management platform.
     </p>
-    <div style="border:1px solid #E2DFD8;border-radius:10px;overflow:hidden;margin:0 0 24px;">
-      <div style="background:#F4F3EF;padding:10px 12px;border-bottom:1px solid #E2DFD8;">
-        <span style="font-family:'Courier New',monospace;font-size:10px;color:#6B7191;text-transform:uppercase;letter-spacing:0.1em;">${invites.length === 1 ? 'Invited to' : `Invited to ${invites.length} companies`}</span>
+    <div style="border:1px solid #E6DFD8;border-radius:8px;overflow:hidden;margin:0 0 24px;">
+      <div style="background:#F6F1EC;padding:10px 12px;border-bottom:1px solid #E6DFD8;">
+        <span style="font-family:Arial,sans-serif;font-size:10px;color:#5A6269;text-transform:uppercase;letter-spacing:0.1em;">${invites.length === 1 ? 'Invited to' : `Invited to ${invites.length} companies`}</span>
       </div>
       <table width="100%" cellpadding="0" cellspacing="0">${companyRows}</table>
-      <div style="padding:10px 12px;background:#F4F3EF;">
-        <span style="font-family:'Courier New',monospace;font-size:11px;color:#6B7191;">Invited by ${inviterName}</span>
+      <div style="padding:10px 12px;background:#F6F1EC;">
+        <span style="font-family:'Courier New',monospace;font-size:11px;color:#5A6269;">Invited by ${inviterName}</span>
       </div>
     </div>
-    <a href="${acceptUrl}" style="display:inline-block;background:#14202A;color:white;font-family:'Courier New',monospace;font-size:13px;font-weight:700;padding:14px 28px;border-radius:10px;text-decoration:none;margin-bottom:24px;">Accept invitation →</a>
-    <div style="border-top:1px solid #E2DFD8;padding-top:16px;font-family:'Courier New',monospace;font-size:11px;color:#6B7191;line-height:1.8;">
+    <a href="${acceptUrl}" style="display:inline-block;background:#333F48;color:white;font-family:'Courier New',monospace;font-size:13px;font-weight:700;padding:14px 28px;border-radius:8px;text-decoration:none;margin-bottom:24px;">Accept invitation →</a>
+    <div style="border-top:1px solid #E6DFD8;padding-top:16px;font-family:'Courier New',monospace;font-size:11px;color:#5A6269;line-height:1.8;">
       <strong>How to accept:</strong><br>
       1. Click the button above<br>
       2. Create your ${BRAND} account (or sign in if you already have one)<br>
@@ -207,8 +207,8 @@ Deno.serve(async (req) => {
       This invitation expires in 7 days. If you weren't expecting this, you can safely ignore this email.
     </div>
   </div>
-  <div style="background:#F4F3EF;border:1px solid #E2DFD8;border-top:none;border-radius:0 0 14px 14px;padding:16px 28px;">
-    <p style="margin:0;font-family:'Courier New',monospace;font-size:11px;color:#6B7191;">${BRAND} · Property Portfolio Management · <a href="${APP_URL}" style="color:#6B7191;">${APP_URL}</a></p>
+  <div style="background:#F6F1EC;border:1px solid #E6DFD8;border-top:none;border-radius:0 0 8px 8px;padding:16px 28px;">
+    <p style="margin:0;font-family:'Courier New',monospace;font-size:11px;color:#5A6269;">${BRAND} · Property Portfolio Management · <a href="${APP_URL}" style="color:#5A6269;">${APP_URL}</a></p>
   </div>
 </div>
 </body>

@@ -84,7 +84,7 @@ export default function IntegrationsPanel({ T, mono, companies = [], properties 
       </div>
 
       {visibleCompanies.length === 0 && (
-        <div style={{ background: T.card, border: `1px solid ${T.border}`, borderRadius: 14, padding: '22px 26px', fontFamily: SANS, fontSize: FS.base, color: T.muted }}>
+        <div style={{ background: T.card, border: `1px solid ${T.border}`, borderRadius: 8, padding: '22px 26px', fontFamily: SANS, fontSize: FS.base, color: T.muted }}>
           No companies yet. Create one in Settings → Companies first.
         </div>
       )}
@@ -243,8 +243,8 @@ function HostawayCard({ T, mono, company, connection, savedMappings, properties,
     setBusy(null)
   }
 
-  const card = { background: T.card, border: `1px solid ${T.border}`, borderRadius: 14, padding: '22px 26px', marginBottom: 16 }
-  const selectStyle = { fontFamily: mono, fontSize: 12, padding: '7px 10px', borderRadius: 8, border: `1px solid ${T.border}`, background: T.bg, color: T.text, width: '100%' }
+  const card = { background: T.card, border: `1px solid ${T.border}`, borderRadius: 8, padding: '22px 26px', marginBottom: 16 }
+  const selectStyle = { fontFamily: mono, fontSize: 12, padding: '7px 10px', borderRadius: 6, border: `1px solid ${T.border}`, background: T.bg, color: T.text, width: '100%' }
   const isConnected = !!connection
 
   // Alphabetical with natural number handling ("Flat 2" before "Flat 10") —
@@ -265,7 +265,7 @@ function HostawayCard({ T, mono, company, connection, savedMappings, properties,
     <div style={card}>
       <div style={{ display:'flex', justifyContent:'space-between', alignItems:'flex-start', marginBottom: 14, flexWrap:'wrap', gap: 10 }}>
         <div style={{ display:'flex', alignItems:'center', gap: 12 }}>
-          <div style={{ width: 38, height: 38, borderRadius: 8, background: (company.color || '#E85427') + '22', color: company.color || '#E85427', display:'flex', alignItems:'center', justifyContent:'center', fontFamily: mono, fontSize: 11, fontWeight: 700 }}>
+          <div style={{ width: 38, height: 38, borderRadius: 6, background: (company.color || '#E85427') + '22', color: company.color || '#E85427', display:'flex', alignItems:'center', justifyContent:'center', fontFamily: mono, fontSize: 11, fontWeight: 700 }}>
             {company.abbr}
           </div>
           <div>
@@ -275,7 +275,7 @@ function HostawayCard({ T, mono, company, connection, savedMappings, properties,
             </div>
           </div>
         </div>
-        <span style={{ fontFamily: SANS, fontSize: FS.sm, fontWeight: 700, padding:'4px 11px', borderRadius: 20, background: isConnected ? T.green+'22' : T.border, color: isConnected ? T.green : T.muted }}>
+        <span style={{ fontFamily: SANS, fontSize: FS.sm, fontWeight: 700, padding:'4px 11px', borderRadius: 4, background: isConnected ? T.green+'22' : T.border, color: isConnected ? T.green : T.muted }}>
           {isConnected ? 'Connected' : 'Not connected'}
         </span>
       </div>
@@ -499,8 +499,8 @@ function LodgifyCard({ T, mono, company, connection, savedMappings, properties, 
     setBusy(null)
   }
 
-  const card = { background: T.card, border: `1px solid ${T.border}`, borderRadius: 14, padding: '22px 26px', marginBottom: 16 }
-  const selectStyle = { fontFamily: mono, fontSize: 12, padding: '7px 10px', borderRadius: 8, border: `1px solid ${T.border}`, background: T.bg, color: T.text, width: '100%' }
+  const card = { background: T.card, border: `1px solid ${T.border}`, borderRadius: 8, padding: '22px 26px', marginBottom: 16 }
+  const selectStyle = { fontFamily: mono, fontSize: 12, padding: '7px 10px', borderRadius: 6, border: `1px solid ${T.border}`, background: T.bg, color: T.text, width: '100%' }
   const isConnected = !!connection
 
   // Alphabetical with natural number handling ("Flat 2" before "Flat 10") —
@@ -521,7 +521,7 @@ function LodgifyCard({ T, mono, company, connection, savedMappings, properties, 
     <div style={card}>
       <div style={{ display:'flex', justifyContent:'space-between', alignItems:'flex-start', marginBottom: 14, flexWrap:'wrap', gap: 10 }}>
         <div style={{ display:'flex', alignItems:'center', gap: 12 }}>
-          <div style={{ width: 38, height: 38, borderRadius: 8, background: (company.color || '#E85427') + '22', color: company.color || '#E85427', display:'flex', alignItems:'center', justifyContent:'center', fontFamily: mono, fontSize: 11, fontWeight: 700 }}>
+          <div style={{ width: 38, height: 38, borderRadius: 6, background: (company.color || '#E85427') + '22', color: company.color || '#E85427', display:'flex', alignItems:'center', justifyContent:'center', fontFamily: mono, fontSize: 11, fontWeight: 700 }}>
             {company.abbr}
           </div>
           <div>
@@ -531,7 +531,7 @@ function LodgifyCard({ T, mono, company, connection, savedMappings, properties, 
             </div>
           </div>
         </div>
-        <span style={{ fontFamily: SANS, fontSize: FS.sm, fontWeight: 700, padding:'4px 11px', borderRadius: 20, background: isConnected ? T.green+'22' : T.border, color: isConnected ? T.green : T.muted }}>
+        <span style={{ fontFamily: SANS, fontSize: FS.sm, fontWeight: 700, padding:'4px 11px', borderRadius: 4, background: isConnected ? T.green+'22' : T.border, color: isConnected ? T.green : T.muted }}>
           {isConnected ? 'Connected' : 'Not connected'}
         </span>
       </div>
@@ -764,14 +764,14 @@ function CompanyXeroCard({ T, mono, company, connection, properties, onChanged, 
     setBusy(null)
   }
 
-  const card = { background: T.card, border: `1px solid ${T.border}`, borderRadius: 14, padding: '22px 26px', marginBottom: 16 }
+  const card = { background: T.card, border: `1px solid ${T.border}`, borderRadius: 8, padding: '22px 26px', marginBottom: 16 }
   const isConnected = !!connection
 
   return (
     <div style={card}>
       <div style={{ display:'flex', justifyContent:'space-between', alignItems:'flex-start', marginBottom: 14, flexWrap:'wrap', gap: 10 }}>
         <div style={{ display:'flex', alignItems:'center', gap: 12 }}>
-          <div style={{ width: 38, height: 38, borderRadius: 8, background: (company.color || T.gold) + '22', color: company.color || T.goldText, display:'flex', alignItems:'center', justifyContent:'center', fontFamily: mono, fontSize: 11, fontWeight: 700 }}>
+          <div style={{ width: 38, height: 38, borderRadius: 6, background: (company.color || T.gold) + '22', color: company.color || T.goldText, display:'flex', alignItems:'center', justifyContent:'center', fontFamily: mono, fontSize: 11, fontWeight: 700 }}>
             {company.abbr}
           </div>
           <div>
@@ -781,7 +781,7 @@ function CompanyXeroCard({ T, mono, company, connection, properties, onChanged, 
             </div>
           </div>
         </div>
-        <span style={{ fontFamily: SANS, fontSize: FS.sm, fontWeight: 700, padding:'4px 11px', borderRadius: 20, background: isConnected ? T.green+'22' : T.border, color: isConnected ? T.green : T.muted }}>
+        <span style={{ fontFamily: SANS, fontSize: FS.sm, fontWeight: 700, padding:'4px 11px', borderRadius: 4, background: isConnected ? T.green+'22' : T.border, color: isConnected ? T.green : T.muted }}>
           {isConnected ? 'Xero connected' : 'Not connected'}
         </span>
       </div>
@@ -966,7 +966,7 @@ function XeroSettingsPanel({ T, mono, company, properties, onSaved }) {
     finally { setSyncingProp(null) }
   }
 
-  const selectStyle = { fontFamily: mono, fontSize: 12, padding: '7px 10px', borderRadius: 8, border: `1px solid ${T.border}`, background: T.bg, color: T.text, width: '100%', maxWidth: 340 }
+  const selectStyle = { fontFamily: mono, fontSize: 12, padding: '7px 10px', borderRadius: 6, border: `1px solid ${T.border}`, background: T.bg, color: T.text, width: '100%', maxWidth: 340 }
 
   return (
     <div style={{ marginTop: 18, padding: '18px 0 4px', borderTop: `1px dashed ${T.border}` }}>
@@ -992,7 +992,7 @@ function XeroSettingsPanel({ T, mono, company, properties, onSaved }) {
         <Toggle {...tp} keyName="enable_daily_cron" label="Daily reconciliation cron (6am UTC)" desc="Server-side daily pull of reconciliation status — no need to click Sync now. Off by default; safe to enable any time." />
         <Toggle {...tp} keyName="enable_webhook"    label="Xero webhook (push notifications)" desc="Xero pings us instantly when something changes. Requires you to also enable it in Xero's developer portal + paste the signing key below." />
         {settings?.enable_webhook && (
-          <div style={{ background: T.bg, border: `1px solid ${T.border}`, borderRadius: 8, padding: '12px 14px', marginTop: 10, fontFamily: mono, fontSize: 11, color: T.muted, lineHeight: 1.55 }}>
+          <div style={{ background: T.bg, border: `1px solid ${T.border}`, borderRadius: 6, padding: '12px 14px', marginTop: 10, fontFamily: mono, fontSize: 11, color: T.muted, lineHeight: 1.55 }}>
             <div style={{ color: T.text, fontWeight: 600, marginBottom: 6 }}>Setup in Xero:</div>
             <div>1. Xero dev portal → your app → <strong style={{ color: T.text }}>Webhooks</strong> tab</div>
             <div>2. Delivery URL: <code style={{ background: T.card, padding: '2px 5px', borderRadius: 3 }}>https://hqrhqbkqxzllmzhcofrh.supabase.co/functions/v1/xero-webhook</code></div>
@@ -1102,7 +1102,7 @@ function XeroSettingsPanel({ T, mono, company, properties, onSaved }) {
         {properties.length === 0 && <EmptyState compact icon="building" title="No properties in this company yet"/>}
         <div style={{ display:'grid', gap: 6 }}>
           {properties.map(p => (
-            <div key={p.id} style={{ display:'flex', justifyContent:'space-between', alignItems:'center', padding:'8px 12px', background: T.bg, borderRadius: 8 }}>
+            <div key={p.id} style={{ display:'flex', justifyContent:'space-between', alignItems:'center', padding:'8px 12px', background: T.bg, borderRadius: 6 }}>
               <span style={{ fontFamily: SANS, fontSize: FS.sm, color: T.text }}>{p.name || p.address}</span>
               <Button variant="secondary" size="sm" onClick={() => syncOneProperty(p)} disabled={!!syncingProp}>
                 {syncingProp === p.id ? 'Syncing…' : 'Sync this one'}
@@ -1113,7 +1113,7 @@ function XeroSettingsPanel({ T, mono, company, properties, onSaved }) {
       </Section>
 
       <Section {...sp} title="Danger zone">
-        <div style={{ background: T.red+'11', border: `1px solid ${T.red}44`, borderRadius: 10, padding: '12px 14px', marginBottom: 10 }}>
+        <div style={{ background: T.red+'11', border: `1px solid ${T.red}44`, borderRadius: 6, padding: '12px 14px', marginBottom: 10 }}>
           <div style={{ fontFamily: SANS, fontSize: FS.sm, color: T.text, marginBottom: 8, lineHeight: 1.5 }}>
             <strong>Undo the last push</strong> deletes from Xero the bank transactions Properly posted in its most recent push. Xero keeps any that are already reconciled; those are listed and left alone.
           </div>
@@ -1139,7 +1139,7 @@ function XeroSettingsPanel({ T, mono, company, properties, onSaved }) {
             Undo last push for {company.name}
           </Button>
         </div>
-        <div style={{ background: T.red+'11', border: `1px solid ${T.red}44`, borderRadius: 10, padding: '12px 14px' }}>
+        <div style={{ background: T.red+'11', border: `1px solid ${T.red}44`, borderRadius: 6, padding: '12px 14px' }}>
           <div style={{ fontFamily: SANS, fontSize: FS.sm, color: T.text, marginBottom: 8, lineHeight: 1.5 }}>
             <strong>Re-sync everything</strong> wipes the sync map so the next sync re-pushes every record. Use this if you've manually deleted transactions from Xero and want to re-create them. Doesn't touch the Xero side directly.
           </div>

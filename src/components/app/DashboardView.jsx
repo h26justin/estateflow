@@ -22,6 +22,7 @@ import { KpiGrid } from './KpiGrid'
 import { portfolioHealthFor, refurbSummary } from '../../lib/dashboardKpis'
 import { PortfolioModellerWidget } from './PortfolioModellerWidget'
 import { EmptyState, Button, Card } from '../ui'
+import ThisWeekPanel from './ThisWeekPanel'
 
 // Dashboard view: welcome zero-state, company filter pills and the
 // user-orderable section registry (KPI grid, rent income, alerts, widgets).
@@ -136,7 +137,7 @@ export function DashboardView({
             <span style={{fontFamily:MONO,fontSize:FS.xs,color:T.muted,textTransform:'uppercase',letterSpacing:'0.1em',marginRight:4}}>Filter:</span>
             <button
               onClick={()=>setDashCoFilter([])}
-              style={{fontFamily:SANS,fontSize:FS.sm,padding:'5px 14px',borderRadius:20,cursor:'pointer',transition:'all 0.18s',
+              style={{fontFamily:SANS,fontSize:FS.sm,padding:'5px 14px',borderRadius:4,cursor:'pointer',transition:'all 0.18s',
                 border:`1px solid ${dashCoFilter.length===0?T.gold:T.border}`,
                 background:dashCoFilter.length===0?T.gold:'transparent',
                 color:dashCoFilter.length===0?CV.onGold:T.muted,fontWeight:dashCoFilter.length===0?700:400}}>
@@ -161,7 +162,7 @@ export function DashboardView({
                     // If all companies selected, snap back to 'all'
                     return next.length===companies.length ? [] : next
                   })}
-                  style={{fontFamily:SANS,fontSize:FS.sm,padding:'5px 14px',borderRadius:20,cursor:'pointer',transition:'all 0.18s',
+                  style={{fontFamily:SANS,fontSize:FS.sm,padding:'5px 14px',borderRadius:4,cursor:'pointer',transition:'all 0.18s',
                     border:`1px solid ${sel?(c.color||T.gold):T.border}`,
                     background:sel?(c.color||T.gold)+'22':'transparent',
                     color:sel?(c.color||T.goldText):T.muted}}>
@@ -185,6 +186,17 @@ export function DashboardView({
         // ───────────────────────────────────────────────────────────────
 
         const SECTION_DEFS = {
+          this_week: {
+            icon: 'clipboard-check',
+            label: 'This week',
+            description: 'Overdue rent, expired certificates and what expires or ends in the next 30 days',
+            render: () => <ThisWeekPanel properties={dashProps} summaries={complianceSummaries} isMobile={isMobile}
+              onOpen={t => { const p = dashProps.find(x => x.id === t.propertyId)
+                if (t.view === 'rent') { if (p) openDetail(p, 'rent'); else setView('rent') }
+                else if (t.view === 'insurance') window.location.hash = '#/compliance/insurance'
+                else if (t.view === 'property' && p) openDetail(p)
+                else setView('compliance') }}/>,
+          },
           rent_income: {
             icon: 'pound',
             label: 'Rental income',
@@ -243,11 +255,11 @@ export function DashboardView({
               })
               if (!hasInvestor) {
                 return (
-                  <div style={{ marginTop: 28, marginBottom: 20, background: T.card, border: `1px solid ${T.gold}66`, borderRadius: 14, padding: '20px 22px' }}>
+                  <div style={{ marginTop: 28, marginBottom: 20, background: T.card, border: `1px solid ${T.gold}66`, borderRadius: 8, padding: '20px 22px' }}>
                     <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 8 }}>
                       <Icon name="sparkle" size={16} color={T.goldText}/>
                       <h2 style={{ fontSize: 16, fontWeight: 700, color: T.text, margin: 0 }}>AI portfolio insights</h2>
-                      <span style={{ fontFamily: MONO, fontSize: FS.xs, fontWeight: 700, padding: '2px 8px', borderRadius: 10, background: T.gold + '22', color: T.goldText }}>INVESTOR</span>
+                      <span style={{ fontFamily: MONO, fontSize: FS.xs, fontWeight: 700, padding: '2px 8px', borderRadius: 6, background: T.gold + '22', color: T.goldText }}>INVESTOR</span>
                     </div>
                     <p style={{ fontFamily: SANS, fontSize: FS.base, color: T.muted, lineHeight: 1.7, marginBottom: 12 }}>
                       Get Claude-generated weekly observations about under-rented units, expiring certs, high LTVs and refinance opportunities. Available on the £5/property Investor tier.
@@ -371,7 +383,7 @@ export function DashboardView({
                 : Math.abs(gap) < 1 ? `Expected ${cur.label} · matches contracted rent`
                 : `Expected ${cur.label} · ${fmt(Math.abs(gap))} ${gap > 0 ? 'above' : 'below'} contracted`
               return (
-                <StatCard icon="pound" label="Monthly Rental Income" value={fmt(headline)} sub={sub} accent={T.green} onNavigate={()=>setView('rent')} navLabel="Rent"
+                <StatCard icon="pound" label="Monthly Rental Income" value={fmt(headline)} sub={sub} onNavigate={()=>setView('rent')} navLabel="Rent"
                   strip={[
                     {label:'Contracted', value:`${fmt(stats.monthlyRent)}/mo`},
                     {label:`${next.label.slice(0,3)} forecast`, value:fmt(next.expected), color:T.goldText},
@@ -434,7 +446,7 @@ export function DashboardView({
                 }
               }
               return (
-                <StatCard icon="receipt" label="Rent Collected" value={fmt(cur.received)} sub={sub} accent={T.green} onNavigate={()=>setView('rent')} navLabel="Rent"
+                <StatCard icon="receipt" label="Rent Collected" value={fmt(cur.received)} sub={sub} onNavigate={()=>setView('rent')} navLabel="Rent"
                   table={table}
                   breakdown={[
                     monthRow(cur, true),
@@ -467,7 +479,7 @@ export function DashboardView({
             refurb: { icon:'hammer', label:'In Refurbishment', render: () => (
               <StatCard icon="hammer" label="In Refurbishment" value={refurb.count}
                 sub={`${refurb.count === 1 ? 'property' : 'properties'} · ${refurb.activeProjects} active ${refurb.activeProjects === 1 ? 'project' : 'projects'}`}
-                accent={T.blue} onNavigate={()=>setView('refurbs')} navLabel="Refurbs"
+                onNavigate={()=>setView('refurbs')} navLabel="Refurbs"
                 breakdown={[
                   // Same for live refurbs — straight to the Refurb tab
                   // for phases, costs and progress notes.
@@ -481,7 +493,7 @@ export function DashboardView({
               />
             )},
             mortgages: { icon:'landmark', label:'Mortgages Outstanding', render: () => (
-              <StatCard icon="landmark" label="Mortgages Outstanding" value={fmt(stats.totalMortgage)} sub={`${stats.mortgaged} mortgaged properties`} accent={T.purple} onNavigate={()=>{setPortfolioTab('properties');setView('properties')}} navLabel="Portfolio"
+              <StatCard icon="landmark" label="Mortgages Outstanding" value={fmt(stats.totalMortgage)} sub={`${stats.mortgaged} mortgaged properties`} onNavigate={()=>{setPortfolioTab('properties');setView('properties')}} navLabel="Portfolio"
                 breakdown={[
                   {label:'Total mortgage debt', value:fmt(stats.totalMortgage), color:T.purple},
                   {label:'Total portfolio equity', value:fmt(stats.totalEquity), color:stats.totalEquity>0?T.green:T.red},
@@ -721,7 +733,7 @@ export function DashboardView({
                         </div>
                         <div style={{display:'grid',gridTemplateColumns:'repeat(2,minmax(0,1fr))',gap:10}}>
                           {[{l:'Properties',v:c.count},{l:'Rented',v:`${c.rented}/${c.count}`},{l:'Monthly Income',v:fmt(c.monthlyRent)},{l:'Arrears',v:fmt(c.arrears),red:c.arrears>0}].map((item,i)=>(
-                            <div key={i} style={{background:T.bg,borderRadius:8,padding:'10px 12px',minWidth:0}}>
+                            <div key={i} style={{background:T.bg,borderRadius:6,padding:'10px 12px',minWidth:0}}>
                               <div style={{fontFamily:MONO,fontSize:FS.xs,color:T.muted,textTransform:'uppercase',letterSpacing:'0.1em',marginBottom:3,overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap'}}>{item.l}</div>
                               <div style={{fontFamily:MONO,fontSize:15,fontWeight:700,color:item.red?T.red:T.goldText,overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap'}}>{item.v}</div>
                             </div>
@@ -746,7 +758,7 @@ export function DashboardView({
                 Dashboard · {visibleSections.length} sections shown
               </div>
               <button onClick={()=>{ setCustomizeDashTab('sections'); setShowCustomizeDash(true) }}
-                style={{fontFamily:SANS,fontSize:FS.sm,padding:'4px 10px',minHeight:28,borderRadius:6,cursor:'pointer',border:`1px solid ${T.border}`,background:'transparent',color:T.muted}}>
+                style={{fontFamily:SANS,fontSize:FS.sm,padding:'4px 10px',minHeight:28,borderRadius:4,cursor:'pointer',border:`1px solid ${T.border}`,background:'transparent',color:T.muted}}>
                 Customise
               </button>
             </div>

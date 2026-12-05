@@ -31,7 +31,7 @@ export default function TermsOfService({ onBack }) {
       <div style={{ maxWidth: 760, margin: '0 auto' }}>
 
         {onBack && (
-          <button onClick={onBack} style={{ fontFamily: mono, fontSize: 11, background: 'none', border: `1px solid ${T.border}`, color: T.muted, borderRadius: 8, padding: '6px 14px', cursor: 'pointer', marginBottom: 32 }}>
+          <button onClick={onBack} style={{ fontFamily: mono, fontSize: 11, background: 'none', border: `1px solid ${T.border}`, color: T.muted, borderRadius: 6, padding: '6px 14px', cursor: 'pointer', marginBottom: 32 }}>
             ← Back
           </button>
         )}

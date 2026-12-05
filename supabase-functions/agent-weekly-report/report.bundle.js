@@ -1479,7 +1479,8 @@ var PALETTE = {
   slate: [44, 56, 66],
   muted: [92, 102, 112],
   faint: [120, 125, 130],
-  gold: [184, 144, 47],
+  gold: [168, 85, 70],
+  // redwood accent (key name kept from the gold era)
   green: [31, 140, 90],
   red: [184, 57, 45],
   amber: [150, 95, 5]
@@ -1515,7 +1516,7 @@ var PILL = {
 var RED = TILE.missed[0];
 var GREEN = TILE.paid[0];
 var AMBER = TILE.due[0];
-var CURRENT = hex("#B8902F");
+var CURRENT = hex("#A85546");
 var GO_LIVE_YEAR = GO_LIVE.slice(0, 4);
 function brandColour(h) {
   const c = hexToRgb(h);
