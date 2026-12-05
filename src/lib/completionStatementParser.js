@@ -132,8 +132,28 @@ export function vatIncludedFor(field, quote) {
   const q = String(quote || '')
   if (field === 'legal_vat') return true
   if (/\b(?:plus|\+|ex(?:cl(?:uding|usive)?)?\.?|before|net\s+of)\s*VAT\b|\bnet\b/i.test(q)) return false
+  // A NET and VAT column pair ("Legal Fees  £875.00  £175.00"): the amount
+  // taken is the net one, and its VAT is a separate suggestion.
+  if (netVatPair(moneyTokens(q))) return false
   return true
 }
+
+const VAT_RATE = 0.2
+/**
+ * The two amounts of a NET | V.A.T. column pair, or null: exactly two
+ * amounts where the second is 20% of the first, within 50p. Statements
+ * laid out this way (net in one column, VAT beside it) carry no "VAT" word
+ * on the line itself.
+ */
+export function netVatPair(tokens) {
+  if (!tokens || tokens.length !== 2) return null
+  const [net, vat] = tokens
+  if (!(net.value > 0) || !(vat.value > 0)) return null
+  return Math.abs(net.value * VAT_RATE - vat.value) <= 0.5 ? { net, vat } : null
+}
+
+// A "NET  V.A.T." column header: the amounts below it are net, then VAT.
+const VAT_COLUMNS_RE = /\bnet\b.*\bv\.?\s?a\.?\s?t\.?(?=\s|$)/i
 
 // ── Completion statements ────────────────────────────────────────────────────
 
@@ -149,15 +169,22 @@ const COMPLETION_RULES = [
     re: /\bon\s+account\b|\bless\b.*\b(?:paid|received)\b|\b(?:monies|money|funds|sums?)\s+(?:already\s+)?(?:received|paid|held)\b/i },
   { field: 'total', category: null, confidence: 0.9,
     re: /^(?:grand\s+)?totals?\b(?!.*\b(?:paid|received|credits?|account|legal|fees?|VAT|search(?:es)?|disbursements?|duty|registry)\b)/i },
+  // An itemised solicitor's fee ("EMG Solicitors Fees - SDLT Return
+  // Administration Fee", "Legal fees: Land Reg pre-completion pack"). It is
+  // the firm's charge, so it comes before the SDLT and Land Registry rules
+  // that its description would otherwise match.
+  { field: 'legal_fee', category: 'legal_fee', confidence: 0.9,
+    re: /\b(?:solicitors?'?s?'?|legal|conveyancing|our)\s+(?:fees?|costs?|charges?)\s*[-\u2013\u2014:]\s*\S/i },
   { field: 'purchase_price', category: 'purchase_price', confidence: 0.95,
     re: /\bpurchase\s+(?:price|monies|money|consideration)\b|^consideration\b|^(?:agreed\s+)?price\b/i },
   { field: 'sdlt', category: 'sdlt', confidence: 0.95,
-    re: /\bstamp\s+duty\b|\bSDLT\b|\bland\s+transaction\s+tax\b|\bLTT\b/i },
+    re: /^(?!.*\b(?:return|admin(?:istration)?)\b).*(?:\bstamp\s+duty\b|\bSDLT\b|\bland\s+transaction\s+tax\b|\bLTT\b)/i },
   { field: 'land_registry', category: 'land_registry', confidence: 0.9,
     re: /\bland\s+registry\b|\bHMLR\b|\bregistration\s+fee\b|\bAP1\b/i },
+  // Before searches: "Search Indemnity (Insurance)" is a policy, not a search.
+  { field: 'indemnity', category: 'indemnity', confidence: 0.85, re: /\bindemnity\b/i },
   { field: 'searches', category: 'searches', confidence: 0.85,
     re: /\bsearch(?:es)?\b/i },
-  { field: 'indemnity', category: 'indemnity', confidence: 0.85, re: /\bindemnity\b/i },
   { field: 'survey', category: 'survey', confidence: 0.8, re: /\bsurvey(?:or)?\b|\bvaluation\s+fee\b/i },
   { field: 'broker', category: 'broker', confidence: 0.8, re: /\bbroker\b/i },
   { field: 'auction', category: 'auction', confidence: 0.8, re: /\bauction\b|\bbuyer'?s\s+premium\b/i },
@@ -174,6 +201,16 @@ const COMPLETION_RULES = [
 // Fields that can appear only once on a statement; a second, different
 // amount lowers confidence and is kept as an alternative, never summed.
 const SINGLE_FIELDS = new Set(['purchase_price', 'sdlt', 'total', 'balance_due', 'agreed_price', 'asking_price'])
+
+// Charges a firm can add VAT to. Purchase price, SDLT, the Land Registry fee
+// and credits never carry VAT, so a pair on those lines is not split.
+const VATABLE_FIELDS = new Set(['legal_fee', 'disbursements', 'searches', 'survey', 'broker', 'auction', 'indemnity'])
+
+/** The label without its amounts, as a cost line label ("EMG Solicitors Legal Fees"). */
+export function labelFromQuote(quote) {
+  const q = String(quote || '')
+  return labelOf(q, moneyTokens(q)).slice(0, 200)
+}
 
 function legalFeeSplit(line, tokens, page, label) {
   // "Legal fees £850.00 plus VAT £170.00 [£1,020.00]" -> fee and VAT.
@@ -213,10 +250,12 @@ export function parseCompletionStatement(input) {
 
   pages.forEach((lines, pi) => {
     const page = pi + 1
+    let vatColumns = false
     for (let li = 0; li < lines.length; li++) {
       let line = lines[li]
       let tokens = moneyTokens(line)
       let label = labelOf(line, tokens)
+      if (!tokens.length && VAT_COLUMNS_RE.test(line)) { vatColumns = true; continue }
       // A label on its own line with the amount on the next ("Balance due" /
       // "£16,739.00"): join them.
       if (!tokens.length && label && li + 1 < lines.length) {
@@ -229,7 +268,23 @@ export function parseCompletionStatement(input) {
           li++
         }
       }
-      if (!tokens.length || !label) continue
+      if (!tokens.length) continue
+      if (!label) {
+        // An unlabelled subtotal row under NET | VAT columns
+        // ("£79,785.26  £199.00  £79,984.26"): net + VAT = gross, and the
+        // gross is the statement total. Equal pairs ("£300.00  £300.00")
+        // are credit subtotals and are skipped.
+        const [a, b, c] = tokens
+        if (tokens.length === 3 && c.strong && Math.abs(a.value + b.value - c.value) <= 0.01 && b.value > 0) {
+          const quote = quoteOf(line)
+          if (!seenQuotes.has(`${page}|${quote}`)) {
+            seenQuotes.add(`${page}|${quote}`)
+            suggestions.push({ field: 'total', category: null, value_number: round2(c.value), page, quote,
+              label: 'Total (net + VAT)', confidence: 0.85 })
+          }
+        }
+        continue
+      }
       const rule = matchRule(label, COMPLETION_RULES)
       if (!rule) continue
       const quote = quoteOf(line)
@@ -239,6 +294,22 @@ export function parseCompletionStatement(input) {
       if (rule.field === 'legal_fee') {
         const split = legalFeeSplit(line, tokens, page, label)
         if (split) { suggestions.push(...split); continue }
+      }
+      // NET | VAT columns: the charge and its VAT are two suggestions. VAT is
+      // a cost to a company that is not VAT registered, so it is kept, never
+      // dropped. Under a NET / VAT header a pair is split on any chargeable
+      // line; without one, only when the VAT is exactly 20% of the net.
+      const pair = VATABLE_FIELDS.has(rule.field) ? netVatPair(tokens) : null
+      if (pair || (vatColumns && VATABLE_FIELDS.has(rule.field) && tokens.length === 2)) {
+        const net = pair ? pair.net : tokens[0]
+        const vat = pair ? pair.vat : tokens[1]
+        suggestions.push(
+          { field: rule.field, category: rule.category, value_number: round2(net.value), page, quote, label,
+            confidence: round2(pair ? rule.confidence : rule.confidence - 0.15) },
+          { field: 'legal_vat', category: 'legal_vat', value_number: round2(vat.value), page, quote, label: 'VAT on ' + label,
+            confidence: pair ? 0.9 : 0.6 },
+        )
+        continue
       }
       // Two-column statements put debits then credits; a total line with two
       // amounts carries the debit total first. Otherwise take the last amount
@@ -255,7 +326,39 @@ export function parseCompletionStatement(input) {
     }
   })
 
-  return { suggestions: resolveSingles(suggestions), validation: validateCompletionFigures(suggestions) }
+  return {
+    suggestions: resolveSingles(suggestions),
+    validation: validateCompletionFigures(suggestions),
+    completionDate: completionDateOf(pages),
+  }
+}
+
+const MONTHS = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec']
+const COMPLETION_DATE_RE = /\b(?:date\s+of\s+completion|completion\s+date|completion\s+on|to\s+complete\s+on)\b\s*:?\s*(\d{1,2})(?:st|nd|rd|th)?\s+([A-Za-z]{3,9})\.?\s+(\d{4})/i
+const COMPLETION_DATE_NUM_RE = /\b(?:date\s+of\s+completion|completion\s+date)\b\s*:?\s*(\d{1,2})[/.-](\d{1,2})[/.-](\d{4})/i
+
+/**
+ * The completion date the statement names ("Date of completion: 4 December
+ * 2026", "Completion date: 14/11/2026"), as an ISO date, or null. UK order
+ * (day first) for numeric dates.
+ */
+export function completionDateOf(input) {
+  const text = toPages(input).flat().join('\n')
+  const iso = (y, m, d) => {
+    if (!(m >= 1 && m <= 12 && d >= 1 && d <= 31)) return null
+    const t = Date.UTC(y, m - 1, d)
+    const dt = new Date(t)
+    if (dt.getUTCMonth() !== m - 1) return null
+    return dt.toISOString().slice(0, 10)
+  }
+  let m = COMPLETION_DATE_RE.exec(text)
+  if (m) {
+    const mi = MONTHS.indexOf(m[2].slice(0, 3).toLowerCase())
+    if (mi >= 0) return iso(+m[3], mi + 1, +m[1])
+  }
+  m = COMPLETION_DATE_NUM_RE.exec(text)
+  if (m) return iso(+m[3], +m[2], +m[1])
+  return null
 }
 
 // Keep the first of each single-valued field. A later, different amount

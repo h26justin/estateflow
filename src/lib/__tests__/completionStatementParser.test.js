@@ -3,7 +3,7 @@ import {
   moneyTokens, toPages, hasTextLayer, vatIncludedFor,
   parseCompletionStatement, validateCompletionFigures,
   parseOfferLetter, validateOfferFigures,
-  detectDealDocumentType, extractDealDocumentFields, validateFor,
+  detectDealDocumentType, extractDealDocumentFields, validateFor, completionDateOf,
 } from '../completionStatementParser'
 
 // Fixtures written to match the Deals brief's worked examples. These are
@@ -277,5 +277,104 @@ describe('extractDealDocumentFields', () => {
   it('validateFor picks the offer check for offer rows', () => {
     expect(validateFor('offer', [{ field: 'agreed_price', value_number: 1 }]).status).toBe('ok')
     expect(validateFor('completion_statement', [{ field: 'total', value_number: 1 }]).status).toBe('incomplete')
+  })
+})
+
+// A NET | V.A.T. column statement: the layout of a real conveyancer's
+// statement as pdf.js reads it, with the address and firm made up. Each
+// solicitor's charge has its net amount and its VAT side by side, with no
+// "VAT" on the line; the subtotal row has no label.
+const NET_VAT = [[
+  'Completion Statement',
+  'Client:  Our reference:  ABC/123/4/C000001',
+  'Dated:  2 December 2026  Date of completion:  4 December 2026',
+  'Purchase of 12 Example Terrace Sunderland SR1 1AA',
+  'PURCHASE PRICE as per sellers completion  £74,990.51',
+  'statement',
+  'Plus  NET  V.A.T.',
+  'Firm Solicitors Legal Fees  £875.00  £175.00',
+  'Firm Solicitors Fees - Electronic Payment/s  £35.00  £7.00',
+  'Firm Solicitors Fees - Land Reg Pre Completion Pack  £35.00  £7.00',
+  'Firm Solicitors Fees - Anti Money Laundering (AML) Check/s  £25.00  £5.00',
+  'Firm Solicitors Fees - SDLT Return Administration Fee  £25.00  £5.00',
+  'Land Registry Registration Fee  £20.00',
+  'Stamp Duty  £3,750.00',
+  'Search Indemnity  £29.75',
+  '£79,785.26  £199.00  £79,984.26',
+  'Less',
+  'Monies on Account  £300.00',
+  '£300.00  £300.00',
+  'BALANCE DUE FROM YOU IN ORDER TO COMPLETE  £79,684.26',
+  'This is not a V.A.T. invoice',
+]]
+
+describe('parseCompletionStatement: NET | VAT columns', () => {
+  const { suggestions, validation, completionDate } = parseCompletionStatement(NET_VAT)
+  const values = f => byField(suggestions, f).map(s => s.value_number)
+
+  it('takes each charge at its net amount and its VAT as a separate cost', () => {
+    expect(values('legal_fee')).toEqual([875, 35, 35, 25, 25])
+    expect(values('legal_vat')).toEqual([175, 7, 7, 5, 5])
+    const vat = byField(suggestions, 'legal_vat')[0]
+    expect(vat.quote).toBe('Firm Solicitors Legal Fees £875.00 £175.00')
+    expect(vatIncludedFor('legal_fee', vat.quote)).toBe(false)
+    expect(vatIncludedFor('legal_vat', vat.quote)).toBe(true)
+  })
+
+  it('reads stamp duty from the Stamp Duty line, not the SDLT return fee', () => {
+    expect(one(suggestions, 'sdlt')).toMatchObject({ value_number: 3750, confidence: 0.95 })
+    expect(one(suggestions, 'sdlt').alternatives).toBeUndefined()
+  })
+
+  it('files a search indemnity as an indemnity policy, not a search', () => {
+    expect(one(suggestions, 'indemnity').value_number).toBe(29.75)
+    expect(byField(suggestions, 'searches')).toHaveLength(0)
+  })
+
+  it('reads the price, Land Registry fee and credits without splitting them', () => {
+    expect(one(suggestions, 'purchase_price').value_number).toBe(74990.51)
+    expect(one(suggestions, 'land_registry').value_number).toBe(20)
+    expect(one(suggestions, 'on_account').value_number).toBe(300)
+  })
+
+  it('takes the gross of the unlabelled subtotal row as the total, and balances', () => {
+    expect(one(suggestions, 'total')).toMatchObject({ value_number: 79984.26, quote: '£79,785.26 £199.00 £79,984.26' })
+    expect(validation.status).toBe('ok')
+    expect(validation.balanceDue).toBe(79684.26)
+    // Every cost line found adds up to the total: nothing missing or doubled.
+    expect(validation.itemsDifference).toBe(0)
+  })
+
+  it('reads the completion date', () => {
+    expect(completionDate).toBe('2026-12-04')
+  })
+
+  it('splits a 20% pair on a fee line even without a header, but not other pairs', () => {
+    const { suggestions: s } = parseCompletionStatement(['Disbursements 50.00 10.00', 'Purchase price 100,000.00 20,000.00', 'Total 100,060.00'])
+    expect(byField(s, 'disbursements').map(x => x.value_number)).toEqual([50])
+    expect(byField(s, 'legal_vat').map(x => x.value_number)).toEqual([10])
+    expect(byField(s, 'legal_vat')).toHaveLength(1)
+  })
+
+  it('under a NET / VAT header, splits a fee pair whose VAT is not exactly 20%, at lower confidence', () => {
+    const { suggestions: s } = parseCompletionStatement([['NET  VAT', 'Our legal fees - completion  100.00  15.00']])
+    expect(one(s, 'legal_fee')).toMatchObject({ value_number: 100 })
+    expect(one(s, 'legal_fee').confidence).toBeLessThan(0.9)
+    expect(one(s, 'legal_vat')).toMatchObject({ value_number: 15, confidence: 0.6 })
+  })
+
+  it('does not read an equal pair or a non-summing row as a total', () => {
+    const { suggestions: s } = parseCompletionStatement(['£300.00  £300.00', '£1.00  £2.00  £9.00'])
+    expect(byField(s, 'total')).toHaveLength(0)
+  })
+})
+
+describe('completionDateOf', () => {
+  it('reads written and numeric UK dates, and rejects impossible ones', () => {
+    expect(completionDateOf(['Completion date: 14 November 2026'])).toBe('2026-11-14')
+    expect(completionDateOf(['Date of completion 1st Dec 2026'])).toBe('2026-12-01')
+    expect(completionDateOf(['Completion date: 03/02/2027'])).toBe('2027-02-03')
+    expect(completionDateOf(['Completion date: 31/02/2027'])).toBeNull()
+    expect(completionDateOf(['Dated: 2 December 2026'])).toBeNull()
   })
 })

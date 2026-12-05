@@ -15,6 +15,13 @@
 //     it or add alongside it. Nothing is overwritten without that choice.
 //   - Reject marks the suggestion rejected and changes nothing else.
 //
+// Recording state: approvals start at "Paid" for a completion statement
+// whose completion date has passed (the money has gone), otherwise
+// "Quoted". The person can change it for all rows at the top, or per row.
+// The statement's completion date can be saved to the deal, which also
+// moves a deal that has not reached Completed there (the stage history
+// trigger records it), so "Convert to property" becomes available.
+//
 // A scan (no text layer) can be read on request with "Read the scan": the
 // extract-document edge function transcribes it and the same parser runs on
 // that text. Figures read from a scan are capped at medium confidence, carry
@@ -29,8 +36,15 @@ import { extractDealDocumentFields, validateFor, vatIncludedFor } from '../lib/c
 import { COST_CATEGORIES, COST_CATEGORY_LABEL, COST_STATE_LABEL } from '../lib/dealFinance'
 import {
   CHECK_FIGURE, REVIEW_STATES, DEFAULT_STATE, categoryForField, isCheckField, fieldLabel, parseAmount,
-  costLineFromSuggestion, conflictingLines, newSuggestionsOnly, bulkApprovable,
+  costLineFromSuggestion, conflictingLines, newSuggestionsOnly, bulkApprovable, defaultReviewState,
 } from '../lib/dealDocExtract'
+import { isPostCompletion } from '../lib/dealStages'
+import { dateGB } from '../lib/dealFinance'
+
+const isoToday = () => {
+  const d = new Date()
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
+}
 
 const gbp = n => n == null ? '–' : '£' + Number(n).toLocaleString('en-GB', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
 // Scan-read figures are never shown as high confidence.
@@ -63,7 +77,7 @@ function ConfidenceBadge({ value, T }) {
   )
 }
 
-export default function DealDocumentExtract({ dealId, doc, onClose, showToast = () => {}, onApplied }) {
+export default function DealDocumentExtract({ dealId, doc, deal = null, onClose, showToast = () => {}, onApplied, onDealUpdate }) {
   const { T } = useTheme()
   const [phase, setPhase] = useState('loading')   // loading | ready | error
   const [error, setError] = useState(null)
@@ -78,6 +92,8 @@ export default function DealDocumentExtract({ dealId, doc, onClose, showToast = 
   const [active, setActive] = useState(null)      // row id highlighted in the page text
   const [pageNo, setPageNo] = useState(1)
   const [ocr, setOcr] = useState(false)           // page text came from reading a scan
+  const [completionDate, setCompletionDate] = useState(null) // ISO, from the statement
+  const [recordAs, setRecordAs] = useState(null)  // state for rows without their own choice; null = default
 
   const hasText = !!pages && pages.some(p => p.length)
 
@@ -85,6 +101,7 @@ export default function DealDocumentExtract({ dealId, doc, onClose, showToast = 
   const extract = useCallback(async (pgs, existing, { fromScan = false } = {}) => {
     const out = extractDealDocumentFields(pgs)
     setDocType(out.docType)
+    setCompletionDate(out.completionDate || null)
     if (!out.hasText) return existing
     const fresh = newSuggestionsOnly(existing, out.suggestions)
     if (!fresh.length) return existing
@@ -113,7 +130,11 @@ export default function DealDocumentExtract({ dealId, doc, onClose, showToast = 
         // Stored suggestions are shown as they are; a first visit extracts.
         const all = existing.length || !pgs ? existing : await extract(pgs, existing)
         if (!live) return
-        if (pgs && existing.length) setDocType(extractDealDocumentFields(pgs).docType)
+        if (pgs && existing.length) {
+          const out = extractDealDocumentFields(pgs)
+          setDocType(out.docType)
+          setCompletionDate(out.completionDate || null)
+        }
         setRows(all)
         setPhase('ready')
       } catch (e) {
@@ -152,13 +173,34 @@ export default function DealDocumentExtract({ dealId, doc, onClose, showToast = 
     setBusy(null)
   }
 
+  const baseState = recordAs || defaultReviewState({ docType, completionDate, today: isoToday() })
   const editOf = r => {
     const e = edits[r.id] || {}
     return {
       value: e.value !== undefined ? e.value : (r.value_number ?? ''),
       category: e.category !== undefined ? e.category : (categoryForField(r.field) || ''),
-      state: e.state || DEFAULT_STATE,
+      state: e.state || baseState || DEFAULT_STATE,
     }
+  }
+
+  // Save the statement's completion date on the deal and, if the deal has
+  // not reached Completed, move it there.
+  const [dealPatch, setDealPatch] = useState(null)
+  const dealNow = deal ? { ...deal, ...dealPatch } : null
+  const dateSaved = !!dealNow && dealNow.actual_completion_date === completionDate && isPostCompletion(dealNow.status)
+  const willComplete = !!dealNow && !isPostCompletion(dealNow.status)
+  async function saveCompletion() {
+    if (!completionDate) return
+    setBusy('complete')
+    try {
+      const fields = { actual_completion_date: completionDate, ...(willComplete ? { status: 'completed' } : {}) }
+      const updated = await api.updateDeal(dealId, fields)
+      const patch = { actual_completion_date: updated.actual_completion_date, status: updated.status }
+      setDealPatch(prev => ({ ...prev, ...patch }))
+      onDealUpdate?.(patch)
+      showToast(willComplete ? `Deal marked completed on ${dateGB(completionDate)}` : `Completion date set to ${dateGB(completionDate)}`)
+    } catch (e) { showToast(e.message || 'Could not update the deal', 'error') }
+    setBusy(null)
   }
   const setEdit = (id, patch) => setEdits(prev => ({ ...prev, [id]: { ...prev[id], ...patch } }))
 
@@ -179,7 +221,7 @@ export default function DealDocumentExtract({ dealId, doc, onClose, showToast = 
       if (!isCheckField(row.field)) throw new Error('Choose a category')
       return api.reviewExtractedField(row.id, { status: 'approved', applied_to: CHECK_FIGURE, value_number: amount })
     }
-    const existing = conflictingLines(costLines, category)
+    const existing = conflictingLines(costLines, category, doc.name)
     if (existing.length && !mode) return { conflict: existing }
     const line = costLineFromSuggestion(row, {
       docName: doc.name, category, amount, state: e.state, vatIncluded: vatIncludedFor(row.field, row.quote),
@@ -225,8 +267,8 @@ export default function DealDocumentExtract({ dealId, doc, onClose, showToast = 
   }
 
   const bulk = useMemo(() => ocr ? { take: [], skipped: rows.filter(r => r.status === 'pending') }
-    : bulkApprovable(rows, Object.fromEntries(rows.map(r => [r.id, editOf(r)])), costLines),
-    [rows, edits, costLines, ocr]) // eslint-disable-line react-hooks/exhaustive-deps
+    : bulkApprovable(rows, Object.fromEntries(rows.map(r => [r.id, editOf(r)])), costLines, doc.name),
+    [rows, edits, costLines, ocr, baseState]) // eslint-disable-line react-hooks/exhaustive-deps
   const mismatch = validation?.status === 'mismatch'
 
   async function approveAllValid() {
@@ -306,6 +348,29 @@ export default function DealDocumentExtract({ dealId, doc, onClose, showToast = 
             {ocr && (
               <div role="note" style={{border:`1px solid ${T.amber}`, color:T.amber, background:T.amber + '14', borderRadius:6, padding:'8px 12px', fontFamily:SANS, fontSize:FS.sm, marginBottom:12}}>
                 Text read from a scan by AI. Check every figure against the original document before approving.
+              </div>
+            )}
+            {pending.some(r => !isCheckField(r.field)) && (
+              <div style={{display:'flex', gap:8, alignItems:'center', flexWrap:'wrap', marginBottom:10, fontFamily:SANS, fontSize:FS.sm, color:T.text}}>
+                <label htmlFor="extract-record-as">Record approved costs as</label>
+                <select id="extract-record-as" value={baseState}
+                  onChange={ev => { setRecordAs(ev.target.value); setEdits(prev => Object.fromEntries(Object.entries(prev).map(([k, v]) => { const { state: _s, ...rest } = v; return [k, rest] }))) }}
+                  style={inputStyle}>
+                  {REVIEW_STATES.map(s => <option key={s} value={s}>{COST_STATE_LABEL[s]}</option>)}
+                </select>
+                {baseState === 'paid' && !recordAs && (
+                  <span style={{color:T.muted, fontSize:FS.xs}}>The statement's completion date has passed.</span>
+                )}
+              </div>
+            )}
+            {completionDate && docType === 'completion_statement' && (
+              <div data-testid="statement-completion" style={{display:'flex', gap:8, alignItems:'center', flexWrap:'wrap', marginBottom:12, fontFamily:SANS, fontSize:FS.sm, color:T.text}}>
+                <span>Completion date on the statement: <strong>{dateGB(completionDate)}</strong></span>
+                {dealNow && (dateSaved
+                  ? <span style={{color:T.green, fontSize:FS.xs}}>Saved on the deal</span>
+                  : <Button size="sm" variant="secondary" loading={busy === 'complete'} disabled={!!busy} onClick={saveCompletion}>
+                      {willComplete ? `Mark the deal completed on ${dateGB(completionDate)}` : 'Save as the completion date'}
+                    </Button>)}
               </div>
             )}
             {validation && (
