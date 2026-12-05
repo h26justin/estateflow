@@ -2148,7 +2148,8 @@ function DealDetail({ deal, companies, user, showToast, onBack, onSave, onDelete
 
       {/* ── DOCUMENTS TAB ── */}
       {tab === 'documents' && (
-        <DocumentsTab dealId={form.id} userId={user?.id} showToast={showToast}/>
+        <DocumentsTab dealId={form.id} deal={form} userId={user?.id} showToast={showToast}
+          onDealUpdate={updated=>setForm(prev=>({...prev,...updated}))}/>
       )}
     </div>
   )
@@ -2762,7 +2763,7 @@ function fmtDate(iso) {
   return iso ? new Date(iso).toLocaleDateString('en-GB', { day:'numeric', month:'short', year:'numeric' }) : ''
 }
 
-function DocumentsTab({ dealId, userId, showToast }) {
+function DocumentsTab({ dealId, deal = null, userId, showToast, onDealUpdate }) {
   const { T } = useTheme()
   const confirmDialog = useConfirm()
   const [docs, setDocs]           = useState([])
@@ -2993,7 +2994,7 @@ function DocumentsTab({ dealId, userId, showToast }) {
 
       {/* ── ASSISTED IMPORT (Deals brief §9) ── */}
       {extractDoc && (
-        <DealDocumentExtract dealId={dealId} doc={extractDoc} showToast={showToast} onClose={() => setExtractDoc(null)}/>
+        <DealDocumentExtract dealId={dealId} doc={extractDoc} deal={deal} showToast={showToast} onDealUpdate={onDealUpdate} onClose={() => setExtractDoc(null)}/>
       )}
 
       {/* ── LIGHTBOX ── */}

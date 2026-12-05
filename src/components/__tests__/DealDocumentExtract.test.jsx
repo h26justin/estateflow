@@ -1,4 +1,4 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest'
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
 import { render, screen, fireEvent, waitFor, within } from '@testing-library/react'
 import { ThemeProvider } from '../../lib/ThemeContext'
 import { ConfirmProvider } from '../../lib/ConfirmContext'
@@ -32,6 +32,7 @@ vi.mock('../../lib/api', () => ({
   upsertDealCostLine: vi.fn(async (dealId, row) => ({ id: row.id || 'line-new', deal_id: dealId, ...row })),
   deleteDealCostLine: vi.fn(async () => {}),
   transcribeDealDocument: vi.fn(async () => PAGES),
+  updateDeal: vi.fn(async (id, fields) => ({ id, ...fields })),
 }))
 vi.mock('../../lib/pdfExtract', () => ({ extractPdfPagesFromFile: vi.fn(async () => PAGES) }))
 
@@ -113,5 +114,74 @@ describe('DealDocumentExtract', () => {
     expect(screen.getByText(/Text read from a scan by AI/)).toBeTruthy()
     const bulkBtn = screen.getByRole('button', { name: /Approve all valid/ })
     expect(bulkBtn.disabled).toBe(true)
+  })
+
+  describe('a NET | VAT statement for a purchase that has completed', () => {
+    // Layout of a real conveyancer's statement; address and firm made up.
+    const NET_VAT = [[
+      'Completion Statement',
+      'Dated:  2 December 2026  Date of completion:  4 December 2026',
+      'PURCHASE PRICE as per sellers completion  £74,990.51',
+      'Plus  NET  V.A.T.',
+      'Firm Solicitors Legal Fees  £875.00  £175.00',
+      'Firm Solicitors Fees - Electronic Payment/s  £35.00  £7.00',
+      'Land Registry Registration Fee  £20.00',
+      'Stamp Duty  £3,750.00',
+      'Search Indemnity  £29.75',
+      '£78,752.26  £182.00  £78,934.26',
+      'Less',
+      'Monies on Account  £300.00',
+      'BALANCE DUE FROM YOU IN ORDER TO COMPLETE  £78,634.26',
+    ]]
+    beforeEach(() => {
+      vi.useFakeTimers({ toFake: ['Date'] })
+      vi.setSystemTime(new Date('2026-12-05T10:00:00'))
+      extractPdfPagesFromFile.mockResolvedValue(NET_VAT)
+    })
+    afterEach(() => { vi.useRealTimers(); extractPdfPagesFromFile.mockResolvedValue(PAGES) })
+
+    it('records the costs as Paid and approves every itemised fee, VAT included', async () => {
+      wrap(<DealDocumentExtract dealId="d1" doc={doc} onClose={() => {}} showToast={() => {}}/>)
+      expect(await screen.findAllByTestId('suggestion-legal_fee')).toHaveLength(2)
+      expect(screen.getByLabelText('Record approved costs as').value).toBe('paid')
+      expect(screen.getAllByText(/matches the balance due £78,634.26/).length).toBeGreaterThan(0)
+      fireEvent.click(screen.getByRole('button', { name: /Approve all valid/ }))
+      await waitFor(() => expect(api.upsertDealCostLine).toHaveBeenCalledTimes(9))
+      const written = api.upsertDealCostLine.mock.calls.map(c => c[1])
+      expect(written.every(l => l.state === 'paid')).toBe(true)
+      expect(written.filter(l => l.category === 'legal_vat').map(l => l.amount)).toEqual([175, 7])
+      expect(written.find(l => l.category === 'sdlt').amount).toBe(3750)
+      // The £300 paid on account is a credit against the total, recorded too.
+      expect(written.find(l => l.category === 'on_account').amount).toBe(300)
+      expect(written.find(l => l.label === 'Firm Solicitors Fees - Electronic Payment/s')).toMatchObject({ amount: 35, vat_included: false })
+    })
+
+    it('can switch every row back to Quoted', async () => {
+      wrap(<DealDocumentExtract dealId="d1" doc={doc} onClose={() => {}} showToast={() => {}}/>)
+      await screen.findAllByTestId('suggestion-legal_fee')
+      fireEvent.change(screen.getByLabelText('Record approved costs as'), { target: { value: 'quoted' } })
+      fireEvent.click(screen.getByRole('button', { name: /Approve all valid/ }))
+      await waitFor(() => expect(api.upsertDealCostLine).toHaveBeenCalledTimes(9))
+      expect(api.upsertDealCostLine.mock.calls.every(c => c[1].state === 'quoted')).toBe(true)
+    })
+
+    it('marks the deal completed on the statement date when asked', async () => {
+      const onDealUpdate = vi.fn()
+      wrap(<DealDocumentExtract dealId="d1" doc={doc} deal={{ id: 'd1', status: 'ready_to_exchange' }}
+        onDealUpdate={onDealUpdate} onClose={() => {}} showToast={() => {}}/>)
+      const box = await screen.findByTestId('statement-completion')
+      expect(api.updateDeal).not.toHaveBeenCalled()
+      fireEvent.click(within(box).getByRole('button', { name: /Mark the deal completed on 4 Dec 2026/ }))
+      await waitFor(() => expect(api.updateDeal).toHaveBeenCalledWith('d1', { actual_completion_date: '2026-12-04', status: 'completed' }))
+      expect(onDealUpdate).toHaveBeenCalledWith({ actual_completion_date: '2026-12-04', status: 'completed' })
+      expect(await within(box).findByText('Saved on the deal')).toBeTruthy()
+    })
+
+    it('only sets the date on a deal that is already completed', async () => {
+      wrap(<DealDocumentExtract dealId="d1" doc={doc} deal={{ id: 'd1', status: 'completed' }} onClose={() => {}} showToast={() => {}}/>)
+      const box = await screen.findByTestId('statement-completion')
+      fireEvent.click(within(box).getByRole('button', { name: 'Save as the completion date' }))
+      await waitFor(() => expect(api.updateDeal).toHaveBeenCalledWith('d1', { actual_completion_date: '2026-12-04' }))
+    })
   })
 })
