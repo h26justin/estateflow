@@ -1,7 +1,8 @@
 -- ----------------------------------------------------------------------------
 -- companies.vat_registered
--- 5 Dec 2026. NOT YET APPLIED to production (hqrhqbkqxzllmzhcofrh): waiting
--- for the owner's go-ahead. Update this header when it is applied.
+-- 5 Dec 2026. APPLIED to production (hqrhqbkqxzllmzhcofrh) on 5 Dec 2026
+-- after the owner confirmed. Checked on the live schema afterwards: boolean,
+-- not null, default false; all 18 existing companies read false.
 --
 -- WHY
 --   Most property companies are not VAT registered: VAT on solicitors' fees
