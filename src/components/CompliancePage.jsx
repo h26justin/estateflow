@@ -55,7 +55,7 @@ function ReqRow({ req, status, T, onClick, property }) {
     // deliberately not tracked without shouting about it.
     return (
       <button onClick={onClick} title={`${req.label} — switched off for this property`}
-        style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '7px 10px', borderRadius: 8, cursor: 'pointer', textAlign: 'left', width: '100%', background: 'transparent', border: `1px dashed ${T.border}`, opacity: 0.45 }}>
+        style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '7px 10px', borderRadius: 6, cursor: 'pointer', textAlign: 'left', width: '100%', background: 'transparent', border: `1px dashed ${T.border}`, opacity: 0.45 }}>
         <Icon name="bell-off" size={14} color={T.faint} />
         <span style={{ flex: 1, minWidth: 0, fontSize: 12, color: T.muted, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{req.short}</span>
         <span style={{ fontFamily: mono, fontSize: FS.xs, fontWeight: 700, color: T.faint, whiteSpace: 'nowrap' }}>Off</span>
@@ -98,7 +98,7 @@ function ReqRow({ req, status, T, onClick, property }) {
   }
   return (
     <button onClick={onClick} title={title}
-      style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '7px 10px', borderRadius: 8, cursor: 'pointer', textAlign: 'left', width: '100%', background: 'transparent', border: `1px solid ${T.border}`, transition: 'border-color 0.15s' }}
+      style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '7px 10px', borderRadius: 6, cursor: 'pointer', textAlign: 'left', width: '100%', background: 'transparent', border: `1px solid ${T.border}`, transition: 'border-color 0.15s' }}
       onMouseEnter={e => { e.currentTarget.style.borderColor = color + '88' }}
       onMouseLeave={e => { e.currentTarget.style.borderColor = T.border }}>
       <Icon name={iconName} size={14} color={color} />
@@ -218,7 +218,7 @@ function ComplianceMatrix({ properties, companies, settingsFor, policies, openDe
     <div className="fade">
       <div className="summary-cards" style={{ display: 'grid', gridTemplateColumns: 'repeat(3,1fr)', gap: 12, marginBottom: 18 }}>
         {tiles.map(t => (
-          <div key={t.l} style={{ background: T.card, border: `1px solid ${T.border}`, borderRadius: 14, padding: '16px 18px' }}>
+          <div key={t.l} style={{ background: T.card, border: `1px solid ${T.border}`, borderRadius: 8, padding: '16px 18px' }}>
             <div style={{ fontFamily: mono, fontSize: FS.xs, color: T.muted, textTransform: 'uppercase', letterSpacing: '0.1em', marginBottom: 6 }}>{t.l}</div>
             <div style={{ fontFamily: mono, fontSize: 24, fontWeight: 500, color: t.c }}>{t.v}</div>
           </div>
@@ -245,7 +245,7 @@ function ComplianceMatrix({ properties, companies, settingsFor, policies, openDe
           </div>
         </div>
       )}
-      <div style={{ overflowX: 'auto', border: `1px solid ${T.border}`, borderRadius: 14, background: T.card }}>
+      <div style={{ overflowX: 'auto', border: `1px solid ${T.border}`, borderRadius: 8, background: T.card }}>
         <div style={{ minWidth: 380 + cols.length * 62 }}>
           <div style={{ display: 'grid', gridTemplateColumns: GRID, alignItems: 'center', padding: '10px 14px', borderBottom: `1px solid ${T.border}`, position: 'sticky', top: 0, background: T.card }}>
             <div style={{ fontFamily: mono, fontSize: FS.xs, color: T.muted, textTransform: 'uppercase', letterSpacing: '0.08em' }}>Property</div>
@@ -376,7 +376,7 @@ export default function CompliancePage({ user, companies = [], properties = [], 
     else showToast?.(`${req.short} logged for ${done} unit${done === 1 ? '' : 's'} in ${bulk.building}`, 'success')
   }
   const lbl = { fontFamily: SANS, fontSize: FS.sm, fontWeight: 600, color: T.muted, display: 'block', marginBottom: 4 }
-  const inp = { width: '100%', padding: '7px 8px', borderRadius: 8, border: `1px solid ${T.border}`, background: T.bg, color: T.text, fontFamily: mono, fontSize: 12 }
+  const inp = { width: '100%', padding: '7px 8px', borderRadius: 6, border: `1px solid ${T.border}`, background: T.bg, color: T.text, fontFamily: mono, fontSize: 12 }
 
   // Portfolio-level summary tiles for the overview.
   const totals = useMemo(() => {
@@ -413,7 +413,7 @@ export default function CompliancePage({ user, companies = [], properties = [], 
           {SUBS.map(([k, l]) => (
             <button key={k} onClick={() => changeSub(k)}
               style={{
-                fontFamily: SANS, fontSize: FS.sm, padding: '6px 14px', borderRadius: 8, cursor: 'pointer',
+                fontFamily: SANS, fontSize: FS.sm, padding: '6px 14px', borderRadius: 6, cursor: 'pointer',
                 border: `1px solid ${sub === k ? T.gold : T.border}`,
                 background: sub === k ? T.gold + '22' : 'transparent',
                 color: sub === k ? T.goldText : T.muted, fontWeight: sub === k ? 700 : 400,
@@ -432,7 +432,7 @@ export default function CompliancePage({ user, companies = [], properties = [], 
               {[{ id: 'all', abbr: 'All', color: T.goldText }, ...companies].map(c => (
                 <button key={c.id} onClick={() => setCoFilter(c.id)}
                   style={{
-                    fontFamily: SANS, fontSize: FS.sm, padding: '5px 12px', borderRadius: 20, cursor: 'pointer',
+                    fontFamily: SANS, fontSize: FS.sm, padding: '5px 12px', borderRadius: 4, cursor: 'pointer',
                     border: `1px solid ${coFilter === c.id ? (c.color || T.gold) : T.border}`,
                     background: coFilter === c.id ? (c.color || T.gold) + '22' : 'transparent',
                     color: coFilter === c.id ? (c.color || T.goldText) : T.muted, transition: 'all 0.18s',
@@ -451,7 +451,7 @@ export default function CompliancePage({ user, companies = [], properties = [], 
                 </div>
               )}
               {bulk && (
-                <div style={{ background: T.card, border: `1px solid ${T.gold}`, borderRadius: 14, padding: '14px 16px', marginBottom: 14, display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(160px, 1fr))', gap: 10, alignItems: 'end' }}>
+                <div style={{ background: T.card, border: `1px solid ${T.gold}`, borderRadius: 8, padding: '14px 16px', marginBottom: 14, display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(160px, 1fr))', gap: 10, alignItems: 'end' }}>
                   <div><label style={lbl}>Building</label>
                     <select aria-label="Building" value={bulk.building} onChange={e => setBulk(b => ({ ...b, building: e.target.value }))} style={inp}>
                       {buildings.map(g => <option key={g.tail} value={g.tail}>{g.tail} · {plural(g.items.length,'unit')}</option>)}
@@ -481,7 +481,7 @@ export default function CompliancePage({ user, companies = [], properties = [], 
                   { l: 'Advisory gaps', v: totals.advisoryGaps, c: T.muted, hint: 'Tier 3: recommended or lender-required, not statutory' },
                   { l: 'Legally in date', v: totals.fullyInDate, c: T.green, hint: 'Properties with every legal requirement valid' },
                 ].map(t => (
-                  <div key={t.l} title={t.hint || ''} style={{ background: T.card, border: `1px solid ${T.border}`, borderRadius: 14, padding: '16px 18px' }}>
+                  <div key={t.l} title={t.hint || ''} style={{ background: T.card, border: `1px solid ${T.border}`, borderRadius: 8, padding: '16px 18px' }}>
                     <div style={{ fontFamily: mono, fontSize: FS.xs, color: T.muted, textTransform: 'uppercase', letterSpacing: '0.1em', marginBottom: 6 }}>{t.l}</div>
                     <div style={{ fontFamily: mono, fontSize: 24, fontWeight: 500, color: t.c }}>{t.v}</div>
                   </div>

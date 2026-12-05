@@ -54,7 +54,7 @@ const tdStyle = T => ({ fontFamily: mono, fontSize: 12, color: T.text, padding: 
 function CoChip({ company, T }) {
   if (!company) return null
   const col = company.color || T.gold
-  return <span style={{ fontFamily: SANS, fontSize: FS.sm, fontWeight: 700, padding: '2px 8px', borderRadius: 20, background: col + '22', color: col, whiteSpace: 'nowrap' }}>{company.abbr || company.name}</span>
+  return <span style={{ fontFamily: SANS, fontSize: FS.sm, fontWeight: 700, padding: '2px 8px', borderRadius: 4, background: col + '22', color: col, whiteSpace: 'nowrap' }}>{company.abbr || company.name}</span>
 }
 
 // Status pills use the redesign's semantic palette (always with a label).
@@ -167,7 +167,7 @@ function LoanForm({ initial, companies, properties, editableCompanies, onSave, o
                 const on = f.repayment_type === c.value
                 const pay = monthlyPayment({ ...draft, repayment_type: c.value })
                 return <button key={c.value} type="button" role="radio" aria-checked={on} onClick={() => set('repayment_type', c.value)}
-                  style={{ textAlign: 'left', padding: '10px 12px', borderRadius: 8, cursor: 'pointer', background: on ? T.gold + '1f' : T.bg, border: `1.5px solid ${on ? T.gold : T.border}`, color: T.text }}>
+                  style={{ textAlign: 'left', padding: '10px 12px', borderRadius: 6, cursor: 'pointer', background: on ? T.gold + '1f' : T.bg, border: `1.5px solid ${on ? T.gold : T.border}`, color: T.text }}>
                   <div style={{ fontSize: 13, fontWeight: 700 }}>{c.title}</div>
                   <div style={{ fontFamily: SANS, fontSize: FS.sm, color: T.muted, marginTop: 2 }}>{c.sub}</div>
                   {c.value !== 'rolled_up' && <div style={{ fontFamily: mono, fontSize: 12, fontWeight: 700, color: on ? T.goldText : T.muted, marginTop: 6 }}>{pay > 0 ? `${fmtP(pay)} a month` : '—'}</div>}
@@ -505,7 +505,7 @@ export default function ExternalLoansPage({ companies = [], companySettings = {}
       <span style={{ fontFamily: mono, fontSize: FS.xs, color: T.muted, textTransform: 'uppercase', letterSpacing: '0.1em', marginRight: 4 }}>Filter:</span>
       {[{ id: 'all', abbr: 'All', color: T.goldText }, ...companies].map(c => (
         <button key={c.id} onClick={() => setCoFilter(c.id)}
-          style={{ fontFamily: SANS, fontSize: FS.sm, padding: '5px 12px', borderRadius: 20, cursor: 'pointer', border: `1px solid ${coFilter === c.id ? (c.color || T.gold) : T.border}`, background: coFilter === c.id ? (c.color || T.gold) + '22' : 'transparent', color: coFilter === c.id ? (c.color || T.goldText) : T.muted }}>
+          style={{ fontFamily: SANS, fontSize: FS.sm, padding: '5px 12px', borderRadius: 4, cursor: 'pointer', border: `1px solid ${coFilter === c.id ? (c.color || T.gold) : T.border}`, background: coFilter === c.id ? (c.color || T.gold) + '22' : 'transparent', color: coFilter === c.id ? (c.color || T.goldText) : T.muted }}>
           {c.abbr || c.name}
         </button>
       ))}

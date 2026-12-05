@@ -73,7 +73,7 @@ export function NotesTimeline({propertyId, isAdmin, user, showToast, category, c
   if (composerOnly) return composer || null
 
   return (
-    <div style={{background:T.card,borderRadius:12,padding:'16px 20px',border:`1px solid ${T.border}`}}>
+    <div style={{background:T.card,borderRadius:8,padding:'16px 20px',border:`1px solid ${T.border}`}}>
       {!compact&&<div style={{fontFamily:MONO,fontSize:FS.xs,color:T.muted,textTransform:'uppercase',letterSpacing:'0.1em',marginBottom:14}}>
         {category ? category.charAt(0).toUpperCase()+category.slice(1)+' Notes' : 'Notes Timeline'}
       </div>}
@@ -84,7 +84,7 @@ export function NotesTimeline({propertyId, isAdmin, user, showToast, category, c
           ? <EmptyState compact icon="file-text" title="No notes yet"/>
           : <div style={{display:'grid',gap:10}}>
               {notes.map(n=>(
-                <div key={n.id} style={{background:T.bg,borderRadius:8,padding:'10px 14px'}}>
+                <div key={n.id} style={{background:T.bg,borderRadius:6,padding:'10px 14px'}}>
                   <div style={{display:'flex',justifyContent:'space-between',alignItems:'flex-start',marginBottom:6,flexWrap:'wrap',gap:6}}>
                     <div style={{display:'flex',gap:6,flexWrap:'wrap'}}>
                       <span style={{fontFamily:MONO,fontSize:FS.xs,color:T.goldText}}>{n.user_email}</span>

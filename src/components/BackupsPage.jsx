@@ -110,7 +110,7 @@ export default function BackupsPage({ user, showToast }) {
       </div>
 
       {/* Status card */}
-      <div style={{background:T.card,border:`1px solid ${T.border}`,borderRadius:14,padding:'20px 24px',marginBottom:16}}>
+      <div style={{background:T.card,border:`1px solid ${T.border}`,borderRadius:8,padding:'20px 24px',marginBottom:16}}>
         <div style={{display:'flex',justifyContent:'space-between',alignItems:'flex-start',flexWrap:'wrap',gap:16}}>
           <div style={{flex:1,minWidth:220}}>
             <div style={{fontFamily:mono,fontSize:FS.xs,color:T.muted,textTransform:'uppercase',letterSpacing:'0.1em',marginBottom:6}}>Latest backup</div>
@@ -140,7 +140,7 @@ export default function BackupsPage({ user, showToast }) {
       </div>
 
       {/* Info bar */}
-      <div style={{background:T.gold+'11',border:`1px solid ${T.gold}33`,borderRadius:10,padding:'12px 16px',marginBottom:20,fontFamily:SANS,fontSize:FS.sm,color:T.text,lineHeight:1.7}}>
+      <div style={{background:T.gold+'11',border:`1px solid ${T.gold}33`,borderRadius:6,padding:'12px 16px',marginBottom:20,fontFamily:SANS,fontSize:FS.sm,color:T.text,lineHeight:1.7}}>
         <strong style={{color:T.goldText}}>How backups work:</strong> Automatic backups run every Monday and are kept for the 12 most recent. You can create manual backups anytime, and download any backup as JSON for safekeeping or restoration support.
       </div>
 
@@ -148,11 +148,11 @@ export default function BackupsPage({ user, showToast }) {
       {loading ? (
         <SkeletonRows rows={4}/>
       ) : backups.length === 0 ? (
-        <div style={{background:T.card,border:`1px solid ${T.border}`,borderRadius:14}}>
+        <div style={{background:T.card,border:`1px solid ${T.border}`,borderRadius:8}}>
           <EmptyState icon="folder" title="No backup history yet" body={'Click "Create backup now" to create your first backup'}/>
         </div>
       ) : (
-        <div style={{background:T.card,border:`1px solid ${T.border}`,borderRadius:14,overflow:'hidden'}}>
+        <div style={{background:T.card,border:`1px solid ${T.border}`,borderRadius:8,overflow:'hidden'}}>
           {/* Horizontal scroll on narrow screens — same pattern as the compliance matrix */}
           <div style={{overflowX:'auto',WebkitOverflowScrolling:'touch'}}>
           <div style={{minWidth:640}}>
@@ -193,11 +193,11 @@ export default function BackupsPage({ user, showToast }) {
                 </div>
                 <div style={{display:'flex',gap:6,justifyContent:'flex-end'}}>
                   <button onClick={()=>download(b)} disabled={downloading===b.id}
-                    style={{fontFamily:SANS,fontSize:FS.sm,fontWeight:700,padding:'5px 12px',borderRadius:6,cursor:downloading===b.id?'wait':'pointer',border:`1px solid ${T.gold}44`,background:T.gold+'11',color:T.goldText}}>
+                    style={{fontFamily:SANS,fontSize:FS.sm,fontWeight:700,padding:'5px 12px',borderRadius:4,cursor:downloading===b.id?'wait':'pointer',border:`1px solid ${T.gold}44`,background:T.gold+'11',color:T.goldText}}>
                     {downloading===b.id?'…':'↓ Download'}
                   </button>
                   <button onClick={()=>remove(b)} disabled={deleting===b.id}
-                    style={{fontFamily:mono,fontSize:FS.xs,padding:'5px 10px',borderRadius:6,cursor:deleting===b.id?'wait':'pointer',border:`1px solid ${T.red}44`,background:'transparent',color:T.red}}>
+                    style={{fontFamily:mono,fontSize:FS.xs,padding:'5px 10px',borderRadius:4,cursor:deleting===b.id?'wait':'pointer',border:`1px solid ${T.red}44`,background:'transparent',color:T.red}}>
                     ✕
                   </button>
                 </div>
@@ -216,13 +216,13 @@ export default function BackupsPage({ user, showToast }) {
       )}
 
       {/* Restore help */}
-      <div style={{background:T.card,border:`1px solid ${T.border}`,borderRadius:14,padding:'20px 24px',marginTop:20}}>
+      <div style={{background:T.card,border:`1px solid ${T.border}`,borderRadius:8,padding:'20px 24px',marginTop:20}}>
         <div style={{fontFamily:mono,fontSize:FS.xs,color:T.muted,textTransform:'uppercase',letterSpacing:'0.1em',marginBottom:10}}>Need to restore data?</div>
         <div style={{fontFamily:SANS,fontSize:FS.base,color:T.text,lineHeight:1.7,marginBottom:12}}>
           If you've lost data or need to roll back to a previous state, download the backup you want to restore from and email it to us with details of what you need restored.
         </div>
         <a href="mailto:hello@ownproperly.com?subject=Restore backup request"
-          style={{fontFamily:SANS,fontSize:FS.sm,fontWeight:700,padding:'9px 18px',borderRadius:8,border:`1px solid ${T.border}`,background:'transparent',color:T.goldText,textDecoration:'none',display:'inline-block'}}>
+          style={{fontFamily:SANS,fontSize:FS.sm,fontWeight:700,padding:'9px 18px',borderRadius:6,border:`1px solid ${T.border}`,background:'transparent',color:T.goldText,textDecoration:'none',display:'inline-block'}}>
           Contact support for restore
         </a>
       </div>

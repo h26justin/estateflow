@@ -305,14 +305,14 @@ export function DataImporter({ properties, companies, showToast, onClose, asPage
             </div>
 
             {kind === 'rent' && !canEditAnyRent && (
-              <div style={{ marginBottom: 18, padding: '10px 12px', background: T.amber + '14', border: `1px solid ${T.amber}55`, borderRadius: 8, fontFamily: SANS, fontSize: FS.sm, color: T.muted }}>
+              <div style={{ marginBottom: 18, padding: '10px 12px', background: T.amber + '14', border: `1px solid ${T.amber}55`, borderRadius: 6, fontFamily: SANS, fontSize: FS.sm, color: T.muted }}>
                 You have read-only access to rent in every company you can see, so a rent CSV can be reviewed here but not imported. Ask an admin for the Rent Tracker Editor role.
               </div>
             )}
 
             <div {...pressable(() => fileRef.current?.click())}
               style={{
-                border: `2px dashed ${T.border}`, borderRadius: 12, padding: '36px 20px',
+                border: `2px dashed ${T.border}`, borderRadius: 8, padding: '36px 20px',
                 textAlign: 'center', cursor: 'pointer', marginBottom: 18,
               }}>
               <div style={{ display: 'flex', justifyContent: 'center', marginBottom: 8, color: T.muted }}><Icon name="upload" size={28} /></div>
@@ -329,7 +329,7 @@ export function DataImporter({ properties, companies, showToast, onClose, asPage
             <div style={{ ...label, marginBottom: 6 }}>Expected columns</div>
             <pre style={{
               fontFamily: MONO, fontSize: FS.xs, color: T.muted, background: T.bg2 || 'transparent',
-              border: `1px solid ${T.border}`, borderRadius: 8, padding: 12, overflowX: 'auto', marginBottom: 18,
+              border: `1px solid ${T.border}`, borderRadius: 6, padding: 12, overflowX: 'auto', marginBottom: 18,
             }}>{TEMPLATES[kind]}</pre>
             <div style={{ fontFamily: SANS, fontSize: FS.sm, color: T.muted, lineHeight: 1.7, marginBottom: 18 }}>
               Record rent <strong>gross</strong>, with agent fees as separate expenses. A row marked paid with no
@@ -392,7 +392,7 @@ export function DataImporter({ properties, companies, showToast, onClose, asPage
             )}
 
             <div style={{ ...label, marginBottom: 6 }}>First rows as read</div>
-            <div style={{ overflowX: 'auto', border: `1px solid ${T.border}`, borderRadius: 8 }}>
+            <div style={{ overflowX: 'auto', border: `1px solid ${T.border}`, borderRadius: 6 }}>
               <table style={{ width: '100%', borderCollapse: 'collapse' }}>
                 <thead>
                   <tr>{parsed.headers.map(h => <th key={h} style={{ ...cell, ...label, textAlign: 'left' }}>{h}</th>)}</tr>
@@ -430,7 +430,7 @@ export function DataImporter({ properties, companies, showToast, onClose, asPage
             </div>
 
             {s.error > 0 && (
-              <div style={{ background: T.red + '14', border: `1px solid ${T.red}`, borderRadius: 8, padding: 12, marginBottom: 16 }}>
+              <div style={{ background: T.red + '14', border: `1px solid ${T.red}`, borderRadius: 6, padding: 12, marginBottom: 16 }}>
                 <div style={{ fontFamily: SANS, fontSize: FS.sm, color: T.red, marginBottom: 8 }}>
                   {s.error} row{s.error === 1 ? '' : 's'} cannot be imported. Nothing will be written while any row is
                   blocked. Assign a property where one is missing, or leave the row out and import the rest.
@@ -460,7 +460,7 @@ export function DataImporter({ properties, companies, showToast, onClose, asPage
               </Button>
             </div>
 
-            <div style={{ overflowX: 'auto', border: `1px solid ${T.border}`, borderRadius: 8 }}>
+            <div style={{ overflowX: 'auto', border: `1px solid ${T.border}`, borderRadius: 6 }}>
               <table className="table-stack" style={{ width: '100%', borderCollapse: 'collapse' }}>
                 <thead>
                   <tr>
@@ -541,7 +541,7 @@ export function DataImporter({ properties, companies, showToast, onClose, asPage
               {result.created} created · {result.updated} updated · {result.skipped} skipped
             </div>
             {result.failed.length > 0 && (
-              <div style={{ background: T.red + '14', border: `1px solid ${T.red}`, borderRadius: 8, padding: 12, marginBottom: 16, textAlign: 'left' }}>
+              <div style={{ background: T.red + '14', border: `1px solid ${T.red}`, borderRadius: 6, padding: 12, marginBottom: 16, textAlign: 'left' }}>
                 <div style={{ fontFamily: MONO, fontSize: FS.xs, color: T.red, marginBottom: 6 }}>
                   {result.failed.length} ROW(S) FAILED
                 </div>

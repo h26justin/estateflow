@@ -66,7 +66,7 @@ export function OverviewTab({selected, fmt, calcMonthlyMortgage, calcGrossYield,
           {l:'Monthly Mortgage', v:canViewFinancial?(mortgage>0?fmt(mortgage):'—'):HIDDEN,   c:T.purple},
           {l:'Arrears',          v:fmt(selected.arrears||0),                                  c:(selected.arrears||0)>0?T.red:T.green},
         ].map((item,i)=>(
-          <div key={i} style={{background:T.bg,borderRadius:10,padding:'14px 16px'}}>
+          <div key={i} style={{background:T.bg,borderRadius:6,padding:'14px 16px'}}>
             <div style={{fontFamily:MONO,fontSize:FS.xs,color:T.muted,textTransform:'uppercase',letterSpacing:'0.1em',marginBottom:4}}>{item.l}</div>
             <div style={{fontFamily:MONO,fontSize:17,fontWeight:700,color:item.c}}>{item.v}</div>
           </div>
@@ -93,16 +93,16 @@ export function OverviewTab({selected, fmt, calcMonthlyMortgage, calcGrossYield,
                 {allNotes.map(n=>{
                   const cat = CATEGORIES[n.category||'general'] || CATEGORIES.general
                   return (
-                    <div key={n.id} style={{background:T.bg,borderRadius:10,padding:'12px 14px',borderLeft:`3px solid ${cat.color}`}}>
+                    <div key={n.id} style={{background:T.bg,borderRadius:6,padding:'12px 14px',borderLeft:`3px solid ${cat.color}`}}>
                       <div style={{display:'flex',alignItems:'flex-start',justifyContent:'space-between',gap:8,marginBottom:8,flexWrap:'wrap'}}>
                         <div style={{display:'flex',gap:6,flexWrap:'wrap',alignItems:'center'}}>
                           {/* Category tag */}
                           <span style={{fontFamily:SANS,fontSize:FS.sm,fontWeight:700,
                             color:cat.color,background:cat.color+'22',
-                            padding:'2px 8px',borderRadius:20,display:'flex',alignItems:'center',gap:3}}>
+                            padding:'2px 8px',borderRadius:4,display:'flex',alignItems:'center',gap:3}}>
                             <Icon name={cat.icon} size={12}/> {cat.label}
                           </span>
-                          <span style={{fontFamily:MONO,fontSize:FS.xs,color:T.goldText,background:T.gold+'22',padding:'2px 8px',borderRadius:20}}>{n.user_email}</span>
+                          <span style={{fontFamily:MONO,fontSize:FS.xs,color:T.goldText,background:T.gold+'22',padding:'2px 8px',borderRadius:4}}>{n.user_email}</span>
                           <span style={{fontFamily:MONO,fontSize:FS.xs,color:T.muted}}>{formatDate(n.created_at)}</span>
                         </div>
                         {isAdmin&&<Button variant="secondary" destructive size="sm" onClick={()=>deleteNote(n.id)} style={{flexShrink:0}}>

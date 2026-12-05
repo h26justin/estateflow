@@ -402,7 +402,7 @@ export default function PropertyMap({ properties = [], onOpenProperty, setProper
   // ─── Render ─────────────────────────────────────────────────────────────
   if (libError) {
     return (
-      <div style={{ background: T.card, border: `1px solid ${T.border}`, borderRadius: 14 }}>
+      <div style={{ background: T.card, border: `1px solid ${T.border}`, borderRadius: 8 }}>
         <EmptyState icon="map" compact={compact} title="Map isn't available right now"
           body="Your properties are all still in the list. Please try again later." />
       </div>
@@ -440,12 +440,12 @@ export default function PropertyMap({ properties = [], onOpenProperty, setProper
       )}
 
       {/* Map container */}
-      <div style={{ position: 'relative', borderRadius: 14, overflow: 'hidden', border: `1px solid ${T.border}` }}>
+      <div style={{ position: 'relative', borderRadius: 8, overflow: 'hidden', border: `1px solid ${T.border}` }}>
         <div ref={containerRef} style={{ width: '100%', height: compact ? 380 : 560, background: T.bg }}/>
 
         {/* Search input — top-left of map, hidden when a popup is open */}
         {libReady && !popupProp && !popupGroup && (
-          <div style={{ position: 'absolute', top: 14, left: 14, zIndex: 9, background: T.card, border: `1px solid ${T.border}`, borderRadius: 10, boxShadow: '0 2px 8px rgba(0,0,0,0.08)', display: 'flex', alignItems: 'center', padding: '4px 8px', gap: 6, minWidth: 220 }}>
+          <div style={{ position: 'absolute', top: 14, left: 14, zIndex: 9, background: T.card, border: `1px solid ${T.border}`, borderRadius: 6, boxShadow: '0 2px 8px rgba(0,0,0,0.08)', display: 'flex', alignItems: 'center', padding: '4px 8px', gap: 6, minWidth: 220 }}>
             <Icon name="search" size={14} color={T.muted}/>
             <input
               type="text"
@@ -478,7 +478,7 @@ export default function PropertyMap({ properties = [], onOpenProperty, setProper
 
         {/* Property popup card */}
         {popupProp && (
-          <div style={{ position: 'absolute', top: 16, left: 16, width: 280, background: T.card, border: `1px solid ${T.border}`, borderRadius: 12, boxShadow: '0 10px 30px rgba(0,0,0,0.18)', overflow: 'hidden', zIndex: 10 }}>
+          <div style={{ position: 'absolute', top: 16, left: 16, width: 280, background: T.card, border: `1px solid ${T.border}`, borderRadius: 8, boxShadow: '0 10px 30px rgba(0,0,0,0.18)', overflow: 'hidden', zIndex: 10 }}>
             <div style={{ padding: '14px 16px', borderBottom: `1px solid ${T.border}` }}>
               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
                 <div style={{ fontFamily: mono, fontSize: FS.xs, color: T.muted, textTransform: 'uppercase', letterSpacing: '0.1em' }}>
@@ -543,7 +543,7 @@ export default function PropertyMap({ properties = [], onOpenProperty, setProper
           // Total monthly rent across the building
           const totalRent = sorted.reduce((s, p) => s + (p.rent_pcm || 0), 0)
           return (
-            <div style={{ position: 'absolute', top: 16, left: 16, width: 320, maxHeight: 'calc(100% - 32px)', background: T.card, border: `1px solid ${T.border}`, borderRadius: 12, boxShadow: '0 10px 30px rgba(0,0,0,0.18)', overflow: 'hidden', zIndex: 10, display: 'flex', flexDirection: 'column' }}>
+            <div style={{ position: 'absolute', top: 16, left: 16, width: 320, maxHeight: 'calc(100% - 32px)', background: T.card, border: `1px solid ${T.border}`, borderRadius: 8, boxShadow: '0 10px 30px rgba(0,0,0,0.18)', overflow: 'hidden', zIndex: 10, display: 'flex', flexDirection: 'column' }}>
               <div style={{ padding: '14px 16px', borderBottom: `1px solid ${T.border}` }}>
                 <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
                   <div style={{ fontFamily: mono, fontSize: FS.xs, color: T.muted, textTransform: 'uppercase', letterSpacing: '0.1em' }}>
@@ -555,7 +555,7 @@ export default function PropertyMap({ properties = [], onOpenProperty, setProper
                 <div style={{ fontSize: 14, fontWeight: 700, color: T.text, marginTop: 2 }}>{buildingLabel}</div>
                 <div style={{ display: 'flex', gap: 6, marginTop: 8, flexWrap: 'wrap' }}>
                   {Object.entries(statusCounts).map(([s, c]) => (
-                    <span key={s} style={{ display: 'inline-flex', alignItems: 'center', gap: 4, padding: '2px 8px', borderRadius: 20, background: (STATUS_COLOR[s] || T.muted) + '22', color: STATUS_COLOR[s] || T.muted, fontFamily: mono, fontSize: FS.xs, fontWeight: 600 }}>
+                    <span key={s} style={{ display: 'inline-flex', alignItems: 'center', gap: 4, padding: '2px 8px', borderRadius: 4, background: (STATUS_COLOR[s] || T.muted) + '22', color: STATUS_COLOR[s] || T.muted, fontFamily: mono, fontSize: FS.xs, fontWeight: 600 }}>
                       <span style={{ width: 6, height: 6, borderRadius: '50%', background: STATUS_COLOR[s] || T.muted }}/>
                       {c} {s}
                     </span>
@@ -590,12 +590,12 @@ export default function PropertyMap({ properties = [], onOpenProperty, setProper
       <div style={{ marginTop: 10, display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
         <span style={{ fontFamily: mono, fontSize: FS.xs, color: T.muted, textTransform: 'uppercase', letterSpacing: '0.1em' }}>View:</span>
         <button onClick={() => setHeatmapMode(false)}
-          style={{ fontFamily: SANS, fontSize: FS.sm, padding: '4px 10px', borderRadius: 6, cursor: 'pointer',
+          style={{ fontFamily: SANS, fontSize: FS.sm, padding: '4px 10px', borderRadius: 4, cursor: 'pointer',
             border: `1px solid ${!heatmapMode ? T.gold : T.border}`,
             background: !heatmapMode ? T.gold + '22' : 'transparent',
             color: !heatmapMode ? T.goldText : T.muted }}>Pins</button>
         <button onClick={() => setHeatmapMode(true)}
-          style={{ fontFamily: SANS, fontSize: FS.sm, padding: '4px 10px', borderRadius: 6, cursor: 'pointer',
+          style={{ fontFamily: SANS, fontSize: FS.sm, padding: '4px 10px', borderRadius: 4, cursor: 'pointer',
             border: `1px solid ${heatmapMode ? T.gold : T.border}`,
             background: heatmapMode ? T.gold + '22' : 'transparent',
             color: heatmapMode ? T.goldText : T.muted }}>Heatmap</button>
@@ -608,7 +608,7 @@ export default function PropertyMap({ properties = [], onOpenProperty, setProper
               { v: 'arrears', l: 'Arrears £' },
             ].map(({ v, l }) => (
               <button key={v} onClick={() => setHeatmapMetric(v)}
-                style={{ fontFamily: SANS, fontSize: FS.sm, padding: '3px 8px', borderRadius: 5, cursor: 'pointer',
+                style={{ fontFamily: SANS, fontSize: FS.sm, padding: '3px 8px', borderRadius: 4, cursor: 'pointer',
                   border: `1px solid ${heatmapMetric === v ? T.text : T.border}`,
                   background: heatmapMetric === v ? T.text + '11' : 'transparent',
                   color: heatmapMetric === v ? T.text : T.muted }}>{l}</button>

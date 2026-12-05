@@ -83,7 +83,7 @@ export default function BillingPage({ companies, user, isPlatformAdmin }) {
     } catch(e) { showAppToast(e.message, 'error') }
   }
 
-  const card = { background: T.card, border: `1px solid ${T.border}`, borderRadius: 14, padding: '24px 26px', marginBottom: 16 }
+  const card = { background: T.card, border: `1px solid ${T.border}`, borderRadius: 8, padding: '24px 26px', marginBottom: 16 }
   const label = { fontFamily: SANS, fontSize: FS.sm, fontWeight: 600, color: T.muted, marginBottom: 6, display: 'block' }
 
   function StatusBadge({ status }) {
@@ -95,7 +95,7 @@ export default function BillingPage({ companies, user, isPlatformAdmin }) {
       free_tier: { bg: T.gold+'22',  color: T.goldText,   label: 'Free tier' },
       needs_subscription: { bg: T.amber+'22', color: T.amber, label: 'Not active' },
     }[status] || { bg: T.border, color: T.muted, label: status }
-    return <span style={{ fontFamily: SANS, fontSize: FS.sm, fontWeight: 700, padding: '3px 10px', borderRadius: 20, background: cfg.bg, color: cfg.color }}>{cfg.label}</span>
+    return <span style={{ fontFamily: SANS, fontSize: FS.sm, fontWeight: 700, padding: '3px 10px', borderRadius: 4, background: cfg.bg, color: cfg.color }}>{cfg.label}</span>
   }
 
   if (loading) return <div style={{ padding: 40 }}><SkeletonList count={2} height={120}/></div>
@@ -161,7 +161,7 @@ export default function BillingPage({ companies, user, isPlatformAdmin }) {
                     {status !== 'free_tier' && (
                       <>
                         <div style={{ display: 'flex', alignItems: 'center', gap: 6, justifyContent: 'flex-end', marginBottom: 2 }}>
-                          <span style={{ fontFamily: mono, fontSize: FS.xs, fontWeight: 700, padding: '2px 7px', borderRadius: 10, background: tierMeta.color + '22', color: tierMeta.color, textTransform: 'uppercase', letterSpacing: '0.05em' }}>
+                          <span style={{ fontFamily: mono, fontSize: FS.xs, fontWeight: 700, padding: '2px 7px', borderRadius: 6, background: tierMeta.color + '22', color: tierMeta.color, textTransform: 'uppercase', letterSpacing: '0.05em' }}>
                             {tierMeta.label}
                           </span>
                         </div>
@@ -177,17 +177,17 @@ export default function BillingPage({ companies, user, isPlatformAdmin }) {
 
                 {/* Trial warning */}
                 {status === 'trialing' && trialDaysLeft <= 7 && trialDaysLeft > 0 && (
-                  <div style={{ background: T.amber+'22', border: `1px solid ${T.amber}44`, borderRadius: 8, padding: '10px 14px', marginBottom: 12, fontFamily: SANS, fontSize: FS.sm, color: T.amber }}>
+                  <div style={{ background: T.amber+'22', border: `1px solid ${T.amber}44`, borderRadius: 6, padding: '10px 14px', marginBottom: 12, fontFamily: SANS, fontSize: FS.sm, color: T.amber }}>
                     Trial ends in {trialDaysLeft} day{trialDaysLeft!==1?'s':''}. Add a payment method to keep access.
                   </div>
                 )}
                 {status === 'needs_subscription' && (
-                  <div style={{ background: T.amber+'22', border: `1px solid ${T.amber}44`, borderRadius: 8, padding: '10px 14px', marginBottom: 12, fontFamily: SANS, fontSize: FS.sm, color: T.amber }}>
+                  <div style={{ background: T.amber+'22', border: `1px solid ${T.amber}44`, borderRadius: 6, padding: '10px 14px', marginBottom: 12, fontFamily: SANS, fontSize: FS.sm, color: T.amber }}>
                     {trialEnd ? 'Trial ended.' : 'No free trial on this company.'} Subscribe to activate it — until then it is read-only.
                   </div>
                 )}
                 {status === 'past_due' && (
-                  <div style={{ background: T.red+'22', border: `1px solid ${T.red}44`, borderRadius: 8, padding: '10px 14px', marginBottom: 12, fontFamily: SANS, fontSize: FS.sm, color: T.red }}>
+                  <div style={{ background: T.red+'22', border: `1px solid ${T.red}44`, borderRadius: 6, padding: '10px 14px', marginBottom: 12, fontFamily: SANS, fontSize: FS.sm, color: T.red }}>
                     Payment failed. Update your payment method to restore full access.
                   </div>
                 )}
@@ -228,7 +228,7 @@ export default function BillingPage({ companies, user, isPlatformAdmin }) {
           <div style={{ fontFamily: mono, fontSize: FS.xs, color: T.muted, textTransform: 'uppercase', letterSpacing: '0.1em', marginBottom: 16 }}>
             All customer accounts — {plural(allCompanies.length,'company','companies')}
           </div>
-          <div style={{ background: T.amber+'22', border: `1px solid ${T.amber}44`, borderRadius: 8, padding: '10px 14px', marginBottom: 16, fontFamily: SANS, fontSize: FS.sm, color: T.amber }}>
+          <div style={{ background: T.amber+'22', border: `1px solid ${T.amber}44`, borderRadius: 6, padding: '10px 14px', marginBottom: 16, fontFamily: SANS, fontSize: FS.sm, color: T.amber }}>
             Toggle free tier to exempt any company from billing permanently.
           </div>
           {allCompanies.map(co => (
@@ -238,7 +238,7 @@ export default function BillingPage({ companies, user, isPlatformAdmin }) {
                   <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 4 }}>
                     <span style={{ fontFamily: mono, fontSize: FS.xs, fontWeight: 700, padding: '2px 8px', borderRadius: 4, background: (co.color||T.gold)+'22', color: co.color||T.goldText }}>{co.abbr}</span>
                     <span style={{ fontSize: 14, fontWeight: 600, color: T.text }}>{co.name}</span>
-                    {co.is_free_tier && <span style={{ fontFamily: mono, fontSize: FS.xs, background: T.gold+'22', color: T.goldText, padding: '2px 8px', borderRadius: 10 }}>FREE TIER</span>}
+                    {co.is_free_tier && <span style={{ fontFamily: mono, fontSize: FS.xs, background: T.gold+'22', color: T.goldText, padding: '2px 8px', borderRadius: 6 }}>FREE TIER</span>}
                   </div>
                   <div style={{ fontFamily: mono, fontSize: FS.xs, color: T.muted }}>
                     Owner: {co.owner_email || co.owner_id?.slice(0,8)}

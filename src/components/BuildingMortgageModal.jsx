@@ -193,12 +193,12 @@ export default function BuildingMortgageModal({ properties, setProperties, onClo
               Building ({buildings.length} eligible)
             </label>
             {buildings.length === 0 ? (
-              <div style={{ background: T.bg, border: `1px solid ${T.border}`, borderRadius: 8, padding: '14px 16px', fontFamily: SANS, fontSize: FS.sm, color: T.muted, lineHeight: 1.6 }}>
+              <div style={{ background: T.bg, border: `1px solid ${T.border}`, borderRadius: 6, padding: '14px 16px', fontFamily: SANS, fontSize: FS.sm, color: T.muted, lineHeight: 1.6 }}>
                 No multi-unit buildings detected. Buildings are detected automatically when 2+ properties share an address (e.g. "Flat 1, X House" / "Flat 2, X House"). For a single property, edit the mortgage directly from the property's edit form.
               </div>
             ) : (
               <select id="bm-building" value={selectedKey || ''} onChange={e => pickBuilding(e.target.value)}
-                style={{ width: '100%', fontFamily: SANS, fontSize: FS.base, background: T.surface, border: `1px solid ${T.border}`, color: T.text, borderRadius: 8, padding: '10px 12px' }}>
+                style={{ width: '100%', fontFamily: SANS, fontSize: FS.base, background: T.surface, border: `1px solid ${T.border}`, color: T.text, borderRadius: 6, padding: '10px 12px' }}>
                 {buildings.map(b => (
                   <option key={b.key} value={b.key}>
                     {b.label}  ·  {b.properties.length} units
@@ -212,7 +212,7 @@ export default function BuildingMortgageModal({ properties, setProperties, onClo
             <>
               {/* Current state */}
               {(currentTotalLoan > 0 || currentTotalMonthly > 0) && (
-                <div style={{ background: T.bg, border: `1px solid ${T.border}`, borderRadius: 8, padding: '10px 14px', marginBottom: 14, fontFamily: MONO, fontSize: 11, color: T.muted, lineHeight: 1.6 }}>
+                <div style={{ background: T.bg, border: `1px solid ${T.border}`, borderRadius: 6, padding: '10px 14px', marginBottom: 14, fontFamily: MONO, fontSize: 11, color: T.muted, lineHeight: 1.6 }}>
                   Currently: <strong style={{ color: T.text }}>{fmt(currentTotalLoan)}</strong> total loan,
                   <strong style={{ color: T.text }}> {fmt(currentTotalMonthly)}/mo</strong> across {unitCount} units
                 </div>
@@ -224,7 +224,7 @@ export default function BuildingMortgageModal({ properties, setProperties, onClo
                   Documents tab too, so it's findable later. */}
               <div style={{
                 background: T.blue + '0F', border: `1px dashed ${T.blue}44`,
-                borderRadius: 10, padding: '12px 14px', marginBottom: 14,
+                borderRadius: 6, padding: '12px 14px', marginBottom: 14,
                 display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap',
               }}>
                 <div style={{ flex: '1 1 220px', minWidth: 0 }}>
@@ -246,7 +246,7 @@ export default function BuildingMortgageModal({ properties, setProperties, onClo
                 <div style={{
                   background: scanMessage.startsWith('⚠') ? T.red + '11' : T.green + '11',
                   border: `1px solid ${scanMessage.startsWith('⚠') ? T.red : T.green}44`,
-                  borderRadius: 8, padding: '8px 12px', marginBottom: 14,
+                  borderRadius: 6, padding: '8px 12px', marginBottom: 14,
                   fontFamily: SANS, fontSize: FS.sm,
                   color: scanMessage.startsWith('⚠') ? T.red : T.green,
                 }}>
@@ -294,7 +294,7 @@ export default function BuildingMortgageModal({ properties, setProperties, onClo
               </form>
 
               {/* Per-unit preview */}
-              <div style={{ background: T.gold + '11', border: `1px solid ${T.gold}44`, borderRadius: 10, padding: '12px 14px', marginBottom: 16 }}>
+              <div style={{ background: T.gold + '11', border: `1px solid ${T.gold}44`, borderRadius: 6, padding: '12px 14px', marginBottom: 16 }}>
                 <div style={{ fontFamily: SANS, fontSize: FS.sm, color: T.muted, marginBottom: 8 }}>
                   Split per unit ({unitCount} × equal share)
                 </div>

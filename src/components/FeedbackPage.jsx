@@ -39,7 +39,7 @@ export default function FeedbackPage({ user, showToast }) {
     setSending(false)
   }
 
-  const inp = { fontFamily: mono, fontSize: 13, background: T.bg, border: '1px solid var(--input-border)', color: T.text, borderRadius: 8, padding: '10px 14px', width: '100%', boxSizing: 'border-box' }
+  const inp = { fontFamily: mono, fontSize: 13, background: T.bg, border: '1px solid var(--input-border)', color: T.text, borderRadius: 6, padding: '10px 14px', width: '100%', boxSizing: 'border-box' }
   const lbl = { fontFamily: SANS, fontSize: FS.sm, fontWeight: 600, color: T.muted, display: 'block', marginBottom: 6 }
   const TYPES = [
     { key: 'feature', icon: 'sparkle', label: 'Feature Request', desc: 'Suggest something new' },
@@ -55,7 +55,7 @@ export default function FeedbackPage({ user, showToast }) {
       </p>
 
       {sent ? (
-        <div style={{ background: T.card, border: `1px solid ${T.green}44`, borderRadius: 14, padding: '40px 28px', textAlign: 'center' }}>
+        <div style={{ background: T.card, border: `1px solid ${T.green}44`, borderRadius: 8, padding: '40px 28px', textAlign: 'center' }}>
           <div aria-hidden="true" style={{ display: 'flex', justifyContent: 'center', marginBottom: 12, color: T.green }}><Icon name="check-circle" size={40}/></div>
           <div style={{ fontWeight: 700, fontSize: 18, marginBottom: 8, color: T.text }}>Thanks for your feedback!</div>
           <div style={{ fontFamily: SANS, fontSize: FS.base, color: T.muted, marginBottom: 20 }}>We read every message and will be in touch if we have questions.</div>
@@ -64,7 +64,7 @@ export default function FeedbackPage({ user, showToast }) {
           </Button>
         </div>
       ) : (
-        <div style={{ background: T.card, border: `1px solid ${T.border}`, borderRadius: 14, padding: '24px 24px' }}>
+        <div style={{ background: T.card, border: `1px solid ${T.border}`, borderRadius: 8, padding: '24px 24px' }}>
 
           <div style={{ marginBottom: 20 }}>
             <span style={lbl}>What kind of feedback?</span>
@@ -73,7 +73,7 @@ export default function FeedbackPage({ user, showToast }) {
                 <button key={t.key} onClick={() => setType(t.key)} style={{
                   fontFamily: SANS, background: type === t.key ? T.gold + '18' : T.bg,
                   border: `1px solid ${type === t.key ? T.gold : T.border}`,
-                  borderRadius: 10, padding: '10px 8px', cursor: 'pointer', textAlign: 'center', transition: 'all 0.15s'
+                  borderRadius: 6, padding: '10px 8px', cursor: 'pointer', textAlign: 'center', transition: 'all 0.15s'
                 }}>
                   <div style={{ display:'flex', justifyContent:'center', marginBottom: 4 }}>{ICON_NAMES.includes(t.icon)?<Icon name={t.icon} size={20}/>:t.icon}</div>
                   <div style={{ fontSize: 11, fontWeight: 700, color: type === t.key ? T.goldText : T.text }}>{t.label}</div>

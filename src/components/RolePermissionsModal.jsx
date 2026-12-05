@@ -96,7 +96,7 @@ export default function RolePermissionsModal({ user, company, accessRow, onClose
               return (
                 <button key={r} onClick={()=>{setRole(r);setOverrides({})}}
                   style={{
-                    textAlign:'left', padding:'14px 16px', borderRadius:10, cursor:'pointer',
+                    textAlign:'left', padding:'14px 16px', borderRadius:6, cursor:'pointer',
                     border: `2px solid ${selected?info.color:T.border}`,
                     background: selected?info.color+'15':'transparent',
                     display:'flex', gap:12, alignItems:'flex-start'
@@ -132,7 +132,7 @@ export default function RolePermissionsModal({ user, company, accessRow, onClose
             {hasOverrides && (
               <div style={{textAlign:'right',marginBottom:8}}>
                 <button onClick={resetOverrides}
-                  style={{fontFamily:SANS,fontSize:FS.sm,padding:'4px 10px',borderRadius:5,cursor:'pointer',border:`1px solid ${T.muted}44`,background:'transparent',color:T.muted}}>
+                  style={{fontFamily:SANS,fontSize:FS.sm,padding:'4px 10px',borderRadius:4,cursor:'pointer',border:`1px solid ${T.muted}44`,background:'transparent',color:T.muted}}>
                   Reset overrides
                 </button>
               </div>
@@ -140,7 +140,7 @@ export default function RolePermissionsModal({ user, company, accessRow, onClose
             {api.PERMISSION_GROUPS.map(group => (
               <div key={group.label} style={{marginBottom:14}}>
                 <div style={{fontFamily:mono,fontSize:FS.xs,color:T.muted,textTransform:'uppercase',letterSpacing:'0.1em',marginBottom:6}}>{group.label}</div>
-                <div style={{background:T.bg,borderRadius:8,overflow:'hidden'}}>
+                <div style={{background:T.bg,borderRadius:6,overflow:'hidden'}}>
                   {group.keys.map((key, i) => {
                     const on = effective[key]
                     const isOverride = key in overrides

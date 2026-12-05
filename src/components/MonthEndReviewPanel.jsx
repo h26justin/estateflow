@@ -35,7 +35,7 @@ export default function MonthEndReviewPanel({ companies = [], properties, canEdi
   const notesFor = id => (notes || []).filter(n => n.property_id === id)
 
   const chip = (label, colour) => (
-    <span key={label} style={{ fontFamily: SANS, fontSize: FS.xs, padding: '1px 7px', borderRadius: 20, background: colour + '1f', color: colour, border: `1px solid ${colour}44`, whiteSpace: 'nowrap' }}>{label}</span>
+    <span key={label} style={{ fontFamily: SANS, fontSize: FS.xs, padding: '1px 7px', borderRadius: 4, background: colour + '1f', color: colour, border: `1px solid ${colour}44`, whiteSpace: 'nowrap' }}>{label}</span>
   )
 
   return (
@@ -47,7 +47,7 @@ export default function MonthEndReviewPanel({ companies = [], properties, canEdi
           const on = filter === f.v
           return (
             <button key={f.v} type="button" onClick={() => setFilter(f.v)} aria-pressed={on}
-              style={{ fontFamily: SANS, fontSize: FS.sm, padding: '4px 11px', borderRadius: 20, cursor: 'pointer', border: `1px solid ${on ? T.gold : T.border}`, background: on ? T.gold : 'transparent', color: on ? CV.onGold : T.muted }}>
+              style={{ fontFamily: SANS, fontSize: FS.sm, padding: '4px 11px', borderRadius: 4, cursor: 'pointer', border: `1px solid ${on ? T.gold : T.border}`, background: on ? T.gold : 'transparent', color: on ? CV.onGold : T.muted }}>
               {f.l} ({n})
             </button>
           )
@@ -62,7 +62,7 @@ export default function MonthEndReviewPanel({ companies = [], properties, canEdi
         const canEdit = !!canEditRent?.(r.companyId)
         const f = r.flags
         return (
-          <div key={r.id} style={{ border: `1px solid ${T.border}`, borderLeft: `3px solid ${f.outstanding ? (r.noteCurrent ? T.amber : T.red) : T.blue}`, borderRadius: 10, padding: '10px 14px', marginBottom: 8 }}>
+          <div key={r.id} style={{ border: `1px solid ${T.border}`, borderLeft: `3px solid ${f.outstanding ? (r.noteCurrent ? T.amber : T.red) : T.blue}`, borderRadius: 6, padding: '10px 14px', marginBottom: 8 }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
               <div style={{ fontSize: 13, fontWeight: 600, color: T.text }}>{r.name}{co ? <span style={{ fontFamily: SANS, fontSize: FS.sm, color: co.color || T.goldText, marginLeft: 6 }}>{co.abbr || co.name}</span> : null}</div>
               <div style={{ marginLeft: 'auto', display: 'flex', gap: 6 }}>

@@ -393,7 +393,7 @@ export default function DayTrackerPage({ companies, properties, setProperties, s
       <div style={{ display:'flex', justifyContent:'space-between', alignItems:'flex-start', flexWrap:'wrap', gap:12, marginBottom:24 }}>
         <div style={{ display:'flex', alignItems:'center', gap:12 }}>
           <button onClick={onBack}
-            style={{ fontFamily:SANS, fontSize:FS.sm, padding:'6px 12px', borderRadius:7, border:`1px solid ${T.border}`, background:'transparent', color:T.muted, cursor:'pointer' }}>
+            style={{ fontFamily:SANS, fontSize:FS.sm, padding:'6px 12px', borderRadius:6, border:`1px solid ${T.border}`, background:'transparent', color:T.muted, cursor:'pointer' }}>
             ← Back
           </button>
           <div>
@@ -405,12 +405,12 @@ export default function DayTrackerPage({ companies, properties, setProperties, s
         {/* Month navigation */}
         <div style={{ display:'flex', alignItems:'center', gap:8 }}>
           <button onClick={prevMonth} aria-label="Previous month" title="Previous month"
-            style={{ fontFamily:mono, fontSize:14, padding:'6px 12px', borderRadius:7, border:`1px solid ${T.border}`, background:'transparent', color:T.text, cursor:'pointer' }}>
+            style={{ fontFamily:mono, fontSize:14, padding:'6px 12px', borderRadius:6, border:`1px solid ${T.border}`, background:'transparent', color:T.text, cursor:'pointer' }}>
             ←
           </button>
           <div style={{ fontFamily:mono, fontSize:13, fontWeight:700, color:T.text, minWidth:160, textAlign:'center' }}>{monthName}</div>
           <button onClick={nextMonth} aria-label="Next month" title="Next month"
-            style={{ fontFamily:mono, fontSize:14, padding:'6px 12px', borderRadius:7, border:`1px solid ${T.border}`, background:'transparent', color:T.text, cursor:'pointer' }}>
+            style={{ fontFamily:mono, fontSize:14, padding:'6px 12px', borderRadius:6, border:`1px solid ${T.border}`, background:'transparent', color:T.text, cursor:'pointer' }}>
             →
           </button>
         </div>
@@ -427,7 +427,7 @@ export default function DayTrackerPage({ companies, properties, setProperties, s
           ].map(opt => (
             <button key={opt.v} onClick={() => setOverdueMode(opt.v)}
               style={{
-                fontFamily:SANS, fontSize:FS.sm, padding:'5px 12px', borderRadius:20, cursor:'pointer',
+                fontFamily:SANS, fontSize:FS.sm, padding:'5px 12px', borderRadius:4, cursor:'pointer',
                 border: `1px solid ${overdueMode === opt.v ? T.gold : T.border}`,
                 background: overdueMode === opt.v ? T.gold + '22' : 'transparent',
                 color: overdueMode === opt.v ? T.goldText : T.muted,
@@ -443,7 +443,7 @@ export default function DayTrackerPage({ companies, properties, setProperties, s
           )}
         </div>
         <button onClick={exportCsv} disabled={exporting}
-          style={{ fontFamily:SANS, fontSize:FS.sm, padding:'6px 14px', borderRadius:7, border:`1px solid ${T.border}`, background:'transparent', color:T.text, cursor:exporting ? 'not-allowed' : 'pointer', opacity:exporting ? 0.6 : 1 }}>
+          style={{ fontFamily:SANS, fontSize:FS.sm, padding:'6px 14px', borderRadius:6, border:`1px solid ${T.border}`, background:'transparent', color:T.text, cursor:exporting ? 'not-allowed' : 'pointer', opacity:exporting ? 0.6 : 1 }}>
           {exporting ? 'Exporting…' : '↓ Export CSV (last 12 months)'}
         </button>
       </div>
@@ -593,7 +593,7 @@ export default function DayTrackerPage({ companies, properties, setProperties, s
       {hoverDay && !editPopover && (
         <div style={{
           position:'fixed', bottom:24, left:'50%', transform:'translateX(-50%)',
-          background:T.card, border:`1px solid ${T.border}`, borderRadius:10,
+          background:T.card, border:`1px solid ${T.border}`, borderRadius:6,
           padding:'8px 16px', fontFamily:mono, fontSize:11, color:T.text,
           pointerEvents:'none', zIndex:1000, whiteSpace:'nowrap',
           boxShadow:`0 4px 16px rgba(0,0,0,0.12)`
@@ -618,7 +618,7 @@ export default function DayTrackerPage({ companies, properties, setProperties, s
               left: clamp(editPopover.x - 120, 8, window.innerWidth - 248),
               top:  clamp(editPopover.y, 8, window.innerHeight - 320),
               width: 240, zIndex:1501,
-              background:T.card, border:`1px solid ${T.border}`, borderRadius:10,
+              background:T.card, border:`1px solid ${T.border}`, borderRadius:6,
               padding:'12px 14px', boxShadow:'0 8px 32px rgba(0,0,0,0.18)',
             }}>
             <div style={{ fontFamily:SANS, fontSize:FS.sm, fontWeight:700, color:T.text, marginBottom:2, whiteSpace:'nowrap', overflow:'hidden', textOverflow:'ellipsis' }}>
@@ -635,7 +635,7 @@ export default function DayTrackerPage({ companies, properties, setProperties, s
                   {label}
                   <input type="date" value={form[k]} disabled={savingPayment}
                     onChange={e => setForm(f => ({ ...f, [k]: e.target.value }))}
-                    style={{ width:'100%', minWidth:0, marginTop:3, fontFamily:mono, fontSize:11, padding:'5px 6px', borderRadius:6,
+                    style={{ width:'100%', minWidth:0, marginTop:3, fontFamily:mono, fontSize:11, padding:'5px 6px', borderRadius:4,
                       border:`1px solid ${T.border}`, background:T.surface, color:T.text, boxSizing:'border-box' }}/>
                 </label>
               ))}
@@ -646,7 +646,7 @@ export default function DayTrackerPage({ companies, properties, setProperties, s
               Amount paid (£)
               <input type="number" min="0" step="0.01" value={form.amount} disabled={savingPayment}
                 onChange={e => setForm(f => ({ ...f, amount: e.target.value }))}
-                style={{ width:'100%', marginTop:3, fontFamily:mono, fontSize:11, padding:'5px 6px', borderRadius:6,
+                style={{ width:'100%', marginTop:3, fontFamily:mono, fontSize:11, padding:'5px 6px', borderRadius:4,
                   border:`1px solid ${T.border}`, background:T.surface, color:T.text, boxSizing:'border-box' }}/>
             </label>
 
@@ -662,7 +662,7 @@ export default function DayTrackerPage({ companies, properties, setProperties, s
                 return (
                   <button key={s} type="button" aria-pressed={isSel} onClick={() => setForm(f => ({ ...f, status: s }))} disabled={savingPayment}
                     style={{
-                      fontFamily:SANS, fontSize:FS.sm, fontWeight:700, padding:'7px 0', borderRadius:6,
+                      fontFamily:SANS, fontSize:FS.sm, fontWeight:700, padding:'7px 0', borderRadius:4,
                       border:`1px solid ${isSel ? STATUS_COLOR[s] : T.border}`,
                       background: isSel ? STATUS_COLOR[s] + '22' : 'transparent',
                       color: STATUS_COLOR[s],
@@ -682,7 +682,7 @@ export default function DayTrackerPage({ companies, properties, setProperties, s
               </Button>
               {editPopover.segmentId && (
                 <button onClick={deleteSegment} disabled={savingPayment} title="Remove this period"
-                  style={{ fontFamily:SANS, fontSize:FS.sm, fontWeight:700, padding:'8px 10px', borderRadius:6,
+                  style={{ fontFamily:SANS, fontSize:FS.sm, fontWeight:700, padding:'8px 10px', borderRadius:4,
                     border:`1px solid ${STATUS_COLOR.overdue}`, background:'transparent', color:STATUS_COLOR.overdue,
                     cursor: savingPayment?'not-allowed':'pointer', opacity: savingPayment?0.6:1 }}>
                   Delete

@@ -136,7 +136,7 @@ export function DashboardView({
             <span style={{fontFamily:MONO,fontSize:FS.xs,color:T.muted,textTransform:'uppercase',letterSpacing:'0.1em',marginRight:4}}>Filter:</span>
             <button
               onClick={()=>setDashCoFilter([])}
-              style={{fontFamily:SANS,fontSize:FS.sm,padding:'5px 14px',borderRadius:20,cursor:'pointer',transition:'all 0.18s',
+              style={{fontFamily:SANS,fontSize:FS.sm,padding:'5px 14px',borderRadius:4,cursor:'pointer',transition:'all 0.18s',
                 border:`1px solid ${dashCoFilter.length===0?T.gold:T.border}`,
                 background:dashCoFilter.length===0?T.gold:'transparent',
                 color:dashCoFilter.length===0?CV.onGold:T.muted,fontWeight:dashCoFilter.length===0?700:400}}>
@@ -161,7 +161,7 @@ export function DashboardView({
                     // If all companies selected, snap back to 'all'
                     return next.length===companies.length ? [] : next
                   })}
-                  style={{fontFamily:SANS,fontSize:FS.sm,padding:'5px 14px',borderRadius:20,cursor:'pointer',transition:'all 0.18s',
+                  style={{fontFamily:SANS,fontSize:FS.sm,padding:'5px 14px',borderRadius:4,cursor:'pointer',transition:'all 0.18s',
                     border:`1px solid ${sel?(c.color||T.gold):T.border}`,
                     background:sel?(c.color||T.gold)+'22':'transparent',
                     color:sel?(c.color||T.goldText):T.muted}}>
@@ -243,11 +243,11 @@ export function DashboardView({
               })
               if (!hasInvestor) {
                 return (
-                  <div style={{ marginTop: 28, marginBottom: 20, background: T.card, border: `1px solid ${T.gold}66`, borderRadius: 14, padding: '20px 22px' }}>
+                  <div style={{ marginTop: 28, marginBottom: 20, background: T.card, border: `1px solid ${T.gold}66`, borderRadius: 8, padding: '20px 22px' }}>
                     <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 8 }}>
                       <Icon name="sparkle" size={16} color={T.goldText}/>
                       <h2 style={{ fontSize: 16, fontWeight: 700, color: T.text, margin: 0 }}>AI portfolio insights</h2>
-                      <span style={{ fontFamily: MONO, fontSize: FS.xs, fontWeight: 700, padding: '2px 8px', borderRadius: 10, background: T.gold + '22', color: T.goldText }}>INVESTOR</span>
+                      <span style={{ fontFamily: MONO, fontSize: FS.xs, fontWeight: 700, padding: '2px 8px', borderRadius: 6, background: T.gold + '22', color: T.goldText }}>INVESTOR</span>
                     </div>
                     <p style={{ fontFamily: SANS, fontSize: FS.base, color: T.muted, lineHeight: 1.7, marginBottom: 12 }}>
                       Get Claude-generated weekly observations about under-rented units, expiring certs, high LTVs and refinance opportunities. Available on the £5/property Investor tier.
@@ -721,7 +721,7 @@ export function DashboardView({
                         </div>
                         <div style={{display:'grid',gridTemplateColumns:'repeat(2,minmax(0,1fr))',gap:10}}>
                           {[{l:'Properties',v:c.count},{l:'Rented',v:`${c.rented}/${c.count}`},{l:'Monthly Income',v:fmt(c.monthlyRent)},{l:'Arrears',v:fmt(c.arrears),red:c.arrears>0}].map((item,i)=>(
-                            <div key={i} style={{background:T.bg,borderRadius:8,padding:'10px 12px',minWidth:0}}>
+                            <div key={i} style={{background:T.bg,borderRadius:6,padding:'10px 12px',minWidth:0}}>
                               <div style={{fontFamily:MONO,fontSize:FS.xs,color:T.muted,textTransform:'uppercase',letterSpacing:'0.1em',marginBottom:3,overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap'}}>{item.l}</div>
                               <div style={{fontFamily:MONO,fontSize:15,fontWeight:700,color:item.red?T.red:T.goldText,overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap'}}>{item.v}</div>
                             </div>
@@ -746,7 +746,7 @@ export function DashboardView({
                 Dashboard · {visibleSections.length} sections shown
               </div>
               <button onClick={()=>{ setCustomizeDashTab('sections'); setShowCustomizeDash(true) }}
-                style={{fontFamily:SANS,fontSize:FS.sm,padding:'4px 10px',minHeight:28,borderRadius:6,cursor:'pointer',border:`1px solid ${T.border}`,background:'transparent',color:T.muted}}>
+                style={{fontFamily:SANS,fontSize:FS.sm,padding:'4px 10px',minHeight:28,borderRadius:4,cursor:'pointer',border:`1px solid ${T.border}`,background:'transparent',color:T.muted}}>
                 Customise
               </button>
             </div>

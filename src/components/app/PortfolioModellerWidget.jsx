@@ -26,7 +26,7 @@ export function PortfolioModellerWidget({ properties = [] }) {
   const futureIncome= totalIncome * Math.pow(1 + 0.02, years)
   const f = n => new Intl.NumberFormat('en-GB',{style:'currency',currency:'GBP',maximumFractionDigits:0}).format(n||0)
   return (
-    <div style={{background:T.card,border:`1px solid ${T.border}`,borderRadius:14,padding:'20px 22px',marginTop:16}}>
+    <div style={{background:T.card,border:`1px solid ${T.border}`,borderRadius:8,padding:'20px 22px',marginTop:16}}>
       <div style={{display:'flex',alignItems:'center',gap:10,marginBottom:16}}>
         <Icon name="trending-up" size={20} color={T.goldText}/>
         <div style={{fontSize:14,fontWeight:700,color:T.text}}>Portfolio what-if modeller</div>
@@ -57,7 +57,7 @@ export function PortfolioModellerWidget({ properties = [] }) {
           {label:'After buying '+extraProps+' more',value:f(totalIncome)+'/yr',sub:f(totalValue)+' portfolio',color:T.green},
           {label:'In '+years+' years',value:f(futureIncome)+'/yr',sub:f(futureValue)+' portfolio',color:T.goldText},
         ].map(k=>(
-          <div key={k.label} style={{background:T.bg,borderRadius:10,padding:'12px 14px',borderLeft:`3px solid ${k.color}`}}>
+          <div key={k.label} style={{background:T.bg,borderRadius:6,padding:'12px 14px',borderLeft:`3px solid ${k.color}`}}>
             <div style={{fontFamily:mono,fontSize:FS.xs,color:T.muted,textTransform:'uppercase',letterSpacing:'0.1em',marginBottom:4}}>{k.label}</div>
             <div style={{fontSize:18,fontWeight:800,color:k.color}}>{k.value}</div>
             <div style={{fontFamily:SANS,fontSize:FS.sm,color:T.muted}}>{k.sub}</div>

@@ -381,7 +381,7 @@ export default function ShortTermLetIncomePage({ companies = [], properties = []
 
   // ── Styles ──────────────────────────────────────────────────────────────
   const pillBtn = (active, accent = T.gold) => ({
-    fontFamily: MONO, fontSize: 11, padding: '5px 14px', borderRadius: 20, cursor: 'pointer', whiteSpace: 'nowrap',
+    fontFamily: MONO, fontSize: 11, padding: '5px 14px', borderRadius: 4, cursor: 'pointer', whiteSpace: 'nowrap',
     border: `1px solid ${active ? accent : T.border}`, background: active ? accent : 'transparent',
     color: active ? ((accent === T.gold || accent === T.goldText) ? 'var(--on-gold)' : '#fff') : T.muted, transition: 'all 0.18s',
   })
@@ -393,7 +393,7 @@ export default function ShortTermLetIncomePage({ companies = [], properties = []
     const canc = isCancelled(b)
     const c = rev ? stlText : canc ? T.red : T.muted
     const bg = rev ? stlBg : canc ? T.red + '22' : T.border
-    return <span style={{ display: 'inline-block', padding: '2px 9px', borderRadius: 20, fontFamily: SANS, fontSize: FS.sm, fontWeight: 600, color: c, background: bg }}>{bookingStatusLabel(b)}</span>
+    return <span style={{ display: 'inline-block', padding: '2px 9px', borderRadius: 4, fontFamily: SANS, fontSize: FS.sm, fontWeight: 600, color: c, background: bg }}>{bookingStatusLabel(b)}</span>
   }
   const Tile = ({ label, value, sub, accent }) => (
     <div style={{ ...card(T), padding: isMobile ? '12px 14px' : '16px 18px', borderTop: accent ? `3px solid ${accent}` : undefined }}>
@@ -552,7 +552,7 @@ export default function ShortTermLetIncomePage({ companies = [], properties = []
                     { l: `Next ${ahead.horizon} nights`, v: ahead.forwardOccupancy == null ? `${ahead.nightsAhead} nt` : `${ahead.forwardOccupancy.toFixed(0)}%`, sub: ahead.availableNights ? `${ahead.nightsAhead} of ${ahead.availableNights} room-nights booked` : 'room count unknown' },
                     { l: 'Gross on the books', v: fmtMoney(ahead.grossAhead), sub: `check-ins in the next ${ahead.horizon} days` },
                   ].map(x => (
-                    <div key={x.l} style={{ padding: isMobile ? '8px 10px' : '10px 12px', background: T.bg, borderRadius: 10 }}>
+                    <div key={x.l} style={{ padding: isMobile ? '8px 10px' : '10px 12px', background: T.bg, borderRadius: 6 }}>
                       <div style={{ ...monoLabel(T), marginBottom: 4 }}>{x.l}</div>
                       <div style={{ fontFamily: MONO, fontSize: isMobile ? 16 : 20, fontWeight: 700, color: T.text, letterSpacing: '-0.02em' }}>{x.v}</div>
                       <div style={{ fontFamily: SANS, fontSize: FS.sm, color: T.faint, marginTop: 2 }}>{x.sub}</div>
@@ -682,7 +682,7 @@ export default function ShortTermLetIncomePage({ companies = [], properties = []
                               {openDetail
                                 ? <button onClick={() => openDetail(r.property, 'rent')} style={{ background: 'none', border: 'none', padding: 0, cursor: 'pointer', color: c, fontFamily: SANS, fontSize: FS.sm, textDecoration: 'underline dotted', textUnderlineOffset: 3 }}>{r.property.name || r.property.address}</button>
                                 : (r.property.name || r.property.address)}
-                              {!r.open && <span style={{ marginLeft: 8, fontFamily: MONO, fontSize: FS.xs, padding: '1px 6px', borderRadius: 10, background: T.border, color: T.muted, textTransform: 'uppercase', letterSpacing: '0.06em' }}>{r.units == null ? 'units unknown' : 'not open'}</span>}
+                              {!r.open && <span style={{ marginLeft: 8, fontFamily: MONO, fontSize: FS.xs, padding: '1px 6px', borderRadius: 6, background: T.border, color: T.muted, textTransform: 'uppercase', letterSpacing: '0.06em' }}>{r.units == null ? 'units unknown' : 'not open'}</span>}
                               {r.units > 1 && <span style={{ marginLeft: 8, fontFamily: MONO, fontSize: FS.xs, color: T.faint }}>{r.units} listings</span>}
                             </td>
                             <td style={{ ...tdR, color: c }}>{r.bookings || '·'}</td>
@@ -775,7 +775,7 @@ export default function ShortTermLetIncomePage({ companies = [], properties = []
                                 <td style={{ ...td, textAlign: 'right' }}>
                                   {rev && prop && canEditCompany(prop.company_id) && (
                                     <button title="Add a refund or adjustment against this booking" onClick={() => openAdjForm({ property_id: b.property_id, booking_id: b.id, channel: channelLabel(b.source), reference: bookingReference(b) })}
-                                      style={{ background: 'none', border: `1px solid ${T.border}`, borderRadius: 6, padding: '2px 8px', cursor: 'pointer', color: T.muted, fontFamily: SANS, fontSize: FS.sm }}>
+                                      style={{ background: 'none', border: `1px solid ${T.border}`, borderRadius: 4, padding: '2px 8px', cursor: 'pointer', color: T.muted, fontFamily: SANS, fontSize: FS.sm }}>
                                       Adjust
                                     </button>
                                   )}
@@ -799,7 +799,7 @@ export default function ShortTermLetIncomePage({ companies = [], properties = []
                   </div>
                   <div style={{ fontFamily: SANS, fontSize: FS.sm, color: T.faint, marginBottom: 10 }}>A named manager takes a percentage of each assigned unit's income, by default after platform fees and adjustments.</div>
                   {mgrForm && (
-                    <div style={{ border: `1px solid ${T.border}`, borderRadius: 10, padding: 12, marginBottom: 12, display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
+                    <div style={{ border: `1px solid ${T.border}`, borderRadius: 6, padding: 12, marginBottom: 12, display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
                       {stlCompanies.length > 1 && !mgrForm.id && (
                         <div style={{ gridColumn: '1 / -1' }}><label style={fieldLabel(T)}>Company</label>
                           <select aria-label="Company" value={mgrForm.company_id} onChange={e => setM('company_id', e.target.value)} style={inp(T)}>{stlCompanies.filter(c => canEditCompany(c.id)).map(c => <option key={c.id} value={c.id}>{c.name}</option>)}</select></div>
@@ -823,7 +823,7 @@ export default function ShortTermLetIncomePage({ companies = [], properties = []
                   )}
                   {managers.length === 0 && !mgrForm && <div style={{ fontFamily: SANS, fontSize: FS.base, color: T.faint, marginBottom: 10 }}>No managers yet.</div>}
                   {managers.map(m => (
-                    <div key={m.id} style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '8px 10px', background: T.bg, borderRadius: 8, marginBottom: 6, opacity: m.active === false ? 0.6 : 1 }}>
+                    <div key={m.id} style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '8px 10px', background: T.bg, borderRadius: 6, marginBottom: 6, opacity: m.active === false ? 0.6 : 1 }}>
                       <div style={{ flex: 1 }}>
                         <div style={{ fontSize: 13, fontWeight: 600, color: T.text }}>{m.name} <span style={{ fontFamily: MONO, fontSize: 11, color: STL_COLOR }}>{m.percentage}%</span></div>
                         <div style={{ fontFamily: MONO, fontSize: FS.xs, color: T.faint }}>{m.basis === 'gross' ? 'of gross' : 'of income after platform fees'} · {m.payout_frequency === 'fortnightly' ? 'every two weeks' : m.payout_frequency}{stlCompanies.length > 1 && coById[m.company_id] ? ` · ${coById[m.company_id].abbr || coById[m.company_id].name}` : ''} · {stlProps.filter(p => p.stl_manager_id === m.id).length} unit(s){m.notes ? ` · ${m.notes}` : ''}</div>

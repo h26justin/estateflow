@@ -33,7 +33,7 @@ export function MobileDrawer({
             the header icon; keyboard ⌘K needs a keyboard. */}
         <button onClick={()=>{setShowDrawer(false);setShowPalette(true)}}
           style={{display:'flex',alignItems:'center',gap:10,margin:'12px 16px 0',padding:'10px 12px',
-            background:T.bg,border:`1px solid ${T.border}`,borderRadius:8,cursor:'pointer',textAlign:'left'}}>
+            background:T.bg,border:`1px solid ${T.border}`,borderRadius:6,cursor:'pointer',textAlign:'left'}}>
           <Icon name="search" size={16} color={T.muted}/>
           <span style={{fontFamily:SANS,fontSize:FS.base,color:T.muted}}>Search & jump…</span>
         </button>
@@ -81,7 +81,7 @@ export function MobileDrawer({
           ].map(item=>(
             <button key={item.label} onClick={item.action}
               style={{width:'100%',display:'flex',alignItems:'center',gap:10,padding:'10px 12px',
-                background:T.bg,border:`1px solid ${T.border}`,borderRadius:8,cursor:'pointer',textAlign:'left'}}>
+                background:T.bg,border:`1px solid ${T.border}`,borderRadius:6,cursor:'pointer',textAlign:'left'}}>
               <span style={{display:'flex',color:T.muted}}>{ICON_NAMES.includes(item.icon)?<Icon name={item.icon} size={15}/>:<span style={{fontSize:15}}>{item.icon}</span>}</span>
               <span style={{fontFamily:SANS,fontSize:FS.sm,color:T.text,fontWeight:500}}>{item.label}</span>
             </button>

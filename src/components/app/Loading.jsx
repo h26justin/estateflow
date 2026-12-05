@@ -30,7 +30,7 @@ export const SR_ONLY = { position:'absolute', width:1, height:1, padding:0, marg
 
 export function DashboardSkeleton() {
   const { T } = useTheme()
-  const tile = { background: T.card, border: `1px solid ${T.border}`, borderRadius: 14, padding: '20px 22px' }
+  const tile = { background: T.card, border: `1px solid ${T.border}`, borderRadius: 8, padding: '20px 22px' }
   return (
     <div aria-busy="true" aria-label="Loading">
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 16, marginBottom: 24, flexWrap: 'wrap' }}>

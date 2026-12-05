@@ -31,7 +31,7 @@ export function LegalOwnerChoice({ value, onChange, disabled = false, idPrefix =
           return (
             <label key={v} htmlFor={id}
               style={{ flex: '1 1 180px', display: 'flex', gap: 8, alignItems: 'flex-start', fontFamily: SANS, fontSize: FS.sm,
-                padding: '9px 10px', margin: 0, borderRadius: 8, cursor: disabled ? 'not-allowed' : 'pointer', textTransform: 'none', 
+                padding: '9px 10px', margin: 0, borderRadius: 6, cursor: disabled ? 'not-allowed' : 'pointer', textTransform: 'none', 
                 border: `1px solid ${checked ? T.gold : T.border}`,
                 background: checked ? T.gold + '18' : 'transparent',
                 color: checked ? T.goldText : T.muted, opacity: disabled ? 0.6 : 1 }}>

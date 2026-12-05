@@ -36,7 +36,7 @@ export function PropertyGrid({ filtered, fmt, openDetail, calcGrossYield, yieldB
             style={{cursor:'pointer',display:'flex',flexDirection:'column',gap:9,padding:'14px 15px',borderLeft:`3px solid ${accent}`}}>
             {/* Top: accent-tinted type-icon tile + name / pills / address */}
             <div style={{display:'flex',alignItems:'flex-start',gap:11,minWidth:0}}>
-              <div title={p.prop_type || 'Property'} style={{position:'relative',width:38,height:38,borderRadius:10,background:accent+'1A',border:`1px solid ${accent}33`,display:'flex',alignItems:'center',justifyContent:'center',flexShrink:0}}>
+              <div title={p.prop_type || 'Property'} style={{position:'relative',width:38,height:38,borderRadius:6,background:accent+'1A',border:`1px solid ${accent}33`,display:'flex',alignItems:'center',justifyContent:'center',flexShrink:0}}>
                 <Icon name={tm.icon} size={19} color={accent}/>
                 {(tm.beds != null || tm.studio) && (
                   <span style={{position:'absolute',bottom:-5,right:-5,minWidth:18,height:18,padding:'0 3px',borderRadius:9,background:accent,color:'#fff',fontFamily:MONO,fontSize:FS.xs,fontWeight:700,display:'flex',alignItems:'center',justifyContent:'center',border:`1.5px solid ${T.surface}`}}>

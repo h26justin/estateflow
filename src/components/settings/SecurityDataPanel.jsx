@@ -42,7 +42,7 @@ export function SecurityDataPanel({ user, T, showToast }) {
     setRestoring(null)
   }
 
-  const sectionCard = { background: T.card, border: `1px solid ${T.border}`, borderRadius: 14, padding: '20px 24px', marginBottom: 16 }
+  const sectionCard = { background: T.card, border: `1px solid ${T.border}`, borderRadius: 8, padding: '20px 24px', marginBottom: 16 }
 
   return (
     <div>
@@ -52,7 +52,7 @@ export function SecurityDataPanel({ user, T, showToast }) {
         <div style={{ fontFamily: SANS, fontSize: FS.base, color: T.text, lineHeight: 1.8, marginBottom: 16 }}>
           Under GDPR you have the right to data portability and to request deletion of your account. Download your complete data at any time from the Backups tab, or request account deletion here.
         </div>
-        <div style={{ background: T.bg, borderRadius: 10, padding: '14px 18px', marginBottom: 16, fontFamily: mono, fontSize: 11, color: T.muted, lineHeight: 1.8 }}>
+        <div style={{ background: T.bg, borderRadius: 6, padding: '14px 18px', marginBottom: 16, fontFamily: mono, fontSize: 11, color: T.muted, lineHeight: 1.8 }}>
           <div style={{ color: T.green, marginBottom: 6 }}>✓ <strong>Weekly automatic backups</strong> — saved and restorable from the Backups tab</div>
           <div style={{ color: T.green, marginBottom: 6 }}>✓ <strong>30-day Trash</strong> — deleted items can be restored from the Trash tab</div>
           <div style={{ color: T.green, marginBottom: 6 }}>✓ <strong>Full audit log</strong> — every change is logged to the audit trail</div>
@@ -60,7 +60,7 @@ export function SecurityDataPanel({ user, T, showToast }) {
         </div>
         <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
           <button onClick={() => window.open('mailto:hello@ownproperly.com?subject=Data deletion request', '_blank')}
-            style={{ fontFamily: SANS, fontSize: FS.sm, padding: '10px 22px', borderRadius: 8, border: `1px solid ${T.red}44`, background: 'transparent', color: T.red, cursor: 'pointer' }}>
+            style={{ fontFamily: SANS, fontSize: FS.sm, padding: '10px 22px', borderRadius: 6, border: `1px solid ${T.red}44`, background: 'transparent', color: T.red, cursor: 'pointer' }}>
             Request account deletion
           </button>
         </div>
@@ -82,7 +82,7 @@ export function SecurityDataPanel({ user, T, showToast }) {
         ) : (
           <div style={{ display: 'grid', gap: 10 }}>
             {deletedProps.map(p => (
-              <div key={p.id} style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '12px 16px', background: T.bg, borderRadius: 10, border: `1px solid ${T.border}` }}>
+              <div key={p.id} style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '12px 16px', background: T.bg, borderRadius: 6, border: `1px solid ${T.border}` }}>
                 <div style={{ flex: 1 }}>
                   <div style={{ fontSize: 13, fontWeight: 600, color: T.text }}>{p.name}</div>
                   <div style={{ fontFamily: mono, fontSize: FS.xs, color: T.muted, marginTop: 2 }}>
@@ -91,7 +91,7 @@ export function SecurityDataPanel({ user, T, showToast }) {
                   </div>
                 </div>
                 <button onClick={() => handleRestore(p)} disabled={restoring === p.id}
-                  style={{ fontFamily: SANS, fontSize: FS.sm, fontWeight: 700, padding: '6px 14px', borderRadius: 8, border: 'none', background: T.green + '22', color: T.green, cursor: 'pointer' }}>
+                  style={{ fontFamily: SANS, fontSize: FS.sm, fontWeight: 700, padding: '6px 14px', borderRadius: 6, border: 'none', background: T.green + '22', color: T.green, cursor: 'pointer' }}>
                   {restoring === p.id ? '…' : '↩ Restore'}
                 </button>
               </div>

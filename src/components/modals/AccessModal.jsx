@@ -100,7 +100,7 @@ export default function AccessModal({ companies, userId, onClose, showToast }) {
         <div style={{padding:'0 28px 28px'}}>
 
           {/* Add new user */}
-          <div style={{marginBottom:20,padding:'16px',background:T.surface,borderRadius:10,border:`1px solid ${T.border}`}}>
+          <div style={{marginBottom:20,padding:'16px',background:T.surface,borderRadius:6,border:`1px solid ${T.border}`}}>
             <label htmlFor="am-new-email">Add user by email</label>
             <form onSubmit={e=>{e.preventDefault(); addUser()}} style={{display:'flex',gap:8,marginTop:6}}>
               <input id="am-new-email" value={newEmail} onChange={e=>setNewEmail(e.target.value)}
@@ -120,7 +120,7 @@ export default function AccessModal({ companies, userId, onClose, showToast }) {
             allUsers.length===0
               ? <EmptyState compact icon="users" title="No users found" body={<>Make sure the <code>list_auth_users</code> SQL function has been created.</>}/>
               : allUsers.map(u=>(
-                <div key={u.id} style={{marginBottom:16,padding:'14px 16px',background:T.surface,borderRadius:10,border:`1px solid ${T.border}`}}>
+                <div key={u.id} style={{marginBottom:16,padding:'14px 16px',background:T.surface,borderRadius:6,border:`1px solid ${T.border}`}}>
                   <div style={{display:'flex',alignItems:'center',justifyContent:'space-between',marginBottom:10}}>
                     <div style={{display:'flex',alignItems:'center',gap:8}}>
                       <div style={{fontFamily:MONO,fontSize:12,color:T.text,fontWeight:600}}>{u.email}</div>
@@ -134,7 +134,7 @@ export default function AccessModal({ companies, userId, onClose, showToast }) {
                       const hasAccess = (access[u.id]||[]).includes(co.id)
                       return (
                         <button key={co.id} onClick={()=>toggleAccess(u.id, co.id, u.email)}
-                          style={{fontFamily:SANS,fontSize:FS.sm,padding:'5px 12px',borderRadius:20,cursor:'pointer',
+                          style={{fontFamily:SANS,fontSize:FS.sm,padding:'5px 12px',borderRadius:4,cursor:'pointer',
                             border:`1px solid ${hasAccess?co.color:T.border}`,
                             background:hasAccess?co.color+'22':'transparent',
                             color:hasAccess?co.color:T.muted,transition:'all 0.18s'}}>

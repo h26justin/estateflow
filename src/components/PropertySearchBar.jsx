@@ -83,7 +83,7 @@ export default function PropertySearchBar({ properties = [], onOpen, placeholder
       <div style={{
         display: 'flex', alignItems: 'center', gap: 8,
         background: T.bg, border: `1px solid ${showList ? T.gold + '99' : T.border}`,
-        borderRadius: 10, padding: '0 10px', height: 34, transition: 'border-color 0.15s',
+        borderRadius: 6, padding: '0 10px', height: 34, transition: 'border-color 0.15s',
       }}>
         <Icon name="search" size={14} color={T.muted}/>
         <input
@@ -110,7 +110,7 @@ export default function PropertySearchBar({ properties = [], onOpen, placeholder
       {showList && (
         <div id={listId} role="listbox" style={{
           position: 'absolute', left: 0, right: 0, top: 'calc(100% + 6px)', zIndex: 300,
-          background: T.surface, border: `1px solid ${T.border}`, borderRadius: 12,
+          background: T.surface, border: `1px solid ${T.border}`, borderRadius: 8,
           boxShadow: '0 12px 36px rgba(0,0,0,0.22)', overflow: 'hidden', maxHeight: 340, overflowY: 'auto',
         }}>
           {results.length === 0 ? (

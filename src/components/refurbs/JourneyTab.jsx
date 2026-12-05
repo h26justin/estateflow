@@ -195,7 +195,7 @@ function TemplatePicker({ ws }) {
   const go = async tpl => { setBusy(true); await ops.applyTemplate(tpl); setBusy(false) }
   if (!canEdit) return <Empty T={T} title="No journey yet" body="Someone with edit access can start this refurb's journey from a template." />
   const card = (tpl, key, sub) => <button key={key} disabled={busy} onClick={() => go(tpl)}
-    style={{ textAlign: 'left', background: T.card, border: `1px solid ${T.border}`, borderRadius: 12, padding: 14, cursor: 'pointer', color: T.text }}>
+    style={{ textAlign: 'left', background: T.card, border: `1px solid ${T.border}`, borderRadius: 8, padding: 14, cursor: 'pointer', color: T.text }}>
     <div style={{ fontWeight: 700, marginBottom: 4 }}>{tpl.name}</div>
     <div style={{ fontFamily: SANS, fontSize: FS.sm, color: T.muted, marginBottom: 8 }}>{sub}</div>
     <div style={{ fontSize: FS.sm, color: T.muted, lineHeight: 1.5 }}>{(tpl.stages || []).map(s => s.name).join(' → ')}</div>
@@ -253,7 +253,7 @@ export function CascadeModal({ moves, projectEnd, newEnd, onApply, onSkip, T }) 
         <span style={{ fontFamily: mono, fontSize: 11 }}>{fmtShort(m.from_start)} – {fmtShort(m.from_end)}</span>
         <span style={{ fontFamily: mono, fontSize: 11, color: T.goldText }}>→ {fmtShort(m.to_start)} – {fmtShort(m.to_end)} <Pill color={T.red} T={T}>+{m.days}d</Pill></span>
       </div>)}
-      {moved && <div style={{ marginTop: 12, padding: 10, borderRadius: 8, background: T.amber + '18', border: `1px solid ${T.amber}55`, fontSize: 13 }}>
+      {moved && <div style={{ marginTop: 12, padding: 10, borderRadius: 6, background: T.amber + '18', border: `1px solid ${T.amber}55`, fontSize: 13 }}>
         The programme would finish <b>{fmtDate(newEnd)}</b>, after the current forecast completion of <b>{fmtDate(projectEnd)}</b>. Applying also moves the forecast completion, so give a reason for the record.
         <input value={reason} onChange={e => setReason(e.target.value)} placeholder="Reason, e.g. Asbestos found in strip out" style={{ ...inputStyle(T), marginTop: 8 }} aria-label="Reason for the new completion date" />
       </div>}

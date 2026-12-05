@@ -178,7 +178,7 @@ export default function HmoRoomsPanel({ propertyId, isHmo = true, onHmoChange, c
   return (
     <div style={{ marginTop: 18 }}>
       {/* ── Let-by-the-room switch ── */}
-      <div style={{ display: 'flex', alignItems: 'center', gap: 16, padding: '14px 16px', background: T.card, border: `1px solid ${T.border}`, borderRadius: 10, marginBottom: 16, flexWrap: 'wrap' }}>
+      <div style={{ display: 'flex', alignItems: 'center', gap: 16, padding: '14px 16px', background: T.card, border: `1px solid ${T.border}`, borderRadius: 6, marginBottom: 16, flexWrap: 'wrap' }}>
         <div style={{ flex: 1, minWidth: 200 }}>
           <div style={{ fontSize: 13, fontWeight: 600, color: T.text, marginBottom: 2 }}>Let by the room (HMO)</div>
           <div style={{ fontFamily: SANS, fontSize: FS.sm, color: T.muted }}>
@@ -207,7 +207,7 @@ export default function HmoRoomsPanel({ propertyId, isHmo = true, onHmoChange, c
       </div>
 
       {!isHmo && (
-        <div style={{ background: T.bg, border: `1px dashed ${T.border}`, borderRadius: 10, padding: '12px 16px', marginBottom: 16, textAlign: 'center', fontFamily: SANS, fontSize: FS.sm, color: T.muted }}>
+        <div style={{ background: T.bg, border: `1px dashed ${T.border}`, borderRadius: 6, padding: '12px 16px', marginBottom: 16, textAlign: 'center', fontFamily: SANS, fontSize: FS.sm, color: T.muted }}>
           Not an HMO — this property isn't let by the room.
           {(rooms.length > 0 || licences.length > 0) && ' Existing room and licence records are kept below.'}
           {canEdit && ' Turn the switch on to manage rooms and HMO licences.'}
@@ -226,7 +226,7 @@ export default function HmoRoomsPanel({ propertyId, isHmo = true, onHmoChange, c
 
       {/* ── Arrears / lapsed-tenancy flags ── */}
       {roll.arrears.length > 0 && (
-        <div style={{ background: T.red + '11', border: `1px solid ${T.red}44`, borderRadius: 10, padding: '10px 14px', marginBottom: 16 }}>
+        <div style={{ background: T.red + '11', border: `1px solid ${T.red}44`, borderRadius: 6, padding: '10px 14px', marginBottom: 16 }}>
           <div style={{ fontFamily: MONO, fontSize: FS.xs, color: T.red, textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: 6 }}>
             ⚠ {roll.arrears.length} room{roll.arrears.length === 1 ? '' : 's'} need attention
           </div>
@@ -252,7 +252,7 @@ export default function HmoRoomsPanel({ propertyId, isHmo = true, onHmoChange, c
       </div>
 
       {addingRoom && (
-        <div style={{ background: T.card, border: `1px solid ${T.gold}66`, borderRadius: 10, padding: '14px 16px', marginBottom: 12 }}>
+        <div style={{ background: T.card, border: `1px solid ${T.gold}66`, borderRadius: 6, padding: '14px 16px', marginBottom: 12 }}>
           <div style={{ fontFamily: MONO, fontSize: FS.xs, color: T.muted, textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: 10 }}>
             {editingRoomId ? 'Edit room' : 'New room'}
           </div>
@@ -308,7 +308,7 @@ export default function HmoRoomsPanel({ propertyId, isHmo = true, onHmoChange, c
       )}
 
       {rooms.length === 0 && !addingRoom ? (
-        <div style={{ background: T.bg, border: `1px solid ${T.border}`, borderRadius: 10 }}>
+        <div style={{ background: T.bg, border: `1px solid ${T.border}`, borderRadius: 6 }}>
           <EmptyState compact icon="bed" title="No rooms yet" body={editable ? 'Add one above to start letting by the room.' : undefined}/>
         </div>
       ) : (
@@ -333,7 +333,7 @@ export default function HmoRoomsPanel({ propertyId, isHmo = true, onHmoChange, c
       </div>
 
       {addingLic && (
-        <div style={{ background: T.card, border: `1px solid ${T.gold}66`, borderRadius: 10, padding: '14px 16px', marginBottom: 12 }}>
+        <div style={{ background: T.card, border: `1px solid ${T.gold}66`, borderRadius: 6, padding: '14px 16px', marginBottom: 12 }}>
           <div style={{ fontFamily: MONO, fontSize: FS.xs, color: T.muted, textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: 10 }}>
             {editingLicId ? 'Edit licence' : 'New licence'}
           </div>
@@ -387,7 +387,7 @@ export default function HmoRoomsPanel({ propertyId, isHmo = true, onHmoChange, c
       )}
 
       {licences.length === 0 && !addingLic ? (
-        <div style={{ background: T.bg, border: `1px solid ${T.border}`, borderRadius: 10, padding: '20px 16px', textAlign: 'center', fontFamily: MONO, fontSize: 11, color: T.muted }}>
+        <div style={{ background: T.bg, border: `1px solid ${T.border}`, borderRadius: 6, padding: '20px 16px', textAlign: 'center', fontFamily: MONO, fontSize: 11, color: T.muted }}>
           No HMO licence on record. {editable && 'Add one to track its expiry.'}
         </div>
       ) : (
@@ -404,7 +404,7 @@ export default function HmoRoomsPanel({ propertyId, isHmo = true, onHmoChange, c
 
 function Stat({ T, label, value, color }) {
   return (
-    <div style={{ background: T.card, border: `1px solid ${T.border}`, borderRadius: 10, padding: '10px 12px' }}>
+    <div style={{ background: T.card, border: `1px solid ${T.border}`, borderRadius: 6, padding: '10px 12px' }}>
       <div style={{ fontFamily: MONO, fontSize: FS.xs, color: T.muted, textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: 4 }}>{label}</div>
       <div style={{ fontFamily: MONO, fontSize: 16, fontWeight: 700, color: color || T.text }}>{value}</div>
     </div>
@@ -416,12 +416,12 @@ function RoomRow({ room, T, canEdit, flagged, onEdit, onRemove }) {
     : room.status === 'vacant' ? T.amber
     : room.status === 'notice' ? T.blue : T.muted
   return (
-    <div style={{ background: T.card, border: `1px solid ${flagged ? T.red + '66' : T.border}`, borderLeft: `3px solid ${statusColor}`, borderRadius: 10, padding: '12px 14px' }}>
+    <div style={{ background: T.card, border: `1px solid ${flagged ? T.red + '66' : T.border}`, borderLeft: `3px solid ${statusColor}`, borderRadius: 6, padding: '12px 14px' }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 8, flexWrap: 'wrap' }}>
         <div style={{ flex: 1, minWidth: 0 }}>
           <div style={{ fontFamily: MONO, fontSize: 12, fontWeight: 700, color: T.text, marginBottom: 4 }}>
             {room.room_name}
-            <span style={{ marginLeft: 8, color: statusColor, fontSize: FS.xs, padding: '1px 6px', background: statusColor + '22', borderRadius: 8 }}>{roomLabel(room.status)}</span>
+            <span style={{ marginLeft: 8, color: statusColor, fontSize: FS.xs, padding: '1px 6px', background: statusColor + '22', borderRadius: 6 }}>{roomLabel(room.status)}</span>
             {flagged && <span style={{ marginLeft: 8, color: T.red, fontSize: FS.xs }}>· LAPSED</span>}
           </div>
           <div style={{ fontFamily: MONO, fontSize: FS.xs, color: T.muted }}>
@@ -458,12 +458,12 @@ function LicenceCard({ licence, T, canEdit, onEdit, onRemove }) {
   else if (licence.status === 'pending') accent = T.amber
 
   return (
-    <div style={{ background: T.card, border: `1px solid ${T.border}`, borderLeft: `3px solid ${accent}`, borderRadius: 10, padding: '12px 14px' }}>
+    <div style={{ background: T.card, border: `1px solid ${T.border}`, borderLeft: `3px solid ${accent}`, borderRadius: 6, padding: '12px 14px' }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 8, flexWrap: 'wrap' }}>
         <div style={{ flex: 1, minWidth: 0 }}>
           <div style={{ fontFamily: SANS, fontSize: FS.sm, fontWeight: 700, color: T.text, marginBottom: 4 }}>
             {licTypeLabel(licence.licence_type)}
-            <span style={{ marginLeft: 8, color: accent, fontSize: FS.xs, padding: '1px 6px', background: accent + '22', borderRadius: 8 }}>{licStatusLabel(licence.status)}</span>
+            <span style={{ marginLeft: 8, color: accent, fontSize: FS.xs, padding: '1px 6px', background: accent + '22', borderRadius: 6 }}>{licStatusLabel(licence.status)}</span>
           </div>
           <div style={{ fontFamily: MONO, fontSize: FS.xs, color: T.muted }}>
             {licence.authority || 'No authority'}

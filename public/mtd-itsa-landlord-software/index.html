@@ -130,57 +130,58 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" crossorigin/>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&display=swap"/>
 
+  <link rel="stylesheet" href="/fonts/fonts.css">
   <style>
     *{box-sizing:border-box;margin:0;padding:0}
-    body{font-family:Georgia,serif;background:#F4F3EF;color:#2D3C4A;line-height:1.7}
-    a{color:#C8A84B;text-decoration:none}
+    body{font-family:'Lato',system-ui,sans-serif;background:#FAF7F4;color:#333F48;line-height:1.7}
+    a{color:#9A4B3D;text-decoration:none}
     a:hover{text-decoration:underline}
-    nav{background:rgba(244,243,239,0.97);border-bottom:1px solid #E2DFD8;padding:0 24px;position:sticky;top:0;z-index:100;backdrop-filter:blur(8px)}
+    nav{background:rgba(250,247,244,0.97);border-bottom:1px solid #E6DFD8;padding:0 24px;position:sticky;top:0;z-index:100;backdrop-filter:blur(8px)}
     .nav-inner{max-width:1100px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;height:64px}
-    .nav-logo{font-family:'Lato',sans-serif;font-weight:700;font-size:15px;color:#2D3C4A}
-    .nav-cta{background:#C8A84B;color:#1A2530;font-family:'Lato',sans-serif;font-size:12px;font-weight:700;padding:9px 20px;border-radius:8px;text-decoration:none;border:none;cursor:pointer}
-    .nav-cta:hover{background:#B8942A;text-decoration:none}
-    .breadcrumb{font-family:'Lato',sans-serif;font-size:11px;color:#6B7691;max-width:1100px;margin:0 auto;padding:18px 24px 0}
+    .nav-logo{font-family:'Playfair Display',Georgia,serif;font-weight:700;font-size:20px;color:#333F48}
+    .nav-cta{background:#A85546;color:#FFFFFF;font-family:'Lato',sans-serif;font-size:12px;font-weight:700;padding:9px 20px;border-radius:4px;text-decoration:none;border:none;cursor:pointer}
+    .nav-cta:hover{background:#9A4B3D;text-decoration:none}
+    .breadcrumb{font-family:'Lato',sans-serif;font-size:11px;color:#5A6269;max-width:1100px;margin:0 auto;padding:18px 24px 0}
     .hero{max-width:1100px;margin:0 auto;padding:48px 24px 64px}
-    .badge{display:inline-block;background:#C8A84B22;color:#8A6A00;font-family:'Lato',sans-serif;font-size:11px;font-weight:700;letter-spacing:0.07em;text-transform:uppercase;padding:6px 12px;border-radius:20px;margin-bottom:18px}
-    h1{font-size:48px;font-weight:600;line-height:1.12;letter-spacing:-0.025em;margin-bottom:18px;color:#1A2530;max-width:780px}
-    .hero p.lede{font-size:19px;color:#3A4A5A;line-height:1.65;max-width:680px;margin-bottom:32px}
+    .badge{display:inline-block;background:#A8554622;color:#9A4B3D;font-family:'Lato',sans-serif;font-size:11px;font-weight:700;letter-spacing:0.07em;text-transform:uppercase;padding:6px 12px;border-radius:4px;margin-bottom:18px}
+    h1{font-family:'Playfair Display',Georgia,serif;font-size:48px;font-weight:700;line-height:1.12;letter-spacing:-0.025em;margin-bottom:18px;color:#2A343C;max-width:780px}
+    .hero p.lede{font-size:19px;color:#3B4852;line-height:1.65;max-width:680px;margin-bottom:32px}
     .cta-row{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:28px}
-    .btn-gold{background:#C8A84B;color:#1A2530;font-family:'Lato',sans-serif;font-size:13px;font-weight:700;padding:14px 28px;border-radius:10px;text-decoration:none;border:none;cursor:pointer;display:inline-block}
-    .btn-gold:hover{background:#B8942A;text-decoration:none}
-    .btn-ghost{background:transparent;color:#2D3C4A;border:1px solid #2D3C4A66;font-family:'Lato',sans-serif;font-size:13px;font-weight:600;padding:14px 28px;border-radius:10px;text-decoration:none;display:inline-block}
+    .btn-gold{background:#A85546;color:#FFFFFF;font-family:'Lato',sans-serif;font-size:13px;font-weight:700;padding:14px 28px;border-radius:6px;text-decoration:none;border:none;cursor:pointer;display:inline-block}
+    .btn-gold:hover{background:#9A4B3D;text-decoration:none}
+    .btn-ghost{background:transparent;color:#333F48;border:1px solid #2D3C4A66;font-family:'Lato',sans-serif;font-size:13px;font-weight:600;padding:14px 28px;border-radius:6px;text-decoration:none;display:inline-block}
     .btn-ghost:hover{background:#2D3C4A11;text-decoration:none}
-    .trust-strip{display:flex;gap:24px;flex-wrap:wrap;margin-top:8px;font-family:'Lato',sans-serif;font-size:12px;color:#6B7691}
-    .trust-strip span::before{content:"✓ ";color:#1A9E65;font-weight:700}
+    .trust-strip{display:flex;gap:24px;flex-wrap:wrap;margin-top:8px;font-family:'Lato',sans-serif;font-size:12px;color:#5A6269}
+    .trust-strip span::before{content:"✓ ";color:#3F7350;font-weight:700}
     section{max-width:1100px;margin:0 auto;padding:64px 24px}
-    section.dark{background:#2D3C4A;color:#fff;max-width:none}
+    section.dark{background:#333F48;color:#fff;max-width:none}
     section.dark .inner{max-width:1100px;margin:0 auto;padding:64px 24px}
     section.dark h2,section.dark h3{color:#fff}
-    h2{font-size:36px;font-weight:600;letter-spacing:-0.02em;margin-bottom:20px;color:#1A2530;line-height:1.2}
-    h3{font-size:22px;font-weight:600;margin:24px 0 12px;color:#1A2530}
+    h2{font-family:'Playfair Display',Georgia,serif;font-size:36px;font-weight:700;letter-spacing:-0.02em;margin-bottom:20px;color:#2A343C;line-height:1.2}
+    h3{font-size:22px;font-weight:600;margin:24px 0 12px;color:#2A343C}
     .grid-2{display:grid;grid-template-columns:1fr 1fr;gap:32px}
     .grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:24px}
-    @media(max-width:800px){.grid-2,.grid-3{grid-template-columns:1fr}h1{font-size:36px}h2{font-size:28px}}
-    p.body{font-size:17px;line-height:1.8;color:#3A4A5A;margin-bottom:16px}
-    .card{background:#fff;border:1px solid #E2DFD8;border-radius:14px;padding:24px}
+    @media(max-width:800px){.grid-2,.grid-3{grid-template-columns:1fr}h1{font-family:'Playfair Display',Georgia,serif;font-size:36px}h2{font-family:'Playfair Display',Georgia,serif;font-size:28px}}
+    p.body{font-size:17px;line-height:1.8;color:#3B4852;margin-bottom:16px}
+    .card{background:#fff;border:1px solid #E6DFD8;border-radius:8px;padding:24px}
     .card h3{margin-top:0;font-size:18px}
-    .card p{font-family:'Lato',sans-serif;font-size:13px;color:#6B7691;line-height:1.7}
-    .step-num{font-family:'Lato',sans-serif;font-size:12px;font-weight:700;color:#C8A84B;letter-spacing:0.08em;text-transform:uppercase;margin-bottom:8px}
-    .timeline{background:#fff;border:1px solid #E2DFD8;border-radius:14px;padding:32px;margin-top:24px}
-    .timeline-row{display:grid;grid-template-columns:140px 1fr;gap:20px;padding:14px 0;border-bottom:1px solid #F0EDE8}
+    .card p{font-family:'Lato',sans-serif;font-size:13px;color:#5A6269;line-height:1.7}
+    .step-num{font-family:'Lato',sans-serif;font-size:12px;font-weight:700;color:#9A4B3D;letter-spacing:0.08em;text-transform:uppercase;margin-bottom:8px}
+    .timeline{background:#fff;border:1px solid #E6DFD8;border-radius:8px;padding:32px;margin-top:24px}
+    .timeline-row{display:grid;grid-template-columns:140px 1fr;gap:20px;padding:14px 0;border-bottom:1px solid #EFE9E3}
     .timeline-row:last-child{border-bottom:none}
-    .timeline-date{font-family:'Lato',sans-serif;font-size:13px;font-weight:700;color:#1A2530}
-    .timeline-text{font-family:Georgia,serif;font-size:15px;color:#3A4A5A;line-height:1.7}
-    details{background:#fff;border:1px solid #E2DFD8;border-radius:14px;padding:18px 22px;margin-bottom:10px}
-    summary{font-family:'Lato',sans-serif;font-size:14px;font-weight:700;color:#1A2530;cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center}
-    summary::after{content:"+";color:#C8A84B;font-size:18px}
+    .timeline-date{font-family:'Lato',sans-serif;font-size:13px;font-weight:700;color:#2A343C}
+    .timeline-text{font-family:Georgia,serif;font-size:15px;color:#3B4852;line-height:1.7}
+    details{background:#fff;border:1px solid #E6DFD8;border-radius:8px;padding:18px 22px;margin-bottom:10px}
+    summary{font-family:'Lato',sans-serif;font-size:14px;font-weight:700;color:#2A343C;cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center}
+    summary::after{content:"+";color:#9A4B3D;font-size:18px}
     details[open] summary::after{content:"−"}
-    details p{font-family:'Lato',sans-serif;font-size:13px;color:#6B7691;line-height:1.75;margin-top:14px}
-    .footer-cta{background:#2D3C4A;border-radius:0;padding:80px 24px;text-align:center;color:#fff;margin-top:0}
-    .footer-cta h2{color:#fff;margin-bottom:14px}
-    .footer-cta p{font-family:'Lato',sans-serif;color:#B0BEC5;font-size:14px;margin-bottom:28px;max-width:540px;margin-left:auto;margin-right:auto}
-    footer{max-width:1100px;margin:0 auto;padding:40px 24px;font-family:'Lato',sans-serif;font-size:11px;color:#6B7691;display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px}
-    footer a{color:#6B7691}
+    details p{font-family:'Lato',sans-serif;font-size:13px;color:#5A6269;line-height:1.75;margin-top:14px}
+    .footer-cta{background:#333F48;border-radius:0;padding:80px 24px;text-align:center;color:#fff;margin-top:0}
+    .footer-cta h2{font-family:'Playfair Display',Georgia,serif;color:#fff;margin-bottom:14px}
+    .footer-cta p{font-family:'Lato',sans-serif;color:#C3CAD0;font-size:14px;margin-bottom:28px;max-width:540px;margin-left:auto;margin-right:auto}
+    footer{max-width:1100px;margin:0 auto;padding:40px 24px;font-family:'Lato',sans-serif;font-size:11px;color:#5A6269;display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px}
+    footer a{color:#5A6269}
   </style>
 </head>
 <body>
@@ -239,7 +240,7 @@
     </div>
   </section>
 
-  <section id="how-it-works" style="background:#fff;border-top:1px solid #E2DFD8;border-bottom:1px solid #E2DFD8">
+  <section id="how-it-works" style="background:#fff;border-top:1px solid #E6DFD8;border-bottom:1px solid #E6DFD8">
     <h2>How Properly handles MTD ITSA</h2>
     <div class="grid-3">
       <div class="card">
@@ -282,7 +283,7 @@
     <p class="body">You also get a year-one Section 24 calculator on every property (and on the Deals page for purchases you're considering), so you can model the real after-tax return before you commit.</p>
   </section>
 
-  <section style="background:#fff;border-top:1px solid #E2DFD8">
+  <section style="background:#fff;border-top:1px solid #E6DFD8">
     <h2>Frequently asked questions</h2>
     <details>
       <summary>When does Making Tax Digital for Income Tax (MTD ITSA) start?</summary>

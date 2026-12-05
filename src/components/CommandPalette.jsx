@@ -138,7 +138,7 @@ export default function CommandPalette({ open, commands, onClose }) {
       <div style={{
         width: '100%', maxWidth: 560,
         background: T.surface, border: `1px solid ${T.border}`,
-        borderRadius: 14,
+        borderRadius: 8,
         boxShadow: '0 16px 48px rgba(0,0,0,0.35)',
         overflow: 'hidden',
         display: 'flex', flexDirection: 'column',

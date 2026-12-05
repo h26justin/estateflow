@@ -45,7 +45,7 @@ export default function PaymentModal({ payment, onClose, onSave }) {
                     background: isPending ? opt.color : (payment.status===opt.status ? opt.color + '1A' : T.surface),
                     color: isPending ? '#fff' : opt.color,
                     border: `2px solid ${isPending || payment.status===opt.status ? opt.color : T.border}`,
-                    borderRadius:10, padding:'14px 12px', cursor:'pointer',
+                    borderRadius:6, padding:'14px 12px', cursor:'pointer',
                     transition:'all 0.18s', textAlign:'center',
                     display:'flex', flexDirection:'column', alignItems:'center', gap:6,
                   }}>

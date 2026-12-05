@@ -255,7 +255,7 @@ export default function DealDocumentExtract({ dealId, doc, onClose, showToast = 
   const pageLines = (pages && pages[pageNo - 1]) || []
   const pending = rows.filter(r => r.status === 'pending')
   const valColor = !validation ? T.muted : validation.status === 'ok' ? T.green : validation.status === 'mismatch' ? T.red : T.amber
-  const inputStyle = { fontFamily:MONO, fontSize:FS.sm, background:T.bg, border:`1px solid ${T.border}`, color:T.text, borderRadius:6, padding:'4px 6px', minWidth:0 }
+  const inputStyle = { fontFamily:MONO, fontSize:FS.sm, background:T.bg, border:`1px solid ${T.border}`, color:T.text, borderRadius:4, padding:'4px 6px', minWidth:0 }
 
   return (
     <Modal onClose={onClose} size="xl" title="Extract figures" description={doc.name}
@@ -272,7 +272,7 @@ export default function DealDocumentExtract({ dealId, doc, onClose, showToast = 
       {phase === 'ready' && (
         <div style={{display:'grid', gridTemplateColumns:'repeat(auto-fit, minmax(300px, 1fr))', gap:16, alignItems:'start'}}>
           {/* Document text, with the selected suggestion's line highlighted. */}
-          <section aria-label="Document text" style={{background:T.bg, border:`1px solid ${T.border}`, borderRadius:10, padding:12, minWidth:0}}>
+          <section aria-label="Document text" style={{background:T.bg, border:`1px solid ${T.border}`, borderRadius:6, padding:12, minWidth:0}}>
             {pages && pages.length > 1 && (
               <div style={{display:'flex', gap:6, flexWrap:'wrap', marginBottom:8}}>
                 {pages.map((_, i) => (
@@ -304,12 +304,12 @@ export default function DealDocumentExtract({ dealId, doc, onClose, showToast = 
           {/* Suggestions */}
           <section aria-label="Suggestions" style={{minWidth:0}}>
             {ocr && (
-              <div role="note" style={{border:`1px solid ${T.amber}`, color:T.amber, background:T.amber + '14', borderRadius:10, padding:'8px 12px', fontFamily:SANS, fontSize:FS.sm, marginBottom:12}}>
+              <div role="note" style={{border:`1px solid ${T.amber}`, color:T.amber, background:T.amber + '14', borderRadius:6, padding:'8px 12px', fontFamily:SANS, fontSize:FS.sm, marginBottom:12}}>
                 Text read from a scan by AI. Check every figure against the original document before approving.
               </div>
             )}
             {validation && (
-              <div role="status" style={{border:`1px solid ${valColor}`, color:valColor, borderRadius:10, padding:'8px 12px', fontFamily:SANS, fontSize:FS.sm, marginBottom:12}}>
+              <div role="status" style={{border:`1px solid ${valColor}`, color:valColor, borderRadius:6, padding:'8px 12px', fontFamily:SANS, fontSize:FS.sm, marginBottom:12}}>
                 {validation.message}
                 {validation.itemsDifference != null && Math.abs(validation.itemsDifference) > 1 && (
                   <div style={{color:T.muted}}>The line items found add up to {gbp(validation.itemsTotal)}; some lines may be missing or repeated.</div>
@@ -326,7 +326,7 @@ export default function DealDocumentExtract({ dealId, doc, onClose, showToast = 
                 const decided = r.status !== 'pending'
                 return (
                   <div key={r.id} data-testid={`suggestion-${r.field}`} onClick={() => focusRow(r)}
-                    style={{border:`1px solid ${active === r.id ? T.gold : T.border}`, borderRadius:10, padding:'10px 12px', background:T.card, opacity: r.status === 'rejected' ? 0.6 : 1}}>
+                    style={{border:`1px solid ${active === r.id ? T.gold : T.border}`, borderRadius:6, padding:'10px 12px', background:T.card, opacity: r.status === 'rejected' ? 0.6 : 1}}>
                     <div style={{display:'flex', justifyContent:'space-between', gap:8, alignItems:'center', flexWrap:'wrap'}}>
                       <strong style={{fontFamily:SANS, fontSize:FS.base, color:T.text}}>{fieldLabel(r.field)}</strong>
                       <span style={{display:'flex', gap:6, alignItems:'center'}}>
@@ -365,7 +365,7 @@ export default function DealDocumentExtract({ dealId, doc, onClose, showToast = 
                     )}
                     {conflict?.row.id === r.id && (
                       <div role="alertdialog" aria-label="Cost line already exists" onClick={ev => ev.stopPropagation()}
-                        style={{marginTop:8, border:`1px solid ${T.amber}`, borderRadius:8, padding:'8px 10px', fontFamily:SANS, fontSize:FS.sm, color:T.text}}>
+                        style={{marginTop:8, border:`1px solid ${T.amber}`, borderRadius:6, padding:'8px 10px', fontFamily:SANS, fontSize:FS.sm, color:T.text}}>
                         <div style={{marginBottom:6}}>This deal already has a {COST_CATEGORY_LABEL[e.category] || 'cost'} line. Replace it, or add this one alongside?</div>
                         {conflict.lines.map(l => (
                           <div key={l.id} style={{display:'flex', gap:8, alignItems:'center', marginBottom:4, flexWrap:'wrap'}}>

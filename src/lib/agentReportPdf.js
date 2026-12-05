@@ -45,11 +45,11 @@ const PILL = {
   refurb:           hex('#2D6FA8'),
 }
 const RED = TILE.missed[0], GREEN = TILE.paid[0], AMBER = TILE.due[0]
-const CURRENT = hex('#B8902F')
+const CURRENT = hex('#A85546')
 const GO_LIVE_YEAR = GO_LIVE.slice(0, 4)
 
 // A company's brand colour. Very light colours would vanish on white paper,
-// so they fall back to Properly gold.
+// so they fall back to the Properly accent.
 function brandColour(h) {
   const c = hexToRgb(h)
   if (!c) return P.gold

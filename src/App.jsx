@@ -195,18 +195,18 @@ function CompaniesPanel({ companies, setCompanies, user, showToast, T }) {
               <div style={{display:'flex',gap:8}}>
                 <button onClick={convertType}
                   title={holding?'Convert back to an operating (property-owning) company':'Convert to a holding company (owns companies, not properties)'}
-                  style={{fontFamily:SANS,fontSize:FS.sm,padding:'5px 12px',borderRadius:7,border:`1px solid ${T.border}`,background:'transparent',color:T.muted,cursor:'pointer'}}>
+                  style={{fontFamily:SANS,fontSize:FS.sm,padding:'5px 12px',borderRadius:6,border:`1px solid ${T.border}`,background:'transparent',color:T.muted,cursor:'pointer'}}>
                   {holding?'Make operating':'Make holding co'}
                 </button>
                 {canWriteCoRow && (
                   <button onClick={()=>openRename(c)}
-                    style={{fontFamily:SANS,fontSize:FS.sm,padding:'5px 12px',borderRadius:7,border:`1px solid ${T.border}`,background:'transparent',color:T.muted,cursor:'pointer'}}>
+                    style={{fontFamily:SANS,fontSize:FS.sm,padding:'5px 12px',borderRadius:6,border:`1px solid ${T.border}`,background:'transparent',color:T.muted,cursor:'pointer'}}>
                     Rename
                   </button>
                 )}
                 {(c.owner_id === user?.id || devModeActive) && (
                   <button onClick={()=>setDeleteCoTarget(c)}
-                    style={{fontFamily:SANS,fontSize:FS.sm,padding:'5px 12px',borderRadius:7,border:`1px solid ${T.red}33`,background:'transparent',color:T.red,cursor:'pointer'}}>
+                    style={{fontFamily:SANS,fontSize:FS.sm,padding:'5px 12px',borderRadius:6,border:`1px solid ${T.red}33`,background:'transparent',color:T.red,cursor:'pointer'}}>
                     Delete
                   </button>
                 )}
@@ -1989,7 +1989,7 @@ export default function App({ initialLoginMode = null } = {}) {
             sessionStorage.removeItem('ownproperly_impersonate')
             setImpersonatingUser(null)
             window.location.reload()
-          }} style={{background:'white',color:'#8B1F1F',border:'none',padding:'5px 14px',borderRadius:5,fontFamily:'inherit',fontSize:11,fontWeight:700,cursor:'pointer'}}>
+          }} style={{background:'white',color:'#8B1F1F',border:'none',padding:'5px 14px',borderRadius:4,fontFamily:'inherit',fontSize:11,fontWeight:700,cursor:'pointer'}}>
             Stop impersonating
           </button>
         </div>
@@ -2288,7 +2288,7 @@ export default function App({ initialLoginMode = null } = {}) {
           role={toast.type==='error'?'alert':'status'}
           aria-live={toast.type==='error'?'assertive':'polite'}
           aria-atomic="true"
-          style={{position:'fixed',bottom:isMobile?'calc(env(safe-area-inset-bottom) + 76px)':24,right:isMobile?12:24,left:isMobile?12:'auto',zIndex:999,background:T.card,border:`1px solid ${tint}`,borderLeft:`3px solid ${tint}`,color:T.text,fontFamily:SANS,fontSize:FS.body,fontWeight:500,padding:'12px 16px',borderRadius:10,animation:'fadeIn 0.2s ease',boxShadow:'0 6px 24px rgba(0,0,0,0.18)',display:'flex',alignItems:'center',gap:12,maxWidth:isMobile?'none':420}}>
+          style={{position:'fixed',bottom:isMobile?'calc(env(safe-area-inset-bottom) + 76px)':24,right:isMobile?12:24,left:isMobile?12:'auto',zIndex:999,background:T.card,border:`1px solid ${tint}`,borderLeft:`3px solid ${tint}`,color:T.text,fontFamily:SANS,fontSize:FS.body,fontWeight:500,padding:'12px 16px',borderRadius:6,animation:'fadeIn 0.2s ease',boxShadow:'0 6px 24px rgba(0,0,0,0.18)',display:'flex',alignItems:'center',gap:12,maxWidth:isMobile?'none':420}}>
           <span style={{flex:1}}>{toast.msg}</span>
           <button onClick={()=>setToast(null)} aria-label="Dismiss notification"
             style={{background:'none',border:'none',cursor:'pointer',color:T.muted,padding:'4px 6px',margin:'-4px -6px',fontSize:14,lineHeight:1,flexShrink:0}}>✕</button>

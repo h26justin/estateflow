@@ -26,7 +26,7 @@ export function AccountTypePanel({ T, mono, user, accountType, setAccountType })
     setSaving(false)
   }
   return (
-    <div style={{ background: T.card, border: `1px solid ${T.border}`, borderRadius: 14, padding: '22px 24px', marginBottom: 16 }}>
+    <div style={{ background: T.card, border: `1px solid ${T.border}`, borderRadius: 8, padding: '22px 24px', marginBottom: 16 }}>
       <div style={{ fontFamily: mono, fontSize: FS.xs, color: T.muted, textTransform: 'uppercase', letterSpacing: '0.1em', marginBottom: 6 }}>
         Tax setup
       </div>
@@ -42,7 +42,7 @@ export function AccountTypePanel({ T, mono, user, accountType, setAccountType })
                 textAlign: 'left', padding: '12px 14px',
                 background: active ? T.gold + '14' : T.bg,
                 border: `1px solid ${active ? T.gold + '88' : T.border}`,
-                borderRadius: 10, cursor: 'pointer',
+                borderRadius: 6, cursor: 'pointer',
                 fontFamily: 'inherit',
               }}>
               <div style={{ fontSize: 13, fontWeight: 600, color: active ? T.goldText : T.text, marginBottom: 3 }}>

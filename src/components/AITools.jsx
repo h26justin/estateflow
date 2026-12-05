@@ -55,12 +55,12 @@ export function AIListingWriter({ property, T: TProp }) {
     setLoading(false)
   }
 
-  const inp = { fontFamily: mono, fontSize: 12, background: T.bg, border: `1px solid ${T.border}`, color: T.text, borderRadius: 8, padding: '8px 12px', outline: 'none', width: '100%' }
+  const inp = { fontFamily: mono, fontSize: 12, background: T.bg, border: `1px solid ${T.border}`, color: T.text, borderRadius: 6, padding: '8px 12px', outline: 'none', width: '100%' }
   const lbl = { fontFamily: SANS, fontSize: FS.sm, fontWeight: 600, color: T.muted, display: 'block', marginBottom: 5 }
   const set = (k, v) => setForm(p => ({ ...p, [k]: v }))
 
   return (
-    <div style={{ background: T.card, border: `1px solid ${T.border}`, borderRadius: 14, padding: '20px 22px' }}>
+    <div style={{ background: T.card, border: `1px solid ${T.border}`, borderRadius: 8, padding: '20px 22px' }}>
       <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 16 }}>
         <Icon name="file-text" size={20} color={T.gold}/>
         <div>
@@ -102,7 +102,7 @@ export function AIListingWriter({ property, T: TProp }) {
           <label style={lbl}>Platform</label>
           <div style={{ display: 'flex', gap: 6 }}>
             {[['rightmove','Rightmove'],['zoopla','Zoopla'],['general','General']].map(([k,l]) => (
-              <button key={k} onClick={() => set('target', k)} style={{ fontFamily:SANS, fontSize:FS.sm, padding:'4px 10px', borderRadius:20, cursor:'pointer',
+              <button key={k} onClick={() => set('target', k)} style={{ fontFamily:SANS, fontSize:FS.sm, padding:'4px 10px', borderRadius:4, cursor:'pointer',
                 border:`1px solid ${form.target===k?T.gold:T.border}`, background:form.target===k?T.gold+'22':'transparent', color:form.target===k?T.goldText:T.muted }}>{l}</button>
             ))}
           </div>
@@ -111,7 +111,7 @@ export function AIListingWriter({ property, T: TProp }) {
           <label style={lbl}>Tone</label>
           <div style={{ display: 'flex', gap: 6 }}>
             {[['professional','Professional'],['warm','Warm'],['luxury','Luxury']].map(([k,l]) => (
-              <button key={k} onClick={() => set('tone', k)} style={{ fontFamily:SANS, fontSize:FS.sm, padding:'4px 10px', borderRadius:20, cursor:'pointer',
+              <button key={k} onClick={() => set('tone', k)} style={{ fontFamily:SANS, fontSize:FS.sm, padding:'4px 10px', borderRadius:4, cursor:'pointer',
                 border:`1px solid ${form.tone===k?T.gold:T.border}`, background:form.tone===k?T.gold+'22':'transparent', color:form.tone===k?T.goldText:T.muted }}>{l}</button>
             ))}
           </div>
@@ -123,14 +123,14 @@ export function AIListingWriter({ property, T: TProp }) {
       </Button>
 
       {result && (
-        <div style={{ background: T.bg, border: `1px solid ${T.border}`, borderRadius: 8, padding: '14px 16px' }}>
+        <div style={{ background: T.bg, border: `1px solid ${T.border}`, borderRadius: 6, padding: '14px 16px' }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}>
             <span style={{ fontFamily: mono, fontSize: FS.xs, color: T.muted, textTransform: 'uppercase', letterSpacing: '0.1em' }}>Generated description</span>
             <div style={{ display: 'flex', gap: 6 }}>
               <button onClick={() => navigator.clipboard.writeText(result).then(() => {})}
-                style={{ fontFamily:SANS, fontSize:FS.sm, padding:'3px 10px', borderRadius:6, border:`1px solid ${T.border}`, background:'transparent', color:T.muted, cursor:'pointer' }}>Copy</button>
+                style={{ fontFamily:SANS, fontSize:FS.sm, padding:'3px 10px', borderRadius:4, border:`1px solid ${T.border}`, background:'transparent', color:T.muted, cursor:'pointer' }}>Copy</button>
               <button onClick={generate}
-                style={{ fontFamily:SANS, fontSize:FS.sm, padding:'3px 10px', borderRadius:6, border:`1px solid ${T.border}`, background:'transparent', color:T.muted, cursor:'pointer' }}>Regenerate</button>
+                style={{ fontFamily:SANS, fontSize:FS.sm, padding:'3px 10px', borderRadius:4, border:`1px solid ${T.border}`, background:'transparent', color:T.muted, cursor:'pointer' }}>Regenerate</button>
             </div>
           </div>
           <div style={{ fontFamily:mono, fontSize:12, color:T.text, lineHeight:1.8, whiteSpace:'pre-wrap' }}>{result}</div>
@@ -193,7 +193,7 @@ export function ListingYieldCalculator({ onAutoFill, T: TProp }) {
   const fmt = n => n ? `£${parseInt(n).toLocaleString('en-GB')}` : '—'
 
   return (
-    <div style={{background:T.card, border:`1px solid ${T.border}`, borderRadius:14, padding:'20px 22px'}}>
+    <div style={{background:T.card, border:`1px solid ${T.border}`, borderRadius:8, padding:'20px 22px'}}>
       <div style={{display:'flex', alignItems:'center', gap:10, marginBottom:14}}>
         <Icon name="globe" size={20} color={T.gold}/>
         <div>
@@ -206,7 +206,7 @@ export function ListingYieldCalculator({ onAutoFill, T: TProp }) {
         <input value={url} onChange={e=>setUrl(e.target.value)}
           onKeyDown={e=>e.key==='Enter'&&analyse()}
           placeholder="https://www.rightmove.co.uk/properties/172607333..."
-          style={{flex:1, fontFamily:SANS, fontSize:FS.sm, background:T.bg, border:`1px solid ${T.border}`, color:T.text, borderRadius:8, padding:'9px 12px'}}/>
+          style={{flex:1, fontFamily:SANS, fontSize:FS.sm, background:T.bg, border:`1px solid ${T.border}`, color:T.text, borderRadius:6, padding:'9px 12px'}}/>
         <Button onClick={analyse} disabled={loading || !url.trim()} style={{flexShrink:0}}>
           {loading ? 'Fetching…' : 'Analyse →'}
         </Button>
@@ -226,7 +226,7 @@ export function ListingYieldCalculator({ onAutoFill, T: TProp }) {
                 onChange={v=>setScraped(p=>({...p, price:v||0}))}
                 placeholder="e.g. 175,000"
                 style={{fontFamily:mono, fontSize:13, background:scraped.price?T.gold+'11':T.bg,
-                  border:`1px solid ${scraped.price?T.gold:T.border}`, color:T.text, borderRadius:6, padding:'7px 10px 7px 26px', width:'100%'}}/>
+                  border:`1px solid ${scraped.price?T.gold:T.border}`, color:T.text, borderRadius:4, padding:'7px 10px 7px 26px', width:'100%'}}/>
             </div>
             <div>
               <div style={{fontFamily:mono, fontSize:FS.xs, color:T.muted, marginBottom:4}}>
@@ -235,7 +235,7 @@ export function ListingYieldCalculator({ onAutoFill, T: TProp }) {
               <select value={scraped.propertyType || ''}
                 onChange={e=>setScraped(p=>({...p, propertyType:e.target.value}))}
                 style={{fontFamily:SANS, fontSize:FS.sm, background:scraped.propertyType?T.gold+'11':T.bg,
-                  border:`1px solid ${scraped.propertyType?T.gold:T.border}`, color:T.text, borderRadius:6, padding:'7px 10px', width:'100%'}}>
+                  border:`1px solid ${scraped.propertyType?T.gold:T.border}`, color:T.text, borderRadius:4, padding:'7px 10px', width:'100%'}}>
                 <option value="">Select type…</option>
                 {['flat','terraced','semi-detached','detached','bungalow','HMO'].map(t=>(
                   <option key={t} value={t}>{t.charAt(0).toUpperCase()+t.slice(1)}</option>
@@ -245,7 +245,7 @@ export function ListingYieldCalculator({ onAutoFill, T: TProp }) {
             {scraped.bedrooms && (
               <div>
                 <div style={{fontFamily:SANS, fontSize:FS.sm, color:T.muted, marginBottom:4}}>Bedrooms ✓ auto-detected</div>
-                <div style={{fontFamily:mono, fontSize:13, fontWeight:700, color:T.goldText, padding:'7px 10px', background:T.gold+'11', borderRadius:6, border:`1px solid ${T.gold}`}}>
+                <div style={{fontFamily:mono, fontSize:13, fontWeight:700, color:T.goldText, padding:'7px 10px', background:T.gold+'11', borderRadius:4, border:`1px solid ${T.gold}`}}>
                   {scraped.bedrooms} bed
                 </div>
               </div>
@@ -254,7 +254,7 @@ export function ListingYieldCalculator({ onAutoFill, T: TProp }) {
               <div style={{fontFamily:SANS, fontSize:FS.sm, color:T.muted, marginBottom:4}}>Expected monthly rent</div>
               <MoneyInput prefix="£" value={rent} onChange={v=>setRent(v)}
                 placeholder="e.g. 850"
-                style={{fontFamily:mono, fontSize:13, background:T.bg, border:`1px solid ${T.border}`, color:T.text, borderRadius:6, padding:'7px 10px 7px 26px', width:'100%'}}/>
+                style={{fontFamily:mono, fontSize:13, background:T.bg, border:`1px solid ${T.border}`, color:T.text, borderRadius:4, padding:'7px 10px 7px 26px', width:'100%'}}/>
             </div>
           </div>
 
@@ -275,7 +275,7 @@ export function ListingYieldCalculator({ onAutoFill, T: TProp }) {
                 {label:'Interest only /mo', value:fmt(monthlyInterest), color:T.text},
                 {label:'Est. monthly profit', value:fmt(monthlyProfit), color:monthlyProfit>0?T.green:T.red, big:true},
               ].map(k=>(
-                <div key={k.label} style={{background:T.bg, borderRadius:8, padding:'10px 12px'}}>
+                <div key={k.label} style={{background:T.bg, borderRadius:6, padding:'10px 12px'}}>
                   <div style={{fontFamily:mono, fontSize:FS.xs, color:T.muted, textTransform:'uppercase', letterSpacing:'0.1em', marginBottom:3}}>{k.label}</div>
                   <div style={{fontFamily:mono, fontSize:k.big?17:13, fontWeight:700, color:k.color}}>{k.value}</div>
                 </div>
@@ -297,7 +297,7 @@ export function ListingYieldCalculator({ onAutoFill, T: TProp }) {
               </Button>
             )}
             <button onClick={()=>{setUrl('');setScraped(null);setRent('');setError('')}}
-              style={{fontFamily:SANS, fontSize:FS.sm, padding:'9px 14px', borderRadius:8, border:`1px solid ${T.border}`, background:'transparent', color:T.muted, cursor:'pointer'}}>
+              style={{fontFamily:SANS, fontSize:FS.sm, padding:'9px 14px', borderRadius:6, border:`1px solid ${T.border}`, background:'transparent', color:T.muted, cursor:'pointer'}}>
               Clear
             </button>
           </div>
@@ -334,7 +334,7 @@ export function PortfolioModeller({ currentProperties = [], T: TProp }) {
   const fmt = n => new Intl.NumberFormat('en-GB', { style: 'currency', currency: 'GBP', maximumFractionDigits: 0 }).format(n)
 
   return (
-    <div style={{ background: T.card, border: `1px solid ${T.border}`, borderRadius: 14, padding: '20px 22px' }}>
+    <div style={{ background: T.card, border: `1px solid ${T.border}`, borderRadius: 8, padding: '20px 22px' }}>
       <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 16 }}>
         <Icon name="trending-up" size={20} color={T.gold}/>
         <div>
@@ -366,25 +366,25 @@ export function PortfolioModeller({ currentProperties = [], T: TProp }) {
       </div>
 
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: 10, marginBottom: 14 }}>
-        <div style={{ background: T.bg, borderRadius: 10, padding: '14px 16px', borderLeft: `3px solid ${T.muted}` }}>
+        <div style={{ background: T.bg, borderRadius: 6, padding: '14px 16px', borderLeft: `3px solid ${T.muted}` }}>
           <div style={{ fontFamily: mono, fontSize: FS.xs, color: T.muted, textTransform: 'uppercase', letterSpacing: '0.1em', marginBottom: 6 }}>Today (current portfolio)</div>
           <div style={{ fontSize: 20, fontWeight: 800, color: T.text, marginBottom: 2 }}>{fmt(currentIncome)}<span style={{ fontFamily: mono, fontSize: 11, fontWeight: 400, color: T.muted }}>/yr</span></div>
           <div style={{ fontFamily: mono, fontSize: 11, color: T.muted }}>Portfolio value: {fmt(currentValue)}</div>
           <div style={{ fontFamily: mono, fontSize: 11, color: T.muted }}>{plural(currentProperties.length,'property','properties')}</div>
         </div>
-        <div style={{ background: T.bg, borderRadius: 10, padding: '14px 16px', borderLeft: `3px solid ${T.green}` }}>
+        <div style={{ background: T.bg, borderRadius: 6, padding: '14px 16px', borderLeft: `3px solid ${T.green}` }}>
           <div style={{ fontFamily: mono, fontSize: FS.xs, color: T.muted, textTransform: 'uppercase', letterSpacing: '0.1em', marginBottom: 6 }}>After buying {extraProps} more</div>
           <div style={{ fontSize: 20, fontWeight: 800, color: T.green, marginBottom: 2 }}>{fmt(totalIncome)}<span style={{ fontFamily: mono, fontSize: 11, fontWeight: 400, color: T.muted }}>/yr</span></div>
           <div style={{ fontFamily: mono, fontSize: 11, color: T.muted }}>Portfolio value: {fmt(totalValue)}</div>
           <div style={{ fontFamily: mono, fontSize: 11, color: T.muted }}>{plural(currentProperties.length + extraProps,'property','properties')}</div>
         </div>
-        <div style={{ background: T.bg, borderRadius: 10, padding: '14px 16px', borderLeft: `3px solid ${T.gold}` }}>
+        <div style={{ background: T.bg, borderRadius: 6, padding: '14px 16px', borderLeft: `3px solid ${T.gold}` }}>
           <div style={{ fontFamily: mono, fontSize: FS.xs, color: T.muted, textTransform: 'uppercase', letterSpacing: '0.1em', marginBottom: 6 }}>In {years} years (with {growthRate}% growth)</div>
           <div style={{ fontSize: 20, fontWeight: 800, color: T.goldText, marginBottom: 2 }}>{fmt(futureIncome)}<span style={{ fontFamily: mono, fontSize: 11, fontWeight: 400, color: T.muted }}>/yr</span></div>
           <div style={{ fontFamily: mono, fontSize: 11, color: T.muted }}>Portfolio value: {fmt(futureValue)}</div>
           <div style={{ fontFamily: mono, fontSize: 11, color: T.muted }}>+{fmt(futureValue - totalValue)} capital growth</div>
         </div>
-        <div style={{ background: T.bg, borderRadius: 10, padding: '14px 16px', borderLeft: `3px solid ${T.blue}` }}>
+        <div style={{ background: T.bg, borderRadius: 6, padding: '14px 16px', borderLeft: `3px solid ${T.blue}` }}>
           <div style={{ fontFamily: mono, fontSize: FS.xs, color: T.muted, textTransform: 'uppercase', letterSpacing: '0.1em', marginBottom: 6 }}>Monthly income</div>
           <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 4 }}>
             <span style={{ fontFamily: mono, fontSize: 11, color: T.muted }}>Now</span>

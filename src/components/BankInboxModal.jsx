@@ -138,7 +138,7 @@ export default function BankInboxModal({ onClose, properties = [], onMatched }) 
               <button key={f} onClick={() => setFilter(f)}
                 style={{
                   fontFamily: SANS, fontSize: FS.sm, fontWeight: 600,
-                  padding: '5px 14px', borderRadius: 20, cursor: 'pointer',
+                  padding: '5px 14px', borderRadius: 4, cursor: 'pointer',
                   border: `1px solid ${filter === f ? T.gold : T.border}`,
                   background: filter === f ? T.gold + '22' : 'transparent',
                   color: filter === f ? T.goldText : T.muted,
@@ -152,7 +152,7 @@ export default function BankInboxModal({ onClose, properties = [], onMatched }) 
           {loading ? (
             <SkeletonRows rows={4} height={56}/>
           ) : txs.length === 0 ? (
-            <div style={{ background: T.bg, border: `1px solid ${T.border}`, borderRadius: 10 }}>
+            <div style={{ background: T.bg, border: `1px solid ${T.border}`, borderRadius: 6 }}>
               {filter === 'unmatched'
                 ? <EmptyState compact icon="check-circle" title="No unmatched transactions" body="Everything is accounted for."/>
                 : <EmptyState compact icon="inbox" title="No transactions yet" body="Sync a connection to pull them in."/>}
@@ -166,7 +166,7 @@ export default function BankInboxModal({ onClose, properties = [], onMatched }) 
                 return (
                   <div key={t.id} style={{
                     background: T.card, border: `1px solid ${matched ? T.green + '66' : T.border}`,
-                    borderRadius: 10, padding: '12px 14px',
+                    borderRadius: 6, padding: '12px 14px',
                   }}>
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 12 }}>
                       <div style={{ flex: 1, minWidth: 0 }}>
@@ -180,7 +180,7 @@ export default function BankInboxModal({ onClose, properties = [], onMatched }) 
                           {matched && (
                             <span style={{
                               fontFamily: mono, fontSize: FS.xs, fontWeight: 700, letterSpacing: '0.08em',
-                              padding: '2px 7px', borderRadius: 10,
+                              padding: '2px 7px', borderRadius: 6,
                               background: T.green + '22', color: T.green,
                             }}>
                               MATCHED {t.match_confidence < 1 ? `· ${Math.round(t.match_confidence * 100)}%` : ''}
@@ -208,7 +208,7 @@ export default function BankInboxModal({ onClose, properties = [], onMatched }) 
                           <button onClick={() => openMatcher(t.id)}
                             style={{
                               fontFamily: SANS, fontSize: FS.sm, fontWeight: 700,
-                              padding: '6px 12px', borderRadius: 8, cursor: 'pointer',
+                              padding: '6px 12px', borderRadius: 6, cursor: 'pointer',
                               border: `1px solid ${T.gold}`, background: T.gold + '22', color: T.goldText,
                             }}>
                             Match →
@@ -220,12 +220,12 @@ export default function BankInboxModal({ onClose, properties = [], onMatched }) 
                     </div>
 
                     {matchingId === t.id && !matched && (
-                      <div style={{ marginTop: 10, padding: 12, background: T.bg, border: `1px solid ${T.border}`, borderRadius: 8 }}>
+                      <div style={{ marginTop: 10, padding: 12, background: T.bg, border: `1px solid ${T.border}`, borderRadius: 6 }}>
                         <div style={{ fontFamily: mono, fontSize: FS.xs, color: T.muted, textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: 6 }}>
                           Match this {fmtAmount(t.amount)} payment to…
                         </div>
                         <select value={selPropId} onChange={e => { setSelPropId(e.target.value); setSelRpId('') }}
-                          style={{ width: '100%', fontFamily: SANS, fontSize: FS.sm, padding: '8px 10px', background: T.surface, border: `1px solid ${T.border}`, color: T.text, borderRadius: 6, marginBottom: 8 }}>
+                          style={{ width: '100%', fontFamily: SANS, fontSize: FS.sm, padding: '8px 10px', background: T.surface, border: `1px solid ${T.border}`, color: T.text, borderRadius: 4, marginBottom: 8 }}>
                           <option value="">— Choose a property —</option>
                           {Object.values(unpaidByProperty).map(({ property }) => (
                             <option key={property.id} value={property.id}>{property.address}</option>
@@ -233,7 +233,7 @@ export default function BankInboxModal({ onClose, properties = [], onMatched }) 
                         </select>
                         {selPropId && (
                           <select value={selRpId} onChange={e => setSelRpId(e.target.value)}
-                            style={{ width: '100%', fontFamily: SANS, fontSize: FS.sm, padding: '8px 10px', background: T.surface, border: `1px solid ${T.border}`, color: T.text, borderRadius: 6, marginBottom: 8 }}>
+                            style={{ width: '100%', fontFamily: SANS, fontSize: FS.sm, padding: '8px 10px', background: T.surface, border: `1px solid ${T.border}`, color: T.text, borderRadius: 4, marginBottom: 8 }}>
                             <option value="">— Choose a month —</option>
                             {unpaidByProperty[selPropId]?.unpaid.map(rp => (
                               <option key={rp.id} value={rp.id}>

@@ -30,7 +30,7 @@ import { Button } from './ui'
 
 const inputStyle = (T) => ({
   fontFamily: MONO, fontSize: 12, background: T.bg, border: `1px solid ${T.border}`,
-  color: T.text, borderRadius: 8, padding: '7px 10px',
+  color: T.text, borderRadius: 6, padding: '7px 10px',
 })
 
 function CardShell({ title, sub, T, children, action }) {
@@ -200,7 +200,7 @@ export default function CompanyOwnershipSection({ company, companies = [], prope
         {shareholders.length > 0 && (
           <div style={{ display: 'grid', gap: 8 }}>
             {shareholders.map(s => (
-              <div key={s.id} style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap', padding: '8px 10px', background: T.bg, border: `1px solid ${T.border}`, borderRadius: 10 }}>
+              <div key={s.id} style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap', padding: '8px 10px', background: T.bg, border: `1px solid ${T.border}`, borderRadius: 6 }}>
                 <div style={{ flex: 1, minWidth: 220, display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
                   {canEdit ? (
                     <>
@@ -348,7 +348,7 @@ export default function CompanyOwnershipSection({ company, companies = [], prope
             {agents.map(a => {
               const managedHere = properties.filter(p => p.managed_by_agent_id === a.id).length
               return (
-                <div key={a.id} style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap', padding: '8px 10px', background: T.bg, border: `1px solid ${T.border}`, borderRadius: 10 }}>
+                <div key={a.id} style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap', padding: '8px 10px', background: T.bg, border: `1px solid ${T.border}`, borderRadius: 6 }}>
                   <div style={{ flex: 1, minWidth: 160, display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
                     {canEdit ? (
                       <input value={a.name} aria-label="Agent name"

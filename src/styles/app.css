@@ -92,7 +92,7 @@
   /* Type scale (px). Nothing below --fs-xs (11px). */
   --fs-xs: 11px; --fs-sm: 12px; --fs-base: 13px; --fs-body: 14px; --fs-md: 15px; --fs-lead: 16px; --fs-lg: 18px; --fs-h3: 20px; --fs-xl: 24px; --fs-xxl: 30px;
   /* Radius */
-  --r-sm: 8px; --r-md: 12px; --r-lg: 16px; --r-xl: 18px; --r-pill: 999px;
+  --r-sm: 4px; --r-md: 6px; --r-lg: 8px; --r-xl: 8px; --r-pill: 999px;
   /* Spacing, 4-pt */
   --sp-1: 4px; --sp-2: 8px; --sp-3: 12px; --sp-4: 16px; --sp-5: 20px; --sp-6: 24px; --sp-8: 32px; --sp-10: 40px; --sp-12: 48px;
 }
@@ -114,7 +114,7 @@ html:where(.ef-app), :where(.ef-app) body, :where(.ef-app) #root { width: 100%; 
 :where(.ef-app)::-webkit-scrollbar-thumb, :where(.ef-app) ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
 /* Checkboxes, radios, ranges and colour pickers keep their native box: the
    text-field look (full width, padding, border) is only for typed fields. */
-:where(.ef-app) input:where(:not([type="checkbox"], [type="radio"], [type="range"], [type="color"])), :where(.ef-app) select, :where(.ef-app) textarea { font-family: var(--font-sans); background: var(--surface); border: 1px solid var(--input-border); color: var(--text); border-radius: 8px; padding: 8px 12px; width: 100%; font-size: 13px; outline: none; transition: border-color 0.2s; }
+:where(.ef-app) input:where(:not([type="checkbox"], [type="radio"], [type="range"], [type="color"])), :where(.ef-app) select, :where(.ef-app) textarea { font-family: var(--font-sans); background: var(--surface); border: 1px solid var(--input-border); color: var(--text); border-radius: 6px; padding: 8px 12px; width: 100%; font-size: 13px; outline: none; transition: border-color 0.2s; }
 :where(.ef-app) input:is([type="number"], [type="date"], [type="month"], [type="time"], [inputmode="decimal"], [inputmode="numeric"]) { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
 :where(.ef-app) input:focus, :where(.ef-app) select:focus, :where(.ef-app) textarea:focus { border-color: var(--gold); }
 :where(.ef-app) :focus-visible { outline: 2px solid var(--gold-text); outline-offset: 2px; }
@@ -127,20 +127,20 @@ html:where(.ef-app), :where(.ef-app) body, :where(.ef-app) #root { width: 100%; 
 :where(.ef-app) label { font-family: var(--font-sans); font-size: var(--fs-sm); font-weight: 600; letter-spacing: 0; color: var(--muted); display: block; margin-bottom: 5px; }
 
 /* ── Component classes (global, opt-in) ───────────────────────────────── */
-.skip-link { position: absolute; left: -9999px; top: 8px; z-index: 3000; background: var(--surface); color: var(--text); border: 2px solid var(--gold-text); border-radius: 8px; padding: 10px 16px; font-family: var(--font-sans); font-size: var(--fs-base); font-weight: 600; text-decoration: none; }
+.skip-link { position: absolute; left: -9999px; top: 8px; z-index: 3000; background: var(--surface); color: var(--text); border: 2px solid var(--gold-text); border-radius: 6px; padding: 10px 16px; font-family: var(--font-sans); font-size: var(--fs-base); font-weight: 600; text-decoration: none; }
 .skip-link:focus { left: 16px; }
 
 /* Legacy .btn / .btn-gold / .btn-ghost / .btn-danger are aliases of the
    <Button> rules (.ui-btn*) further down — same tokens, same look. */
 
-.card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; }
+.card { background: var(--card); border: 1px solid var(--border); border-radius: 8px; }
 .pcard { cursor: pointer; transition: border-color 0.18s, transform 0.18s; }
 .pcard:hover { border-color: var(--gold-border); transform: translateY(-1px); }
 
 .fade { animation: fadeIn 0.25s ease; }
 @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
 @keyframes spin { to { transform: rotate(360deg); } }
-.skeleton { position: relative; overflow: hidden; background: var(--card); border-radius: 8px; }
+.skeleton { position: relative; overflow: hidden; background: var(--card); border-radius: 6px; }
 .skeleton::after { content: ''; position: absolute; inset: 0; transform: translateX(-100%); background: linear-gradient(90deg, transparent, var(--shimmer), transparent); animation: shimmer 1.3s infinite; }
 @keyframes shimmer { 100% { transform: translateX(100%); } }
 
@@ -160,7 +160,7 @@ html:where(.ef-app), :where(.ef-app) body, :where(.ef-app) #root { width: 100%; 
 .ui-modal__footer { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: var(--sp-2); padding: var(--sp-4) 24px; border-top: 1px solid var(--border); background: var(--surface); flex-shrink: 0; }
 .ui-modal__body + .ui-modal__footer { margin-top: 0; }
 
-.tab { font-family: var(--font-sans); font-weight: 500; font-size: 13px; background: none; border: none; color: var(--muted); cursor: pointer; padding: 8px 14px; border-radius: 8px; transition: all 0.18s; letter-spacing: 0; }
+.tab { font-family: var(--font-sans); font-weight: 500; font-size: 13px; background: none; border: none; color: var(--muted); cursor: pointer; padding: 8px 14px; border-radius: 6px; transition: all 0.18s; letter-spacing: 0; }
 .tab.active { background: var(--border); color: var(--gold-text); }
 .tab:hover { color: var(--text); }
 
@@ -185,7 +185,7 @@ html:where(.ef-app), :where(.ef-app) body, :where(.ef-app) #root { width: 100%; 
   :where(.ef-app) .pcard { padding: 12px 14px !important; }
   :where(.ef-app) main { padding: 16px 12px 90px !important; }
   .tab { padding: 6px 10px !important; font-size: 12px !important; }
-  .card { border-radius: 10px !important; }
+  .card { border-radius: 6px !important; }
   :where(.ef-app) input:where(:not([type="checkbox"], [type="radio"], [type="range"], [type="color"])), :where(.ef-app) select, :where(.ef-app) textarea { font-size: 16px !important; }
 
   /* Modals become a full-width bottom sheet. Tall content grows to (almost)

@@ -59,7 +59,7 @@ export function TenancyTab({propertyId, showToast, fmt, isAdmin, user, canEdit =
           fixed term is not an expiry and needs no renewal, so this is a
           neutral note, not an alarm. */}
       {renewalDays!==null && renewalDays<=60 && (
-        <div style={{display:'flex',alignItems:'center',gap:9,background:T.bg,border:`1px solid ${T.border}`,borderRadius:10,padding:'12px 16px',marginBottom:14,fontFamily:SANS,fontSize:FS.sm,color:T.muted}}>
+        <div style={{display:'flex',alignItems:'center',gap:9,background:T.bg,border:`1px solid ${T.border}`,borderRadius:6,padding:'12px 16px',marginBottom:14,fontFamily:SANS,fontSize:FS.sm,color:T.muted}}>
           <Icon name="calendar" size={15}/> {renewalDays<0?'Fixed term ended':renewalDays===0?'Fixed term ends today':`Fixed term ends in ${renewalDays} days`} — tenancy continues as periodic
         </div>
       )}
@@ -103,7 +103,7 @@ export function TenancyTab({propertyId, showToast, fmt, isAdmin, user, canEdit =
             {l:'Notice Period',   v:details.notice_period||'—'},
             {l:'Break Clause',    v:details.break_clause||'—'},
           ].map((item,i)=>(
-            <div key={i} style={{display:'flex',justifyContent:'space-between',alignItems:'flex-start',padding:'10px 14px',background:T.bg,borderRadius:8}}>
+            <div key={i} style={{display:'flex',justifyContent:'space-between',alignItems:'flex-start',padding:'10px 14px',background:T.bg,borderRadius:6}}>
               <span style={{fontFamily:MONO,fontSize:11,color:T.muted,flexShrink:0,marginRight:16}}>{item.l}</span>
               <div style={{textAlign:'right'}}>
                 <span style={{fontFamily:MONO,fontSize:11,fontWeight:600,color:item.alert?T.amber:T.text}}>{item.v}</span>

@@ -116,7 +116,7 @@ export default function StatementImportReview({ parsed, file, fileName, sourceDo
   const th = { fontFamily: MONO, fontSize: FS.xs, color: T.faint, textTransform: 'uppercase', letterSpacing: '0.08em', textAlign: 'left', padding: '0 8px 6px 0', fontWeight: 400, whiteSpace: 'nowrap', position: 'sticky', top: 0, background: T.card }
   const td = { fontSize: 12, padding: '7px 8px 7px 0', borderTop: `1px solid ${T.border}`, verticalAlign: 'top' }
   const num = { ...td, fontFamily: MONO, textAlign: 'right', whiteSpace: 'nowrap' }
-  const inp = { fontFamily: MONO, fontSize: 11, background: T.bg, border: `1px solid ${T.border}`, color: T.text, borderRadius: 6, padding: '4px 6px' }
+  const inp = { fontFamily: MONO, fontSize: 11, background: T.bg, border: `1px solid ${T.border}`, color: T.text, borderRadius: 4, padding: '4px 6px' }
   const bal = parsed.balance
 
   return <div>
@@ -129,7 +129,7 @@ export default function StatementImportReview({ parsed, file, fileName, sourceDo
         ['Statement period', header.periodStart ? `${dmy(header.periodStart)} – ${dmy(header.periodEnd)}` : '–'],
         ['Paid to you', gbp(header.paymentAmount)],
         ['Agent invoice', header.invoiceNumber ? `${header.invoiceNumber}${header.invoiceFees != null ? ` · ${gbp(header.invoiceFees)}` : ''}` : '–'],
-      ].map(([l, v]) => <div key={l} style={{ background: T.bg, borderRadius: 8, padding: '8px 10px' }}>
+      ].map(([l, v]) => <div key={l} style={{ background: T.bg, borderRadius: 6, padding: '8px 10px' }}>
         <div style={{ fontFamily: MONO, fontSize: FS.xs, color: T.muted, textTransform: 'uppercase', letterSpacing: '0.08em' }}>{l}</div>
         <div style={{ fontSize: 13, fontWeight: 600, marginTop: 2 }}>{v}</div>
       </div>)}
@@ -145,10 +145,10 @@ export default function StatementImportReview({ parsed, file, fileName, sourceDo
       </span>}
     </div>
     {bal && !bal.balances && bal.causes?.length > 0 && <div style={{ fontFamily: MONO, fontSize: FS.xs, color: T.muted, marginBottom: 10 }}>{bal.causes.join(' ')}</div>}
-    {previous.length > 0 && <div role="alert" style={{ background: T.red + '14', border: `1px solid ${T.red}55`, color: T.text, borderRadius: 8, padding: '10px 12px', marginBottom: 12, fontSize: FS.base }}>
+    {previous.length > 0 && <div role="alert" style={{ background: T.red + '14', border: `1px solid ${T.red}55`, color: T.text, borderRadius: 6, padding: '10px 12px', marginBottom: 12, fontSize: FS.base }}>
       <b>This statement has already been imported</b> ({previous.map(p => `${new Date(p.created_at).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}${p.filename ? `, ${p.filename}` : ''}`).join('; ')}). Lines already recorded show as Duplicate and will not be added again. Revert the earlier import from Data import → History if it was wrong.
     </div>}
-    {sourceDoc?.extracted_fields?.reconciliation?.ok === false && <div role="alert" style={{ background: T.amber + '14', border: `1px solid ${T.amber}55`, color: T.text, borderRadius: 8, padding: '10px 12px', marginBottom: 12, fontSize: FS.base }}>
+    {sourceDoc?.extracted_fields?.reconciliation?.ok === false && <div role="alert" style={{ background: T.amber + '14', border: `1px solid ${T.amber}55`, color: T.text, borderRadius: 6, padding: '10px 12px', marginBottom: 12, fontSize: FS.base }}>
       <b>The line items do not add up to the statement totals</b> — check before importing.
     </div>}
     {(parsed.warnings || []).filter(w => !/audit statement number/i.test(w)).length > 0 && <div style={{ fontFamily: MONO, fontSize: FS.xs, color: T.amber, marginBottom: 10 }}>{parsed.warnings.filter(w => !/audit statement number/i.test(w)).join(' ')}</div>}
@@ -157,13 +157,13 @@ export default function StatementImportReview({ parsed, file, fileName, sourceDo
     {/* Status filter */}
     <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginBottom: 8 }}>
       {[['all', `All ${rows.length}`], ...['ready', 'needs_review', 'unmatched', 'duplicate', 'matched'].filter(s => counts[s]).map(s => [s, `${REVIEW_STATUS_LABEL[s]} ${counts[s]}`])].map(([k, l]) => (
-        <button key={k} onClick={() => setFilter(k)} style={{ fontFamily: SANS, fontSize: FS.sm, padding: '4px 10px', borderRadius: 20, cursor: 'pointer', border: `1px solid ${filter === k ? (k === 'all' ? T.gold : statusColor(k)) : T.border}`, background: filter === k ? (k === 'all' ? T.gold : statusColor(k)) + '22' : 'transparent', color: k === 'all' ? T.text : statusColor(k) }}>{l}</button>
+        <button key={k} onClick={() => setFilter(k)} style={{ fontFamily: SANS, fontSize: FS.sm, padding: '4px 10px', borderRadius: 4, cursor: 'pointer', border: `1px solid ${filter === k ? (k === 'all' ? T.gold : statusColor(k)) : T.border}`, background: filter === k ? (k === 'all' ? T.gold : statusColor(k)) + '22' : 'transparent', color: k === 'all' ? T.text : statusColor(k) }}>{l}</button>
       ))}
       {!ctxLoaded && <span style={{ fontFamily: SANS, fontSize: FS.sm, color: T.faint, alignSelf: 'center' }}>Checking what is already recorded…</span>}
     </div>
 
     {/* Review table */}
-    <div style={{ overflow: 'auto', maxHeight: '58vh', border: `1px solid ${T.border}`, borderRadius: 10, padding: '8px 10px' }}>
+    <div style={{ overflow: 'auto', maxHeight: '58vh', border: `1px solid ${T.border}`, borderRadius: 6, padding: '8px 10px' }}>
       <table style={{ width: '100%', borderCollapse: 'collapse', minWidth: 1100 }}>
         <thead><tr>
           <th style={th}></th><th style={th}>Property</th><th style={th}>Tenant</th><th style={th}>Rent period</th>
@@ -212,8 +212,8 @@ export default function StatementImportReview({ parsed, file, fileName, sourceDo
             <td style={{ ...td, minWidth: 190 }}>
               <span style={{ fontFamily: SANS, fontSize: FS.sm, fontWeight: 700, color: statusColor(r.status) }}>{REVIEW_STATUS_LABEL[r.status]}</span>
               {r.reasons.length > 0 && <ul style={{ margin: '3px 0 0', paddingLeft: 14, fontSize: FS.xs, color: T.muted, lineHeight: 1.4 }}>{r.reasons.map((x, i) => <li key={i}>{x}</li>)}</ul>}
-              {needsConfirm && !r.blocked && <button onClick={() => set(r.lineNo, { confirmed: true, include: true })} style={{ marginTop: 4, fontFamily: SANS, fontSize: FS.sm, padding: '3px 8px', borderRadius: 6, border: `1px solid ${T.amber}`, background: 'transparent', color: T.amber, cursor: 'pointer' }}>Checked: import it</button>}
-              {r.confirmed && <button onClick={() => set(r.lineNo, { confirmed: false, include: undefined })} style={{ marginTop: 4, marginLeft: 4, fontFamily: SANS, fontSize: FS.sm, padding: '3px 8px', borderRadius: 6, border: `1px solid ${T.border}`, background: 'transparent', color: T.muted, cursor: 'pointer' }}>Undo</button>}
+              {needsConfirm && !r.blocked && <button onClick={() => set(r.lineNo, { confirmed: true, include: true })} style={{ marginTop: 4, fontFamily: SANS, fontSize: FS.sm, padding: '3px 8px', borderRadius: 4, border: `1px solid ${T.amber}`, background: 'transparent', color: T.amber, cursor: 'pointer' }}>Checked: import it</button>}
+              {r.confirmed && <button onClick={() => set(r.lineNo, { confirmed: false, include: undefined })} style={{ marginTop: 4, marginLeft: 4, fontFamily: SANS, fontSize: FS.sm, padding: '3px 8px', borderRadius: 4, border: `1px solid ${T.border}`, background: 'transparent', color: T.muted, cursor: 'pointer' }}>Undo</button>}
             </td>
           </tr>
         })}</tbody>

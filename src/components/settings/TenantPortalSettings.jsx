@@ -121,7 +121,7 @@ export function TenantPortalSettings({ companies, companySettings, setCompanySet
     } catch(e) { showToast(e.message,'error') }
   }
 
-  const inp = { fontFamily:mono, fontSize:12, background:T.surface, border:`1px solid ${T.border}`, color:T.text, borderRadius:8, padding:'8px 12px', outline:'none', width:'100%' }
+  const inp = { fontFamily:mono, fontSize:12, background:T.surface, border:`1px solid ${T.border}`, color:T.text, borderRadius:6, padding:'8px 12px', outline:'none', width:'100%' }
   const lbl = { fontFamily: SANS, fontSize: FS.sm, fontWeight: 600, color:T.muted, display:'block', marginBottom:6 }
 
   return (
@@ -136,7 +136,7 @@ export function TenantPortalSettings({ companies, companySettings, setCompanySet
       )}
 
       {/* Subdomain */}
-      <div style={{ background:T.card, border:`1px solid ${T.border}`, borderRadius:14, padding:'20px 24px', marginBottom:16 }}>
+      <div style={{ background:T.card, border:`1px solid ${T.border}`, borderRadius:8, padding:'20px 24px', marginBottom:16 }}>
         <div style={{ fontFamily:mono, fontSize:FS.xs, color:T.muted, textTransform:'uppercase', letterSpacing:'0.1em', marginBottom:12 }}>Tenant portal subdomain</div>
         <div style={{ display:'flex', gap:10, alignItems:'center', marginBottom:12 }}>
           <input value={subdomain} onChange={e=>setSubdomain(e.target.value.toLowerCase().replace(/[^a-z0-9-]/g,''))}
@@ -145,7 +145,7 @@ export function TenantPortalSettings({ companies, companySettings, setCompanySet
           <span style={{ fontFamily:mono, fontSize:12, color:T.muted, flexShrink:0 }}>.ownproperly.com</span>
         </div>
         {subdomain && (
-          <div style={{ background:T.gold+'18', border:`1px solid ${T.gold}44`, borderRadius:8, padding:'10px 14px', marginBottom:10 }}>
+          <div style={{ background:T.gold+'18', border:`1px solid ${T.gold}44`, borderRadius:6, padding:'10px 14px', marginBottom:10 }}>
             <div style={{ fontFamily:SANS, fontSize:FS.sm, color:T.muted, marginBottom:4 }}>Tenant portal URL:</div>
             <div style={{ fontFamily:mono, fontSize:13, fontWeight:700, color:T.goldText }}>
               https://{subdomain}.ownproperly.com
@@ -158,14 +158,14 @@ export function TenantPortalSettings({ companies, companySettings, setCompanySet
       </div>
 
       {/* Contact mode */}
-      <div style={{ background:T.card, border:`1px solid ${T.border}`, borderRadius:14, padding:'20px 24px', marginBottom:16 }}>
+      <div style={{ background:T.card, border:`1px solid ${T.border}`, borderRadius:8, padding:'20px 24px', marginBottom:16 }}>
         <div style={{ fontFamily:mono, fontSize:FS.xs, color:T.muted, textTransform:'uppercase', letterSpacing:'0.1em', marginBottom:14 }}>Contact mode</div>
         <div style={{ display:'grid', gap:10, marginBottom:16 }}>
           {[
             ['landlord','Landlord mode','Tenants message you via the portal. No direct contact details shown.'],
             ['agent','Managing agent mode','Tenants see the agent name, phone and email instead of yours.'],
           ].map(([k,l,d])=>(
-            <div key={k} {...pressable(()=>setMode(k), { role: 'radio', 'aria-checked': mode===k })} style={{ display:'flex', gap:14, padding:'14px 16px', borderRadius:10, cursor:'pointer',
+            <div key={k} {...pressable(()=>setMode(k), { role: 'radio', 'aria-checked': mode===k })} style={{ display:'flex', gap:14, padding:'14px 16px', borderRadius:6, cursor:'pointer',
               border:`2px solid ${mode===k?T.gold:T.border}`, background:mode===k?T.gold+'11':T.bg }}>
               <div style={{ width:18, height:18, borderRadius:9, border:`2px solid ${mode===k?T.gold:T.border}`, background:mode===k?T.gold:'transparent', flexShrink:0, marginTop:2 }}/>
               <div>
@@ -176,7 +176,7 @@ export function TenantPortalSettings({ companies, companySettings, setCompanySet
           ))}
         </div>
         {mode==='agent' && (
-          <div style={{ background:T.bg, borderRadius:10, padding:16, marginBottom:16 }}>
+          <div style={{ background:T.bg, borderRadius:6, padding:16, marginBottom:16 }}>
             <div style={{ display:'grid', gap:10 }}>
               <div><label style={lbl}>Agent / company name</label><input aria-label="Agent / company name" value={agentName} onChange={e=>setAgentName(e.target.value)} placeholder="Smith Property Management" style={inp}/></div>
               <div style={{ display:'grid', gridTemplateColumns:'1fr 1fr', gap:10 }}>
@@ -192,7 +192,7 @@ export function TenantPortalSettings({ companies, companySettings, setCompanySet
       </div>
 
       {/* Bank details */}
-      <div style={{ background:T.card, border:`1px solid ${T.border}`, borderRadius:14, padding:'20px 24px', marginBottom:16 }}>
+      <div style={{ background:T.card, border:`1px solid ${T.border}`, borderRadius:8, padding:'20px 24px', marginBottom:16 }}>
         <div style={{ fontFamily:mono, fontSize:FS.xs, color:T.muted, textTransform:'uppercase', letterSpacing:'0.1em', marginBottom:12 }}>Bank payment details</div>
         <div style={{ fontFamily:SANS, fontSize:FS.base, color:T.text, marginBottom:14, lineHeight:1.7 }}>
           These details are shown to tenants on their Home and Rent tabs so they know where to pay.
@@ -216,7 +216,7 @@ export function TenantPortalSettings({ companies, companySettings, setCompanySet
       </div>
 
       {/* Notification email */}
-      <div style={{ background:T.card, border:`1px solid ${T.border}`, borderRadius:14, padding:'20px 24px', marginBottom:16 }}>
+      <div style={{ background:T.card, border:`1px solid ${T.border}`, borderRadius:8, padding:'20px 24px', marginBottom:16 }}>
         <div style={{ fontFamily:mono, fontSize:FS.xs, color:T.muted, textTransform:'uppercase', letterSpacing:'0.1em', marginBottom:12 }}>Tenant notification email</div>
         <div style={{ fontFamily:SANS, fontSize:FS.base, color:T.text, marginBottom:14, lineHeight:1.7 }}>
           When a tenant submits a repair request or sends a message, we will email this address instantly. Leave blank to disable email notifications.
@@ -232,7 +232,7 @@ export function TenantPortalSettings({ companies, companySettings, setCompanySet
       </div>
 
       {/* Invite tenant */}
-      <div style={{ background:T.card, border:`1px solid ${T.border}`, borderRadius:14, padding:'20px 24px' }}>
+      <div style={{ background:T.card, border:`1px solid ${T.border}`, borderRadius:8, padding:'20px 24px' }}>
         <div style={{ fontFamily:mono, fontSize:FS.xs, color:T.muted, textTransform:'uppercase', letterSpacing:'0.1em', marginBottom:12 }}>Invite a tenant</div>
         <div style={{ fontFamily:SANS, fontSize:FS.base, color:T.text, marginBottom:14, lineHeight:1.7 }}>
           Generate a sign-up link for a specific property. Share it with your tenant — when they create an account, they're automatically linked to that property.
@@ -269,19 +269,19 @@ export function TenantPortalSettings({ companies, companySettings, setCompanySet
                     if (emailInput) emailInput.value = ''
                   } catch(e) { showToast(e.message || 'Failed to send', 'error') }
                 }}
-                style={{ fontFamily:SANS, fontSize:FS.sm, fontWeight:700, padding:'10px 16px', borderRadius:8, border:'none', background:T.blue, color:'white', cursor:'pointer', flexShrink:0 }}>
+                style={{ fontFamily:SANS, fontSize:FS.sm, fontWeight:700, padding:'10px 16px', borderRadius:6, border:'none', background:T.blue, color:'white', cursor:'pointer', flexShrink:0 }}>
                 Email invite
               </button>
             </div>
           )}
         </div>
         {inviteLink && (
-          <div style={{ background:T.bg, borderRadius:10, padding:'14px 16px' }}>
+          <div style={{ background:T.bg, borderRadius:6, padding:'14px 16px' }}>
             <div style={{ fontFamily:SANS, fontSize:FS.sm, color:T.muted, marginBottom:8 }}>Share this with your tenant:</div>
             <div style={{ display:'flex', gap:10 }}>
               <input readOnly value={inviteLink} style={{ ...inp, color:T.goldText, fontWeight:600 }}/>
               <button onClick={()=>{navigator.clipboard.writeText(inviteLink);showToast('Copied!')}}
-                style={{ fontFamily:SANS, fontSize:FS.sm, padding:'8px 14px', borderRadius:8, border:`1px solid ${T.border}`, background:'transparent', color:T.muted, cursor:'pointer', flexShrink:0 }}>
+                style={{ fontFamily:SANS, fontSize:FS.sm, padding:'8px 14px', borderRadius:6, border:`1px solid ${T.border}`, background:'transparent', color:T.muted, cursor:'pointer', flexShrink:0 }}>
                 Copy
               </button>
             </div>

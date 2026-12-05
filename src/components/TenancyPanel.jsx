@@ -130,7 +130,7 @@ export default function TenancyPanel({ property, showToast, canEdit = true, canV
       <div style={{ display: 'flex', gap: 6 }}>{right}</div>
     </div>
   )
-  const pill = (text, c) => <span style={{ fontFamily: SANS, fontSize: FS.sm, padding: '2px 8px', borderRadius: 20, background: c + '22', color: c, border: `1px solid ${c}44`, whiteSpace: 'nowrap' }}>{text}</span>
+  const pill = (text, c) => <span style={{ fontFamily: SANS, fontSize: FS.sm, padding: '2px 8px', borderRadius: 4, background: c + '22', color: c, border: `1px solid ${c}44`, whiteSpace: 'nowrap' }}>{text}</span>
   const statusColor = { rented: T.green, notice_given: T.amber, vacant: T.red, refurbishment: T.blue, ended: T.muted }
 
   function TenancyCard({ t, isCurrent }) {
@@ -157,7 +157,7 @@ export default function TenancyPanel({ property, showToast, canEdit = true, canV
         </div>
         <div style={{ display: 'grid', gap: 6 }}>
           {rows.map(([l, v, sub]) => (
-            <div key={l} style={{ display: 'flex', justifyContent: 'space-between', gap: 12, padding: '8px 12px', background: T.bg, borderRadius: 8 }}>
+            <div key={l} style={{ display: 'flex', justifyContent: 'space-between', gap: 12, padding: '8px 12px', background: T.bg, borderRadius: 6 }}>
               <span style={{ fontFamily: MONO, fontSize: 11, color: T.muted, flexShrink: 0 }}>{l}</span>
               <div style={{ textAlign: 'right' }}>
                 <div style={{ fontSize: 13, color: T.text, fontWeight: 600 }}>{v}</div>
@@ -225,7 +225,7 @@ export default function TenancyPanel({ property, showToast, canEdit = true, canV
             {Number(form.opening_arrears) > 0 && <Field l="Arrears as at"><input type="date" value={form.opening_arrears_date} onChange={e => s('opening_arrears_date', e.target.value)} /></Field>}
           </div>
           {usesBenefit(form.payment_source) && (
-            <div style={{ border: `1px solid ${T.border}`, borderRadius: 10, padding: '12px 14px', marginBottom: 12 }}>
+            <div style={{ border: `1px solid ${T.border}`, borderRadius: 6, padding: '12px 14px', marginBottom: 12 }}>
               <div style={{ fontFamily: MONO, fontSize: FS.xs, color: T.muted, textTransform: 'uppercase', letterSpacing: '0.1em', marginBottom: 10 }}>Government assistance</div>
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 12, marginBottom: 12 }}>
                 <Field l="Benefit type"><input value={form.benefit_type} onChange={e => s('benefit_type', e.target.value)} placeholder="e.g. UC housing element" /></Field>
@@ -280,7 +280,7 @@ export default function TenancyPanel({ property, showToast, canEdit = true, canV
         )}
         {periods.length === 0 && !periodForm && <div style={{ fontFamily: MONO, fontSize: 11, color: T.muted }}>None recorded.</div>}
         {periods.map(p => (
-          <div key={p.id} style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '8px 12px', background: T.bg, borderRadius: 8, marginBottom: 6 }}>
+          <div key={p.id} style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '8px 12px', background: T.bg, borderRadius: 6, marginBottom: 6 }}>
             <Icon name="calendar" size={14} color={T.muted} />
             <div style={{ flex: 1, fontSize: 13, color: T.text }}>
               {fmtDate(p.start_date)} → {p.end_date ? fmtDate(p.end_date) : 'ongoing'}

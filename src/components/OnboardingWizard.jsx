@@ -24,15 +24,15 @@ const COLOURS = ['#C8A84B', '#4B8FE0', '#2ECC8A', '#E05555', '#9B59B6', '#E0943A
 // wizard matches the rest of the app in both light and dark mode.
 const buildCSS = (T) => `
   *{box-sizing:border-box;margin:0;padding:0;}
-  .ob-input{font-family:'Lato',sans-serif;background:${T.surface};border:1.5px solid ${T.border};color:${T.text};border-radius:10px;padding:12px 14px;width:100%;font-size:14px;outline:none;transition:border-color 0.2s;}
+  .ob-input{font-family:'Lato',sans-serif;background:${T.surface};border:1.5px solid ${T.border};color:${T.text};border-radius:6px;padding:12px 14px;width:100%;font-size:14px;outline:none;transition:border-color 0.2s;}
   .ob-input:focus{border-color:${T.gold};box-shadow:0 0 0 3px ${T.gold}22;}
-  .ob-btn{font-family:'Lato',sans-serif;font-weight:700;background:${T.gold};color:var(--on-gold);border:none;border-radius:10px;padding:14px 24px;font-size:13px;cursor:pointer;transition:background 0.18s;width:100%;}
+  .ob-btn{font-family:'Lato',sans-serif;font-weight:700;background:${T.gold};color:var(--on-gold);border:none;border-radius:6px;padding:14px 24px;font-size:13px;cursor:pointer;transition:background 0.18s;width:100%;}
   .ob-btn:hover:not(:disabled){background:${T.gold}dd;}
   .ob-btn:disabled{background:${T.border};color:${T.muted};cursor:not-allowed;}
   .ob-btn-ghost{background:transparent;border:1.5px solid ${T.border};color:${T.text};font-weight:600;}
   .ob-btn-ghost:hover:not(:disabled){background:transparent;border-color:${T.gold};color:${T.goldText};}
   .ob-btn-ghost:disabled{background:transparent;}
-  .ob-choice{font-family:'Lato',sans-serif;background:${T.surface};border:1.5px solid ${T.border};color:${T.text};border-radius:14px;padding:20px 22px;cursor:pointer;text-align:left;width:100%;transition:border-color 0.18s, transform 0.12s, box-shadow 0.18s;display:block;}
+  .ob-choice{font-family:'Lato',sans-serif;background:${T.surface};border:1.5px solid ${T.border};color:${T.text};border-radius:8px;padding:20px 22px;cursor:pointer;text-align:left;width:100%;transition:border-color 0.18s, transform 0.12s, box-shadow 0.18s;display:block;}
   .ob-choice:hover{border-color:${T.gold};transform:translateY(-2px);box-shadow:0 4px 16px rgba(0,0,0,0.10);}
   .ob-choice-title{font-size:14px;font-weight:700;color:${T.text};margin-bottom:4px;letter-spacing:-0.01em;}
   .ob-choice-desc{font-family:'Lato',sans-serif;font-size:11px;color:${T.muted};line-height:1.5;}
@@ -192,7 +192,7 @@ export default function OnboardingWizard({ user, onComplete }) {
 
         {/* ── STEP: CHOOSE ── */}
         {step === 'choose' && (
-          <div style={{ background: T.surface, border: `1.5px solid ${T.border}`, borderRadius: 20, padding: '32px 30px', boxShadow: '0 4px 24px rgba(0,0,0,0.08)' }}>
+          <div style={{ background: T.surface, border: `1.5px solid ${T.border}`, borderRadius: 4, padding: '32px 30px', boxShadow: '0 4px 24px rgba(0,0,0,0.08)' }}>
             <div style={{ display:'flex', justifyContent:'center', marginBottom: 6 }}><Icon name="sparkle" size={26}/></div>
             <h2 style={{ fontSize: 22, fontWeight: 700, color: T.text, marginBottom: 8, letterSpacing: '-0.02em' }}>
               Welcome to Properly
@@ -232,7 +232,7 @@ export default function OnboardingWizard({ user, onComplete }) {
 
         {/* ── STEP: JOIN EXISTING ── */}
         {step === 'join' && (
-          <div style={{ background: T.surface, border: `1.5px solid ${T.border}`, borderRadius: 20, padding: '32px 30px', boxShadow: '0 4px 24px rgba(0,0,0,0.08)' }}>
+          <div style={{ background: T.surface, border: `1.5px solid ${T.border}`, borderRadius: 4, padding: '32px 30px', boxShadow: '0 4px 24px rgba(0,0,0,0.08)' }}>
             <div style={{ display:'flex', justifyContent:'center', marginBottom: 6 }}><Icon name="key" size={26}/></div>
             <h2 style={{ fontSize: 20, fontWeight: 700, color: T.text, marginBottom: 8, letterSpacing: '-0.02em' }}>
               Join an existing company
@@ -253,7 +253,7 @@ export default function OnboardingWizard({ user, onComplete }) {
             </div>
 
             {error && (
-              <div style={{ fontFamily: SANS, fontSize: FS.sm, color: T.red, background: `${T.red}1A`, border: `1px solid ${T.red}44`, borderRadius: 8, padding: '10px 14px', marginBottom: 16 }}>
+              <div style={{ fontFamily: SANS, fontSize: FS.sm, color: T.red, background: `${T.red}1A`, border: `1px solid ${T.red}44`, borderRadius: 6, padding: '10px 14px', marginBottom: 16 }}>
                 {error}
               </div>
             )}
@@ -267,7 +267,7 @@ export default function OnboardingWizard({ user, onComplete }) {
               </button>
             </div>
 
-            <div style={{ fontFamily: SANS, fontSize: FS.sm, color: T.muted, marginTop: 20, padding: '12px 14px', background: T.bg, borderRadius: 8, lineHeight: 1.6 }}>
+            <div style={{ fontFamily: SANS, fontSize: FS.sm, color: T.muted, marginTop: 20, padding: '12px 14px', background: T.bg, borderRadius: 6, lineHeight: 1.6 }}>
               <strong style={{ color: T.text }}>No invite code yet?</strong> Ask your colleague to log in and go to <strong>Companies → Access</strong> to create one for you.
             </div>
           </div>
@@ -275,7 +275,7 @@ export default function OnboardingWizard({ user, onComplete }) {
 
         {/* ── STEP: CREATE NEW ── */}
         {step === 'create' && (
-          <div style={{ background: T.surface, border: `1.5px solid ${T.border}`, borderRadius: 20, padding: '32px 30px', boxShadow: '0 4px 24px rgba(0,0,0,0.08)' }}>
+          <div style={{ background: T.surface, border: `1.5px solid ${T.border}`, borderRadius: 4, padding: '32px 30px', boxShadow: '0 4px 24px rgba(0,0,0,0.08)' }}>
             <div style={{ display:'flex', justifyContent:'center', marginBottom: 6 }}><Icon name="grid" size={26}/></div>
             <h2 style={{ fontSize: 20, fontWeight: 700, color: T.text, marginBottom: 8, letterSpacing: '-0.02em' }}>
               Name your company
@@ -292,7 +292,7 @@ export default function OnboardingWizard({ user, onComplete }) {
 
             {/* Duplicate warning */}
             {similarHits.length > 0 && (
-              <div style={{ fontFamily: MONO, fontSize: 11, color: T.amber, background: `${T.amber}1A`, border: `1px solid ${T.amber}44`, borderRadius: 8, padding: '10px 14px', marginBottom: 16, lineHeight: 1.6 }}>
+              <div style={{ fontFamily: MONO, fontSize: 11, color: T.amber, background: `${T.amber}1A`, border: `1px solid ${T.amber}44`, borderRadius: 6, padding: '10px 14px', marginBottom: 16, lineHeight: 1.6 }}>
                 <div style={{ fontWeight: 700, marginBottom: 4 }}>A similar company already exists:</div>
                 <div style={{ marginBottom: 6 }}>
                   {similarHits.map(h => h.name).join(', ')}
@@ -323,7 +323,7 @@ export default function OnboardingWizard({ user, onComplete }) {
                   <button key={col} type="button" onClick={() => setCompanyColor(col)}
                     aria-label={`Brand colour ${col}`} aria-pressed={companyColor === col}
                     style={{
-                      width: 32, height: 32, borderRadius: 8, background: col, cursor: 'pointer',
+                      width: 32, height: 32, borderRadius: 6, background: col, cursor: 'pointer',
                       border: `3px solid ${companyColor === col ? T.text : 'transparent'}`,
                       transition: 'border 0.15s', boxSizing: 'border-box', padding: 0
                     }}/>
@@ -332,7 +332,7 @@ export default function OnboardingWizard({ user, onComplete }) {
             </div>
 
             {error && (
-              <div style={{ fontFamily: SANS, fontSize: FS.sm, color: T.red, background: `${T.red}1A`, border: `1px solid ${T.red}44`, borderRadius: 8, padding: '10px 14px', marginBottom: 16 }}>
+              <div style={{ fontFamily: SANS, fontSize: FS.sm, color: T.red, background: `${T.red}1A`, border: `1px solid ${T.red}44`, borderRadius: 6, padding: '10px 14px', marginBottom: 16 }}>
                 {error}
               </div>
             )}
@@ -355,7 +355,7 @@ export default function OnboardingWizard({ user, onComplete }) {
             2026). Limited-company landlords file Corp Tax, not Self
             Assessment, so we hide the MTD page from their nav entirely. */}
         {step === 'tax_setup' && (
-          <div style={{ background: T.surface, border: `1.5px solid ${T.border}`, borderRadius: 20, padding: '32px 30px', boxShadow: '0 4px 24px rgba(0,0,0,0.08)' }}>
+          <div style={{ background: T.surface, border: `1.5px solid ${T.border}`, borderRadius: 4, padding: '32px 30px', boxShadow: '0 4px 24px rgba(0,0,0,0.08)' }}>
             <div style={{ display:'flex', justifyContent:'center', marginBottom: 6 }}><Icon name="landmark" size={26}/></div>
             <h2 style={{ fontSize: 20, fontWeight: 700, color: T.text, marginBottom: 8, letterSpacing: '-0.02em' }}>
               How do you hold your properties?
@@ -381,7 +381,7 @@ export default function OnboardingWizard({ user, onComplete }) {
             ))}
 
             {error && (
-              <div style={{ fontFamily: SANS, fontSize: FS.sm, color: T.red, background: `${T.red}1A`, border: `1px solid ${T.red}44`, borderRadius: 8, padding: '10px 14px', marginTop: 12 }}>
+              <div style={{ fontFamily: SANS, fontSize: FS.sm, color: T.red, background: `${T.red}1A`, border: `1px solid ${T.red}44`, borderRadius: 6, padding: '10px 14px', marginTop: 12 }}>
                 {error}
               </div>
             )}
@@ -396,7 +396,7 @@ export default function OnboardingWizard({ user, onComplete }) {
 
         {/* ── STEP: FIRST PROPERTY (optional) ── */}
         {step === 'first_property' && (
-          <div style={{ background: T.surface, border: `1.5px solid ${T.border}`, borderRadius: 20, padding: '32px 30px', boxShadow: '0 4px 24px rgba(0,0,0,0.08)' }}>
+          <div style={{ background: T.surface, border: `1.5px solid ${T.border}`, borderRadius: 4, padding: '32px 30px', boxShadow: '0 4px 24px rgba(0,0,0,0.08)' }}>
             <div style={{ display:'flex', justifyContent:'center', marginBottom: 6 }}><Icon name="home" size={26}/></div>
             <h2 style={{ fontSize: 20, fontWeight: 700, color: T.text, marginBottom: 8, letterSpacing: '-0.02em' }}>
               Add your first property?
@@ -425,7 +425,7 @@ export default function OnboardingWizard({ user, onComplete }) {
             </div>
 
             {error && (
-              <div style={{ fontFamily: SANS, fontSize: FS.sm, color: T.red, background: `${T.red}1A`, border: `1px solid ${T.red}44`, borderRadius: 8, padding: '10px 14px', marginBottom: 16 }}>
+              <div style={{ fontFamily: SANS, fontSize: FS.sm, color: T.red, background: `${T.red}1A`, border: `1px solid ${T.red}44`, borderRadius: 6, padding: '10px 14px', marginBottom: 16 }}>
                 {error}
               </div>
             )}
@@ -444,7 +444,7 @@ export default function OnboardingWizard({ user, onComplete }) {
 
         {/* ── STEP: DONE ── */}
         {step === 'done' && (
-          <div style={{ background: T.surface, border: `1.5px solid ${T.border}`, borderRadius: 20, padding: '36px 32px', boxShadow: '0 4px 24px rgba(0,0,0,0.08)', textAlign: 'center' }}>
+          <div style={{ background: T.surface, border: `1.5px solid ${T.border}`, borderRadius: 4, padding: '36px 32px', boxShadow: '0 4px 24px rgba(0,0,0,0.08)', textAlign: 'center' }}>
             <div style={{ display:'flex', justifyContent:'center', marginBottom: 16 }}><Icon name="sparkle" size={44}/></div>
             <h2 style={{ fontSize: 22, fontWeight: 700, color: T.text, marginBottom: 10 }}>You're all set</h2>
             <p style={{ fontFamily: SANS, fontSize: FS.base, color: T.muted, marginBottom: 8, lineHeight: 1.7 }}>

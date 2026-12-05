@@ -112,7 +112,7 @@ export default function ReferencingPanel({ propertyId, canEdit = true }) {
       </div>
 
       {/* Inert / pricing notice */}
-      <div style={{ background: T.surface, border: `1px solid ${T.border}`, borderRadius: 10, padding: '10px 12px', marginBottom: 14, fontFamily: SANS, fontSize: FS.sm, color: T.muted, lineHeight: 1.5 }}>
+      <div style={{ background: T.surface, border: `1px solid ${T.border}`, borderRadius: 6, padding: '10px 12px', marginBottom: 14, fontFamily: SANS, fontSize: FS.sm, color: T.muted, lineHeight: 1.5 }}>
         <strong style={{ color: T.text }}>Provider not yet configured.</strong> Checks are saved as drafts.
         Connect a referencing partner (set <code>REFERENCING_PROVIDER_API_KEY</code>) to order live.
         Pricing is <strong style={{ color: T.text }}>per check</strong> — billed by the chosen provider at order time;
@@ -124,7 +124,7 @@ export default function ReferencingPanel({ propertyId, canEdit = true }) {
       ) : (
         <>
           {adding && (
-            <div style={{ background: T.card, border: `1px solid ${T.gold}66`, borderRadius: 10, padding: '14px 16px', marginBottom: 12 }}>
+            <div style={{ background: T.card, border: `1px solid ${T.gold}66`, borderRadius: 6, padding: '14px 16px', marginBottom: 12 }}>
               <div style={{ fontFamily: MONO, fontSize: FS.xs, color: T.muted, textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: 10 }}>
                 New check
               </div>
@@ -165,7 +165,7 @@ export default function ReferencingPanel({ propertyId, canEdit = true }) {
               {items.map(it => {
                 const st = STATUS_LABEL[it.status] || STATUS_LABEL.draft
                 return (
-                  <div key={it.id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', border: `1px solid ${T.border}`, borderRadius: 8, padding: '10px 12px' }}>
+                  <div key={it.id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', border: `1px solid ${T.border}`, borderRadius: 6, padding: '10px 12px' }}>
                     <div>
                       <div style={{ fontSize: 13, fontWeight: 600 }}>{it.applicant_name}</div>
                       <div style={{ fontFamily: MONO, fontSize: FS.xs, color: T.muted, marginTop: 2 }}>
@@ -178,7 +178,7 @@ export default function ReferencingPanel({ propertyId, canEdit = true }) {
                       )}
                     </div>
                     <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-                      <span style={{ fontFamily: SANS, fontSize: FS.sm, color: toneColor(st.tone), border: `1px solid ${toneColor(st.tone)}55`, borderRadius: 6, padding: '2px 8px', whiteSpace: 'nowrap' }}>
+                      <span style={{ fontFamily: SANS, fontSize: FS.sm, color: toneColor(st.tone), border: `1px solid ${toneColor(st.tone)}55`, borderRadius: 4, padding: '2px 8px', whiteSpace: 'nowrap' }}>
                         {st.label}
                       </span>
                       {canEdit && (it.status === 'draft' || it.status === 'cancelled' || it.status === 'failed') && (

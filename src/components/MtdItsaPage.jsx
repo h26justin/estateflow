@@ -218,7 +218,7 @@ export default function MtdItsaPage({ properties = [], accountType = null }) {
     return ys
   }, [])
 
-  const card = { background: T.card, border: `1px solid ${T.border}`, borderRadius: 14, padding: '22px 24px', marginBottom: 16 }
+  const card = { background: T.card, border: `1px solid ${T.border}`, borderRadius: 8, padding: '22px 24px', marginBottom: 16 }
 
   if (loading) return <div style={{ display: 'grid', gap: 16 }}><SkeletonTiles count={3}/><SkeletonRows rows={5}/></div>
 
@@ -235,7 +235,7 @@ export default function MtdItsaPage({ properties = [], accountType = null }) {
       </div>
 
       {liveAvailable === false && accountType !== 'limited_company' && (
-        <div role="status" style={{ background: T.amber+'14', border: `1px solid ${T.amber}55`, borderRadius: 12, padding: '14px 18px', marginBottom: 16, fontSize: 13, color: T.text, lineHeight: 1.6 }}>
+        <div role="status" style={{ background: T.amber+'14', border: `1px solid ${T.amber}55`, borderRadius: 8, padding: '14px 18px', marginBottom: 16, fontSize: 13, color: T.text, lineHeight: 1.6 }}>
           <div style={{ fontWeight: 700, marginBottom: 4 }}>Live filing to HMRC isn&rsquo;t switched on yet</div>
           We&rsquo;re waiting for HMRC to approve Properly for live submissions. Until then you can build and check every quarterly
           update here and rehearse the submission in practice mode, but nothing is sent to HMRC. To meet a deadline before live
@@ -245,7 +245,7 @@ export default function MtdItsaPage({ properties = [], accountType = null }) {
 
       {/* Limited-company warning — they shouldn't be on this page */}
       {accountType === 'limited_company' && (
-        <div style={{ background: T.amber+'14', border: `1px solid ${T.amber}44`, borderRadius: 12, padding: '14px 18px', marginBottom: 16 }}>
+        <div style={{ background: T.amber+'14', border: `1px solid ${T.amber}44`, borderRadius: 8, padding: '14px 18px', marginBottom: 16 }}>
           <div style={{ fontFamily: SANS, fontSize: FS.base, fontWeight: 600, color: T.amber, marginBottom: 4 }}>
             MTD ITSA doesn't apply to limited companies
           </div>
@@ -259,7 +259,7 @@ export default function MtdItsaPage({ properties = [], accountType = null }) {
 
       {/* HMRC connection banner */}
       {!settings?.nino && accountType !== 'limited_company' && (
-        <div style={{ background: T.amber+'14', border: `1px solid ${T.amber}44`, borderRadius: 12, padding: '14px 18px', marginBottom: 16 }}>
+        <div style={{ background: T.amber+'14', border: `1px solid ${T.amber}44`, borderRadius: 8, padding: '14px 18px', marginBottom: 16 }}>
           <div style={{ fontFamily: SANS, fontSize: FS.base, fontWeight: 600, color: T.amber, marginBottom: 4 }}>Set up your HMRC details</div>
           <div style={{ fontFamily: SANS, fontSize: FS.sm, color: T.muted, marginBottom: 10, lineHeight: 1.5 }}>
             Add your National Insurance Number and HMRC property business ID to enable quarterly filing.
@@ -271,12 +271,12 @@ export default function MtdItsaPage({ properties = [], accountType = null }) {
       )}
 
       {settings?.sandbox_mode && settings?.nino && (
-        <div style={{ background: T.blue+'12', border: `1px solid ${T.blue}44`, borderRadius: 12, padding: '12px 16px', marginBottom: 16, fontFamily: SANS, fontSize: FS.sm, color: T.blue, lineHeight: 1.5 }}>
+        <div style={{ background: T.blue+'12', border: `1px solid ${T.blue}44`, borderRadius: 8, padding: '12px 16px', marginBottom: 16, fontFamily: SANS, fontSize: FS.sm, color: T.blue, lineHeight: 1.5 }}>
           ℹ <strong>Practice mode is on.</strong> Submissions return a mock <code>SANDBOX-…</code> reference — nothing reaches HMRC yet. When you're ready to file for real, untick "Sandbox mode" in Settings and then "Connect HMRC" below to sign in via gov.uk.
         </div>
       )}
       {!settings?.sandbox_mode && settings?.nino && !settings?.hmrc_access_token && (
-        <div style={{ background: T.amber+'14', border: `1px solid ${T.amber}44`, borderRadius: 12, padding: '12px 16px', marginBottom: 16, fontFamily: SANS, fontSize: FS.sm, color: T.amber, lineHeight: 1.5 }}>
+        <div style={{ background: T.amber+'14', border: `1px solid ${T.amber}44`, borderRadius: 8, padding: '12px 16px', marginBottom: 16, fontFamily: SANS, fontSize: FS.sm, color: T.amber, lineHeight: 1.5 }}>
           ⚠ <strong>Sandbox mode is off, but HMRC isn't connected yet.</strong> Click "Connect HMRC" below to sign in via gov.uk — until then submissions still return a mock reference.
         </div>
       )}
@@ -286,7 +286,7 @@ export default function MtdItsaPage({ properties = [], accountType = null }) {
         <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
           {yearsAvailable.map(y => (
             <button key={y} onClick={() => setTaxYear(y)}
-              style={{ fontFamily: MONO, fontSize: 11, padding: '6px 12px', borderRadius: 8,
+              style={{ fontFamily: MONO, fontSize: 11, padding: '6px 12px', borderRadius: 6,
                 background: y === taxYear ? T.gold+'22' : 'transparent',
                 color: y === taxYear ? T.goldText : T.muted,
                 border: `1px solid ${y === taxYear ? T.gold+'66' : T.border}`,
@@ -323,7 +323,7 @@ export default function MtdItsaPage({ properties = [], accountType = null }) {
               <div>
                 <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 4 }}>
                   <span style={{ fontSize: 17, fontWeight: 700, color: T.text }}>Quarter {q.quarter}</span>
-                  <span style={{ fontFamily: SANS, fontSize: FS.sm, fontWeight: 700, padding: '3px 9px', borderRadius: 20, background: toneColor+'22', color: toneColor }}>
+                  <span style={{ fontFamily: SANS, fontSize: FS.sm, fontWeight: 700, padding: '3px 9px', borderRadius: 4, background: toneColor+'22', color: toneColor }}>
                     {status.label}
                   </span>
                 </div>
@@ -369,7 +369,7 @@ export default function MtdItsaPage({ properties = [], accountType = null }) {
                 draft ready (otherwise the user hasn't tried to file yet so
                 the warning would be premature). */}
             {cached && !isLocked && issues.length > 0 && (
-              <div style={{ background: T.amber+'14', border:`1px solid ${T.amber}44`, borderRadius: 8, padding: '10px 12px', marginBottom: 10, fontFamily: MONO, fontSize: 11, color: T.amber, lineHeight: 1.5 }}>
+              <div style={{ background: T.amber+'14', border:`1px solid ${T.amber}44`, borderRadius: 6, padding: '10px 12px', marginBottom: 10, fontFamily: MONO, fontSize: 11, color: T.amber, lineHeight: 1.5 }}>
                 <div style={{ fontWeight: 700, marginBottom: 4 }}>
                   Can't submit yet — finish setup first:
                 </div>
@@ -377,7 +377,7 @@ export default function MtdItsaPage({ properties = [], accountType = null }) {
                   {issues.map((i, idx) => <li key={idx}>{i}</li>)}
                 </ul>
                 <button onClick={() => setShowSettings(true)}
-                  style={{ background: 'none', border: `1px solid ${T.amber}66`, borderRadius: 6, padding: '4px 10px', fontFamily: SANS, fontSize: FS.sm, color: T.amber, cursor: 'pointer', fontWeight: 700, marginTop: 2 }}>
+                  style={{ background: 'none', border: `1px solid ${T.amber}66`, borderRadius: 4, padding: '4px 10px', fontFamily: SANS, fontSize: FS.sm, color: T.amber, cursor: 'pointer', fontWeight: 700, marginTop: 2 }}>
                   Open settings
                 </button>
               </div>
@@ -449,7 +449,7 @@ function SettingsPanel({ T, settings, liveAvailable, onSaved }) {
   }
 
   return (
-    <div style={{ background: T.card, border: `1px solid ${T.border}`, borderRadius: 14, padding: '22px 24px', marginBottom: 16 }}>
+    <div style={{ background: T.card, border: `1px solid ${T.border}`, borderRadius: 8, padding: '22px 24px', marginBottom: 16 }}>
       <div style={{ fontSize: 14, fontWeight: 700, color: T.text, marginBottom: 14 }}>HMRC Settings</div>
       <div style={{ display: 'grid', gap: 12 }}>
         <div>
@@ -507,7 +507,7 @@ function YearEndCard({ T, taxYear, submissions }) {
   const sum = (k) => drafted.reduce((acc, s) => acc + (Number((s.summary_json.quarter?.totals || s.summary_json.totals)[k]) || 0), 0)
   const deadline = `31 January ${py.endYear + 1}`
   return (
-    <div style={{ background: T.card, border: `1px solid ${T.border}`, borderRadius: 14, padding: '22px 24px', marginBottom: 16 }}>
+    <div style={{ background: T.card, border: `1px solid ${T.border}`, borderRadius: 8, padding: '22px 24px', marginBottom: 16 }}>
       <h2 style={{ fontSize: 17, fontWeight: 700, color: T.text, marginBottom: 6 }}>After the year ends: final declaration</h2>
       <p style={{ fontSize: 13, color: T.muted, lineHeight: 1.6, marginBottom: 14 }}>
         Once all four quarterly updates for {taxYear} are in, you finalise the year with HMRC by <strong style={{ color: T.text }}>{deadline}</strong>.
@@ -515,7 +515,7 @@ function YearEndCard({ T, taxYear, submissions }) {
         Properly doesn&rsquo;t file the final declaration yet: use HMRC-recognised software or your accountant, starting from the totals below.
       </p>
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))', gap: 10 }}>
-        <div style={{ background: T.bg, border: `1px solid ${T.border}`, borderRadius: 10, padding: '12px 14px' }}>
+        <div style={{ background: T.bg, border: `1px solid ${T.border}`, borderRadius: 6, padding: '12px 14px' }}>
           <div style={{ fontFamily: MONO, fontSize: 11, color: T.muted, textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: 4 }}>Quarters drafted</div>
           <div style={{ fontSize: 18, fontWeight: 700, color: drafted.length === 4 ? T.green : T.text }}>{drafted.length} of 4</div>
         </div>
@@ -574,7 +574,7 @@ function HmrcOAuthBlock({ T, settings, onChanged }) {
       {connected && !expired ? (
         <>
           <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 10 }}>
-            <span style={{ fontFamily: SANS, fontSize: FS.sm, fontWeight: 700, padding: '3px 10px', borderRadius: 20, background: T.green+'22', color: T.green }}>
+            <span style={{ fontFamily: SANS, fontSize: FS.sm, fontWeight: 700, padding: '3px 10px', borderRadius: 4, background: T.green+'22', color: T.green }}>
               Connected
             </span>
             <span style={{ fontFamily: MONO, fontSize: FS.xs, color: T.muted }}>
@@ -591,7 +591,7 @@ function HmrcOAuthBlock({ T, settings, onChanged }) {
       ) : (
         <>
           <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 10 }}>
-            <span style={{ fontFamily: SANS, fontSize: FS.sm, fontWeight: 700, padding: '3px 10px', borderRadius: 20, background: (expired ? T.amber : T.border), color: (expired ? T.amber : T.muted) }}>
+            <span style={{ fontFamily: SANS, fontSize: FS.sm, fontWeight: 700, padding: '3px 10px', borderRadius: 4, background: (expired ? T.amber : T.border), color: (expired ? T.amber : T.muted) }}>
               {expired ? 'Token expired' : 'Not connected'}
             </span>
           </div>
@@ -637,7 +637,7 @@ function PreviewModal({ T, q, data, busy, onSave, onClose }) {
               </div>
               <div style={{ display: 'grid', gap: 4, marginBottom: 18 }}>
                 {Object.entries(summary.expenses).map(([k, v]) => (
-                  <div key={k} style={{ display: 'flex', justifyContent: 'space-between', padding: '6px 10px', borderRadius: 6, background: T.bg, fontFamily: MONO, fontSize: 11 }}>
+                  <div key={k} style={{ display: 'flex', justifyContent: 'space-between', padding: '6px 10px', borderRadius: 4, background: T.bg, fontFamily: MONO, fontSize: 11 }}>
                     <span style={{ color: T.muted }}>{prettifyHmrcKey(k)}</span>
                     <span style={{ color: T.text, fontWeight: 600 }}>{fmtMoney2dp(v)}</span>
                   </div>
@@ -646,7 +646,7 @@ function PreviewModal({ T, q, data, busy, onSave, onClose }) {
             </>
           )}
 
-          <div style={{ background: T.bg, border: `1px solid ${T.border}`, borderRadius: 8, padding: '10px 12px', fontFamily: SANS, fontSize: FS.sm, color: T.muted, marginBottom: 16 }}>
+          <div style={{ background: T.bg, border: `1px solid ${T.border}`, borderRadius: 6, padding: '10px 12px', fontFamily: SANS, fontSize: FS.sm, color: T.muted, marginBottom: 16 }}>
             Saving this as a draft locks the quarter snapshot. You can refresh anytime before submission to HMRC.
           </div>
 
@@ -674,7 +674,7 @@ function TotalsBlock({ T, title, totals }) {
         <Tile T={T} label="Net"      value={t.net || 0}      color={T.gold}/>
       </div>
       {Number(t.residentialFinancialCost) > 0 && (
-        <div style={{ display: 'flex', justifyContent: 'space-between', gap: 10, padding: '6px 10px', marginTop: 6, borderRadius: 6, background: T.bg, fontFamily: SANS, fontSize: FS.sm, color: T.muted }}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', gap: 10, padding: '6px 10px', marginTop: 6, borderRadius: 4, background: T.bg, fontFamily: SANS, fontSize: FS.sm, color: T.muted }}>
           <span>Mortgage interest (finance costs), {FINANCE_COST_NOTE}</span>
           <span style={{ fontFamily: MONO, color: T.text, fontWeight: 600 }}>{fmtMoney2dp(t.residentialFinancialCost)}</span>
         </div>
@@ -693,7 +693,7 @@ function submissionExpenseLine(s) {
 
 function Tile({ T, label, value, color }) {
   return (
-    <div style={{ background: T.bg, border: `1px solid ${T.border}`, borderRadius: 10, padding: '12px 14px' }}>
+    <div style={{ background: T.bg, border: `1px solid ${T.border}`, borderRadius: 6, padding: '12px 14px' }}>
       <div style={{ fontFamily: MONO, fontSize: FS.xs, color: T.muted, textTransform: 'uppercase', letterSpacing: '0.1em', marginBottom: 4 }}>{label}</div>
       <div style={{ fontSize: 18, fontWeight: 700, color }}>{fmt(value)}</div>
     </div>
@@ -717,7 +717,7 @@ export function PropertyScopeNote({ T, scope }) {
   if (excludedCount === 0 && unset.length === 0) return null
   const link = <a href="#/properties/companies" style={{ color: T.goldText, fontWeight: 700 }}>Portfolio → Companies → Legal owner</a>
   return (
-    <div role="note" style={{ background: T.card, border: `1px solid ${T.border}`, borderRadius: 12, padding: '12px 16px', marginBottom: 16, fontFamily: MONO, fontSize: FS.xs, color: T.muted, lineHeight: 1.6 }}>
+    <div role="note" style={{ background: T.card, border: `1px solid ${T.border}`, borderRadius: 8, padding: '12px 16px', marginBottom: 16, fontFamily: MONO, fontSize: FS.xs, color: T.muted, lineHeight: 1.6 }}>
       {excludedCount > 0 && (
         <div>
           <strong style={{ color: T.text }}>{plural(excludedCount, 'property', 'properties')} left out</strong> because {scope.excludedCompanies.length === 1 ? 'its company is' : 'their companies are'} a limited company ({scope.excludedCompanies.map(c => c.name).join(', ')}) — that rent is taxed under corporation tax, not personal MTD. Change this in {link}.

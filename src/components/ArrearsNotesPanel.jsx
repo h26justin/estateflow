@@ -75,7 +75,7 @@ export default function ArrearsNotesPanel({ property, canEdit = false, showToast
 
   const statusColour = { open: T.amber, needs_investigation: T.red, awaiting_review: T.blue, resolved: T.green }
   const pill = s => (
-    <span style={{ fontFamily: SANS, fontSize: FS.sm, padding: '2px 8px', borderRadius: 20, background: (statusColour[s] || T.muted) + '22', color: statusColour[s] || T.muted, border: `1px solid ${(statusColour[s] || T.muted)}44` }}>{NOTE_STATUS_LABEL[s] || s}</span>
+    <span style={{ fontFamily: SANS, fontSize: FS.sm, padding: '2px 8px', borderRadius: 4, background: (statusColour[s] || T.muted) + '22', color: statusColour[s] || T.muted, border: `1px solid ${(statusColour[s] || T.muted)}44` }}>{NOTE_STATUS_LABEL[s] || s}</span>
   )
   const detail = (label, v) => v ? <div style={{ fontFamily: SANS, fontSize: FS.sm, color: T.text, marginTop: 2 }}><span style={{ color: T.muted }}>{label}: </span>{v}</div> : null
   const renderVersion = (n, muted) => (
@@ -95,7 +95,7 @@ export default function ArrearsNotesPanel({ property, canEdit = false, showToast
   )
 
   return (
-    <div style={{ border: `1px solid ${T.border}`, borderRadius: 10, padding: '12px 14px', marginBottom: 10 }}>
+    <div style={{ border: `1px solid ${T.border}`, borderRadius: 6, padding: '12px 14px', marginBottom: 10 }}>
       <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap', marginBottom: 8 }}>
         <div style={{ fontFamily: MONO, fontSize: FS.xs, color: T.muted, textTransform: 'uppercase', letterSpacing: '0.1em' }}>Arrears explanation · {periodLabel(period)}</div>
         {rows && (isCurrent

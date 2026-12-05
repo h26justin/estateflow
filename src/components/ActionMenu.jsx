@@ -84,7 +84,7 @@ export default function ActionMenu({ items = [], buttonLabel = 'More actions', a
             minWidth: 200,
             background: T.surface,
             border: `1px solid ${T.border}`,
-            borderRadius: 10,
+            borderRadius: 6,
             boxShadow: '0 8px 24px rgba(0,0,0,0.12)',
             padding: 6,
           }}>
@@ -105,7 +105,7 @@ export default function ActionMenu({ items = [], buttonLabel = 'More actions', a
                   fontFamily: SANS, fontSize: FS.sm,
                   color: item.disabled ? T.faint : color,
                   cursor: item.disabled ? 'not-allowed' : 'pointer',
-                  borderRadius: 6,
+                  borderRadius: 4,
                   transition: 'background 0.1s',
                 }}
                 onMouseEnter={e => { if (!item.disabled) e.currentTarget.style.background = T.bg }}

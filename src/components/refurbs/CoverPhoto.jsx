@@ -36,7 +36,7 @@ export default function CoverPhoto({ file, url, canEdit, onUpload, onCropSave, h
     setBusy(false)
   }
 
-  return <div style={{ position: 'relative', width: '100%', height, overflow: 'hidden', borderRadius: 12, background: T.bg }}>
+  return <div style={{ position: 'relative', width: '100%', height, overflow: 'hidden', borderRadius: 8, background: T.bg }}>
     <CoverImage url={url} crop={file?.crop} alt={alt} T={T} />
     {canEdit && <div style={{ position: 'absolute', right: 10, bottom: 10, display: 'flex', gap: 6 }}>
       {url && <Button variant="secondary" size="sm" onClick={() => setCropping(true)} style={{background: 'rgba(0,0,0,0.55)', color: '#fff', border: '1px solid rgba(255,255,255,0.3)'}}>Adjust crop</Button>}
@@ -45,7 +45,7 @@ export default function CoverPhoto({ file, url, canEdit, onUpload, onCropSave, h
       </Button>
       <input ref={inputRef} type="file" accept="image/*" onChange={pick} style={{ display: 'none' }} />
     </div>}
-    {error && <div role="alert" style={{ position: 'absolute', left: 10, bottom: 10, right: 160, fontFamily: SANS, fontSize: FS.sm, color: '#fff', background: T.red, padding: '6px 10px', borderRadius: 6 }}>{error}</div>}
+    {error && <div role="alert" style={{ position: 'absolute', left: 10, bottom: 10, right: 160, fontFamily: SANS, fontSize: FS.sm, color: '#fff', background: T.red, padding: '6px 10px', borderRadius: 4 }}>{error}</div>}
     {cropping && url && <CropModal url={url} crop={file?.crop} aspect={aspect} T={T} onClose={() => setCropping(false)}
       onSave={async c => { await onCropSave(c); setCropping(false) }} />}
   </div>
@@ -80,7 +80,7 @@ function CropModal({ url, crop, aspect, onClose, onSave, T }) {
       <h2 style={{ margin: '0 0 4px', fontSize: 18 }}>Adjust cover photo</h2>
       <div style={{ fontFamily: SANS, fontSize: FS.sm, color: T.muted, marginBottom: 12 }}>Drag the photo to position it, and use the slider to zoom.</div>
       <div ref={frame} onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up}
-        style={{ width: '100%', aspectRatio: String(aspect), overflow: 'hidden', borderRadius: 10, cursor: 'grab', touchAction: 'none', background: T.bg, border: `1px solid ${T.border}` }}>
+        style={{ width: '100%', aspectRatio: String(aspect), overflow: 'hidden', borderRadius: 6, cursor: 'grab', touchAction: 'none', background: T.bg, border: `1px solid ${T.border}` }}>
         <img src={url} alt="" draggable={false} style={coverImgStyle(c)} />
       </div>
       <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginTop: 12 }}>

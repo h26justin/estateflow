@@ -174,11 +174,11 @@ export default function ESignPanel({ propertyId, companyId, documents = [], T })
   const fieldStyle = {
     fontFamily: MONO, fontSize: 12, color: theme.text,
     background: theme.surface, padding: '8px 10px',
-    borderRadius: 6, border: `1px solid ${theme.border}`, width: '100%',
+    borderRadius: 4, border: `1px solid ${theme.border}`, width: '100%',
   }
 
   return (
-    <div style={{ background: theme.card, border: `1px solid ${theme.border}`, borderRadius: 14, padding: '20px 24px' }}>
+    <div style={{ background: theme.card, border: `1px solid ${theme.border}`, borderRadius: 8, padding: '20px 24px' }}>
       <div style={{ marginBottom: 14 }}>
         <div style={{ fontFamily: MONO, fontSize: FS.xs, color: theme.muted, textTransform: 'uppercase', letterSpacing: '0.1em', marginBottom: 6 }}>
           E-signature
@@ -217,7 +217,7 @@ export default function ESignPanel({ propertyId, companyId, documents = [], T })
         <button onClick={createAndSend} disabled={!canCreate}
           style={{
             fontFamily: SANS, fontSize: FS.sm, padding: '9px 14px',
-            borderRadius: 6, border: `1px solid ${theme.gold}`,
+            borderRadius: 4, border: `1px solid ${theme.gold}`,
             background: canCreate ? theme.gold + '22' : theme.surface,
             color: canCreate ? theme.goldText : theme.muted,
             cursor: canCreate ? 'pointer' : 'not-allowed', fontWeight: 700,
@@ -243,7 +243,7 @@ export default function ESignPanel({ propertyId, companyId, documents = [], T })
             return (
               <div key={env.id} style={{
                 background: theme.bg, border: `1px solid ${theme.border}`,
-                borderRadius: 10, padding: '10px 12px',
+                borderRadius: 6, padding: '10px 12px',
                 display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap',
               }}>
                 <span style={{
@@ -263,7 +263,7 @@ export default function ESignPanel({ propertyId, companyId, documents = [], T })
                     <button onClick={() => resend(env.id)} disabled={busyId === env.id}
                       style={{
                         fontFamily: SANS, fontSize: FS.sm, padding: '6px 10px',
-                        borderRadius: 6, border: `1px solid ${theme.gold}`,
+                        borderRadius: 4, border: `1px solid ${theme.gold}`,
                         background: theme.gold + '22', color: theme.goldText,
                         cursor: 'pointer', fontWeight: 700, whiteSpace: 'nowrap',
                       }}>
@@ -272,7 +272,7 @@ export default function ESignPanel({ propertyId, companyId, documents = [], T })
                     <button onClick={() => voidEnvelope(env.id)} disabled={busyId === env.id}
                       style={{
                         fontFamily: SANS, fontSize: FS.sm, padding: '6px 10px',
-                        borderRadius: 6, border: `1px solid ${theme.border}`,
+                        borderRadius: 4, border: `1px solid ${theme.border}`,
                         background: 'transparent', color: theme.muted,
                         cursor: 'pointer', whiteSpace: 'nowrap',
                       }}>

@@ -70,7 +70,7 @@ export default function CompanyInboxPanel({ companies, T }) {
   }
 
   return (
-    <div style={{ background: theme.card, border: `1px solid ${theme.border}`, borderRadius: 14, padding: '20px 24px' }}>
+    <div style={{ background: theme.card, border: `1px solid ${theme.border}`, borderRadius: 8, padding: '20px 24px' }}>
       <div style={{ display: 'flex', alignItems: 'flex-start', gap: 10, marginBottom: 14, flexWrap: 'wrap' }}>
         <div style={{ flex: '1 1 200px' }}>
           <div style={{ fontFamily: MONO, fontSize: FS.xs, color: theme.muted, textTransform: 'uppercase', letterSpacing: '0.1em', marginBottom: 6 }}>
@@ -90,7 +90,7 @@ export default function CompanyInboxPanel({ companies, T }) {
           return (
             <div key={co.id} style={{
               background: theme.bg, border: `1px solid ${theme.border}`,
-              borderRadius: 10, padding: '12px 14px',
+              borderRadius: 6, padding: '12px 14px',
             }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 8, flexWrap: 'wrap' }}>
                 {co.abbr && (
@@ -114,13 +114,13 @@ export default function CompanyInboxPanel({ companies, T }) {
                     flex: '1 1 240px',
                     fontFamily: MONO, fontSize: 12, color: theme.text,
                     background: theme.surface, padding: '8px 12px',
-                    borderRadius: 6, border: `1px solid ${theme.border}`,
+                    borderRadius: 4, border: `1px solid ${theme.border}`,
                     userSelect: 'all', wordBreak: 'break-all',
                   }}>{addr}</code>
                   <button onClick={() => copyAddress(addr)}
                     style={{
                       fontFamily: SANS, fontSize: FS.sm, padding: '7px 12px',
-                      borderRadius: 6, border: `1px solid ${theme.gold}`,
+                      borderRadius: 4, border: `1px solid ${theme.gold}`,
                       background: theme.gold + '22', color: theme.gold,
                       cursor: 'pointer', fontWeight: 700, whiteSpace: 'nowrap',
                     }}>
@@ -130,7 +130,7 @@ export default function CompanyInboxPanel({ companies, T }) {
                     title="Generate a new address (the old one will stop working immediately)"
                     style={{
                       fontFamily: SANS, fontSize: FS.sm, padding: '7px 10px',
-                      borderRadius: 6, border: `1px solid ${theme.border}`,
+                      borderRadius: 4, border: `1px solid ${theme.border}`,
                       background: 'transparent', color: theme.muted,
                       cursor: busyCo === co.id ? 'wait' : 'pointer', whiteSpace: 'nowrap',
                     }}>
@@ -146,7 +146,7 @@ export default function CompanyInboxPanel({ companies, T }) {
       <div style={{
         marginTop: 16, padding: '12px 14px',
         background: theme.gold + '11', border: `1px solid ${theme.gold}44`,
-        borderRadius: 8, fontFamily: SANS, fontSize: FS.sm, color: theme.text, lineHeight: 1.7,
+        borderRadius: 6, fontFamily: SANS, fontSize: FS.sm, color: theme.text, lineHeight: 1.7,
       }}>
         <strong>How to use:</strong>
         <ol style={{ margin: '6px 0 0 18px', padding: 0 }}>

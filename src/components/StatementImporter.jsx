@@ -161,14 +161,14 @@ export function StatementImporter({properties, companies, showToast, onClose, as
           {step==='upload'&&(
             <div>
               {inbox && inbox.length > 0 && (
-                <div style={{marginBottom:16,border:`1px solid ${T.border}`,borderRadius:12,padding:'14px 16px'}}>
+                <div style={{marginBottom:16,border:`1px solid ${T.border}`,borderRadius:8,padding:'14px 16px'}}>
                   <div style={{fontFamily:MONO,fontSize:FS.xs,color:T.muted,textTransform:'uppercase',letterSpacing:'0.1em',marginBottom:8}}>Statements received by email</div>
                   <div style={{display:'grid',gap:6}}>
                     {inbox.slice(0,12).map(d=>{
                       const done = d.extracted_fields?.import?.at
                       const co = (companies||[]).find(c=>c.id===d.property?.company_id)
                       return (
-                        <div key={d.id} style={{display:'flex',alignItems:'center',gap:10,padding:'8px 12px',background:T.bg,borderRadius:8,flexWrap:'wrap'}}>
+                        <div key={d.id} style={{display:'flex',alignItems:'center',gap:10,padding:'8px 12px',background:T.bg,borderRadius:6,flexWrap:'wrap'}}>
                           <span style={{fontFamily:MONO,fontSize:FS.xs,color:T.muted,width:84}}>{new Date(d.created_at).toLocaleDateString('en-GB',{day:'numeric',month:'short'})}</span>
                           <span style={{fontSize:12,color:T.text,flex:1,minWidth:160,overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap'}}>{d.name}</span>
                           {co && <span style={{fontFamily:SANS,fontSize:FS.sm,color:co.color||T.goldText}}>{co.abbr||co.name}</span>}
@@ -186,7 +186,7 @@ export function StatementImporter({properties, companies, showToast, onClose, as
                 {...pressable(()=>fileRef.current?.click())}
                 onDragOver={e=>e.preventDefault()}
                 onDrop={e=>{e.preventDefault(); const f=e.dataTransfer.files?.[0]; if(f){setSourceDoc(null); handleFile(f)}}}
-                style={{border:`2px dashed ${T.border}`,borderRadius:12,padding:40,textAlign:'center',cursor:'pointer',transition:'border-color 0.2s'}}
+                style={{border:`2px dashed ${T.border}`,borderRadius:8,padding:40,textAlign:'center',cursor:'pointer',transition:'border-color 0.2s'}}
                 onMouseEnter={e=>e.currentTarget.style.borderColor=T.gold}
                 onMouseLeave={e=>e.currentTarget.style.borderColor=T.border}>
                 <div style={{display:"flex",justifyContent:"center",marginBottom:12}}><Icon name="file-text" size={36} color={T.faint}/></div>
@@ -194,7 +194,7 @@ export function StatementImporter({properties, companies, showToast, onClose, as
                 <div style={{fontFamily:SANS,fontSize:FS.sm,color:T.muted,marginBottom:16}}>or click to browse</div>
                 <div style={{display:'flex',gap:12,justifyContent:'center',flexWrap:'wrap'}}>
                   {[{l:'PNE Asset Management',c:T.gold},{l:'Rook Matthews Sayer',c:T.blue}].map(x=>(
-                    <span key={x.l} style={{fontFamily:MONO,fontSize:FS.xs,color:x.c,background:x.c+'22',padding:'3px 10px',borderRadius:20,border:`1px solid ${x.c}44`}}>{x.l}</span>
+                    <span key={x.l} style={{fontFamily:MONO,fontSize:FS.xs,color:x.c,background:x.c+'22',padding:'3px 10px',borderRadius:4,border:`1px solid ${x.c}44`}}>{x.l}</span>
                   ))}
                 </div>
               </div>
@@ -202,7 +202,7 @@ export function StatementImporter({properties, companies, showToast, onClose, as
                 onChange={e=>{ if (e.target.files[0]) { setSourceDoc(null); handleFile(e.target.files[0]) } }}/>
 
               {!canEditAnyRent&&(
-                <div style={{marginTop:14,padding:'10px 12px',background:T.amber+'14',border:`1px solid ${T.amber}55`,borderRadius:8,fontFamily:SANS,fontSize:FS.sm,color:T.muted}}>
+                <div style={{marginTop:14,padding:'10px 12px',background:T.amber+'14',border:`1px solid ${T.amber}55`,borderRadius:6,fontFamily:SANS,fontSize:FS.sm,color:T.muted}}>
                   You have read-only access to rent in every company you can see, so a statement can be reviewed here but not imported. Ask an admin for the Rent Tracker Editor role.
                 </div>
               )}
@@ -213,7 +213,7 @@ export function StatementImporter({properties, companies, showToast, onClose, as
                 </div>
               )}
 
-              <div style={{marginTop:20,padding:16,background:T.surface,borderRadius:10,border:`1px solid ${T.border}`}}>
+              <div style={{marginTop:20,padding:16,background:T.surface,borderRadius:6,border:`1px solid ${T.border}`}}>
                 <div style={{fontFamily:MONO,fontSize:FS.xs,color:T.muted,textTransform:'uppercase',letterSpacing:'0.1em',marginBottom:8}}>How it works</div>
                 <div style={{display:'grid',gap:6}}>
                   {[
@@ -248,19 +248,19 @@ export function StatementImporter({properties, companies, showToast, onClose, as
                   {l:'Agent fees and deductions recorded', v:importResults.expenses, c:T.amber},
                   {l:'Already recorded, skipped', v:importResults.skipped||0, c:T.muted},
                 ].map((item,i)=>(
-                  <div key={i} style={{display:'flex',justifyContent:'space-between',padding:'10px 14px',background:T.surface,borderRadius:8}}>
+                  <div key={i} style={{display:'flex',justifyContent:'space-between',padding:'10px 14px',background:T.surface,borderRadius:6}}>
                     <span style={{fontFamily:MONO,fontSize:11,color:T.muted}}>{item.l}</span>
                     <span style={{fontFamily:MONO,fontSize:13,fontWeight:700,color:item.c}}>{item.v}</span>
                   </div>
                 ))}
               </div>
               {importResults.learned>0&&(
-                <div style={{background:T.green+'14',border:`1px solid ${T.green}44`,borderRadius:8,padding:'10px 12px',margin:'0 auto 16px',maxWidth:520,textAlign:'left',fontFamily:SANS,fontSize:FS.sm,color:T.muted}}>
+                <div style={{background:T.green+'14',border:`1px solid ${T.green}44`,borderRadius:6,padding:'10px 12px',margin:'0 auto 16px',maxWidth:520,textAlign:'left',fontFamily:SANS,fontSize:FS.sm,color:T.muted}}>
                   Remembered {importResults.learned} property label{importResults.learned!==1?'s':''} you matched by hand, so future statements match automatically.
                 </div>
               )}
               {importResults.errors.length>0&&(
-                <div style={{background:T.red+'14',border:`1px solid ${T.red}`,borderRadius:8,padding:12,margin:'0 auto 16px',maxWidth:620,textAlign:'left'}}>
+                <div style={{background:T.red+'14',border:`1px solid ${T.red}`,borderRadius:6,padding:12,margin:'0 auto 16px',maxWidth:620,textAlign:'left'}}>
                   <div style={{fontFamily:MONO,fontSize:FS.xs,color:T.red,marginBottom:6}}>NOT RECORDED</div>
                   {importResults.errors.map((e,i)=>(
                     <div key={i} style={{fontFamily:MONO,fontSize:11,color:T.muted}}>{e}</div>

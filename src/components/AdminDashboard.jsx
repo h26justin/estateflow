@@ -181,16 +181,16 @@ export default function AdminDashboard({ onClose, user }) {
 
   // Style helpers
   const tabBtn = k => ({
-    fontFamily:mono,fontSize:11,padding:'8px 18px',borderRadius:8,border:'none',cursor:'pointer',
+    fontFamily:mono,fontSize:11,padding:'8px 18px',borderRadius:6,border:'none',cursor:'pointer',
     background:tab===k?T.gold+'22':'transparent',color:tab===k?T.goldText:T.muted,fontWeight:tab===k?700:400,
   })
   const card = (accent) => ({
-    background:T.card,border:`1px solid ${T.border}`,borderRadius:14,
+    background:T.card,border:`1px solid ${T.border}`,borderRadius:8,
     ...(accent?{borderLeft:`3px solid ${accent}`}:{})
   })
   const pill = (status) => {
     const cfg=statusCfg(T)[status]||{label:status,bg:T.border,color:T.muted}
-    return <span style={{fontFamily:SANS,fontSize:FS.sm,fontWeight:700,padding:'3px 10px',borderRadius:20,background:cfg.bg,color:cfg.color}}>{cfg.label}</span>
+    return <span style={{fontFamily:SANS,fontSize:FS.sm,fontWeight:700,padding:'3px 10px',borderRadius:4,background:cfg.bg,color:cfg.color}}>{cfg.label}</span>
   }
 
   return (
@@ -203,7 +203,7 @@ export default function AdminDashboard({ onClose, user }) {
             <ChromeLogo height={26}/>
             <div style={{width:1,height:24,background:T.border}}/>
             <span style={{fontFamily:mono,fontSize:11,color:T.goldText,fontWeight:700,letterSpacing:'0.12em',textTransform:'uppercase'}}>Platform Admin</span>
-            {metrics.flagged>0&&<span style={{display:'inline-flex',alignItems:'center',gap:4,fontFamily:mono,fontSize:FS.xs,background:T.red+'22',color:T.red,padding:'2px 8px',borderRadius:10}}><Icon name="flag" size={11}/> {metrics.flagged} flagged</span>}
+            {metrics.flagged>0&&<span style={{display:'inline-flex',alignItems:'center',gap:4,fontFamily:mono,fontSize:FS.xs,background:T.red+'22',color:T.red,padding:'2px 8px',borderRadius:6}}><Icon name="flag" size={11}/> {metrics.flagged} flagged</span>}
           </div>
           <Button variant="secondary" size="sm" onClick={onClose}>← Back to app</Button>
         </div>
@@ -319,7 +319,7 @@ function RevenueTab({ companies, users, metrics, T, fmt }) {
     <div>
       <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(160px,1fr))',gap:12,marginBottom:28}}>
         {kpis.map((k,i)=>(
-          <div key={i} style={{background:T.card,border:`1px solid ${T.border}`,borderRadius:12,padding:'16px 18px'}}>
+          <div key={i} style={{background:T.card,border:`1px solid ${T.border}`,borderRadius:8,padding:'16px 18px'}}>
             <div style={{fontFamily:mono,fontSize:FS.xs,color:T.muted,textTransform:'uppercase',letterSpacing:'0.1em',marginBottom:6}}>{k.label}</div>
             <div style={{fontSize:24,fontWeight:700,color:k.color,letterSpacing:'-0.02em',marginBottom:3}}>{k.value}</div>
             <div style={{fontFamily:SANS,fontSize:FS.sm,color:T.muted}}>{k.sub}</div>
@@ -327,7 +327,7 @@ function RevenueTab({ companies, users, metrics, T, fmt }) {
         ))}
       </div>
 
-      <div style={{background:T.card,border:`1px solid ${T.border}`,borderRadius:14,padding:'20px 24px'}}>
+      <div style={{background:T.card,border:`1px solid ${T.border}`,borderRadius:8,padding:'20px 24px'}}>
         <div style={{fontFamily:SANS,fontSize:FS.sm,color:T.muted,marginBottom:20}}>New signups — last 12 months</div>
         <div style={{display:'flex',gap:8,alignItems:'flex-end',height:120}}>
           {monthlySignups.map((m,i)=>(
@@ -352,16 +352,16 @@ function AccountsTab({ filtered, search, setSearch, statusFilter, setStatusFilte
     <div>
       <div style={{display:'flex',gap:10,marginBottom:20,flexWrap:'wrap'}}>
         <input value={search} onChange={e=>setSearch(e.target.value)} placeholder="Search company or email…"
-          style={{flex:1,minWidth:220,fontFamily:SANS,fontSize:FS.sm,background:T.surface,border:`1px solid ${T.border}`,color:T.text,borderRadius:8,padding:'8px 14px'}}/>
+          style={{flex:1,minWidth:220,fontFamily:SANS,fontSize:FS.sm,background:T.surface,border:`1px solid ${T.border}`,color:T.text,borderRadius:6,padding:'8px 14px'}}/>
         <select value={statusFilter} onChange={e=>setStatusFilter(e.target.value)}
-          style={{fontFamily:SANS,fontSize:FS.sm,background:T.surface,border:`1px solid ${T.border}`,color:T.text,borderRadius:8,padding:'8px 12px'}}>
+          style={{fontFamily:SANS,fontSize:FS.sm,background:T.surface,border:`1px solid ${T.border}`,color:T.text,borderRadius:6,padding:'8px 12px'}}>
           <option value="all">All statuses</option>
           {Object.entries(statusCfg(T)).map(([k,v])=><option key={k} value={k}>{v.label}</option>)}
         </select>
         <span style={{fontFamily:mono,fontSize:11,color:T.muted,display:'flex',alignItems:'center'}}>{filtered.length} of {companies.length}</span>
       </div>
 
-      <div style={{background:T.card,border:`1px solid ${T.border}`,borderRadius:14,overflow:'hidden'}}>
+      <div style={{background:T.card,border:`1px solid ${T.border}`,borderRadius:8,overflow:'hidden'}}>
         {/* Horizontal scroll on narrow screens — same pattern as the compliance matrix */}
         <div style={{overflowX:'auto',WebkitOverflowScrolling:'touch'}}>
         <div style={{minWidth:760}}>
@@ -540,16 +540,16 @@ function AccountDetail({ co, user, T, fmt, onBack, onToggleFreeTier, onToggleFla
     <div>
       <div style={{display:'flex',alignItems:'center',gap:12,marginBottom:24}}>
         <Button variant="secondary" size="sm" onClick={onBack}>Back</Button>
-        {co.flagged&&<span style={{fontFamily:mono,fontSize:11,background:T.red+'22',color:T.red,padding:'4px 12px',borderRadius:8}}>Flagged</span>}
+        {co.flagged&&<span style={{fontFamily:mono,fontSize:11,background:T.red+'22',color:T.red,padding:'4px 12px',borderRadius:6}}>Flagged</span>}
         <div style={{flex:1,display:'flex',alignItems:'center',gap:10}}>
           <span style={{fontFamily:mono,fontSize:12,fontWeight:700,padding:'3px 10px',borderRadius:4,background:(co.color||T.gold)+'22',color:co.color||T.goldText}}>{co.abbr}</span>
           <span style={{fontSize:18,fontWeight:700,color:T.text}}>{co.name}</span>
-          <span style={{fontFamily:SANS,fontSize:FS.sm,fontWeight:700,padding:'3px 12px',borderRadius:20,background:sc.bg,color:sc.color}}>{sc.label}</span>
+          <span style={{fontFamily:SANS,fontSize:FS.sm,fontWeight:700,padding:'3px 12px',borderRadius:4,background:sc.bg,color:sc.color}}>{sc.label}</span>
         </div>
       </div>
 
       <div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:20,marginBottom:20}}>
-        <div style={{background:T.card,border:'1px solid '+T.border,borderRadius:14,padding:'20px 24px'}}>
+        <div style={{background:T.card,border:'1px solid '+T.border,borderRadius:8,padding:'20px 24px'}}>
           <div style={{fontFamily:mono,fontSize:FS.xs,color:T.muted,textTransform:'uppercase',letterSpacing:'0.1em',marginBottom:16}}>Account overview</div>
           {[
             ['Owner email', co.owner_email||'—'],
@@ -569,7 +569,7 @@ function AccountDetail({ co, user, T, fmt, onBack, onToggleFreeTier, onToggleFla
         </div>
 
         <div style={{display:'grid',gap:14,alignContent:'start'}}>
-          <div style={{background:T.card,border:'1px solid '+T.border,borderRadius:14,padding:'20px 24px'}}>
+          <div style={{background:T.card,border:'1px solid '+T.border,borderRadius:8,padding:'20px 24px'}}>
             <div style={{fontFamily:mono,fontSize:FS.xs,color:T.muted,textTransform:'uppercase',letterSpacing:'0.1em',marginBottom:14}}>Quick actions</div>
             <div style={{display:'grid',gap:10}}>
               <div style={{display:'flex',justifyContent:'space-between',alignItems:'center'}}>
@@ -605,11 +605,11 @@ function AccountDetail({ co, user, T, fmt, onBack, onToggleFreeTier, onToggleFla
             </div>
           </div>
 
-          <div style={{background:T.card,border:'1px solid '+T.border,borderRadius:14,padding:'20px 24px'}}>
+          <div style={{background:T.card,border:'1px solid '+T.border,borderRadius:8,padding:'20px 24px'}}>
             <div style={{fontFamily:mono,fontSize:FS.xs,color:T.muted,textTransform:'uppercase',letterSpacing:'0.1em',marginBottom:12}}>Trial controls</div>
             <div style={{display:'flex',gap:10,alignItems:'center',marginBottom:10}}>
               <select value={extendDays} onChange={e=>setExtendDays(Number(e.target.value))}
-                style={{fontFamily:SANS,fontSize:FS.sm,background:T.surface,border:'1px solid '+T.border,color:T.text,borderRadius:8,padding:'7px 10px',flex:1}}>
+                style={{fontFamily:SANS,fontSize:FS.sm,background:T.surface,border:'1px solid '+T.border,color:T.text,borderRadius:6,padding:'7px 10px',flex:1}}>
                 {[7,14,30,60,90].map(d=><option key={d} value={d}>{'+'+d+' days'}</option>)}
               </select>
               <Button variant="primary" size="sm" onClick={extendTrial} disabled={extending||endingTrial}>
@@ -630,11 +630,11 @@ function AccountDetail({ co, user, T, fmt, onBack, onToggleFreeTier, onToggleFla
         </div>
       </div>
 
-      <div style={{background:T.card,border:'1px solid '+T.border,borderRadius:14,padding:'20px 24px'}}>
+      <div style={{background:T.card,border:'1px solid '+T.border,borderRadius:8,padding:'20px 24px'}}>
         <div style={{fontFamily:mono,fontSize:FS.xs,color:T.muted,textTransform:'uppercase',letterSpacing:'0.1em',marginBottom:16}}>Admin notes</div>
         <div style={{display:'flex',gap:10,marginBottom:16}}>
           <textarea value={newNote} onChange={e=>setNewNote(e.target.value)} rows={2} placeholder="Add a note about this account..."
-            style={{flex:1,fontFamily:SANS,fontSize:FS.sm,background:T.bg,border:'1px solid '+T.border,color:T.text,borderRadius:8,padding:'10px 12px',resize:'none'}}/>
+            style={{flex:1,fontFamily:SANS,fontSize:FS.sm,background:T.bg,border:'1px solid '+T.border,color:T.text,borderRadius:6,padding:'10px 12px',resize:'none'}}/>
           <Button variant="primary" size="sm" onClick={submitNote} disabled={addingNote||!newNote.trim()} style={{alignSelf:'stretch'}}>
             {addingNote?'…':'Add'}
           </Button>
@@ -883,7 +883,7 @@ function UsersTab({ users, companies, currentUser, accessRows, setAccessRows, se
   const statusPill = (co) => {
     const status = co.is_free_tier ? 'free' : (co.subscriptions?.[0]?.status || 'trialing')
     const cfg = { active:{bg:T.green+'22',c:T.green,l:'Active'}, trialing:{bg:T.amber+'22',c:T.amber,l:'Trial'}, free:{bg:T.gold+'22',c:T.gold,l:'Free'}, past_due:{bg:T.red+'22',c:T.red,l:'Past due'}, canceled:{bg:T.muted+'22',c:T.muted,l:'Cancelled'} }[status] || {bg:T.muted+'22',c:T.muted,l:status}
-    return <span style={{fontFamily:mono,fontSize:FS.xs,background:cfg.bg,color:cfg.c,padding:'2px 8px',borderRadius:10,fontWeight:700}}>{cfg.l}</span>
+    return <span style={{fontFamily:mono,fontSize:FS.xs,background:cfg.bg,color:cfg.c,padding:'2px 8px',borderRadius:6,fontWeight:700}}>{cfg.l}</span>
   }
 
 
@@ -892,11 +892,11 @@ function UsersTab({ users, companies, currentUser, accessRows, setAccessRows, se
       {/* ── TOP BAR: search + view toggle + global actions ── */}
       <div style={{display:'flex',gap:10,marginBottom:16,flexWrap:'wrap',alignItems:'center'}}>
         <input value={search} onChange={e=>setSearch(e.target.value)} placeholder="Search by company, email, or abbreviation…"
-          style={{flex:1,minWidth:220,fontFamily:SANS,fontSize:FS.sm,background:T.surface,border:`1px solid ${T.border}`,color:T.text,borderRadius:8,padding:'8px 14px'}}/>
-        <div style={{display:'flex',background:T.surface,border:`1px solid ${T.border}`,borderRadius:8,padding:2,gap:2}}>
+          style={{flex:1,minWidth:220,fontFamily:SANS,fontSize:FS.sm,background:T.surface,border:`1px solid ${T.border}`,color:T.text,borderRadius:6,padding:'8px 14px'}}/>
+        <div style={{display:'flex',background:T.surface,border:`1px solid ${T.border}`,borderRadius:6,padding:2,gap:2}}>
           {[['by-company','By company'],['by-user','By user']].map(([k,l])=>(
             <button key={k} onClick={()=>setView(k)}
-              style={{fontFamily:SANS,fontSize:FS.sm,padding:'6px 12px',borderRadius:6,border:'none',cursor:'pointer',background:view===k?T.gold+'22':'transparent',color:view===k?T.goldText:T.muted,fontWeight:view===k?700:400}}>
+              style={{fontFamily:SANS,fontSize:FS.sm,padding:'6px 12px',borderRadius:4,border:'none',cursor:'pointer',background:view===k?T.gold+'22':'transparent',color:view===k?T.goldText:T.muted,fontWeight:view===k?700:400}}>
               {l}
             </button>
           ))}
@@ -916,7 +916,7 @@ function UsersTab({ users, companies, currentUser, accessRows, setAccessRows, se
           </div>
 
           {filteredCompanies.length===0 && (
-            <div style={{background:T.card,border:`1px solid ${T.border}`,borderRadius:14,padding:'40px 20px',textAlign:'center',fontFamily:SANS,fontSize:FS.base,color:T.muted}}>
+            <div style={{background:T.card,border:`1px solid ${T.border}`,borderRadius:8,padding:'40px 20px',textAlign:'center',fontFamily:SANS,fontSize:FS.base,color:T.muted}}>
               No companies match your search.
             </div>
           )}
@@ -929,7 +929,7 @@ function UsersTab({ users, companies, currentUser, accessRows, setAccessRows, se
             const coColor = co.color || T.gold
 
             return (
-              <div key={co.id} style={{background:T.card,border:`1px solid ${T.border}`,borderRadius:12,marginBottom:12,overflow:'hidden',borderLeft:`4px solid ${coColor}`}}>
+              <div key={co.id} style={{background:T.card,border:`1px solid ${T.border}`,borderRadius:8,marginBottom:12,overflow:'hidden',borderLeft:`4px solid ${coColor}`}}>
                 {/* Company header row */}
                 <div {...pressable(()=>toggleExpand(co.id))}
                   style={{display:'grid',gridTemplateColumns:'auto 1fr auto auto auto',gap:14,padding:'14px 20px',cursor:'pointer',alignItems:'center',background:isOpen?T.bg:'transparent'}}>
@@ -952,7 +952,7 @@ function UsersTab({ users, companies, currentUser, accessRows, setAccessRows, se
                   <div style={{display:'flex',gap:6,alignItems:'center'}}>
                     {statusPill(co)}
                     {co.flagged && <span style={{display:'inline-flex',color:T.red}} title="Flagged"><Icon name="flag" size={11}/></span>}
-                    {shared.length>0 && <span style={{fontFamily:mono,fontSize:FS.xs,color:T.muted,background:T.bg,padding:'2px 8px',borderRadius:10}}>+{shared.length}</span>}
+                    {shared.length>0 && <span style={{fontFamily:mono,fontSize:FS.xs,color:T.muted,background:T.bg,padding:'2px 8px',borderRadius:6}}>+{shared.length}</span>}
                   </div>
                 </div>
 
@@ -971,7 +971,7 @@ function UsersTab({ users, companies, currentUser, accessRows, setAccessRows, se
                       </div>
                     )}
                     {!owner && co.owner_email && (
-                      <div style={{marginBottom:14,fontFamily:mono,fontSize:11,color:T.muted,padding:'10px 14px',background:T.bg,borderRadius:8}}>
+                      <div style={{marginBottom:14,fontFamily:mono,fontSize:11,color:T.muted,padding:'10px 14px',background:T.bg,borderRadius:6}}>
                         Owner email: {co.owner_email} <span style={{color:T.red}}>(user not found)</span>
                       </div>
                     )}
@@ -1028,7 +1028,7 @@ function UsersTab({ users, companies, currentUser, accessRows, setAccessRows, se
 
           {/* ── ORPHAN USERS (no companies) ── */}
           {orphanUsers.length > 0 && (
-            <div style={{background:T.card,border:`1px solid ${T.amber}44`,borderRadius:12,padding:'16px 20px',marginTop:20}}>
+            <div style={{background:T.card,border:`1px solid ${T.amber}44`,borderRadius:8,padding:'16px 20px',marginTop:20}}>
               <div style={{display:'flex',alignItems:'center',gap:10,marginBottom:12}}>
                 <span style={{fontFamily:mono,fontSize:11,color:T.amber,fontWeight:700,textTransform:'uppercase',letterSpacing:'0.1em'}}>Users without companies ({orphanUsers.length})</span>
               </div>
@@ -1068,7 +1068,7 @@ function UsersTab({ users, companies, currentUser, accessRows, setAccessRows, se
       {view==='by-user' && (
         <>
           <div style={{fontFamily:mono,fontSize:11,color:T.muted,marginBottom:14}}>{filteredUsers.length} of {plural(users.length,'user')}</div>
-          <div style={{background:T.card,border:`1px solid ${T.border}`,borderRadius:14,overflow:'hidden'}}>
+          <div style={{background:T.card,border:`1px solid ${T.border}`,borderRadius:8,overflow:'hidden'}}>
             {/* Horizontal scroll on narrow screens — same pattern as the compliance matrix */}
             <div style={{overflowX:'auto',WebkitOverflowScrolling:'touch'}}>
             <div style={{minWidth:860}}>
@@ -1222,7 +1222,7 @@ function UserRow({ user, role, co, T, onManageAccess, onManageRole, onReset, onR
   const ROLE_ICONS = { owner: 'star', admin: 'star', editor: 'file-text', viewer: 'eye', shared: 'file-text' }
   const pillColor = ROLE_COLORS[roleLower] || T.blue
   return (
-    <div style={{display:'grid',gridTemplateColumns:'auto 1fr auto',gap:12,padding:'10px 14px',background:T.bg,borderRadius:8,marginBottom:6,alignItems:'center'}}>
+    <div style={{display:'grid',gridTemplateColumns:'auto 1fr auto',gap:12,padding:'10px 14px',background:T.bg,borderRadius:6,marginBottom:6,alignItems:'center'}}>
       <div style={{width:32,height:32,borderRadius:16,background:pillColor+'33',display:'flex',alignItems:'center',justifyContent:'center',fontFamily:mono,fontSize:12,fontWeight:700,color:pillColor}}>
         {userInitial(user)}
       </div>
@@ -1288,25 +1288,25 @@ function CreateCompanyForUserModal({ target, adminUser, onClose, onCreated, T })
         <div style={{marginBottom:12}}>
           <label style={{fontFamily:mono,fontSize:FS.xs,color:T.muted,display:'block',marginBottom:5,textTransform:'uppercase',letterSpacing:'0.07em'}}>Company name</label>
           <input aria-label="Company name" value={name} onChange={e=>setName(e.target.value)} autoFocus placeholder="e.g. Vale Property Group"
-            style={{width:'100%',fontFamily:SANS,fontSize:FS.base,background:T.bg,border:`1px solid ${T.border}`,color:T.text,borderRadius:8,padding:'10px 14px',boxSizing:'border-box'}}/>
+            style={{width:'100%',fontFamily:SANS,fontSize:FS.base,background:T.bg,border:`1px solid ${T.border}`,color:T.text,borderRadius:6,padding:'10px 14px',boxSizing:'border-box'}}/>
         </div>
         <div style={{display:'grid',gridTemplateColumns:'1fr 100px',gap:10,marginBottom:12}}>
           <div>
             <label style={{fontFamily:mono,fontSize:FS.xs,color:T.muted,display:'block',marginBottom:5,textTransform:'uppercase',letterSpacing:'0.07em'}}>Abbreviation</label>
             <input aria-label="Abbreviation" value={abbr} onChange={e=>setAbbr(e.target.value.toUpperCase().slice(0,5))} placeholder="VPG"
-              style={{width:'100%',fontFamily:SANS,fontSize:FS.base,background:T.bg,border:`1px solid ${T.border}`,color:T.text,borderRadius:8,padding:'10px 14px',boxSizing:'border-box'}}/>
+              style={{width:'100%',fontFamily:SANS,fontSize:FS.base,background:T.bg,border:`1px solid ${T.border}`,color:T.text,borderRadius:6,padding:'10px 14px',boxSizing:'border-box'}}/>
           </div>
           <div>
             <label style={{fontFamily:mono,fontSize:FS.xs,color:T.muted,display:'block',marginBottom:5,textTransform:'uppercase',letterSpacing:'0.07em'}}>Colour</label>
             <input aria-label="Colour" type="color" value={color} onChange={e=>setColor(e.target.value)}
-              style={{width:'100%',height:40,padding:0,border:`1px solid ${T.border}`,borderRadius:8,cursor:'pointer',background:'transparent'}}/>
+              style={{width:'100%',height:40,padding:0,border:`1px solid ${T.border}`,borderRadius:6,cursor:'pointer',background:'transparent'}}/>
           </div>
         </div>
         <div style={{marginBottom:16,marginTop:14,paddingTop:14,borderTop:`1px solid ${T.border}`}}>
           <label style={{fontFamily:SANS,fontSize:FS.sm,color:T.muted,display:'block',marginBottom:5,}}>Your admin password</label>
           <input aria-label="Your admin password" type="password" value={pw} onChange={e=>{setPw(e.target.value);setErr('')}}
             onKeyDown={e=>e.key==='Enter'&&submit()}
-            style={{width:'100%',fontFamily:SANS,fontSize:FS.base,background:T.bg,border:`1.5px solid ${err?T.red:T.border}`,color:T.text,borderRadius:8,padding:'10px 14px',boxSizing:'border-box'}}/>
+            style={{width:'100%',fontFamily:SANS,fontSize:FS.base,background:T.bg,border:`1.5px solid ${err?T.red:T.border}`,color:T.text,borderRadius:6,padding:'10px 14px',boxSizing:'border-box'}}/>
           {err && <div style={{fontFamily:SANS,fontSize:FS.sm,color:T.red,marginTop:6}}>{err}</div>}
         </div>
     </Modal>
@@ -1347,7 +1347,7 @@ function MergeCompaniesModal({ companies, adminUser, onClose, onMerged, T }) {
         <div style={{marginBottom:12}}>
           <label style={{fontFamily:SANS,fontSize:FS.sm,color:T.muted,display:'block',marginBottom:5,}}>Source company (will be deleted)</label>
           <select aria-label="Source company (will be deleted)" value={sourceId} onChange={e=>setSourceId(e.target.value)}
-            style={{width:'100%',fontFamily:SANS,fontSize:FS.base,background:T.bg,border:`1px solid ${T.border}`,color:T.text,borderRadius:8,padding:'10px 14px',boxSizing:'border-box'}}>
+            style={{width:'100%',fontFamily:SANS,fontSize:FS.base,background:T.bg,border:`1px solid ${T.border}`,color:T.text,borderRadius:6,padding:'10px 14px',boxSizing:'border-box'}}>
             <option value="">Select company...</option>
             {companies.map(c=><option key={c.id} value={c.id}>{c.name} ({c.abbr}) · {c.real_property_count||0} props · {c.owner_email||'—'}</option>)}
           </select>
@@ -1358,14 +1358,14 @@ function MergeCompaniesModal({ companies, adminUser, onClose, onMerged, T }) {
         <div style={{marginBottom:12}}>
           <label style={{fontFamily:SANS,fontSize:FS.sm,color:T.muted,display:'block',marginBottom:5,}}>Target company (keeps everything)</label>
           <select aria-label="Target company (keeps everything)" value={targetId} onChange={e=>setTargetId(e.target.value)}
-            style={{width:'100%',fontFamily:SANS,fontSize:FS.base,background:T.bg,border:`1px solid ${T.border}`,color:T.text,borderRadius:8,padding:'10px 14px',boxSizing:'border-box'}}>
+            style={{width:'100%',fontFamily:SANS,fontSize:FS.base,background:T.bg,border:`1px solid ${T.border}`,color:T.text,borderRadius:6,padding:'10px 14px',boxSizing:'border-box'}}>
             <option value="">Select company...</option>
             {companies.filter(c=>c.id!==sourceId).map(c=><option key={c.id} value={c.id}>{c.name} ({c.abbr}) · {c.real_property_count||0} props · {c.owner_email||'—'}</option>)}
           </select>
         </div>
 
         {source && target && (
-          <div style={{background:T.bg,borderRadius:10,padding:'12px 14px',marginBottom:14,fontFamily:SANS,fontSize:FS.sm,color:T.text,lineHeight:1.7}}>
+          <div style={{background:T.bg,borderRadius:6,padding:'12px 14px',marginBottom:14,fontFamily:SANS,fontSize:FS.sm,color:T.text,lineHeight:1.7}}>
             {(source.real_property_count||0)} properties will move from <strong style={{color:source.color||T.goldText}}>{source.name}</strong> into <strong style={{color:target.color||T.goldText}}>{target.name}</strong>, then <strong style={{color:T.red}}>{source.name}</strong> will be deleted.
           </div>
         )}
@@ -1374,7 +1374,7 @@ function MergeCompaniesModal({ companies, adminUser, onClose, onMerged, T }) {
           <label style={{fontFamily:SANS,fontSize:FS.sm,color:T.muted,display:'block',marginBottom:5,}}>Your admin password</label>
           <input aria-label="Your admin password" type="password" value={pw} onChange={e=>{setPw(e.target.value);setErr('')}}
             onKeyDown={e=>e.key==='Enter'&&submit()}
-            style={{width:'100%',fontFamily:SANS,fontSize:FS.base,background:T.bg,border:`1.5px solid ${err?T.red:T.border}`,color:T.text,borderRadius:8,padding:'10px 14px',boxSizing:'border-box'}}/>
+            style={{width:'100%',fontFamily:SANS,fontSize:FS.base,background:T.bg,border:`1.5px solid ${err?T.red:T.border}`,color:T.text,borderRadius:6,padding:'10px 14px',boxSizing:'border-box'}}/>
           {err && <div style={{fontFamily:SANS,fontSize:FS.sm,color:T.red,marginTop:6}}>{err}</div>}
         </div>
     </Modal>
@@ -1414,11 +1414,11 @@ function TransferCompanyModal({ co, users, adminUser, onClose, onTransferred, T 
         <div style={{marginBottom:12}}>
           <label style={{fontFamily:SANS,fontSize:FS.sm,color:T.muted,display:'block',marginBottom:5,}}>Search new owner by email</label>
           <input aria-label="Search new owner by email" value={search} onChange={e=>{setSearch(e.target.value);setSelectedUser(null)}} autoFocus placeholder="user@example.com"
-            style={{width:'100%',fontFamily:SANS,fontSize:FS.base,background:T.bg,border:`1px solid ${T.border}`,color:T.text,borderRadius:8,padding:'10px 14px',boxSizing:'border-box'}}/>
+            style={{width:'100%',fontFamily:SANS,fontSize:FS.base,background:T.bg,border:`1px solid ${T.border}`,color:T.text,borderRadius:6,padding:'10px 14px',boxSizing:'border-box'}}/>
         </div>
 
         {search && !selectedUser && (
-          <div style={{maxHeight:200,overflowY:'auto',marginBottom:12,background:T.bg,borderRadius:8,border:`1px solid ${T.border}`}}>
+          <div style={{maxHeight:200,overflowY:'auto',marginBottom:12,background:T.bg,borderRadius:6,border:`1px solid ${T.border}`}}>
             {filtered.length===0 ? <div style={{padding:12,fontFamily:SANS,fontSize:FS.sm,color:T.muted,textAlign:'center'}}>No matching users</div>
               : filtered.map(u => {
                 const n = userName(u)
@@ -1433,7 +1433,7 @@ function TransferCompanyModal({ co, users, adminUser, onClose, onTransferred, T 
         )}
 
         {selectedUser && (
-          <div style={{background:T.gold+'11',borderRadius:8,padding:'10px 14px',marginBottom:14,fontFamily:mono,fontSize:11,color:T.text}}>
+          <div style={{background:T.gold+'11',borderRadius:6,padding:'10px 14px',marginBottom:14,fontFamily:mono,fontSize:11,color:T.text}}>
             New owner: <strong style={{color:T.goldText}}>{selectedUser.email}</strong>
           </div>
         )}
@@ -1442,7 +1442,7 @@ function TransferCompanyModal({ co, users, adminUser, onClose, onTransferred, T 
           <label style={{fontFamily:SANS,fontSize:FS.sm,color:T.muted,display:'block',marginBottom:5,}}>Your admin password</label>
           <input aria-label="Your admin password" type="password" value={pw} onChange={e=>{setPw(e.target.value);setErr('')}}
             onKeyDown={e=>e.key==='Enter'&&submit()}
-            style={{width:'100%',fontFamily:SANS,fontSize:FS.base,background:T.bg,border:`1.5px solid ${err?T.red:T.border}`,color:T.text,borderRadius:8,padding:'10px 14px',boxSizing:'border-box'}}/>
+            style={{width:'100%',fontFamily:SANS,fontSize:FS.base,background:T.bg,border:`1.5px solid ${err?T.red:T.border}`,color:T.text,borderRadius:6,padding:'10px 14px',boxSizing:'border-box'}}/>
           {err && <div style={{fontFamily:SANS,fontSize:FS.sm,color:T.red,marginTop:6}}>{err}</div>}
         </div>
     </Modal>
@@ -1495,11 +1495,11 @@ function AddUserAccessModal({ co, users, accessRows, adminUser, onClose, onAdded
         <div style={{marginBottom:12}}>
           <label style={{fontFamily:SANS,fontSize:FS.sm,color:T.muted,display:'block',marginBottom:5,}}>Search user by email</label>
           <input aria-label="Search user by email" value={search} onChange={e=>{setSearch(e.target.value);setSelectedUser(null)}} autoFocus placeholder="user@example.com"
-            style={{width:'100%',fontFamily:SANS,fontSize:FS.base,background:T.bg,border:`1px solid ${T.border}`,color:T.text,borderRadius:8,padding:'10px 14px',boxSizing:'border-box'}}/>
+            style={{width:'100%',fontFamily:SANS,fontSize:FS.base,background:T.bg,border:`1px solid ${T.border}`,color:T.text,borderRadius:6,padding:'10px 14px',boxSizing:'border-box'}}/>
         </div>
 
         {!selectedUser && (
-          <div style={{maxHeight:220,overflowY:'auto',marginBottom:12,background:T.bg,borderRadius:8,border:`1px solid ${T.border}`}}>
+          <div style={{maxHeight:220,overflowY:'auto',marginBottom:12,background:T.bg,borderRadius:6,border:`1px solid ${T.border}`}}>
             {filtered.length===0 ? <div style={{padding:14,fontFamily:SANS,fontSize:FS.sm,color:T.muted,textAlign:'center'}}>{search ? 'No matching users' : 'Start typing to search'}</div>
               : filtered.map(u => {
                 const n = userName(u)
@@ -1519,7 +1519,7 @@ function AddUserAccessModal({ co, users, accessRows, adminUser, onClose, onAdded
         )}
 
         {selectedUser && (
-          <div style={{background:T.gold+'11',borderRadius:8,padding:'10px 14px',marginBottom:14,fontFamily:SANS,fontSize:FS.sm,color:T.text,display:'flex',justifyContent:'space-between',alignItems:'center'}}>
+          <div style={{background:T.gold+'11',borderRadius:6,padding:'10px 14px',marginBottom:14,fontFamily:SANS,fontSize:FS.sm,color:T.text,display:'flex',justifyContent:'space-between',alignItems:'center'}}>
             <span>Grant access to: <strong style={{color:T.goldText}}>{selectedUser.email}</strong></span>
             <Button variant="ghost" size="sm" onClick={()=>{setSelectedUser(null);setSearch('')}}>Change</Button>
           </div>
@@ -1529,7 +1529,7 @@ function AddUserAccessModal({ co, users, accessRows, adminUser, onClose, onAdded
           <label style={{fontFamily:SANS,fontSize:FS.sm,color:T.muted,display:'block',marginBottom:5,}}>Your admin password</label>
           <input aria-label="Your admin password" type="password" value={pw} onChange={e=>{setPw(e.target.value);setErr('')}}
             onKeyDown={e=>e.key==='Enter'&&submit()}
-            style={{width:'100%',fontFamily:SANS,fontSize:FS.base,background:T.bg,border:`1.5px solid ${err?T.red:T.border}`,color:T.text,borderRadius:8,padding:'10px 14px',boxSizing:'border-box'}}/>
+            style={{width:'100%',fontFamily:SANS,fontSize:FS.base,background:T.bg,border:`1.5px solid ${err?T.red:T.border}`,color:T.text,borderRadius:6,padding:'10px 14px',boxSizing:'border-box'}}/>
           {err && <div style={{fontFamily:SANS,fontSize:FS.sm,color:T.red,marginTop:6}}>{err}</div>}
         </div>
     </Modal>
@@ -1594,7 +1594,7 @@ function ManageAccessModal({ targetUser, companies, accessRows, setAccessRows, o
         </Button>
       </>}>
 
-        <div style={{maxHeight:420,overflowY:'auto',border:`1px solid ${T.border}`,borderRadius:10,marginBottom:16}}>
+        <div style={{maxHeight:420,overflowY:'auto',border:`1px solid ${T.border}`,borderRadius:6,marginBottom:16}}>
           {sorted.map(co => {
             const isOwner   = ownedIds.has(co.id)
             const isChecked = selectedIds.has(co.id)
@@ -1632,7 +1632,7 @@ function BillingTab({ companies, T, fmt, pill }) {
     <div>
       <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(160px,1fr))',gap:14,marginBottom:24}}>
         {[{label:'Active paying',value:active.length,color:T.green},{label:'Past due',value:pastDue.length,color:pastDue.length>0?T.red:T.green},{label:'Total properties billed',value:mrrByProps,color:T.text}].map(k=>(
-          <div key={k.label} style={{background:T.card,border:`1px solid ${T.border}`,borderRadius:12,padding:'16px 18px'}}>
+          <div key={k.label} style={{background:T.card,border:`1px solid ${T.border}`,borderRadius:8,padding:'16px 18px'}}>
             <div style={{fontFamily:mono,fontSize:FS.xs,color:T.muted,textTransform:'uppercase',letterSpacing:'0.1em',marginBottom:6}}>{k.label}</div>
             <div style={{fontSize:28,fontWeight:700,color:k.color}}>{k.value}</div>
           </div>
@@ -1642,7 +1642,7 @@ function BillingTab({ companies, T, fmt, pill }) {
       {pastDue.length>0&&(
         <>
           <h3 style={{fontSize:14,fontWeight:700,color:T.red,marginBottom:12}}>Past due accounts</h3>
-          <div style={{background:T.card,border:`1px solid ${T.red}44`,borderRadius:14,overflow:'hidden',marginBottom:24}}>
+          <div style={{background:T.card,border:`1px solid ${T.red}44`,borderRadius:8,overflow:'hidden',marginBottom:24}}>
             <div style={{overflowX:'auto',WebkitOverflowScrolling:'touch'}}>
             <div style={{minWidth:460}}>
             {pastDue.map(co=>(
@@ -1663,7 +1663,7 @@ function BillingTab({ companies, T, fmt, pill }) {
       )}
 
       <h3 style={{fontSize:14,fontWeight:700,color:T.text,marginBottom:12}}>Active subscriptions</h3>
-      <div style={{background:T.card,border:`1px solid ${T.border}`,borderRadius:14,overflow:'hidden'}}>
+      <div style={{background:T.card,border:`1px solid ${T.border}`,borderRadius:8,overflow:'hidden'}}>
         <div style={{overflowX:'auto',WebkitOverflowScrolling:'touch'}}>
         <div style={{minWidth:520}}>
         <div style={{display:'grid',gridTemplateColumns:'1fr 140px 80px 130px',gap:8,padding:'10px 20px',background:T.bg,borderBottom:`1px solid ${T.border}`}}>
@@ -1698,7 +1698,7 @@ function BillingTab({ companies, T, fmt, pill }) {
 function CommsTab({ users, T }) {
   return (
     <div style={{maxWidth:680}}>
-      <div style={{background:T.card,border:`1px solid ${T.border}`,borderRadius:14,padding:'24px 28px'}}>
+      <div style={{background:T.card,border:`1px solid ${T.border}`,borderRadius:8,padding:'24px 28px'}}>
         <div style={{fontFamily:mono,fontSize:FS.xs,color:T.muted,textTransform:'uppercase',letterSpacing:'0.1em',marginBottom:12}}>Email users</div>
         <p style={{fontSize:13,color:T.text,lineHeight:1.6,margin:'0 0 8px'}}>
           Email to users ({users.length}) isn't available yet. To reach everyone in the app, post an announcement from the Platform tab.
@@ -1745,7 +1745,7 @@ function PlatformTab({ user, companies, T }) {
     <div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:20,alignItems:'start'}}>
       {/* Announcements */}
       <div>
-        <div style={{background:T.card,border:`1px solid ${T.border}`,borderRadius:14,padding:'20px 24px',marginBottom:16}}>
+        <div style={{background:T.card,border:`1px solid ${T.border}`,borderRadius:8,padding:'20px 24px',marginBottom:16}}>
           <div style={{fontFamily:mono,fontSize:FS.xs,color:T.muted,textTransform:'uppercase',letterSpacing:'0.1em',marginBottom:16}}>Platform announcements</div>
           <div style={{fontFamily:SANS,fontSize:FS.sm,color:T.muted,marginBottom:14,lineHeight:1.6}}>
             Announcements appear as a dismissable banner at the top of the app for all users.
@@ -1753,19 +1753,19 @@ function PlatformTab({ user, companies, T }) {
 
           <div style={{marginBottom:12}}>
             <textarea value={newMsg} onChange={e=>setNewMsg(e.target.value)} rows={3} placeholder="Announcement message…"
-              style={{width:'100%',fontFamily:SANS,fontSize:FS.sm,background:T.bg,border:`1px solid ${T.border}`,color:T.text,borderRadius:8,padding:'10px 12px',resize:'none',marginBottom:8}}/>
+              style={{width:'100%',fontFamily:SANS,fontSize:FS.sm,background:T.bg,border:`1px solid ${T.border}`,color:T.text,borderRadius:6,padding:'10px 12px',resize:'none',marginBottom:8}}/>
             <div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:8,marginBottom:8}}>
               <select value={newType} onChange={e=>setNewType(e.target.value)}
-                style={{fontFamily:SANS,fontSize:FS.sm,background:T.surface,border:`1px solid ${T.border}`,color:T.text,borderRadius:8,padding:'7px 10px'}}>
+                style={{fontFamily:SANS,fontSize:FS.sm,background:T.surface,border:`1px solid ${T.border}`,color:T.text,borderRadius:6,padding:'7px 10px'}}>
                 <option value="info">Info (blue)</option>
                 <option value="warning">Warning (amber)</option>
                 <option value="success">Success (green)</option>
               </select>
               <input value={newLinkText} onChange={e=>setNewLinkText(e.target.value)} placeholder="Link text (optional)"
-                style={{fontFamily:SANS,fontSize:FS.sm,background:T.surface,border:`1px solid ${T.border}`,color:T.text,borderRadius:8,padding:'7px 10px'}}/>
+                style={{fontFamily:SANS,fontSize:FS.sm,background:T.surface,border:`1px solid ${T.border}`,color:T.text,borderRadius:6,padding:'7px 10px'}}/>
             </div>
             <input value={newLink} onChange={e=>setNewLink(e.target.value)} placeholder="Link URL (optional)"
-              style={{width:'100%',fontFamily:SANS,fontSize:FS.sm,background:T.surface,border:`1px solid ${T.border}`,color:T.text,borderRadius:8,padding:'7px 10px',marginBottom:12}}/>
+              style={{width:'100%',fontFamily:SANS,fontSize:FS.sm,background:T.surface,border:`1px solid ${T.border}`,color:T.text,borderRadius:6,padding:'7px 10px',marginBottom:12}}/>
             <Button variant="primary" size="sm" onClick={addAnnouncement} disabled={saving||!newMsg.trim()}>
               {saving?'Publishing…':'Publish announcement'}
             </Button>
@@ -1774,7 +1774,7 @@ function PlatformTab({ user, companies, T }) {
 
         {/* Active announcements */}
         {announcements.length>0&&(
-          <div style={{background:T.card,border:`1px solid ${T.border}`,borderRadius:14,overflow:'hidden'}}>
+          <div style={{background:T.card,border:`1px solid ${T.border}`,borderRadius:8,overflow:'hidden'}}>
             <div style={{padding:'12px 20px',background:T.bg,borderBottom:`1px solid ${T.border}`,fontFamily:mono,fontSize:FS.xs,color:T.muted,textTransform:'uppercase',letterSpacing:'0.1em'}}>Active announcements</div>
             {announcements.map(a=>(
               <div key={a.id} style={{padding:'12px 20px',borderBottom:`1px solid ${T.border}`,display:'flex',gap:12,alignItems:'flex-start'}}>
@@ -1792,7 +1792,7 @@ function PlatformTab({ user, companies, T }) {
 
       {/* Platform stats */}
       <div>
-        <div style={{background:T.card,border:`1px solid ${T.border}`,borderRadius:14,padding:'20px 24px'}}>
+        <div style={{background:T.card,border:`1px solid ${T.border}`,borderRadius:8,padding:'20px 24px'}}>
           <div style={{fontFamily:mono,fontSize:FS.xs,color:T.muted,textTransform:'uppercase',letterSpacing:'0.1em',marginBottom:16}}>Platform statistics</div>
           {[
             ['Total accounts',    companies.length],

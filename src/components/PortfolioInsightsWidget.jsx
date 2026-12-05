@@ -96,13 +96,13 @@ export default function PortfolioInsightsWidget({ companyId = null, companyName 
             <Icon name="sparkle" size={14} aria-hidden="true" style={{ verticalAlign: '-2px' }}/> Portfolio Insights
             <span style={{
               fontFamily: MONO, fontSize: FS.xs, fontWeight: 700, letterSpacing: '0.1em',
-              padding: '2px 7px', borderRadius: 10,
+              padding: '2px 7px', borderRadius: 6,
               background: T.gold + '22', color: T.goldText, border: `1px solid ${T.gold}44`,
             }}>AI</span>
             {companyName && (
               <span style={{
                 fontFamily: MONO, fontSize: FS.xs, fontWeight: 600, letterSpacing: '0.05em',
-                padding: '2px 8px', borderRadius: 10,
+                padding: '2px 8px', borderRadius: 6,
                 background: T.muted + '22', color: T.muted,
               }}>· {companyName}</span>
             )}
@@ -121,7 +121,7 @@ export default function PortfolioInsightsWidget({ companyId = null, companyName 
       {loading && !row ? (
         <div aria-busy="true" aria-label="Loading insights"><SkeletonTiles count={3}/></div>
       ) : !row ? (
-        <div style={{ background: T.card, border: `1px solid ${T.border}`, borderRadius: 14, padding: '24px 22px', textAlign: 'center' }}>
+        <div style={{ background: T.card, border: `1px solid ${T.border}`, borderRadius: 8, padding: '24px 22px', textAlign: 'center' }}>
           <div style={{ display: 'flex', justifyContent: 'center', marginBottom: 10, opacity: 0.6, color: T.goldText }} aria-hidden="true"><Icon name="sparkle" size={26}/></div>
           <div style={{ fontSize: 14, color: T.text, fontWeight: 600, marginBottom: 4 }}>No insights yet</div>
           <div style={{ fontFamily: SANS, fontSize: FS.sm, color: T.muted, marginBottom: 14, lineHeight: 1.6, maxWidth: 360, margin: '0 auto 14px' }}>
@@ -142,7 +142,7 @@ export default function PortfolioInsightsWidget({ companyId = null, companyName 
                 background: cardBg,
                 border: `1px solid ${palette.border}33`,
                 borderLeft: `3px solid ${palette.fg}`,
-                borderRadius: 12,
+                borderRadius: 8,
                 padding: '14px 16px',
                 display: 'flex', flexDirection: 'column', gap: 6,
               }}>
@@ -165,7 +165,7 @@ export default function PortfolioInsightsWidget({ companyId = null, companyName 
                       alignSelf: 'flex-start', marginTop: 4,
                       background: 'transparent', border: `1px solid ${palette.fg}66`,
                       color: palette.fg, fontFamily: SANS, fontSize: FS.sm, fontWeight: 600,
-                      padding: '4px 10px', borderRadius: 6, cursor: 'pointer',
+                      padding: '4px 10px', borderRadius: 4, cursor: 'pointer',
                     }}>
                     {it.action_label} →
                   </button>

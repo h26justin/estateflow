@@ -199,7 +199,7 @@ export function DocumentsTab({propertyId, propertyName, showToast, isAdmin, user
         onKeyDown={e=>{ if(e.target===e.currentTarget&&(e.key==='Enter'||e.key===' ')){e.preventDefault();inputRef.current?.click()} }}
         style={{
           border:`2px dashed ${dragOver?T.gold:T.border}`,
-          borderRadius:12,padding:'24px 20px',textAlign:'center',
+          borderRadius:8,padding:'24px 20px',textAlign:'center',
           cursor:'pointer',marginBottom:16,transition:'all 0.2s',
           background:dragOver?T.gold+'11':'transparent'
         }}>
@@ -228,7 +228,7 @@ export function DocumentsTab({propertyId, propertyName, showToast, isAdmin, user
       {/* Filter bar */}
       {docs.length>0&&<div style={{display:'flex',gap:6,flexWrap:'wrap',marginBottom:14}}>
         <button onClick={()=>setFilterCategory('all')}
-          style={{fontFamily:SANS,fontSize:FS.sm,padding:'3px 10px',borderRadius:20,cursor:'pointer',
+          style={{fontFamily:SANS,fontSize:FS.sm,padding:'3px 10px',borderRadius:4,cursor:'pointer',
             border:`1px solid ${filterCategory==='all'?T.gold:T.border}`,
             background:filterCategory==='all'?T.gold+'22':'transparent',
             color:filterCategory==='all'?T.goldText:T.muted}}>
@@ -236,7 +236,7 @@ export function DocumentsTab({propertyId, propertyName, showToast, isAdmin, user
         </button>
         {DOC_CATEGORIES.filter(c=>docs.some(d=>d.category===c.value)).map(c=>(
           <button key={c.value} onClick={()=>setFilterCategory(c.value)}
-            style={{fontFamily:SANS,fontSize:FS.sm,padding:'3px 10px',borderRadius:20,cursor:'pointer',
+            style={{fontFamily:SANS,fontSize:FS.sm,padding:'3px 10px',borderRadius:4,cursor:'pointer',
               border:`1px solid ${filterCategory===c.value?T.gold:T.border}`,
               background:filterCategory===c.value?T.gold+'22':'transparent',
               color:filterCategory===c.value?T.goldText:T.muted}}>
@@ -253,7 +253,7 @@ export function DocumentsTab({propertyId, propertyName, showToast, isAdmin, user
             {photoDocs.map(doc=>(
               <div key={doc.id} style={{position:'relative',minWidth:0}}>
                 <SignedPhoto path={doc.file_path} url={doc.file_url} alt={doc.name||'Photo'}
-                  style={{width:'100%',aspectRatio:'4 / 3',objectFit:'cover',borderRadius:10,border:`1px solid ${T.border}`,display:'block'}}/>
+                  style={{width:'100%',aspectRatio:'4 / 3',objectFit:'cover',borderRadius:6,border:`1px solid ${T.border}`,display:'block'}}/>
                 {isAdmin&&<button onClick={()=>handleDelete(doc)} aria-label="Move photo to Trash" title="Move to Trash"
                   style={{position:'absolute',top:6,right:6,width:22,height:22,borderRadius:11,border:'none',background:'rgba(0,0,0,0.6)',color:'white',cursor:'pointer',fontSize:12,lineHeight:1,padding:0}}>×</button>}
                 <div style={{fontFamily:SANS,fontSize:FS.sm,color:T.text,marginTop:5,whiteSpace:'nowrap',overflow:'hidden',textOverflow:'ellipsis'}}>{doc.name}</div>
@@ -301,7 +301,7 @@ export function DocumentsTab({propertyId, propertyName, showToast, isAdmin, user
                 }
 
                 return (
-                  <div key={doc.id} style={{background:T.bg,borderRadius:10,padding:'12px 16px',
+                  <div key={doc.id} style={{background:T.bg,borderRadius:6,padding:'12px 16px',
                     display:'flex',flexDirection:'column',gap:8,
                     border:`1px solid ${T.border}`}}>
                     <div style={{display:'flex',alignItems:'center',gap:12,flexWrap:'wrap'}}>
@@ -314,7 +314,7 @@ export function DocumentsTab({propertyId, propertyName, showToast, isAdmin, user
                         <div style={{fontSize:13,fontWeight:600,color:T.text,marginBottom:2}}>{doc.name}</div>
                         <div style={{display:'flex',gap:8,flexWrap:'wrap',alignItems:'center'}}>
                           <span style={{fontFamily:SANS,fontSize:FS.sm,color:T.goldText,
-                            background:T.gold+'22',padding:'1px 6px',borderRadius:20}}>
+                            background:T.gold+'22',padding:'1px 6px',borderRadius:4}}>
                             <Icon name={cat.icon} size={12} style={{display:'inline-block',verticalAlign:'-2px'}}/> {cat.label}
                           </span>
                           <span style={{fontFamily:MONO,fontSize:FS.xs,color:T.muted}}>
@@ -324,9 +324,9 @@ export function DocumentsTab({propertyId, propertyName, showToast, isAdmin, user
                             {formatSize(doc.file_size)}
                           </span>}
                           {/* OCR status badge */}
-                          {status === 'processing' && <span style={{fontFamily:MONO,fontSize:FS.xs,color:T.blue,background:T.blue+'22',padding:'1px 6px',borderRadius:20}}>Extracting…</span>}
-                          {status === 'completed' && <span style={{fontFamily:MONO,fontSize:FS.xs,color:T.green,background:T.green+'22',padding:'1px 6px',borderRadius:20}}>AI-extracted</span>}
-                          {status === 'failed' && <span style={{fontFamily:MONO,fontSize:FS.xs,color:T.red,background:T.red+'22',padding:'1px 6px',borderRadius:20}} title={doc.extraction_error}>Extraction failed</span>}
+                          {status === 'processing' && <span style={{fontFamily:MONO,fontSize:FS.xs,color:T.blue,background:T.blue+'22',padding:'1px 6px',borderRadius:4}}>Extracting…</span>}
+                          {status === 'completed' && <span style={{fontFamily:MONO,fontSize:FS.xs,color:T.green,background:T.green+'22',padding:'1px 6px',borderRadius:4}}>AI-extracted</span>}
+                          {status === 'failed' && <span style={{fontFamily:MONO,fontSize:FS.xs,color:T.red,background:T.red+'22',padding:'1px 6px',borderRadius:4}} title={doc.extraction_error}>Extraction failed</span>}
                         </div>
                       </div>
                       {/* Actions */}
@@ -358,7 +358,7 @@ export function DocumentsTab({propertyId, propertyName, showToast, isAdmin, user
 
                     {/* Expanded OCR fields */}
                     {isExpanded && status === 'completed' && extractedFields && (
-                      <div style={{background:T.surface,borderRadius:8,padding:'12px 16px',border:`1px dashed ${T.green}44`,marginTop:4}}>
+                      <div style={{background:T.surface,borderRadius:6,padding:'12px 16px',border:`1px dashed ${T.green}44`,marginTop:4}}>
                         <div style={{display:'flex',alignItems:'center',justifyContent:'space-between',marginBottom:10}}>
                           <div style={{fontFamily:MONO,fontSize:FS.xs,color:T.muted,textTransform:'uppercase',letterSpacing:'0.1em'}}>
                             AI-extracted fields {doc.extracted_at && <span style={{color:T.faint,textTransform:'none',letterSpacing:0,marginLeft:6}}>— extracted {formatDate(doc.extracted_at)}</span>}
@@ -367,7 +367,7 @@ export function DocumentsTab({propertyId, propertyName, showToast, isAdmin, user
                         {extractedFields._parse_error ? (
                           <div style={{fontFamily:SANS,fontSize:FS.sm,color:T.amber,lineHeight:1.6}}>
                             <strong>Raw AI response (couldn't parse as JSON):</strong>
-                            <div style={{background:T.bg,padding:10,borderRadius:6,marginTop:6,whiteSpace:'pre-wrap',maxHeight:280,overflow:'auto'}}>{extractedFields._raw_response}</div>
+                            <div style={{background:T.bg,padding:10,borderRadius:4,marginTop:6,whiteSpace:'pre-wrap',maxHeight:280,overflow:'auto'}}>{extractedFields._raw_response}</div>
                           </div>
                         ) : (
                           <div style={{display:'grid',gap:6}}>
@@ -399,7 +399,7 @@ export function DocumentsTab({propertyId, propertyName, showToast, isAdmin, user
                               else if (typeof value === 'object') displayValue = fmtItem(value)
                               else displayValue = String(value)
                               return (
-                                <div key={key} style={{display:'flex',gap:10,padding:'6px 10px',background:T.bg,borderRadius:6,alignItems:'flex-start'}}>
+                                <div key={key} style={{display:'flex',gap:10,padding:'6px 10px',background:T.bg,borderRadius:4,alignItems:'flex-start'}}>
                                   <div style={{fontFamily:MONO,fontSize:FS.xs,color:T.muted,minWidth:140,flexShrink:0,textTransform:'uppercase',letterSpacing:'0.05em'}}>{label}</div>
                                   <div style={{fontFamily:MONO,fontSize:12,color:T.text,wordBreak:'break-word',whiteSpace:'pre-line'}}>{displayValue}</div>
                                 </div>
@@ -420,13 +420,13 @@ export function DocumentsTab({propertyId, propertyName, showToast, isAdmin, user
                           const linked = complianceLinks[doc.id]
                           if (linked) {
                             return (
-                              <div style={{marginTop:10,padding:'10px 12px',background:T.green+'11',border:`1px solid ${T.green}44`,borderRadius:8,fontFamily:MONO,fontSize:11,color:T.green,display:'flex',alignItems:'center',gap:8}}>
+                              <div style={{marginTop:10,padding:'10px 12px',background:T.green+'11',border:`1px solid ${T.green}44`,borderRadius:6,fontFamily:MONO,fontSize:11,color:T.green,display:'flex',alignItems:'center',gap:8}}>
                                 <span>Linked to Compliance — {candidate.cert_name} expires {fmtDate(candidate.expiry_date)}</span>
                               </div>
                             )
                           }
                           return (
-                            <div style={{marginTop:10,padding:'10px 12px',background:T.gold+'11',border:`1px dashed ${T.gold}66`,borderRadius:8,display:'flex',alignItems:'center',justifyContent:'space-between',gap:10,flexWrap:'wrap'}}>
+                            <div style={{marginTop:10,padding:'10px 12px',background:T.gold+'11',border:`1px dashed ${T.gold}66`,borderRadius:6,display:'flex',alignItems:'center',justifyContent:'space-between',gap:10,flexWrap:'wrap'}}>
                               <div style={{fontFamily:MONO,fontSize:11,color:T.text,lineHeight:1.5}}>
                                 Looks like a <strong>{candidate.cert_name}</strong> expiring <strong>{fmtDate(candidate.expiry_date)}</strong>.
                                 {api.complianceReviewReason(doc) && <div style={{color:T.goldText,marginTop:4}}>Not added automatically: {api.complianceReviewReason(doc)}. Check the dates before adding.</div>}
@@ -445,7 +445,7 @@ export function DocumentsTab({propertyId, propertyName, showToast, isAdmin, user
 
                     {/* Failed extraction details */}
                     {status === 'failed' && doc.extraction_error && (
-                      <div style={{background:T.red+'11',borderRadius:6,padding:'8px 12px',border:`1px solid ${T.red}44`,fontFamily:MONO,fontSize:FS.xs,color:T.red,lineHeight:1.5}}>
+                      <div style={{background:T.red+'11',borderRadius:4,padding:'8px 12px',border:`1px solid ${T.red}44`,fontFamily:MONO,fontSize:FS.xs,color:T.red,lineHeight:1.5}}>
                         <strong>Extraction error:</strong> {doc.extraction_error.slice(0,200)}
                       </div>
                     )}

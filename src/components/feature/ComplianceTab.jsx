@@ -253,7 +253,7 @@ export function ComplianceTab({propertyId, property = null, companySettings = {}
               return (
                 <Fragment key={req.key}>
                 <div className="card" style={{padding:'12px 16px',display:'flex',alignItems:'center',gap:12,flexWrap:'wrap',opacity:off?0.5:1,borderStyle:off?'dashed':'solid'}}>
-                  <span style={{width:34,height:34,borderRadius:9,background:(off?T.faint:T.gold)+'1A',display:'flex',alignItems:'center',justifyContent:'center',flexShrink:0}}>
+                  <span style={{width:34,height:34,borderRadius:6,background:(off?T.faint:T.gold)+'1A',display:'flex',alignItems:'center',justifyContent:'center',flexShrink:0}}>
                     <Icon name={ICON_NAMES.includes(req.icon)?req.icon:'file-text'} size={17} color={off?T.faint:T.gold}/>
                   </span>
                   <div style={{flex:1,minWidth:170}}>
@@ -310,7 +310,7 @@ export function ComplianceTab({propertyId, property = null, companySettings = {}
                 return (
                   <Fragment key={item.id}>
                   <div className="card" style={{padding:'14px 18px',display:'flex',alignItems:'center',gap:14,flexWrap:'wrap'}}>
-                    <span style={{width:38,height:38,borderRadius:9,background:T.gold+'1A',display:'flex',alignItems:'center',justifyContent:'center',flexShrink:0}}><Icon name={ICON_NAMES.includes(ct?.icon)?ct.icon:'file-text'} size={19} color={T.gold}/></span>
+                    <span style={{width:38,height:38,borderRadius:6,background:T.gold+'1A',display:'flex',alignItems:'center',justifyContent:'center',flexShrink:0}}><Icon name={ICON_NAMES.includes(ct?.icon)?ct.icon:'file-text'} size={19} color={T.gold}/></span>
                     <div style={{flex:1,minWidth:150}}>
                       <div style={{fontSize:13,fontWeight:600,marginBottom:3}}>{item.cert_name}</div>
                       <div style={{fontFamily:MONO,fontSize:FS.xs,color:T.muted}}>

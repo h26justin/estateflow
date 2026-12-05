@@ -40,7 +40,7 @@ export function RentLegend({ small = false, collapsible = false }) {
   const items = [{c:T.green,l:'Paid'},{c:T.amber,l:'Due / part paid'},{c:T.red,l:'Missed'},{c:T.faint,l:'Not collectible (hatched)'},{c:T.blue,l:'Pending review (set aside)'},{c:STL_COLOR,l:'Short-term let (stayed)'},{c:'#C4B3EA',l:'Short-term let (booked, not yet stayed)'},{c:T.amber,l:'Paid, amount needed (orange dot)'},{c:T.blue,l:'Payment plan (blue dot)'},{c:T.muted,l:'Pre-2026 legacy (dotted underline)'}]
   const sw = small ? 8 : 10
   const fs = small ? FS.xs : 11
-  const toggleStyle = {display:'inline-flex',alignItems:'center',gap:4,minHeight:24,padding:'2px 8px',borderRadius:8,border:`1px solid ${T.border}`,background:'transparent',color:T.muted,fontFamily:MONO,fontSize:fs,cursor:'pointer'}
+  const toggleStyle = {display:'inline-flex',alignItems:'center',gap:4,minHeight:24,padding:'2px 8px',borderRadius:6,border:`1px solid ${T.border}`,background:'transparent',color:T.muted,fontFamily:MONO,fontSize:fs,cursor:'pointer'}
   // Inline (desktop) mode trims to the primary states unless expanded; the
   // mobile disclosure always lists everything once opened.
   const shown = collapsible || showAll ? items : items.slice(0, RENT_LEGEND_PRIMARY)
@@ -77,6 +77,9 @@ export function RentLegend({ small = false, collapsible = false }) {
 export function RentTrackerOverview({companies, properties, fmt, openDetail, onDayTracker, yieldBasis, onRefresh, showToast, canSeed, canEditRent}) {
   const { T } = useTheme()
   const isMobile = useIsMobile(769)
+  // The aligned 12-month ledger row needs ~1,050px of content width; below
+  // that the row falls back to the stacked layout.
+  const isCompact = useIsMobile(1360)
   const [showRentReview, setShowRentReview] = useState(false)
   const [showBankConnect, setShowBankConnect] = useState(false)
   const [showBankInbox, setShowBankInbox] = useState(false)
@@ -168,7 +171,7 @@ export function RentTrackerOverview({companies, properties, fmt, openDetail, onD
             <span style={{fontFamily:MONO,fontSize:FS.xs,color:T.muted,marginRight:4}}>FILTER YEAR:</span>
             {[null,...allYears].map(yr=>(
               <button key={yr||'all'} onClick={()=>setGlobalYear(yr)}
-                style={{fontFamily:SANS,fontSize:FS.sm,padding:'5px 14px',borderRadius:20,cursor:'pointer',
+                style={{fontFamily:SANS,fontSize:FS.sm,padding:'5px 14px',borderRadius:4,cursor:'pointer',
                   border:`1px solid ${globalYear===yr?T.gold:T.border}`,
                   background:globalYear===yr?T.gold:'transparent',
                   color:globalYear===yr?CV.onGold:T.muted,transition:'all 0.18s'}}>
@@ -178,13 +181,13 @@ export function RentTrackerOverview({companies, properties, fmt, openDetail, onD
           </div>
           <button onClick={()=>setShowRentReview(true)}
             title="Plan rent review"
-            style={{fontFamily:SANS,fontSize:FS.sm,fontWeight:700,padding:'6px 14px',borderRadius:20,cursor:'pointer',
+            style={{fontFamily:SANS,fontSize:FS.sm,fontWeight:700,padding:'6px 14px',borderRadius:4,cursor:'pointer',
               border:`1px solid ${T.green}`,background:T.green+'22',color:T.green,whiteSpace:'nowrap',display:'inline-flex',alignItems:'center',gap:6}}>
             <Icon name="trending-up" size={13}/> {isMobile ? 'Review' : 'Plan rent review'}
           </button>
           <button onClick={()=>setShowBankConnect(true)}
             title="Connect bank (early access)"
-            style={{fontFamily:SANS,fontSize:FS.sm,fontWeight:700,padding:'6px 14px',borderRadius:20,cursor:'pointer',
+            style={{fontFamily:SANS,fontSize:FS.sm,fontWeight:700,padding:'6px 14px',borderRadius:4,cursor:'pointer',
               border:`1px solid ${T.blue}`,background:T.blue+'22',color:T.blue,whiteSpace:'nowrap',display:'flex',alignItems:'center',gap:6}}>
             <Icon name="landmark" size={13}/> {isMobile ? 'Bank' : 'Connect bank'}
             <span style={{fontSize:FS.xs,fontWeight:700,letterSpacing:'0.08em',padding:'1px 5px',borderRadius:3,background:T.blue+'33',color:T.blue}}>SOON</span>
@@ -199,14 +202,14 @@ export function RentTrackerOverview({companies, properties, fmt, openDetail, onD
           {false && (
             <button onClick={()=>setShowBankInbox(true)}
               title="Review bank transactions & match to rent"
-              style={{fontFamily:SANS,fontSize:FS.sm,fontWeight:700,padding:'6px 14px',borderRadius:20,cursor:'pointer',
+              style={{fontFamily:SANS,fontSize:FS.sm,fontWeight:700,padding:'6px 14px',borderRadius:4,cursor:'pointer',
                 border:`1px solid ${T.purple}`,background:(T.purple)+'22',color:T.purple,whiteSpace:'nowrap'}}>
               {isMobile ? 'Inbox' : 'Bank inbox'}
             </button>
           )}
           <button onClick={onDayTracker}
             title="Day-by-day view"
-            style={{fontFamily:SANS,fontSize:FS.sm,fontWeight:700,padding:'6px 14px',borderRadius:20,cursor:'pointer',
+            style={{fontFamily:SANS,fontSize:FS.sm,fontWeight:700,padding:'6px 14px',borderRadius:4,cursor:'pointer',
               border:`1px solid ${T.gold}`,background:T.gold+'22',color:T.goldText,whiteSpace:'nowrap',display:'inline-flex',alignItems:'center',gap:6}}>
             <Icon name="calendar" size={13}/> {isMobile ? 'Day' : 'Day view'}
           </button>
@@ -228,17 +231,17 @@ export function RentTrackerOverview({companies, properties, fmt, openDetail, onD
         <div style={{display:'flex',gap:6,flexWrap:'wrap',alignItems:'center'}}>
           {isMobile ? (
             <select value={statusFilter} onChange={e=>setStatusFilter(e.target.value)} aria-label="Filter by property status"
-              style={{fontFamily:SANS,fontSize:FS.sm,padding:'6px 10px',borderRadius:20,border:`1px solid ${statusFilter==='all'?T.border:T.gold}`,
+              style={{fontFamily:SANS,fontSize:FS.sm,padding:'6px 10px',borderRadius:4,border:`1px solid ${statusFilter==='all'?T.border:T.gold}`,
                 background:statusFilter==='all'?'transparent':T.gold+'22',color:statusFilter==='all'?T.muted:T.goldText,cursor:'pointer'}}>
               <option value="all">All Status</option>
               {PROPERTY_STATUSES.map(f=><option key={f} value={f}>{PROPERTY_STATUS_LABELS[f] || f}</option>)}
             </select>
           ) : ['all', ...PROPERTY_STATUSES].map(f=>(
-            <button key={f} onClick={()=>setStatusFilter(f)} aria-pressed={statusFilter===f} style={{fontFamily:SANS,fontSize:FS.sm,padding:'5px 12px',borderRadius:20,cursor:'pointer',border:`1px solid ${statusFilter===f?T.gold:T.border}`,background:statusFilter===f?T.gold:'transparent',color:statusFilter===f?CV.onGold:T.muted,transition:'all 0.18s'}}>{f==='all'?'All Status':(PROPERTY_STATUS_LABELS[f] || f)}</button>
+            <button key={f} onClick={()=>setStatusFilter(f)} aria-pressed={statusFilter===f} style={{fontFamily:SANS,fontSize:FS.sm,padding:'5px 12px',borderRadius:4,cursor:'pointer',border:`1px solid ${statusFilter===f?T.gold:T.border}`,background:statusFilter===f?T.gold:'transparent',color:statusFilter===f?CV.onGold:T.muted,transition:'all 0.18s'}}>{f==='all'?'All Status':(PROPERTY_STATUS_LABELS[f] || f)}</button>
           ))}
           <div style={{width:1,alignSelf:'stretch',background:T.border,margin:'0 2px'}}/>
           <button onClick={()=>setArrearsOnly(v=>!v)} aria-pressed={arrearsOnly} title="Only show properties with arrears"
-            style={{fontFamily:SANS,fontSize:FS.sm,padding:'5px 12px',borderRadius:20,cursor:'pointer',transition:'all 0.18s',
+            style={{fontFamily:SANS,fontSize:FS.sm,padding:'5px 12px',borderRadius:4,cursor:'pointer',transition:'all 0.18s',
               border:`1px solid ${arrearsOnly?T.red:T.border}`,background:arrearsOnly?T.red+'22':'transparent',color:arrearsOnly?T.red:T.muted,fontWeight:arrearsOnly?700:400}}>
             {arrearsOnly?'✓ ':''}⚠ Arrears
           </button>
@@ -288,7 +291,7 @@ export function RentTrackerOverview({companies, properties, fmt, openDetail, onD
         return (
           <div className="summary-cards" style={{display:'grid',gridTemplateColumns:'repeat(4,1fr)',gap:12,marginBottom:isMobile?14:20}}>
             {tiles.map(t=>(
-              <div key={t.label} style={{background:T.card,border:`1px solid ${T.border}`,borderRadius:14,padding:'16px 18px'}}>
+              <div key={t.label} style={{background:T.card,border:`1px solid ${T.border}`,borderRadius:8,padding:'16px 18px'}}>
                 <div style={{fontFamily:MONO,fontSize:FS.xs,color:T.muted,textTransform:'uppercase',letterSpacing:'0.1em',marginBottom:6}}>{t.label}</div>
                 <div style={{fontFamily:MONO,fontSize:20,fontWeight:500,color:t.accent,letterSpacing:'-0.01em'}}>{t.value}</div>
                 {t.sub && <div style={{fontFamily:SANS,fontSize:FS.sm,color:T.muted,marginTop:4}}>{t.sub}</div>}
@@ -307,7 +310,7 @@ export function RentTrackerOverview({companies, properties, fmt, openDetail, onD
         return (
           <div style={{display:'flex',alignItems:'center',gap:10,marginBottom:14,flexWrap:'wrap'}}>
             {pending.length > 0 && (
-              <div style={{display:'flex',alignItems:'center',gap:10,flex:'1 1 320px',padding:'10px 14px',border:`1px solid ${T.amber}55`,background:T.amber+'12',borderRadius:12}}>
+              <div style={{display:'flex',alignItems:'center',gap:10,flex:'1 1 320px',padding:'10px 14px',border:`1px solid ${T.amber}55`,background:T.amber+'12',borderRadius:8}}>
                 <span style={{fontFamily:MONO,fontSize:11,color:T.amber,fontWeight:700}}>{pending.length} receipt{pending.length===1?'':'s'} to review</span>
                 <span style={{fontFamily:SANS,fontSize:FS.sm,color:T.muted}}>unallocated money or possible duplicates, held until someone decides</span>
                 <Button variant="primary" size="sm" onClick={()=>setShowReview(true)} style={{marginLeft:'auto'}}>Review</Button>
@@ -326,7 +329,7 @@ export function RentTrackerOverview({companies, properties, fmt, openDetail, onD
         <div style={{display:'flex',flexWrap:'wrap',gap:8,alignItems:'center',marginBottom:18}}>
           <span style={{fontFamily:MONO,fontSize:FS.xs,color:T.muted,textTransform:'uppercase',letterSpacing:'0.1em',marginRight:4}}>Filter:</span>
           <button onClick={()=>setCoFilter([])}
-            style={{fontFamily:SANS,fontSize:FS.sm,padding:'5px 14px',borderRadius:20,cursor:'pointer',transition:'all 0.18s',
+            style={{fontFamily:SANS,fontSize:FS.sm,padding:'5px 14px',borderRadius:4,cursor:'pointer',transition:'all 0.18s',
               border:`1px solid ${coFilter.length===0?T.gold:T.border}`,
               background:coFilter.length===0?T.gold:'transparent',
               color:coFilter.length===0?CV.onGold:T.muted,fontWeight:coFilter.length===0?700:400}}>
@@ -345,7 +348,7 @@ export function RentTrackerOverview({companies, properties, fmt, openDetail, onD
                   const next = [...prev, c.id]
                   return next.length === companies.length ? [] : next  // all selected → snap back to 'all'
                 })}
-                style={{fontFamily:SANS,fontSize:FS.sm,padding:'5px 14px',borderRadius:20,cursor:'pointer',transition:'all 0.18s',
+                style={{fontFamily:SANS,fontSize:FS.sm,padding:'5px 14px',borderRadius:4,cursor:'pointer',transition:'all 0.18s',
                   border:`1px solid ${sel?(c.color||T.gold):T.border}`,
                   background:sel?(c.color||T.gold)+'22':'transparent',
                   color:sel?(c.color||T.goldText):T.muted}}>
@@ -392,7 +395,7 @@ export function RentTrackerOverview({companies, properties, fmt, openDetail, onD
                             try { const r = await api.seedTenanciesFromProperties(c.id, properties)
                               showToast?.(`${r.created} draft tenanc${r.created===1?'y':'ies'} created${r.skipped?`, ${r.skipped} already had one`:''}${r.failed.length?`, ${r.failed.length} failed`:''}. Confirm each in the property's Tenancy tab.`)
                               onRefresh?.() } catch(err) { showToast?.(err.message||'Seeding failed','error') } }}
-                          style={{fontFamily:SANS,fontSize:FS.sm,padding:'2px 8px',borderRadius:20,border:`1px solid ${T.gold}66`,background:T.gold+'14',color:T.goldText,cursor:'pointer'}}
+                          style={{fontFamily:SANS,fontSize:FS.sm,padding:'2px 8px',borderRadius:4,border:`1px solid ${T.gold}66`,background:T.gold+'14',color:T.goldText,cursor:'pointer'}}
                           title="Create a draft tenancy for every rented unit from its property fields">
                           Seed {missing} tenanc{missing===1?'y':'ies'}
                         </button>
@@ -497,19 +500,23 @@ export function RentTrackerOverview({companies, properties, fmt, openDetail, onD
                       {group.items.map((p) => {
                         const pi = rowIdx++
                         const s = getStats(p.rent_payments||[], globalYear, p.rent_pcm)
+                        // Desktop, single year: one aligned row per property.
+                        const ledger = !isCompact && !!globalYear
                         return (
                           <div key={p.id}
-                            style={{padding:`14px 18px 14px ${isBuilding ? (isMobile ? 22 : 30) : 18}px`,borderBottom:pi<totalRows-1?`1px solid ${T.border}`:'none',
-                              background:pi%2===0?T.card:T.surface,cursor:'pointer',transition:'background 0.15s',
+                            style={{padding:`${ledger?10:14}px 18px ${ledger?10:14}px ${isBuilding ? (isMobile ? 22 : 30) : 18}px`,borderBottom:pi<totalRows-1?`1px solid ${T.border}`:'none',
+                              background:T.surface,cursor:'pointer',transition:'background 0.15s',
                               borderLeft: isBuilding ? `2px solid ${T.gold}33` : 'none',
                               marginLeft: isBuilding ? (isMobile ? 10 : 14) : 0,
                             }}
                             {...pressable(()=>openDetail(p))}
-                            onMouseEnter={e=>e.currentTarget.style.background=T.border}
-                            onMouseLeave={e=>e.currentTarget.style.background=pi%2===0?T.card:T.surface}>
-                            <div style={{display:'flex',alignItems:'flex-start',justifyContent:'space-between',flexWrap:'wrap',gap:8}}>
+                            onMouseEnter={e=>e.currentTarget.style.background=T.card}
+                            onMouseLeave={e=>e.currentTarget.style.background=T.surface}>
+                            <div style={ledger
+                              ? {display:'grid',gridTemplateColumns:'minmax(180px,1fr) auto auto',alignItems:'center',columnGap:20}
+                              : {display:'flex',alignItems:'flex-start',justifyContent:'space-between',flexWrap:'wrap',gap:8}}>
                               {/* Left: name + dots */}
-                              <div style={{flex:1,minWidth:200}}>
+                              <div style={ledger ? {minWidth:0} : {flex:1,minWidth:200}}>
                                 <div style={{display:'flex',alignItems:'center',gap:8,marginBottom:3,flexWrap:'wrap'}}>
                                   <span style={{fontSize:13,fontWeight:600}}>
                                     {/* When grouped under a building, drop the redundant
@@ -520,7 +527,7 @@ export function RentTrackerOverview({companies, properties, fmt, openDetail, onD
                                   </span>
                                   {hasQuery && p.company && (
                                     <span title={p.company.name}
-                                      style={{fontFamily:SANS,fontSize:FS.sm,fontWeight:700,padding:'1px 6px',borderRadius:10,
+                                      style={{fontFamily:SANS,fontSize:FS.sm,fontWeight:700,padding:'1px 6px',borderRadius:6,
                                         border:`1px solid ${(p.company.color||T.gold)}55`,background:(p.company.color||T.gold)+'22',color:p.company.color||T.goldText}}>
                                       {p.company.abbr || p.company.name}
                                     </span>
@@ -533,27 +540,35 @@ export function RentTrackerOverview({companies, properties, fmt, openDetail, onD
                                     {p.address}{p.address && p.tenant_name ? ' · ' : ''}{p.tenant_name ? `Tenant: ${p.tenant_name}` : ''}
                                   </div>
                                 )}
-                                <div style={{fontFamily:MONO,fontSize:FS.xs,color:T.muted,marginBottom:6}}>
+                                <div style={{fontFamily:MONO,fontSize:FS.xs,color:T.muted,marginBottom:ledger?0:6}}>
                                   {`${fmt(p.rent_pcm)}/mo`} · Due {p.rent_due_day||'-'}
                                 </div>
-                                <RentDots payments={p.rent_payments||[]} stlIds={stlPaymentIds(p)} filterYear={globalYear} onDayTracker={onDayTracker} property={p} canEdit={canEditRent?.(p.company_id)} onChanged={onRefresh} showToast={showToast}/>
+                                {!ledger && <RentDots payments={p.rent_payments||[]} stlIds={stlPaymentIds(p)} filterYear={globalYear} onDayTracker={onDayTracker} property={p} canEdit={canEditRent?.(p.company_id)} onChanged={onRefresh} showToast={showToast}/>}
                               </div>
+                              {/* Ledger layout: the twelve months sit in their own
+                                  column, each month in a fixed slot, so they line
+                                  up from row to row. */}
+                              {ledger && <div style={{width:12*40+11*3}}>
+                                <RentDots grid payments={p.rent_payments||[]} stlIds={stlPaymentIds(p)} filterYear={globalYear} onDayTracker={onDayTracker} property={p} canEdit={canEditRent?.(p.company_id)} onChanged={onRefresh} showToast={showToast}/>
+                              </div>}
                               {/* Right: stats + badge */}
-                              <div style={{display:'flex',flexDirection:'column',alignItems:'flex-end',gap:6,flexShrink:0}}>
-                                <Badge status={p.status}/>
-                                <div style={{display:'flex',gap:10,flexWrap:'wrap',justifyContent:'flex-end'}}>
+                              <div style={ledger
+                                ? {display:'flex',alignItems:'center',justifyContent:'flex-end',gap:16,flexShrink:0}
+                                : {display:'flex',flexDirection:'column',alignItems:'flex-end',gap:6,flexShrink:0}}>
+                                <span style={ledger ? {order:3,minWidth:112,display:'flex',justifyContent:'flex-end'} : {display:'contents'}}><Badge status={p.status}/></span>
+                                <div style={{display:'flex',gap:10,flexWrap:'wrap',justifyContent:'flex-end',...(ledger?{minWidth:120}:null)}}>
                                   {(() => { const e = engineSummary([p], globalYear); return [
                                     {v:e.paid,   c:T.green, l:'paid'},
                                     {v:e.due,    c:T.amber, l:'due'},
                                     {v:e.missed, c:T.red,   l:'missed'},
                                     {v:e.nc,     c:T.faint, l:'n/c'},
-                                  ] })().map(x=>(
+                                  ] })().filter(x=>!ledger||x.v>0).map(x=>(
                                     <span key={x.l} style={{fontFamily:MONO,fontSize:FS.xs,color:x.v>0?x.c:T.faint}} title={x.l==='n/c'?'not collectible (vacant, refurbishment, before or after the tenancy)':x.l}>
                                       {x.v} {x.l}
                                     </span>
                                   ))}
                                 </div>
-                                <div style={{fontFamily:MONO,fontSize:12,fontWeight:700,color:T.goldText}} title="Received this year (amounts entered)">
+                                <div style={{fontFamily:MONO,fontSize:ledger?13:12,fontWeight:700,color:ledger?T.text:T.goldText,...(ledger?{minWidth:64,textAlign:'right'}:null)}} title="Received this year (amounts entered)">
                                   {fmt(engineSummary([p], globalYear).received)}
                                 </div>
                               </div>

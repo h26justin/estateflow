@@ -80,7 +80,7 @@ export class ErrorBoundary extends Component {
       return (
         <div role="alert" style={{
           maxWidth: 520, margin: '40px auto', background: T.card || CV.card,
-          border: `1px solid ${T.border || CV.border}`, borderRadius: 16,
+          border: `1px solid ${T.border || CV.border}`, borderRadius: 8,
           padding: '28px 24px', textAlign: 'center', fontFamily: SANS,
         }}>
           <h2 style={{ fontFamily: SANS, fontSize: FS.lg, fontWeight: 700, letterSpacing: '-0.02em', margin: '0 0 8px', color: T.text || CV.text }}>This page hit a problem</h2>
@@ -105,7 +105,7 @@ export class ErrorBoundary extends Component {
       // and dark mode without React context.
       const msg = this.state.error?.message || String(this.state.error || '')
       const btn = {
-        borderRadius: 10, padding: '12px 24px', fontSize: FS.base, fontWeight: 600,
+        borderRadius: 6, padding: '12px 24px', fontSize: FS.base, fontWeight: 600,
         cursor: 'pointer', fontFamily: SANS, minHeight: 44,
       }
       return (
@@ -116,7 +116,7 @@ export class ErrorBoundary extends Component {
         }}>
           <div role="alert" style={{
             maxWidth: 520, width: '100%',
-            background: CV.surface, borderRadius: 16,
+            background: CV.surface, borderRadius: 8,
             border: `1px solid ${CV.border}`, padding: '36px 32px',
             textAlign: 'center', boxShadow: '0 10px 30px rgba(28,40,48,0.10)',
           }}>
@@ -133,7 +133,7 @@ export class ErrorBoundary extends Component {
               <div style={{
                 fontSize: FS.sm, color: CV.red,
                 background: `color-mix(in srgb, ${CV.red} 9%, ${CV.surface})`,
-                border: `1px solid color-mix(in srgb, ${CV.red} 25%, transparent)`, borderRadius: 8,
+                border: `1px solid color-mix(in srgb, ${CV.red} 25%, transparent)`, borderRadius: 6,
                 padding: '10px 14px', textAlign: 'left',
                 marginBottom: 20, fontFamily: SANS,
                 wordBreak: 'break-word',

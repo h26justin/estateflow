@@ -18,7 +18,7 @@ export default function CopyDealModal({ deal, onClose, onConfirm, busy }) {
   const label = { fontFamily: SANS, fontSize: FS.sm, color: T.text, fontWeight: 600 }
   const hint = { fontFamily: MONO, fontSize: FS.xs, color: T.muted, marginTop: 2, lineHeight: 1.5 }
   const quick = {
-    fontFamily: MONO, fontSize: FS.xs, padding: '4px 10px', borderRadius: 6, cursor: 'pointer',
+    fontFamily: MONO, fontSize: FS.xs, padding: '4px 10px', borderRadius: 4, cursor: 'pointer',
     border: `1px solid ${T.border}`, background: 'transparent', color: T.muted,
   }
 
@@ -44,7 +44,7 @@ export default function CopyDealModal({ deal, onClose, onConfirm, busy }) {
             return (
               <label key={o.key} style={{
                 display: 'flex', gap: 10, alignItems: 'flex-start',
-                padding: '10px 12px', borderRadius: 8,
+                padding: '10px 12px', borderRadius: 6,
                 marginLeft: o.requires ? 22 : 0,
                 background: checked ? T.gold + '11' : 'transparent',
                 border: `1px solid ${checked ? T.gold + '44' : T.border}`,

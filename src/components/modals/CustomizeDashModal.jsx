@@ -134,7 +134,7 @@ export default function CustomizeDashModal({
                   display:'flex',alignItems:'center',gap:10,
                   background: w.enabled ? T.card : T.bg,
                   border:`1px solid ${isDropTarget ? T.gold : (w.enabled ? T.border : T.border+'66')}`,
-                  borderRadius:8,padding:'10px 12px',
+                  borderRadius:6,padding:'10px 12px',
                   opacity: isDragging ? 0.4 : (w.enabled ? 1 : 0.6),
                   transition:'opacity 0.15s, border-color 0.15s',
                   cursor:'move',

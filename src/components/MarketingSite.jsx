@@ -466,7 +466,7 @@ export default function MarketingSite({ onSignIn, onSignUp, onPrivacy }) {
               For UK landlords
             </div>
             <h1 style={{ fontSize: 'clamp(40px, 5vw, 64px)', color: INK, lineHeight: 1.05, marginBottom: 22 }}>
-              Your whole portfolio, <em>kept properly.</em>
+              Own your rental portfolio, <em>properly.</em>
             </h1>
             <p className="hero-sub" style={{ fontSize: 19, color: MUTED, lineHeight: 1.6, fontFamily: SANS, fontWeight: 400, maxWidth: 540, marginBottom: 32 }}>
               Rent, compliance, tenant portal, reports and more in one calm place, from £2 per property a month (£10/mo minimum). AI insights and the deals pipeline on the £5 Investor plan.
@@ -892,7 +892,7 @@ export default function MarketingSite({ onSignIn, onSignUp, onPrivacy }) {
 
       <section className="mkt-dark mkt-sec" style={{ background: PANEL, padding: '80px 24px', textAlign: 'center' }}>
         <div style={{ maxWidth: 600, margin: '0 auto' }}>
-          <h2 style={{ fontSize: 34, fontWeight: 600, color: ON_DARK, letterSpacing: '-0.02em', marginBottom: 16 }}>Ready to switch to modern property software?</h2>
+          <h2 style={{ fontSize: 34, fontWeight: 600, color: ON_DARK, letterSpacing: '-0.02em', marginBottom: 16 }}>Own your portfolio <em>properly.</em></h2>
           <p style={{ fontFamily: SANS, fontSize: 16, color: ON_DARK_MUTED, marginBottom: 32, lineHeight: 1.6 }}>
             14 days free. No credit card. If it doesn't beat what you're using now, walk away.
           </p>

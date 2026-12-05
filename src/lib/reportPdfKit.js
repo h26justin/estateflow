@@ -17,7 +17,7 @@ export const PALETTE = {
   slate:  [44, 56, 66],
   muted:  [92, 102, 112],
   faint:  [120, 125, 130],
-  gold:   [184, 144, 47],
+  gold:   [168, 85, 70],     // redwood accent (key name kept from the gold era)
   green:  [31, 140, 90],
   red:    [184, 57, 45],
   amber:  [150, 95, 5],

@@ -16,8 +16,8 @@ export const todayISO = () => {
 }
 
 // No outline: the global :focus-visible ring must show on these fields.
-export const inputStyle = T => ({ fontFamily: mono, fontSize: 12, background: T.bg, border: `1px solid ${T.border}`, color: T.text, borderRadius: 6, padding: '7px 9px', width: '100%', minHeight: 34, boxSizing: 'border-box' })
-export const panel = T => ({ background: T.card, border: `1px solid ${T.border}`, borderRadius: 12, padding: '14px 16px', marginBottom: 12, minWidth: 0 })
+export const inputStyle = T => ({ fontFamily: mono, fontSize: 12, background: T.bg, border: `1px solid ${T.border}`, color: T.text, borderRadius: 4, padding: '7px 9px', width: '100%', minHeight: 34, boxSizing: 'border-box' })
+export const panel = T => ({ background: T.card, border: `1px solid ${T.border}`, borderRadius: 8, padding: '14px 16px', marginBottom: 12, minWidth: 0 })
 export const label = T => ({ fontFamily: mono, fontSize: FS.xs, color: T.muted, display: 'block', marginBottom: 4 })
 export const sectionHead = T => ({ fontFamily: mono, fontSize: FS.xs, letterSpacing: '0.1em', textTransform: 'uppercase', color: T.muted, marginBottom: 10, display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8 })
 
@@ -37,12 +37,12 @@ export function Field({ label: text, children, T, hint }) {
 
 export function StatusChip({ stage, T }) {
   const c = STAGE_STATUS_CFG[stage?.status] || STAGE_STATUS_CFG.not_started
-  return <span style={{ fontFamily: SANS, fontSize: FS.sm, fontWeight: 700, padding: '2px 8px', borderRadius: 20, background: c.color + '22', color: c.color, border: `1px solid ${c.color}44`, whiteSpace: 'nowrap' }}>{statusLabel(stage)}</span>
+  return <span style={{ fontFamily: SANS, fontSize: FS.sm, fontWeight: 700, padding: '2px 8px', borderRadius: 4, background: c.color + '22', color: c.color, border: `1px solid ${c.color}44`, whiteSpace: 'nowrap' }}>{statusLabel(stage)}</span>
 }
 
 export function Pill({ children, color, T }) {
   const col = color || T.muted
-  return <span style={{ fontFamily: mono, fontSize: FS.xs, fontWeight: 700, padding: '2px 8px', borderRadius: 20, background: col + '1f', color: col, whiteSpace: 'nowrap' }}>{children}</span>
+  return <span style={{ fontFamily: mono, fontSize: FS.xs, fontWeight: 700, padding: '2px 8px', borderRadius: 4, background: col + '1f', color: col, whiteSpace: 'nowrap' }}>{children}</span>
 }
 
 export function Bar({ pct, color, T, height = 6 }) {
@@ -52,7 +52,7 @@ export function Bar({ pct, color, T, height = 6 }) {
 }
 
 export function Empty({ title, body, action, T }) {
-  return <div style={{ background: T.card, border: `1px dashed ${T.border}`, borderRadius: 12, padding: 24, textAlign: 'center' }}>
+  return <div style={{ background: T.card, border: `1px dashed ${T.border}`, borderRadius: 8, padding: 24, textAlign: 'center' }}>
     <div style={{ fontSize: 14, fontWeight: 700, marginBottom: 6 }}>{title}</div>
     {body && <div style={{ fontFamily: SANS, fontSize: FS.sm, color: T.muted, marginBottom: action ? 14 : 0 }}>{body}</div>}
     {action}
@@ -62,8 +62,8 @@ export function Empty({ title, body, action, T }) {
 /** A headline tile that can be clicked to open the records behind it. */
 export function Tile({ label: text, value, sub, onClick, color, T, icon }) {
   const Tag = onClick ? 'button' : 'div'
-  return <Tag onClick={onClick} style={{ textAlign: 'left', background: T.card, border: `1px solid ${T.border}`, borderRadius: 12, padding: '12px 14px', cursor: onClick ? 'pointer' : 'default', color: T.text, display: 'flex', gap: 12, alignItems: 'center', minWidth: 0, width: '100%' }}>
-    {icon && <span style={{ width: 36, height: 36, borderRadius: 9, border: `1px solid ${T.border}`, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', color: T.goldText, flexShrink: 0 }}>{icon}</span>}
+  return <Tag onClick={onClick} style={{ textAlign: 'left', background: T.card, border: `1px solid ${T.border}`, borderRadius: 8, padding: '12px 14px', cursor: onClick ? 'pointer' : 'default', color: T.text, display: 'flex', gap: 12, alignItems: 'center', minWidth: 0, width: '100%' }}>
+    {icon && <span style={{ width: 36, height: 36, borderRadius: 6, border: `1px solid ${T.border}`, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', color: T.goldText, flexShrink: 0 }}>{icon}</span>}
     <span style={{ minWidth: 0 }}>
       <span style={{ display: 'block', fontFamily: mono, fontSize: FS.xs, letterSpacing: '0.08em', textTransform: 'uppercase', color: T.muted }}>{text}</span>
       <span style={{ display: 'block', fontSize: 16, fontWeight: 700, color: color || T.text, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{value}</span>

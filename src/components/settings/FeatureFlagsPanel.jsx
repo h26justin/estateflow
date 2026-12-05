@@ -75,24 +75,24 @@ export function FeatureFlagsPanel({ users, companies, T, showToast }) {
       </div>
 
       {showNew && (
-        <div style={{background:T.bg,border:`2px dashed ${T.gold}`,borderRadius:10,padding:16,marginBottom:16}}>
+        <div style={{background:T.bg,border:`2px dashed ${T.gold}`,borderRadius:6,padding:16,marginBottom:16}}>
           <div style={{fontFamily:mono,fontSize:11,color:T.muted,marginBottom:10,textTransform:'uppercase',letterSpacing:'0.1em'}}>New feature flag</div>
           <div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:10,marginBottom:10}}>
             <div>
               <label style={{fontFamily:SANS,fontSize:FS.sm,color:T.muted,display:'block',marginBottom:4}}>Key (snake_case, unique)</label>
               <input aria-label="Key (snake_case, unique)" value={newFlag.key} onChange={e=>setNewFlag({...newFlag,key:e.target.value.toLowerCase().replace(/[^a-z0-9_]/g,'_')})}
-                placeholder="eg. advanced_reports" style={{width:'100%',padding:'8px 10px',borderRadius:6,border:`1px solid ${T.border}`,background:T.surface,color:T.text,fontFamily:SANS,fontSize:FS.sm}}/>
+                placeholder="eg. advanced_reports" style={{width:'100%',padding:'8px 10px',borderRadius:4,border:`1px solid ${T.border}`,background:T.surface,color:T.text,fontFamily:SANS,fontSize:FS.sm}}/>
             </div>
             <div>
               <label style={{fontFamily:SANS,fontSize:FS.sm,color:T.muted,display:'block',marginBottom:4}}>Display name</label>
               <input aria-label="Display name" value={newFlag.name} onChange={e=>setNewFlag({...newFlag,name:e.target.value})}
-                placeholder="eg. Advanced Reports" style={{width:'100%',padding:'8px 10px',borderRadius:6,border:`1px solid ${T.border}`,background:T.surface,color:T.text,fontFamily:SANS,fontSize:FS.sm}}/>
+                placeholder="eg. Advanced Reports" style={{width:'100%',padding:'8px 10px',borderRadius:4,border:`1px solid ${T.border}`,background:T.surface,color:T.text,fontFamily:SANS,fontSize:FS.sm}}/>
             </div>
           </div>
           <div style={{marginBottom:10}}>
             <label style={{fontFamily:SANS,fontSize:FS.sm,color:T.muted,display:'block',marginBottom:4}}>Description</label>
             <input aria-label="Description" value={newFlag.description} onChange={e=>setNewFlag({...newFlag,description:e.target.value})}
-              placeholder="What does this feature do?" style={{width:'100%',padding:'8px 10px',borderRadius:6,border:`1px solid ${T.border}`,background:T.surface,color:T.text,fontFamily:SANS,fontSize:FS.sm}}/>
+              placeholder="What does this feature do?" style={{width:'100%',padding:'8px 10px',borderRadius:4,border:`1px solid ${T.border}`,background:T.surface,color:T.text,fontFamily:SANS,fontSize:FS.sm}}/>
           </div>
           <label style={{display:'flex',alignItems:'center',gap:8,fontFamily:SANS,fontSize:FS.sm,color:T.text,marginBottom:12,cursor:'pointer'}}>
             <input type="checkbox" checked={newFlag.enabled_globally} onChange={e=>setNewFlag({...newFlag,enabled_globally:e.target.checked})}/>
@@ -108,13 +108,13 @@ export function FeatureFlagsPanel({ users, companies, T, showToast }) {
       <div style={{display:'grid',gap:10}}>
         {flags.length === 0 && <EmptyState compact icon="flag" title="No flags yet" body="Create your first flag above."/>}
         {flags.map(flag => (
-          <div key={flag.key} style={{background:T.card,border:`1px solid ${T.border}`,borderRadius:10,padding:14}}>
+          <div key={flag.key} style={{background:T.card,border:`1px solid ${T.border}`,borderRadius:6,padding:14}}>
             <div style={{display:'flex',justifyContent:'space-between',alignItems:'flex-start',flexWrap:'wrap',gap:10}}>
               <div style={{flex:1,minWidth:200}}>
                 <div style={{display:'flex',alignItems:'center',gap:10,marginBottom:4,flexWrap:'wrap'}}>
                   <span style={{fontSize:14,fontWeight:700,color:T.text}}>{flag.name}</span>
                   <code style={{fontFamily:mono,fontSize:FS.xs,background:T.bg,padding:'2px 8px',borderRadius:4,color:T.muted}}>{flag.key}</code>
-                  <span style={{fontFamily:mono,fontSize:FS.xs,fontWeight:700,padding:'2px 8px',borderRadius:10,background:flag.enabled_globally?T.green+'22':T.muted+'22',color:flag.enabled_globally?T.green:T.muted,textTransform:'uppercase'}}>
+                  <span style={{fontFamily:mono,fontSize:FS.xs,fontWeight:700,padding:'2px 8px',borderRadius:6,background:flag.enabled_globally?T.green+'22':T.muted+'22',color:flag.enabled_globally?T.green:T.muted,textTransform:'uppercase'}}>
                     {flag.enabled_globally ? 'Globally ON' : 'Globally OFF'}
                   </span>
                 </div>
@@ -122,15 +122,15 @@ export function FeatureFlagsPanel({ users, companies, T, showToast }) {
               </div>
               <div style={{display:'flex',gap:6}}>
                 <button onClick={()=>toggleGlobal(flag)}
-                  style={{fontFamily:SANS,fontSize:FS.sm,padding:'5px 10px',borderRadius:6,cursor:'pointer',border:`1px solid ${flag.enabled_globally?T.red:T.green}`,background:(flag.enabled_globally?T.red:T.green)+'22',color:flag.enabled_globally?T.red:T.green}}>
+                  style={{fontFamily:SANS,fontSize:FS.sm,padding:'5px 10px',borderRadius:4,cursor:'pointer',border:`1px solid ${flag.enabled_globally?T.red:T.green}`,background:(flag.enabled_globally?T.red:T.green)+'22',color:flag.enabled_globally?T.red:T.green}}>
                   {flag.enabled_globally ? 'Disable globally' : 'Enable globally'}
                 </button>
                 <button onClick={()=>setEditingFlag(flag)}
-                  style={{fontFamily:SANS,fontSize:FS.sm,padding:'5px 10px',borderRadius:6,cursor:'pointer',border:`1px solid ${T.border}`,background:T.bg,color:T.text}}>
+                  style={{fontFamily:SANS,fontSize:FS.sm,padding:'5px 10px',borderRadius:4,cursor:'pointer',border:`1px solid ${T.border}`,background:T.bg,color:T.text}}>
                   Overrides →
                 </button>
                 <button onClick={()=>removeFlag(flag.key)} aria-label={`Delete flag ${flag.name}`}
-                  style={{fontFamily:SANS,fontSize:FS.sm,padding:'5px 10px',borderRadius:6,cursor:'pointer',border:`1px solid ${T.red}44`,background:'transparent',color:T.red}}>
+                  style={{fontFamily:SANS,fontSize:FS.sm,padding:'5px 10px',borderRadius:4,cursor:'pointer',border:`1px solid ${T.red}44`,background:'transparent',color:T.red}}>
                   <Icon name="trash" size={14}/>
                 </button>
               </div>
@@ -201,10 +201,10 @@ function FlagOverridesModal({ flag, users, companies, onClose, T, showToast }) {
           {userOverrides.map(o => {
             const u = users.find(u=>u.id===o.user_id)
             return (
-              <div key={o.user_id} style={{display:'flex',alignItems:'center',justifyContent:'space-between',padding:'8px 12px',background:T.bg,borderRadius:6,marginBottom:6}}>
+              <div key={o.user_id} style={{display:'flex',alignItems:'center',justifyContent:'space-between',padding:'8px 12px',background:T.bg,borderRadius:4,marginBottom:6}}>
                 <span style={{fontFamily:mono,fontSize:11,color:T.text}}>{u?.email || o.user_id}</span>
                 <div style={{display:'flex',gap:6}}>
-                  <span style={{fontFamily:mono,fontSize:FS.xs,fontWeight:700,padding:'2px 8px',borderRadius:10,background:o.enabled?T.green+'22':T.red+'22',color:o.enabled?T.green:T.red,textTransform:'uppercase'}}>
+                  <span style={{fontFamily:mono,fontSize:FS.xs,fontWeight:700,padding:'2px 8px',borderRadius:6,background:o.enabled?T.green+'22':T.red+'22',color:o.enabled?T.green:T.red,textTransform:'uppercase'}}>
                     {o.enabled ? 'FORCED ON' : 'FORCED OFF'}
                   </span>
                   <Button variant="ghost" size="sm" icon="x" onClick={()=>removeUserOverride(o.user_id)} aria-label="Remove user override" />
@@ -224,10 +224,10 @@ function FlagOverridesModal({ flag, users, companies, onClose, T, showToast }) {
           {companyOverrides.map(o => {
             const c = companies.find(c=>c.id===o.company_id)
             return (
-              <div key={o.company_id} style={{display:'flex',alignItems:'center',justifyContent:'space-between',padding:'8px 12px',background:T.bg,borderRadius:6,marginBottom:6}}>
+              <div key={o.company_id} style={{display:'flex',alignItems:'center',justifyContent:'space-between',padding:'8px 12px',background:T.bg,borderRadius:4,marginBottom:6}}>
                 <span style={{fontFamily:SANS,fontSize:FS.sm,color:T.text}}>{c?.name || o.company_id}</span>
                 <div style={{display:'flex',gap:6}}>
-                  <span style={{fontFamily:mono,fontSize:FS.xs,fontWeight:700,padding:'2px 8px',borderRadius:10,background:o.enabled?T.green+'22':T.red+'22',color:o.enabled?T.green:T.red,textTransform:'uppercase'}}>
+                  <span style={{fontFamily:mono,fontSize:FS.xs,fontWeight:700,padding:'2px 8px',borderRadius:6,background:o.enabled?T.green+'22':T.red+'22',color:o.enabled?T.green:T.red,textTransform:'uppercase'}}>
                     {o.enabled ? 'FORCED ON' : 'FORCED OFF'}
                   </span>
                   <Button variant="ghost" size="sm" icon="x" onClick={()=>removeCompanyOverride(o.company_id)} aria-label="Remove company override" />
@@ -239,15 +239,15 @@ function FlagOverridesModal({ flag, users, companies, onClose, T, showToast }) {
 
         {/* PICK SUBJECT */}
         {pickMode && (
-          <div style={{background:T.bg,border:`2px dashed ${T.gold}`,borderRadius:10,padding:14,marginTop:10}}>
+          <div style={{background:T.bg,border:`2px dashed ${T.gold}`,borderRadius:6,padding:14,marginTop:10}}>
             <div style={{fontFamily:mono,fontSize:FS.xs,color:T.muted,marginBottom:8,textTransform:'uppercase',letterSpacing:'0.1em'}}>
               Select {pickMode === 'user' ? 'user' : 'company'} to add override
             </div>
             <input value={search} onChange={e=>setSearch(e.target.value)} placeholder="Search…"
-              style={{width:'100%',padding:'8px 10px',borderRadius:6,border:`1px solid ${T.border}`,background:T.surface,color:T.text,fontFamily:SANS,fontSize:FS.sm,marginBottom:10}}/>
+              style={{width:'100%',padding:'8px 10px',borderRadius:4,border:`1px solid ${T.border}`,background:T.surface,color:T.text,fontFamily:SANS,fontSize:FS.sm,marginBottom:10}}/>
             <div style={{maxHeight:260,overflow:'auto'}}>
               {pickMode === 'user' && users.filter(u => !userOverrideIds.has(u.id) && (!search || u.email?.toLowerCase().includes(search.toLowerCase()))).slice(0,30).map(u => (
-                <div key={u.id} style={{display:'flex',alignItems:'center',justifyContent:'space-between',padding:'6px 10px',marginBottom:4,background:T.surface,borderRadius:6}}>
+                <div key={u.id} style={{display:'flex',alignItems:'center',justifyContent:'space-between',padding:'6px 10px',marginBottom:4,background:T.surface,borderRadius:4}}>
                   <span style={{fontFamily:mono,fontSize:11,color:T.text}}>{u.email}</span>
                   <div style={{display:'flex',gap:4}}>
                     <Button variant="secondary" size="sm" style={{color:T.green,borderColor:T.green}} onClick={()=>addUserOverride(u.id, true)}>Force ON</Button>
@@ -256,7 +256,7 @@ function FlagOverridesModal({ flag, users, companies, onClose, T, showToast }) {
                 </div>
               ))}
               {pickMode === 'company' && companies.filter(c => !companyOverrideIds.has(c.id) && (!search || c.name?.toLowerCase().includes(search.toLowerCase()))).slice(0,30).map(c => (
-                <div key={c.id} style={{display:'flex',alignItems:'center',justifyContent:'space-between',padding:'6px 10px',marginBottom:4,background:T.surface,borderRadius:6}}>
+                <div key={c.id} style={{display:'flex',alignItems:'center',justifyContent:'space-between',padding:'6px 10px',marginBottom:4,background:T.surface,borderRadius:4}}>
                   <span style={{fontFamily:SANS,fontSize:FS.sm,color:T.text}}>{c.name}</span>
                   <div style={{display:'flex',gap:4}}>
                     <Button variant="secondary" size="sm" style={{color:T.green,borderColor:T.green}} onClick={()=>addCompanyOverride(c.id, true)}>Force ON</Button>

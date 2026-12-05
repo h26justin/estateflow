@@ -94,7 +94,7 @@ export default function OnboardingTour({ user, onComplete }) {
         <div role="dialog" aria-modal="true" aria-labelledby="tour-step-title" style={{
           width: '100%', maxWidth: 540,
           maxHeight: '88vh', overflowY: 'auto', overflowX: 'hidden',
-          background: T.surface, border: `1px solid ${T.border}`, borderRadius: 24,
+          background: T.surface, border: `1px solid ${T.border}`, borderRadius: 8,
           boxShadow: '0 24px 80px rgba(0,0,0,0.35)',
         }}>
 
@@ -124,7 +124,7 @@ export default function OnboardingTour({ user, onComplete }) {
               {current.tag && (
                 <span style={{
                   fontFamily: MONO, fontSize: FS.xs, fontWeight: 700,
-                  padding: '2px 10px', borderRadius: 20,
+                  padding: '2px 10px', borderRadius: 4,
                   background: (tagColor || T.gold) + '28', color: tagColor || T.goldText,
                   letterSpacing: '0.06em',
                 }}>{current.tag}</span>
@@ -152,7 +152,7 @@ export default function OnboardingTour({ user, onComplete }) {
             {current.tip && (
               <div style={{
                 background: T.gold + '14', border: `1px solid ${T.gold}33`,
-                borderRadius: 10, padding: '11px 15px',
+                borderRadius: 6, padding: '11px 15px',
                 fontFamily: SANS, fontSize: FS.sm,
                 color: T.text, lineHeight: 1.75,
               }}>

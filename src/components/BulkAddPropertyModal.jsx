@@ -310,7 +310,7 @@ export default function BulkAddPropertyModal({ companies = [], onClose, onSaved,
 
           {/* Errors list */}
           {(step === 1 ? step1Errors : step === 2 ? step2Errors : step3Errors).length > 0 && (
-            <div style={{ background: T.red + '11', border: `1px solid ${T.red}44`, borderRadius: 8, padding: '10px 12px' }}>
+            <div style={{ background: T.red + '11', border: `1px solid ${T.red}44`, borderRadius: 6, padding: '10px 12px' }}>
               {(step === 1 ? step1Errors : step === 2 ? step2Errors : step3Errors).map((e, i) => (
                 <div key={i} style={{ fontFamily: mono, fontSize: 11, color: T.red }}>• {e}</div>
               ))}
@@ -423,7 +423,7 @@ function Step1({
         </div>
       </div>
       {/* Live preview of generated names */}
-      <div style={{ background: T.bg, border: `1px solid ${T.border}`, borderRadius: 8, padding: 12 }}>
+      <div style={{ background: T.bg, border: `1px solid ${T.border}`, borderRadius: 6, padding: 12 }}>
         <div style={{ fontFamily: mono, fontSize: FS.xs, color: T.muted, textTransform: 'uppercase', letterSpacing: '0.1em', marginBottom: 6 }}>
           Preview ({units.length} {units.length === 1 ? 'unit' : 'units'})
         </div>
@@ -476,13 +476,13 @@ function Step2({
       </div>
 
       {/* Pricing mode toggle */}
-      <div style={{ background: T.bg, border: `1px solid ${T.border}`, borderRadius: 8, padding: 14 }}>
+      <div style={{ background: T.bg, border: `1px solid ${T.border}`, borderRadius: 6, padding: 14 }}>
         <div style={{ fontFamily: mono, fontSize: FS.xs, color: T.muted, textTransform: 'uppercase', letterSpacing: '0.1em', marginBottom: 8 }}>
           Pricing mode
         </div>
         <div style={{ display: 'flex', gap: 8, marginBottom: 12 }}>
           <button onClick={() => setPricingMode('total')}
-            style={{ flex: 1, fontFamily: SANS, fontSize: FS.sm, padding: '8px', borderRadius: 6, cursor: 'pointer',
+            style={{ flex: 1, fontFamily: SANS, fontSize: FS.sm, padding: '8px', borderRadius: 4, cursor: 'pointer',
               border: `1px solid ${pricingMode === 'total' ? T.gold : T.border}`,
               background: pricingMode === 'total' ? T.gold + '22' : 'transparent',
               color: pricingMode === 'total' ? T.goldText : T.muted,
@@ -490,7 +490,7 @@ function Step2({
             Total for whole building (split evenly)
           </button>
           <button onClick={() => setPricingMode('per_unit')}
-            style={{ flex: 1, fontFamily: SANS, fontSize: FS.sm, padding: '8px', borderRadius: 6, cursor: 'pointer',
+            style={{ flex: 1, fontFamily: SANS, fontSize: FS.sm, padding: '8px', borderRadius: 4, cursor: 'pointer',
               border: `1px solid ${pricingMode === 'per_unit' ? T.gold : T.border}`,
               background: pricingMode === 'per_unit' ? T.gold + '22' : 'transparent',
               color: pricingMode === 'per_unit' ? T.goldText : T.muted,
@@ -585,7 +585,7 @@ function Step3({ units, setRow, resetRow, fillDown, pricingMode, T }) {
       </div>
 
       {/* Grid */}
-      <div style={{ overflowX: 'auto', border: `1px solid ${T.border}`, borderRadius: 8 }}>
+      <div style={{ overflowX: 'auto', border: `1px solid ${T.border}`, borderRadius: 6 }}>
         <table className="table-stack" style={{ width: '100%', borderCollapse: 'collapse', fontSize: 12 }}>
           <thead>
             <tr style={{ background: T.bg }}>

@@ -157,7 +157,7 @@ export default function TrashPage({ user, onRestored }) {
             {tabs.map(tab => (
               <button key={tab.key} onClick={() => setFilter(tab.key)}
                 style={{
-                  fontFamily:SANS, fontSize:FS.sm, padding:'6px 14px', borderRadius:20, cursor:'pointer',
+                  fontFamily:SANS, fontSize:FS.sm, padding:'6px 14px', borderRadius:4, cursor:'pointer',
                   border:`1px solid ${filter===tab.key?T.gold:T.border}`,
                   background:filter===tab.key?T.gold:'transparent',
                   color:filter===tab.key?'#1C2830':T.muted,
@@ -170,7 +170,7 @@ export default function TrashPage({ user, onRestored }) {
           </div>
 
           {/* Items — horizontal scroll on narrow screens, same pattern as the compliance matrix */}
-          <div style={{background:T.card,border:`1px solid ${T.border}`,borderRadius:14,overflow:'hidden'}}>
+          <div style={{background:T.card,border:`1px solid ${T.border}`,borderRadius:8,overflow:'hidden'}}>
             <div style={{overflowX:'auto',WebkitOverflowScrolling:'touch'}}>
             <div style={{minWidth:660}}>
             <div style={{display:'grid',gridTemplateColumns:'100px 1fr 140px 140px 200px',gap:12,padding:'12px 20px',background:T.bg,borderBottom:`1px solid ${T.border}`}}>
@@ -193,11 +193,11 @@ export default function TrashPage({ user, onRestored }) {
                   </div>
                   <div style={{display:'flex',gap:6}}>
                     <button onClick={()=>restore(item)} disabled={working===item.id}
-                      style={{fontFamily:SANS,fontSize:FS.sm,padding:'5px 12px',borderRadius:6,cursor:working===item.id?'wait':'pointer',border:`1px solid ${T.green}44`,background:T.green+'11',color:T.green,fontWeight:700}}>
+                      style={{fontFamily:SANS,fontSize:FS.sm,padding:'5px 12px',borderRadius:4,cursor:working===item.id?'wait':'pointer',border:`1px solid ${T.green}44`,background:T.green+'11',color:T.green,fontWeight:700}}>
                       {working===item.id?'…':'↶ Restore'}
                     </button>
                     <button onClick={()=>purgeNow(item)} disabled={working===item.id}
-                      style={{fontFamily:SANS,fontSize:FS.sm,padding:'5px 12px',borderRadius:6,cursor:working===item.id?'wait':'pointer',border:`1px solid ${T.red}44`,background:'transparent',color:T.red}}>
+                      style={{fontFamily:SANS,fontSize:FS.sm,padding:'5px 12px',borderRadius:4,cursor:working===item.id?'wait':'pointer',border:`1px solid ${T.red}44`,background:'transparent',color:T.red}}>
                       Purge now
                     </button>
                   </div>

@@ -133,7 +133,7 @@ export default function ReceiptScanModal({ properties = [], onClose, onSaved }) 
 
         <div style={{ padding: '0 24px 22px' }}>
           {error && (
-            <div style={{ background: T.red+'11', border:`1px solid ${T.red}44`, borderRadius: 8, padding: '10px 12px', marginBottom: 14, fontFamily: SANS, fontSize: FS.sm, color: T.red }}>
+            <div style={{ background: T.red+'11', border:`1px solid ${T.red}44`, borderRadius: 6, padding: '10px 12px', marginBottom: 14, fontFamily: SANS, fontSize: FS.sm, color: T.red }}>
               {error}
             </div>
           )}
@@ -165,7 +165,7 @@ export default function ReceiptScanModal({ properties = [], onClose, onSaved }) 
 
           {stage === 'scanning' && (
             <div style={{ textAlign: 'center', padding: '24px 0' }}>
-              {previewUrl && <img src={previewUrl} alt="" style={{ maxWidth: '60%', maxHeight: 200, borderRadius: 10, marginBottom: 16, objectFit: 'contain' }}/>}
+              {previewUrl && <img src={previewUrl} alt="" style={{ maxWidth: '60%', maxHeight: 200, borderRadius: 6, marginBottom: 16, objectFit: 'contain' }}/>}
               <div style={{ fontFamily: MONO, fontSize: 12, color: T.goldText, marginBottom: 6 }}>Reading receipt…</div>
               <div style={{ fontFamily: MONO, fontSize: FS.xs, color: T.muted }}>Usually takes 5-10 seconds</div>
             </div>
@@ -175,7 +175,7 @@ export default function ReceiptScanModal({ properties = [], onClose, onSaved }) 
             <div>
               {previewUrl && (
                 <div style={{ textAlign: 'center', marginBottom: 14 }}>
-                  <img src={previewUrl} alt="" style={{ maxWidth: '40%', maxHeight: 120, borderRadius: 8, border: `1px solid ${T.border}`, objectFit: 'contain' }}/>
+                  <img src={previewUrl} alt="" style={{ maxWidth: '40%', maxHeight: 120, borderRadius: 6, border: `1px solid ${T.border}`, objectFit: 'contain' }}/>
                 </div>
               )}
               {extracted?.merchant_name && (

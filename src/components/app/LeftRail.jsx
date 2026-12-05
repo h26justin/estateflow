@@ -32,7 +32,7 @@ export function LeftRail({
             <button title={railCollapsed?n.label:undefined} aria-current={active?'page':undefined}
               onClick={()=>{setView(n.key);if(n.key!=='detail')setSelectedId(null)}}
               style={{display:'flex',alignItems:'center',gap:11,padding:railCollapsed?'10px 0':'10px 11px',justifyContent:railCollapsed?'center':'flex-start',
-                borderRadius:10,border:'none',cursor:'pointer',width:'100%',textAlign:'left',
+                borderRadius:6,border:'none',cursor:'pointer',width:'100%',textAlign:'left',
                 background:active?T.card:'transparent',color:active?T.text:T.muted,
                 fontFamily:SANS,fontSize:FS.body,fontWeight:active?700:500,transition:'background 0.15s,color 0.15s'}}
               onMouseEnter={e=>{if(!active)e.currentTarget.style.color=T.text}}

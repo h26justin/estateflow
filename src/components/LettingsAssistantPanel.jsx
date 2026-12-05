@@ -156,7 +156,7 @@ export default function LettingsAssistantPanel({ properties = [], companies = []
   }
 
   const lbl = { fontFamily: SANS, fontSize: FS.sm, fontWeight: 600, color: T.muted, marginBottom: 5, display: 'block' }
-  const inp = { width: '100%', fontFamily: mono, fontSize: 12, padding: '8px 10px', borderRadius: 8, border: `1px solid ${T.border}`, background: T.surface, color: T.text, boxSizing: 'border-box' }
+  const inp = { width: '100%', fontFamily: mono, fontSize: 12, padding: '8px 10px', borderRadius: 6, border: `1px solid ${T.border}`, background: T.surface, color: T.text, boxSizing: 'border-box' }
 
   return (
     <div>
@@ -269,7 +269,7 @@ export default function LettingsAssistantPanel({ properties = [], companies = []
                       </div>
                     </div>
                     <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: 6 }}>
-                      <span style={{ fontFamily: SANS, fontSize: FS.sm, fontWeight: 700, padding: '2px 8px', borderRadius: 20, background: statusColor(e.status, T) + '22', color: statusColor(e.status, T) }}>
+                      <span style={{ fontFamily: SANS, fontSize: FS.sm, fontWeight: 700, padding: '2px 8px', borderRadius: 4, background: statusColor(e.status, T) + '22', color: statusColor(e.status, T) }}>
                         {(STATUS_META[e.status] || { label: e.status }).label}
                       </span>
                       {e.ai_score != null && (
@@ -305,7 +305,7 @@ export default function LettingsAssistantPanel({ properties = [], companies = []
                   {selected.message && (
                     <div style={{ marginBottom: 14 }}>
                       <div style={lbl}>Their message</div>
-                      <div style={{ fontFamily: SANS, fontSize: FS.sm, color: T.text, lineHeight: 1.6, background: T.surface, border: `1px solid ${T.border}`, borderRadius: 8, padding: 10, whiteSpace: 'pre-wrap' }}>
+                      <div style={{ fontFamily: SANS, fontSize: FS.sm, color: T.text, lineHeight: 1.6, background: T.surface, border: `1px solid ${T.border}`, borderRadius: 6, padding: 10, whiteSpace: 'pre-wrap' }}>
                         {selected.message}
                       </div>
                     </div>

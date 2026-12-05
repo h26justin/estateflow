@@ -78,7 +78,7 @@ export default function ReportSnapshots({ model, user, T }) {
   const num = { ...td, textAlign: 'right', fontFamily: MONO }
 
   return (
-    <section aria-labelledby={headingId} style={{ background: T.card, border: `1px solid ${T.border}`, borderRadius: 12, padding: '14px 16px', marginBottom: 20 }}>
+    <section aria-labelledby={headingId} style={{ background: T.card, border: `1px solid ${T.border}`, borderRadius: 8, padding: '14px 16px', marginBottom: 20 }}>
       <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
         <h3 id={headingId} style={{ fontSize: FS.md, fontWeight: 700, color: T.text, margin: 0 }}>Month-end snapshots</h3>
         <span style={{ fontFamily: SANS, fontSize: FS.sm, color: T.muted }}>The figures as issued, frozen. A correction is a dated restatement, never an edit.</span>
@@ -90,7 +90,7 @@ export default function ReportSnapshots({ model, user, T }) {
       </div>
 
       {freezing && (
-        <form onSubmit={save} style={{ marginTop: 12, padding: 12, border: `1px solid ${T.border}`, borderRadius: 10, background: T.bg, display: 'grid', gap: 10 }}>
+        <form onSubmit={save} style={{ marginTop: 12, padding: 12, border: `1px solid ${T.border}`, borderRadius: 6, background: T.bg, display: 'grid', gap: 10 }}>
           <div style={{ display: 'flex', gap: 10, alignItems: 'center', flexWrap: 'wrap' }}>
             <label htmlFor={periodId} style={{ fontFamily: SANS, fontSize: FS.sm, color: T.text, fontWeight: 600 }}>Month end</label>
             <select id={periodId} value={period} onChange={e => setPeriod(e.target.value)} style={{ ...inp(T), width: 'auto', padding: '6px 10px' }}>
