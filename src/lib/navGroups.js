@@ -17,18 +17,23 @@ export function toggleClosedGroup(closed, group) {
   return closed.includes(group) ? closed.filter(g => g !== group) : [...closed, group]
 }
 
-function read() {
-  try { return parseClosedGroups(window.localStorage.getItem(KEY)) } catch { return [] }
+function read(key) {
+  try { return parseClosedGroups(window.localStorage.getItem(key)) } catch { return [] }
+}
+
+// Folded groups kept on this device under `key`. Returns
+// [closed, toggle(group), setAll(groups)].
+export function useClosedGroups(key) {
+  const [closed, setClosed] = useState(() => read(key))
+  const save = useCallback(next => {
+    try { window.localStorage.setItem(key, JSON.stringify(next)) } catch { /* private mode: keep it for this visit only */ }
+    return next
+  }, [key])
+  const toggle = useCallback(group => { setClosed(prev => save(toggleClosedGroup(prev, group))) }, [save])
+  const setAll = useCallback(groups => { setClosed(save([...groups])) }, [save])
+  return [closed, toggle, setAll]
 }
 
 export function useClosedNavGroups() {
-  const [closed, setClosed] = useState(read)
-  const toggle = useCallback(group => {
-    setClosed(prev => {
-      const next = toggleClosedGroup(prev, group)
-      try { window.localStorage.setItem(KEY, JSON.stringify(next)) } catch { /* private mode: keep it for this visit only */ }
-      return next
-    })
-  }, [])
-  return [closed, toggle]
+  return useClosedGroups(KEY)
 }

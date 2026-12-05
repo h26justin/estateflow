@@ -10,9 +10,34 @@ import { plural, fmtYield, hasYield } from '../../lib/format'
 import { propValue } from '../../lib/propertyValue'
 import { useIsMobile } from '../../lib/useWindowSize'
 import { Badge, CompanyPill } from './Badges'
+import { useClosedGroups } from '../../lib/navGroups'
+
+// Company heading when sorted by company: a button that folds that company's
+// properties away. The choice is remembered on this device.
+function CompanyHeader({ co, count, closed, onToggle, T, allIds, setAllClosed, anyOpen, showAll, style }) {
+  return (
+    <div style={{display:'flex',alignItems:'center',gap:10,marginBottom:closed?0:8,...style}}>
+      <button type="button" onClick={onToggle} aria-expanded={!closed}
+        style={{display:'flex',alignItems:'center',gap:10,flex:1,minWidth:0,background:'none',border:'none',padding:'4px 0',cursor:'pointer',textAlign:'left'}}>
+        <span aria-hidden="true" style={{display:'flex',color:T.muted,transform:closed?'rotate(-90deg)':'none',transition:'transform 160ms ease'}}><Icon name="chevron-down" size={15}/></span>
+        <span style={{width:3,height:18,background:co.color||T.gold,borderRadius:2,flexShrink:0}}/>
+        <span style={{fontFamily:MONO,fontSize:11,fontWeight:700,color:co.color||T.goldText}}>{co.abbr}</span>
+        <span style={{fontSize:13,fontWeight:600,color:T.text}}>{co.name}</span>
+        <span style={{fontFamily:MONO,fontSize:FS.xs,color:T.muted}}>{plural(count,'property','properties')}</span>
+      </button>
+      {showAll && allIds.length > 1 && (
+        <button type="button" onClick={()=>setAllClosed(anyOpen ? allIds : [])}
+          style={{background:'none',border:'none',cursor:'pointer',fontFamily:SANS,fontSize:FS.sm,fontWeight:600,color:T.goldText,padding:'4px 0',flexShrink:0}}>
+          {anyOpen ? 'Collapse all' : 'Expand all'}
+        </button>
+      )}
+    </div>
+  )
+}
 
 // ─── DRAGGABLE PROPERTY LIST ─────────────────────────────────────────────────
 export function DraggablePropertyList({filtered, fmt, openDetail, calcGrossYield, setProperties, properties, sortBy, yieldBasis}) {
+  const [closedCos, toggleCo, setClosedCos] = useClosedGroups('properly.portfolio.closedCompanies')
   const { T } = useTheme()
   // Desktop gets the aligned table; below 1100px the stacked rows stay as
   // they were. Between 1100 and 1360 the fixed columns tighten so the
@@ -126,6 +151,11 @@ export function DraggablePropertyList({filtered, fmt, openDetail, calcGrossYield
     }).map(t => t.p)
   }
 
+  // Folding only applies when grouped by company.
+  const companyIds = isByCompany ? [...new Set(renderItems.map(p => p.company_id).filter(Boolean))] : []
+  const coClosed = (id) => isByCompany && closedCos.includes(id)
+  const anyCoOpen = companyIds.some(id => !closedCos.includes(id))
+
   if (!isStacked) {
     // ── Desktop: one bordered table per company group ──────────────────
     // Every row is its own CSS grid on the same fixed template, so columns
@@ -162,15 +192,11 @@ export function DraggablePropertyList({filtered, fmt, openDetail, calcGrossYield
           return (
             <div key={seg.rows[0].p.id} style={{marginTop: si>0 ? (isByCompany ? 24 : 0) : 0}}>
               {showCompanyHeader&&(
-                <div style={{display:'flex',alignItems:'center',gap:10,marginBottom:8}}>
-                  <div style={{width:3,height:18,background:co.color||T.gold,borderRadius:2,flexShrink:0}}/>
-                  <span style={{fontFamily:MONO,fontSize:11,fontWeight:700,color:co.color||T.goldText}}>{co.abbr}</span>
-                  <span style={{fontSize:13,fontWeight:600,color:T.text}}>{co.name}</span>
-                  <span style={{fontFamily:MONO,fontSize:FS.xs,color:T.muted}}>
-                    {renderItems.filter(x=>x.company_id===co.id).length} properties
-                  </span>
-                </div>
+                <CompanyHeader co={co} T={T} count={renderItems.filter(x=>x.company_id===co.id).length}
+                  closed={coClosed(co.id)} onToggle={()=>toggleCo(co.id)}
+                  allIds={companyIds} setAllClosed={setClosedCos} anyOpen={anyCoOpen} showAll={si===0}/>
               )}
+              {!(showCompanyHeader && coClosed(co.id)) && (
               <div role="table" aria-label={showCompanyHeader ? `${co.name} properties` : 'Properties'}
                 style={{background:T.surface,border:`1px solid ${T.border}`,borderRadius:R.lg,overflow:'hidden'}}>
                 <div role="row" style={rowGrid}>
@@ -290,6 +316,7 @@ export function DraggablePropertyList({filtered, fmt, openDetail, calcGrossYield
                   ]
                 })}
               </div>
+              )}
             </div>
           )
         })}
@@ -321,15 +348,11 @@ export function DraggablePropertyList({filtered, fmt, openDetail, calcGrossYield
         return (
         <div key={p.id}>
           {showCompanyHeader&&co&&(
-            <div style={{display:'flex',alignItems:'center',gap:10,marginTop:idx>0?16:0,marginBottom:8}}>
-              <div style={{width:3,height:18,background:co.color||T.gold,borderRadius:2,flexShrink:0}}/>
-              <span style={{fontFamily:MONO,fontSize:11,fontWeight:700,color:co.color||T.goldText}}>{co.abbr}</span>
-              <span style={{fontSize:13,fontWeight:600,color:T.text}}>{co.name}</span>
-              <span style={{fontFamily:MONO,fontSize:FS.xs,color:T.muted}}>
-                {renderItems.filter(x=>x.company_id===co.id).length} properties
-              </span>
-            </div>
+            <CompanyHeader co={co} T={T} count={renderItems.filter(x=>x.company_id===co.id).length}
+              closed={coClosed(co.id)} onToggle={()=>toggleCo(co.id)} style={{marginTop:idx>0?16:0}}
+              allIds={companyIds} setAllClosed={setClosedCos} anyOpen={anyCoOpen} showAll={idx===0}/>
           )}
+          {!(isByCompany && co && coClosed(co.id)) && (<>
           {showBuildingHeader&&(
             <div style={{display:'flex',alignItems:'center',gap:8,marginTop:showCompanyHeader?6:10,marginBottom:6,paddingLeft:8}}>
               <Icon name="building" size={14} color={T.muted}/>
@@ -416,6 +439,7 @@ export function DraggablePropertyList({filtered, fmt, openDetail, calcGrossYield
             </div>
           </div>
         </div>
+          </>)}
         </div>
       )})}
     </div>
