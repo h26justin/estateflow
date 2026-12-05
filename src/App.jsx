@@ -46,6 +46,7 @@ import { PropertiesView } from './components/app/PropertiesView'
 import { DealsView } from './components/app/DealsView'
 import { RenameCompanyModal } from './components/app/RenameCompanyModal'
 import { LeftRail } from './components/app/LeftRail'
+import { ViewAsSwitcher } from './components/app/ViewAsSwitcher'
 import { EmptyState, Button } from './components/ui'
 import { subscriptionGrantsLive } from './lib/subscriptionLive'
 import { ROLE_DEFAULTS } from './lib/api/roles'
@@ -469,7 +470,6 @@ export default function App({ initialLoginMode = null } = {}) {
   // Backwards-compat aliases for any code still using the old names —
   // these export the inverted semantics so callers don't need updating.
   const devModeDisabled = !devModeEnabled
-  const setDevModeDisabled = (v) => setDevModeEnabled(!v)
   // Effective "see everything" flag — true ONLY when platform admin has
   // explicitly opted into dev mode for this session.
   // Impersonation is read-only, so it also switches the dev-mode bypass off
@@ -1971,6 +1971,23 @@ export default function App({ initialLoginMode = null } = {}) {
     setDeleteCoTarget, openDetail, yieldBasis, setEditProp, setShowAddProp, arrearsById,
   }
 
+  // "Viewing as" switcher at the foot of the side menu (platform admins only).
+  // Switching mode reloads, exactly as the old top banner did.
+  const viewAsSwitcher = (compact) => isPlatformAdmin ? (
+    <ViewAsSwitcher T={T} compact={compact} devModeActive={devModeActive} impersonatingUser={impersonatingUser}
+      onSelectMode={(mode) => {
+        try { sessionStorage.removeItem('ownproperly_impersonate') } catch(e) { /* non-fatal */ }
+        setDevModeEnabled(mode === 'developer')
+        window.location.reload()
+      }}
+      onStopImpersonating={() => {
+        try { sessionStorage.removeItem('ownproperly_impersonate') } catch(e) { /* non-fatal */ }
+        setImpersonatingUser(null)
+        window.location.reload()
+      }}
+      onPickUser={() => { setShowDrawer(false); setShowAdmin(true) }}
+    />
+  ) : null
   return (
     <div style={{fontFamily:SANS,minHeight:'100vh',width:'100%',maxWidth:'100vw',overflowX:'hidden',background:T.bg,color:T.text,transition:'background 0.3s, color 0.3s',paddingLeft:railWidth}}>
       <AppShellStyles/>
@@ -1980,6 +1997,7 @@ export default function App({ initialLoginMode = null } = {}) {
         <LeftRail
           railWidth={railWidth} T={T} railCollapsed={railCollapsed} navItems={navItems} view={view}
           setView={setView} setSelectedId={setSelectedId} setRailCollapsed={setRailCollapsed}
+          viewAs={viewAsSwitcher(railCollapsed)}
         />
       )}
       {/* ── IMPERSONATION BANNER ── */}
@@ -1993,43 +2011,6 @@ export default function App({ initialLoginMode = null } = {}) {
           }} style={{background:'white',color:'#8B1F1F',border:'none',padding:'5px 14px',borderRadius:4,fontFamily:'inherit',fontSize:11,fontWeight:700,cursor:'pointer'}}>
             Stop impersonating
           </button>
-        </div>
-      )}
-      {/* ── DEVELOPER MODE BANNER (with toggle) ── */}
-      {isPlatformAdmin && !impersonatingUser && (
-        <div style={{
-          background: devModeActive ? '#1A2530' : '#2a4a2a',
-          color: devModeActive ? T.gold : '#9ecb9e',
-          padding:'6px 16px',
-          textAlign:'center',
-          fontFamily:SANS,
-          fontSize:FS.sm,
-          fontWeight:700,
-          
-          borderBottom: devModeActive ? `1px solid ${T.gold}44` : '1px solid #9ecb9e44',
-          display:'flex',
-          alignItems:'center',
-          justifyContent:'center',
-          gap:16,
-          flexWrap:'wrap'
-        }}>
-          {devModeActive ? (
-            <>
-              <span>DEVELOPER MODE — you see all user data across the platform</span>
-              <button onClick={()=>{ setDevModeDisabled(true); window.location.reload() }}
-                style={{background:T.gold,color:CV.onGold,border:'none',padding:'3px 10px',borderRadius:4,fontFamily:'inherit',fontSize:FS.xs,fontWeight:700,cursor:'pointer',letterSpacing:'0.05em'}}>
-                VIEW AS REGULAR USER
-              </button>
-            </>
-          ) : (
-            <>
-              <span>REGULAR USER VIEW — permission gates active (data-level access unchanged)</span>
-              <button onClick={()=>{ setDevModeDisabled(false); window.location.reload() }}
-                style={{background:'#9ecb9e',color:'#1A2530',border:'none',padding:'3px 10px',borderRadius:4,fontFamily:'inherit',fontSize:FS.xs,fontWeight:700,cursor:'pointer',letterSpacing:'0.05em'}}>
-                ENABLE DEVELOPER MODE
-              </button>
-            </>
-          )}
         </div>
       )}
       {/* ── HEADER ── */}
@@ -2057,6 +2038,7 @@ export default function App({ initialLoginMode = null } = {}) {
           setShowAddProp={setShowAddProp} openWorkflow={openWorkflow} setShowAddCo={setShowAddCo}
           setShowReceiptScan={setShowReceiptScan} activeProperties={activeProperties}
           setDetailTab={setDetailTab} showToast={showToast} openSettingsTab={openSettingsTab}
+          viewAs={viewAsSwitcher(false)}
         />
       )}
 

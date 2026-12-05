@@ -14,7 +14,7 @@ import { useClosedNavGroups } from '../../lib/navGroups'
 export function MobileDrawer({
   setShowDrawer, T, setShowPalette, navItems, view, setView, setSelectedId, setEditProp,
   setShowAddProp, openWorkflow, setShowAddCo, setShowReceiptScan, activeProperties, setDetailTab,
-  showToast, openSettingsTab,
+  showToast, openSettingsTab, viewAs = null,
 }) {
   const [closedGroups, toggleGroup] = useClosedNavGroups()
   return (
@@ -72,6 +72,7 @@ export function MobileDrawer({
             </Fragment>
           )})}
         </nav>
+        {viewAs}
         {/* Drawer footer */}
         <div style={{padding:'16px 20px',borderTop:`1px solid ${T.border}`,display:'flex',flexDirection:'column',gap:6}}>
           {[
