@@ -195,9 +195,9 @@ export function PropertiesView({
         <Button variant="secondary" size="sm" onClick={()=>setFiltersOpen(o=>!o)} aria-expanded={filtersOpen} aria-controls={filtersId}
           aria-label={activeCount ? `Filters, ${activeCount} active` : 'Filters'}
           style={activeCount ? {borderColor:T.gold,color:T.goldText} : undefined}>
-          <Icon name="list" size={14}/>Filters
+          <span style={{display:'inline-flex',alignItems:'center',gap:6,whiteSpace:'nowrap'}}><Icon name="list" size={14}/>Filters
           {activeCount>0&&<span aria-hidden="true" style={{minWidth:18,height:18,padding:'0 5px',borderRadius:9,background:T.gold,color:CV.onGold,fontSize:FS.xs,fontWeight:700,display:'inline-flex',alignItems:'center',justifyContent:'center'}}>{activeCount}</span>}
-          <Icon name={filtersOpen?'chevron-down':'chevron-right'} size={12}/>
+          <Icon name={filtersOpen?'chevron-down':'chevron-right'} size={12}/></span>
         </Button>
         <label style={{display:'inline-flex',alignItems:'center',gap:6,flex:isMobile?'1 1 0':'0 0 auto',minWidth:0,fontFamily:MONO,fontSize:FS.xs,color:T.muted,textTransform:'uppercase',letterSpacing:'0.08em'}}>
           {!isMobile&&'Sort'}
@@ -210,7 +210,7 @@ export function PropertiesView({
           <Button variant="ghost" size="sm" onClick={resetCustomOrder} title="Reset to the default order (company → building → unit)" aria-label="Reset custom order">↺{!isMobile&&' Reset order'}</Button>
         )}
         <Button variant="secondary" size="sm" onClick={exportCsv} disabled={filtered.length===0} aria-label="Export CSV of the properties shown" title="Download the properties shown as a CSV file">
-          <Icon name="download" size={14}/>{!isMobile&&'Export CSV'}
+          <span style={{display:'inline-flex',alignItems:'center',gap:6,whiteSpace:'nowrap'}}><Icon name="download" size={14}/>{!isMobile&&'Export CSV'}</span>
         </Button>
         {/* List / Grid layout toggle (grid is the redesign card view) */}
         <div role="group" aria-label="Layout" style={{display:'flex',gap:2,background:T.card,border:`1px solid ${T.border}`,borderRadius:6,padding:2,marginLeft:isMobile?0:'auto'}}>
