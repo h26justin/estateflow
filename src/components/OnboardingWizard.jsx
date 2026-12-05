@@ -24,18 +24,18 @@ const COLOURS = ['#C8A84B', '#4B8FE0', '#2ECC8A', '#E05555', '#9B59B6', '#E0943A
 // wizard matches the rest of the app in both light and dark mode.
 const buildCSS = (T) => `
   *{box-sizing:border-box;margin:0;padding:0;}
-  .ob-input{font-family:'DM Mono',monospace;background:${T.surface};border:1.5px solid ${T.border};color:${T.text};border-radius:10px;padding:12px 14px;width:100%;font-size:14px;outline:none;transition:border-color 0.2s;}
+  .ob-input{font-family:'Lato',sans-serif;background:${T.surface};border:1.5px solid ${T.border};color:${T.text};border-radius:10px;padding:12px 14px;width:100%;font-size:14px;outline:none;transition:border-color 0.2s;}
   .ob-input:focus{border-color:${T.gold};box-shadow:0 0 0 3px ${T.gold}22;}
-  .ob-btn{font-family:'DM Mono',monospace;font-weight:700;background:${T.gold};color:#1C2830;border:none;border-radius:10px;padding:14px 24px;font-size:13px;cursor:pointer;transition:background 0.18s;width:100%;}
+  .ob-btn{font-family:'Lato',sans-serif;font-weight:700;background:${T.gold};color:var(--on-gold);border:none;border-radius:10px;padding:14px 24px;font-size:13px;cursor:pointer;transition:background 0.18s;width:100%;}
   .ob-btn:hover:not(:disabled){background:${T.gold}dd;}
   .ob-btn:disabled{background:${T.border};color:${T.muted};cursor:not-allowed;}
   .ob-btn-ghost{background:transparent;border:1.5px solid ${T.border};color:${T.text};font-weight:600;}
   .ob-btn-ghost:hover:not(:disabled){background:transparent;border-color:${T.gold};color:${T.goldText};}
   .ob-btn-ghost:disabled{background:transparent;}
-  .ob-choice{font-family:'DM Mono',monospace;background:${T.surface};border:1.5px solid ${T.border};color:${T.text};border-radius:14px;padding:20px 22px;cursor:pointer;text-align:left;width:100%;transition:border-color 0.18s, transform 0.12s, box-shadow 0.18s;display:block;}
+  .ob-choice{font-family:'Lato',sans-serif;background:${T.surface};border:1.5px solid ${T.border};color:${T.text};border-radius:14px;padding:20px 22px;cursor:pointer;text-align:left;width:100%;transition:border-color 0.18s, transform 0.12s, box-shadow 0.18s;display:block;}
   .ob-choice:hover{border-color:${T.gold};transform:translateY(-2px);box-shadow:0 4px 16px rgba(0,0,0,0.10);}
   .ob-choice-title{font-size:14px;font-weight:700;color:${T.text};margin-bottom:4px;letter-spacing:-0.01em;}
-  .ob-choice-desc{font-family:'DM Mono',monospace;font-size:11px;color:${T.muted};line-height:1.5;}
+  .ob-choice-desc{font-family:'Lato',sans-serif;font-size:11px;color:${T.muted};line-height:1.5;}
   .ob-choice-icon{font-size:24px;margin-bottom:10px;display:block;}
   .ob-step-dot{width:6px;height:6px;border-radius:50%;background:${T.border};transition:background 0.2s, width 0.2s;}
   .ob-step-dot.active{background:${T.gold};width:18px;border-radius:3px;}

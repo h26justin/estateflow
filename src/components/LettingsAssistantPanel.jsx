@@ -14,7 +14,7 @@ import { FS, SANS } from '../lib/styles'
 import { Button, EmptyState } from './ui'
 import { SkeletonRows } from '../lib/Skeleton'
 
-const mono = "'DM Mono', monospace"
+const mono = "'Lato',sans-serif"
 
 const STATUS_META = {
   new:        { label: 'New',        tone: 'blue' },

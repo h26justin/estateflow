@@ -11,7 +11,7 @@ describe('MarketingSite accessibility', () => {
   it('keeps a space between the two lines of the hero heading', () => {
     render(<MarketingSite onSignIn={() => {}} onSignUp={() => {}} onPrivacy={() => {}} />)
     const h1 = screen.getByRole('heading', { level: 1 })
-    expect(h1.textContent).toMatch(/that doesn't feel/)
+    expect(h1.textContent).toMatch(/portfolio, kept properly/)
   })
 
   it('renders the mobile menu from the hamburger toggle and closes on Escape', () => {

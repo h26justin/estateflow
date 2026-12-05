@@ -46,8 +46,8 @@
     <!-- Self-hosted (public/fonts): no third-party request on first paint, no
          Google Fonts cookie question for UK visitors. Regenerate with the
          command noted at the top of public/fonts/fonts.css. -->
-    <link rel="preload" as="font" type="font/woff2" href="/fonts/SchibstedGrotesk-400-latin.woff2" crossorigin/>
-    <link rel="preload" as="font" type="font/woff2" href="/fonts/DMMono-400-latin.woff2" crossorigin/>
+    <link rel="preload" as="font" type="font/woff2" href="/fonts/Lato-400-latin.woff2" crossorigin/>
+    <link rel="preload" as="font" type="font/woff2" href="/fonts/PlayfairDisplay-700-latin.woff2" crossorigin/>
     <link rel="stylesheet" href="/fonts/fonts.css"/>
     <link rel="preconnect" href="https://hqrhqbkqxzllmzhcofrh.supabase.co" crossorigin/>
 
@@ -243,21 +243,21 @@
          bottom padding and nothing ends up permanently underneath it. */
       #op-cookie-banner {
         position: fixed; left: 0; right: 0; bottom: 0; z-index: 150;
-        background: #1A2530; color: #fff;
+        background: #2A343C; color: #fff;
         padding: 10px 20px calc(10px + env(safe-area-inset-bottom));
-        font-family: 'Schibsted Grotesk', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+        font-family: 'Lato', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
         font-size: 14px; line-height: 1.45;
         box-shadow: 0 -6px 18px rgba(0,0,0,0.22);
         display: flex; align-items: center; justify-content: center; gap: 10px 18px; flex-wrap: wrap;
       }
       #op-cookie-banner p { flex: 0 1 auto; max-width: 760px; margin: 0; color: #D0D8E0; text-wrap: pretty; }
-      #op-cookie-banner a { color: #D9BE6C; text-decoration: underline; text-underline-offset: 2px; }
+      #op-cookie-banner a { color: #EABEB0; text-decoration: underline; text-underline-offset: 2px; }
       #op-cookie-banner .op-cookie-actions { display: flex; gap: 8px; flex-shrink: 0; }
       #op-cookie-banner button {
         font-family: inherit; font-size: 13px; font-weight: 700;
-        padding: 8px 16px; min-height: 40px; border-radius: 8px; cursor: pointer; border: none;
+        padding: 8px 16px; min-height: 40px; border-radius: 4px; cursor: pointer; border: none;
       }
-      #op-cookie-banner .op-cookie-accept { background: #C8A84B; color: #1A2530; }
+      #op-cookie-banner .op-cookie-accept { background: #EABEB0; color: #2A343C; }
       #op-cookie-banner .op-cookie-reject { background: transparent; color: #D0D8E0; border: 1px solid #8A99A6; }
       body:has([aria-modal="true"]) #op-cookie-banner { display: none; }
       html.op-cookie-open body { padding-bottom: var(--op-cookie-h, 0px); }

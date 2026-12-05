@@ -232,7 +232,7 @@ export const RentDots = ({payments, onUpdate, filterYear, onDayTracker, stlIds, 
         const boxStyle = isFuture
           ? { background:'repeating-linear-gradient(135deg, rgba(128,128,128,0.10) 0 5px, transparent 5px 10px)', border:'1px dashed rgba(128,128,128,0.40)', cursor:'default' }
           : isCurrent
-            ? { background:pair.bg, border:`2px solid #B8902F`, cursor:'pointer' }
+            ? { background:pair.bg, border:'2px solid var(--gold)', cursor:'pointer' }
             : { background:pair.bg, border:`1px solid ${pair.text}55`, cursor:'pointer' }
         if (isGrey) boxStyle.background = `repeating-linear-gradient(135deg, ${pair.text}22 0 4px, ${pair.bg} 4px 8px)`
         if (isLegacy) boxStyle.borderBottom = `2px dotted ${pair.text}88`

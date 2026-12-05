@@ -204,7 +204,7 @@ export default function PropertyMap({ properties = [], onOpenProperty, setProper
         el.style.alignItems = 'center'
         el.style.justifyContent = 'center'
         el.style.color = 'white'
-        el.style.fontFamily = "'DM Mono', monospace"
+        el.style.fontFamily = "'Lato',sans-serif"
         el.style.fontSize = '12px'
         el.style.fontWeight = '700'
         el.textContent = String(count)
@@ -522,7 +522,7 @@ export default function PropertyMap({ properties = [], onOpenProperty, setProper
               )}
             </div>
             <button onClick={() => onOpenProperty && onOpenProperty(popupProp.id)}
-              style={{ display: 'block', width: '100%', padding: '11px 16px', border: 'none', borderTop: `1px solid ${T.border}`, background: T.gold, color: '#1C2830', fontFamily: SANS, fontSize: FS.sm, fontWeight: 600, cursor: 'pointer', textAlign: 'center' }}>
+              style={{ display: 'block', width: '100%', padding: '11px 16px', border: 'none', borderTop: `1px solid ${T.border}`, background: T.gold, color: 'var(--on-gold)', fontFamily: SANS, fontSize: FS.sm, fontWeight: 600, cursor: 'pointer', textAlign: 'center' }}>
               Open property →
             </button>
           </div>

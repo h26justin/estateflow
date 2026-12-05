@@ -16,7 +16,15 @@
 // style objects. Callers can spread their own overrides on top, e.g.
 //   style={{ ...card(T), maxWidth: 480 }}
 
-export const MONO = "'DM Mono',monospace"
+// "Townhouse" refresh (Dec 2026): the typewriter face is gone. MONO is kept as
+// a name because ~1,600 call sites use it for figures and small labels; it now
+// resolves to Lato, and tabular figures come from `font-variant-numeric:
+// tabular-nums` on <body> (src/styles/app.css, MarketingSite, LoginPage).
+export const MONO = "'Lato',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif"
+
+// Page and section headings (h1 / h2). Lining figures so numbers in a heading
+// sit on the baseline (Playfair's default figures are old-style).
+export const SERIF = "'Playfair Display',Georgia,'Times New Roman',serif"
 
 // UI / heading / body / button face — OwnProperly redesign (design/redesign-2026).
 //
@@ -31,7 +39,7 @@ export const MONO = "'DM Mono',monospace"
 // Recipes: `eyebrow` / `monoLabel` (mono caps), `fieldLabel`, `bodyText`,
 // `helpText` (sans).
 export const SANS =
-  "'Schibsted Grotesk',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif"
+  "'Lato',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif"
 
 // ── SCALES ────────────────────────────────────────────────────────────────
 // Canonical type / radius / spacing scales. Mirrored as CSS custom properties

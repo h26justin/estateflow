@@ -329,7 +329,7 @@ export function ImportRefurbInvoice({ properties, companies, invoices, canEditFo
         <label style={lbl(T)}>Split</label>
         <div style={{ display: 'inline-flex', border: `1px solid ${T.border}`, borderRadius: 8, overflow: 'hidden', marginBottom: 10 }}>
           {[['even', 'Even split'], ['amount', 'Manual £'], ['percent', 'Manual %']].map(([k, l]) => (
-            <button key={k} onClick={() => setMethod(k)} style={{ fontFamily: SANS, fontSize: FS.sm, padding: '6px 12px', border: 'none', cursor: 'pointer', background: method === k ? T.gold : 'transparent', color: method === k ? '#fff' : T.muted }}>{l}</button>
+            <button key={k} onClick={() => setMethod(k)} style={{ fontFamily: SANS, fontSize: FS.sm, padding: '6px 12px', border: 'none', cursor: 'pointer', background: method === k ? T.gold : 'transparent', color: method === k ? 'var(--on-gold)' : T.muted }}>{l}</button>
           ))}
         </div>
         {method === 'percent' && rows.length > 0 && <Button variant="secondary" size="sm" onClick={evenPercent} style={{marginLeft: 8}}>Fill equal %</Button>}

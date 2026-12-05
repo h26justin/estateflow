@@ -383,7 +383,7 @@ export default function ShortTermLetIncomePage({ companies = [], properties = []
   const pillBtn = (active, accent = T.gold) => ({
     fontFamily: MONO, fontSize: 11, padding: '5px 14px', borderRadius: 20, cursor: 'pointer', whiteSpace: 'nowrap',
     border: `1px solid ${active ? accent : T.border}`, background: active ? accent : 'transparent',
-    color: active ? (accent === T.goldText ? '#1C2830' : '#fff') : T.muted, transition: 'all 0.18s',
+    color: active ? ((accent === T.gold || accent === T.goldText) ? 'var(--on-gold)' : '#fff') : T.muted, transition: 'all 0.18s',
   })
   const th = { fontFamily: MONO, fontSize: FS.xs, color: T.muted, textTransform: 'uppercase', letterSpacing: '0.08em', textAlign: 'left', padding: '8px 10px', borderBottom: `1px solid ${T.border}`, whiteSpace: 'nowrap' }
   const td = { fontFamily: MONO, fontSize: 12, color: T.text, padding: '9px 10px', borderBottom: `1px solid ${T.border}`, whiteSpace: 'nowrap', verticalAlign: 'middle' }
