@@ -13,6 +13,7 @@
 // readableOr(), which swaps in a neutral where a colour can't reach 4.5:1.
 // src/lib/__tests__/companyColors.test.js enforces the floor.
 export const COMPANY_COLORS = [
+  { name: 'Redwood', hex: '#9A4B3D' },
   { name: 'Gold',   hex: '#8C6A1E' },
   { name: 'Blue',   hex: '#2D6FA8' },
   { name: 'Navy',   hex: '#2B4C7E' },
@@ -25,7 +26,8 @@ export const COMPANY_COLORS = [
   { name: 'Slate',  hex: '#56636E' },
 ]
 
-// New companies start on the gold preset (the brand accent, AA-safe).
+// New companies start on the redwood preset (the Townhouse brand accent,
+// AA-safe). Existing companies keep whatever colour they chose.
 export const DEFAULT_COMPANY_COLOR = COMPANY_COLORS[0].hex
 
 export function companyColorName(hex) {

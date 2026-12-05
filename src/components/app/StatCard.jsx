@@ -90,7 +90,7 @@ export const StatCard = memo(({icon,label,value,sub,strip,table,accent,breakdown
         {/* Redesign: a known icon name renders the hairline glyph in a tinted
             accent tile; legacy emoji strings still render as-is. */}
         {ICON_NAMES.includes(icon)
-          ? <div style={{width:34,height:34,borderRadius:6,background:(accent||T.gold)+'1A',display:'flex',alignItems:'center',justifyContent:'center',flexShrink:0}}><Icon name={icon} size={18} color={accent||T.gold}/></div>
+          ? <div style={{width:34,height:34,borderRadius:6,background:((accent&&accent!==T.gold)?accent:T.muted)+'1A',display:'flex',alignItems:'center',justifyContent:'center',flexShrink:0}}><Icon name={icon} size={18} color={(accent&&accent!==T.gold)?accent:T.muted}/></div>
           : <div style={{fontSize:20}}>{icon}</div>}
         {action&&(
           <span aria-hidden="true" style={{display:'inline-flex',color:open||hover?T.goldText:T.faint,transition:'color 0.2s, transform 0.2s',transform:breakdown&&open?'rotate(90deg)':'none',marginTop:2}}>
@@ -99,7 +99,7 @@ export const StatCard = memo(({icon,label,value,sub,strip,table,accent,breakdown
         )}
       </div>
       <div title={label} style={{fontFamily:MONO,fontSize:FS.xs,color:T.muted,textTransform:'uppercase',letterSpacing:'0.1em',marginBottom:4,overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap'}}>{label}</div>
-      <div style={{fontSize:22,fontWeight:700,color:(!accent||accent===T.gold)?T.goldText:accent,letterSpacing:'-0.02em',marginBottom:2,overflowWrap:'anywhere'}}>{value}</div>
+      <div style={{fontSize:22,fontWeight:700,color:(!accent||accent===T.gold)?T.text:accent,letterSpacing:'-0.02em',marginBottom:2,overflowWrap:'anywhere'}}>{value}</div>
       {sub&&<div style={{fontFamily:SANS,fontSize:FS.sm,color:T.faint,lineHeight:1.5,overflowWrap:'anywhere'}}>{sub}</div>}
       {/* Optional 2-column strip of small label/value pairs on the card face,
           for cards whose story needs a few figures at a glance (e.g. the last

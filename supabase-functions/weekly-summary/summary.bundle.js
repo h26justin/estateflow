@@ -1175,10 +1175,10 @@ function weeklySummaryEmail(model, { appUrl = "https://www.ownproperly.com", fir
   T.push("You get this every Monday because Weekly Summary is switched on.");
   T.push(`Turn it off or change your email preferences: ${links.prefs}`);
   const text = T.join("\n") + "\n";
-  const C = { ink: "#1A2530", muted: "#5A6A7A", faint: "#9CA3AF", panel: "#F4F3EF", bad: "#B8392D", warn: "#8A5600", ok: "#1F9D63", link: "#2D6FA8" };
-  const stat = (label, value, sub = "") => `<td style="padding:12px 14px;background:${C.panel};border-radius:8px;width:33%;vertical-align:top"><div style="font-size:10px;color:${C.muted};text-transform:uppercase;letter-spacing:0.08em">${escapeHtml(label)}</div><div style="font-size:18px;font-weight:700;color:${C.ink};margin-top:3px">${escapeHtml(value)}</div>${sub ? `<div style="font-size:12px;color:${C.muted};margin-top:2px">${escapeHtml(sub)}</div>` : ""}</td>`;
+  const C = { ink: "#2A343C", slate: "#333F48", muted: "#5A6269", faint: "#676C71", panel: "#F6F1EC", bad: "#B8392D", warn: "#8A5600", ok: "#3F7350", link: "#9A4B3D" };
+  const stat = (label, value, sub = "") => `<td style="padding:12px 14px;background:${C.panel};border-radius:6px;width:33%;vertical-align:top"><div style="font-size:10px;color:${C.muted};text-transform:uppercase;letter-spacing:0.08em">${escapeHtml(label)}</div><div style="font-size:18px;font-weight:700;color:${C.ink};margin-top:3px">${escapeHtml(value)}</div>${sub ? `<div style="font-size:12px;color:${C.muted};margin-top:2px">${escapeHtml(sub)}</div>` : ""}</td>`;
   const h3 = (title, href) => `<p style="margin:22px 0 8px;font-weight:700;font-size:14px;color:${C.ink}">${escapeHtml(title)}${href ? ` <a href="${escapeHtml(href)}" style="font-weight:400;font-size:12px;color:${C.link}">Open</a>` : ""}</p>`;
-  const row = (left, right, tone = C.ink) => `<tr><td style="padding:6px 0;border-bottom:1px solid #E5E3DC;font-size:14px;color:${C.ink}">${left}</td><td style="padding:6px 0 6px 10px;border-bottom:1px solid #E5E3DC;font-size:14px;color:${tone};text-align:right;white-space:nowrap">${right}</td></tr>`;
+  const row = (left, right, tone = C.ink) => `<tr><td style="padding:6px 0;border-bottom:1px solid #E6DFD8;font-size:14px;color:${C.ink}">${left}</td><td style="padding:6px 0 6px 10px;border-bottom:1px solid #E6DFD8;font-size:14px;color:${tone};text-align:right;white-space:nowrap">${right}</td></tr>`;
   const table = (rows) => `<table style="width:100%;border-collapse:collapse">${rows}</table>`;
   const note = (s) => `<p style="margin:0;font-size:14px;color:${C.muted}">${escapeHtml(s)}</p>`;
   H.push(`<div style="font-family:system-ui,-apple-system,sans-serif;max-width:620px;margin:0 auto;padding:28px 22px;color:${C.ink}">`);
@@ -1215,7 +1215,7 @@ function weeklySummaryEmail(model, { appUrl = "https://www.ownproperly.com", fir
   }
   H.push(h3("Empty properties"));
   H.push(note(`${model.vacancy.vacant} vacant, ${model.vacancy.onMarket} on the rental market.`));
-  H.push(`<p style="margin:26px 0 0;text-align:center"><a href="${escapeHtml(links.app)}" style="display:inline-block;background:${C.ink};color:#ffffff;text-decoration:none;font-weight:600;font-size:14px;padding:11px 22px;border-radius:8px">Open Properly</a></p>`);
+  H.push(`<p style="margin:26px 0 0;text-align:center"><a href="${escapeHtml(links.app)}" style="display:inline-block;background:${C.slate};color:#ffffff;text-decoration:none;font-weight:600;font-size:14px;padding:11px 22px;border-radius:6px">Open Properly</a></p>`);
   H.push(`<p style="margin:26px 0 0;color:${C.faint};font-size:11px;line-height:1.6;text-align:center">You get this every Monday because Weekly Summary is switched on in your Properly settings.<br/><a href="${escapeHtml(links.prefs)}" style="color:${C.faint}">Turn it off or manage email preferences</a></p>`);
   H.push(`</div>`);
   return { subject, html: H.join("\n"), text };

@@ -22,6 +22,7 @@ import { KpiGrid } from './KpiGrid'
 import { portfolioHealthFor, refurbSummary } from '../../lib/dashboardKpis'
 import { PortfolioModellerWidget } from './PortfolioModellerWidget'
 import { EmptyState, Button, Card } from '../ui'
+import ThisWeekPanel from './ThisWeekPanel'
 
 // Dashboard view: welcome zero-state, company filter pills and the
 // user-orderable section registry (KPI grid, rent income, alerts, widgets).
@@ -185,6 +186,17 @@ export function DashboardView({
         // ───────────────────────────────────────────────────────────────
 
         const SECTION_DEFS = {
+          this_week: {
+            icon: 'clipboard-check',
+            label: 'This week',
+            description: 'Overdue rent, expired certificates and what expires or ends in the next 30 days',
+            render: () => <ThisWeekPanel properties={dashProps} summaries={complianceSummaries} isMobile={isMobile}
+              onOpen={t => { const p = dashProps.find(x => x.id === t.propertyId)
+                if (t.view === 'rent') { if (p) openDetail(p, 'rent'); else setView('rent') }
+                else if (t.view === 'insurance') window.location.hash = '#/compliance/insurance'
+                else if (t.view === 'property' && p) openDetail(p)
+                else setView('compliance') }}/>,
+          },
           rent_income: {
             icon: 'pound',
             label: 'Rental income',
@@ -371,7 +383,7 @@ export function DashboardView({
                 : Math.abs(gap) < 1 ? `Expected ${cur.label} · matches contracted rent`
                 : `Expected ${cur.label} · ${fmt(Math.abs(gap))} ${gap > 0 ? 'above' : 'below'} contracted`
               return (
-                <StatCard icon="pound" label="Monthly Rental Income" value={fmt(headline)} sub={sub} accent={T.green} onNavigate={()=>setView('rent')} navLabel="Rent"
+                <StatCard icon="pound" label="Monthly Rental Income" value={fmt(headline)} sub={sub} onNavigate={()=>setView('rent')} navLabel="Rent"
                   strip={[
                     {label:'Contracted', value:`${fmt(stats.monthlyRent)}/mo`},
                     {label:`${next.label.slice(0,3)} forecast`, value:fmt(next.expected), color:T.goldText},
@@ -434,7 +446,7 @@ export function DashboardView({
                 }
               }
               return (
-                <StatCard icon="receipt" label="Rent Collected" value={fmt(cur.received)} sub={sub} accent={T.green} onNavigate={()=>setView('rent')} navLabel="Rent"
+                <StatCard icon="receipt" label="Rent Collected" value={fmt(cur.received)} sub={sub} onNavigate={()=>setView('rent')} navLabel="Rent"
                   table={table}
                   breakdown={[
                     monthRow(cur, true),
@@ -467,7 +479,7 @@ export function DashboardView({
             refurb: { icon:'hammer', label:'In Refurbishment', render: () => (
               <StatCard icon="hammer" label="In Refurbishment" value={refurb.count}
                 sub={`${refurb.count === 1 ? 'property' : 'properties'} · ${refurb.activeProjects} active ${refurb.activeProjects === 1 ? 'project' : 'projects'}`}
-                accent={T.blue} onNavigate={()=>setView('refurbs')} navLabel="Refurbs"
+                onNavigate={()=>setView('refurbs')} navLabel="Refurbs"
                 breakdown={[
                   // Same for live refurbs — straight to the Refurb tab
                   // for phases, costs and progress notes.
@@ -481,7 +493,7 @@ export function DashboardView({
               />
             )},
             mortgages: { icon:'landmark', label:'Mortgages Outstanding', render: () => (
-              <StatCard icon="landmark" label="Mortgages Outstanding" value={fmt(stats.totalMortgage)} sub={`${stats.mortgaged} mortgaged properties`} accent={T.purple} onNavigate={()=>{setPortfolioTab('properties');setView('properties')}} navLabel="Portfolio"
+              <StatCard icon="landmark" label="Mortgages Outstanding" value={fmt(stats.totalMortgage)} sub={`${stats.mortgaged} mortgaged properties`} onNavigate={()=>{setPortfolioTab('properties');setView('properties')}} navLabel="Portfolio"
                 breakdown={[
                   {label:'Total mortgage debt', value:fmt(stats.totalMortgage), color:T.purple},
                   {label:'Total portfolio equity', value:fmt(stats.totalEquity), color:stats.totalEquity>0?T.green:T.red},

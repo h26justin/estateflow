@@ -74,6 +74,9 @@ export function RentLegend({ small = false, collapsible = false }) {
 }
 
 // ─── RENT TRACKER OVERVIEW PAGE ──────────────────────────────────────────────
+// Flip to true once bank connections can actually be made.
+const SHOW_BANK_CONNECT = false
+
 export function RentTrackerOverview({companies, properties, fmt, openDetail, onDayTracker, yieldBasis, onRefresh, showToast, canSeed, canEditRent}) {
   const { T } = useTheme()
   const isMobile = useIsMobile(769)
@@ -182,16 +185,21 @@ export function RentTrackerOverview({companies, properties, fmt, openDetail, onD
           <button onClick={()=>setShowRentReview(true)}
             title="Plan rent review"
             style={{fontFamily:SANS,fontSize:FS.sm,fontWeight:700,padding:'6px 14px',borderRadius:4,cursor:'pointer',
-              border:`1px solid ${T.green}`,background:T.green+'22',color:T.green,whiteSpace:'nowrap',display:'inline-flex',alignItems:'center',gap:6}}>
+              border:`1px solid ${T.border}`,background:T.surface,color:T.text,whiteSpace:'nowrap',display:'inline-flex',alignItems:'center',gap:6}}>
             <Icon name="trending-up" size={13}/> {isMobile ? 'Review' : 'Plan rent review'}
           </button>
-          <button onClick={()=>setShowBankConnect(true)}
-            title="Connect bank (early access)"
-            style={{fontFamily:SANS,fontSize:FS.sm,fontWeight:700,padding:'6px 14px',borderRadius:4,cursor:'pointer',
-              border:`1px solid ${T.blue}`,background:T.blue+'22',color:T.blue,whiteSpace:'nowrap',display:'flex',alignItems:'center',gap:6}}>
-            <Icon name="landmark" size={13}/> {isMobile ? 'Bank' : 'Connect bank'}
-            <span style={{fontSize:FS.xs,fontWeight:700,letterSpacing:'0.08em',padding:'1px 5px',borderRadius:3,background:T.blue+'33',color:T.blue}}>SOON</span>
-          </button>
+          {/* Connect bank is hidden until an Open Banking provider is in place
+              (2026-12 design review: a "SOON" button in the header read as a
+              broken promise). The modal and its register-interest form are kept. */}
+          {SHOW_BANK_CONNECT && (
+            <button onClick={()=>setShowBankConnect(true)}
+              title="Connect bank (early access)"
+              style={{fontFamily:SANS,fontSize:FS.sm,fontWeight:700,padding:'6px 14px',borderRadius:4,cursor:'pointer',
+                border:`1px solid ${T.blue}`,background:T.blue+'22',color:T.blue,whiteSpace:'nowrap',display:'flex',alignItems:'center',gap:6}}>
+              <Icon name="landmark" size={13}/> {isMobile ? 'Bank' : 'Connect bank'}
+              <span style={{fontSize:FS.xs,fontWeight:700,letterSpacing:'0.08em',padding:'1px 5px',borderRadius:3,background:T.blue+'33',color:T.blue}}>SOON</span>
+            </button>
+          )}
           {/* Bank Inbox hidden while Open Banking integration is paused —
               we don't yet have an approved AISP partner (GoCardless paused
               signups, TrueLayer declined). Component + edge function code
@@ -210,7 +218,7 @@ export function RentTrackerOverview({companies, properties, fmt, openDetail, onD
           <button onClick={onDayTracker}
             title="Day-by-day view"
             style={{fontFamily:SANS,fontSize:FS.sm,fontWeight:700,padding:'6px 14px',borderRadius:4,cursor:'pointer',
-              border:`1px solid ${T.gold}`,background:T.gold+'22',color:T.goldText,whiteSpace:'nowrap',display:'inline-flex',alignItems:'center',gap:6}}>
+              border:`1px solid ${T.border}`,background:T.surface,color:T.text,whiteSpace:'nowrap',display:'inline-flex',alignItems:'center',gap:6}}>
             <Icon name="calendar" size={13}/> {isMobile ? 'Day' : 'Day view'}
           </button>
         </div>
@@ -282,11 +290,12 @@ export function RentTrackerOverview({companies, properties, fmt, openDetail, onD
           { label: 'Missed / late / void', value: `${agg.missed} / ${agg.late} / ${agg.voidM}`, accent: (agg.missed>0)?T.red:(agg.late>0)?T.amber:T.muted },
         ] : [
           { label: `Collection rate · ${globalYear || nowYear} to date`, value: fmtPct(ps.ytd.rate), accent: ps.ytd.rate == null ? T.muted : ps.ytd.rate>=95?T.green:ps.ytd.rate>=85?T.amber:T.red,
-            sub: `Month to date ${fmtPct(ps.mtd.rate)} · ${ps.ytd.periods} periods due` },
-          { label: 'Collectible rent due', value: fmt(ps.ytd.due), accent: T.text, sub: `due to date · ${fmt(ps.ytd.notYetDue)} scheduled, not yet due · ${ps.ytd.counts.not_collectible} not collectible${ps.ytd.counts.duplicates ? ` (${ps.ytd.counts.duplicates} duplicate placeholders)` : ''}` },
-          { label: 'Current rent received', value: fmt(ps.ytd.received), accent: T.green, sub: `${ps.ytd.excess > 0 ? `+${fmt(ps.ytd.excess)} over the rent on single periods (not netted off) · ` : ''}${ps.needsBackfill.length} paid with no amount · ${fmt(ps.ytd.needsInfo)} unverified (needs information)` },
+            sub: `Month to date ${fmtPct(ps.mtd.rate)}`, detail: `${ps.ytd.periods} periods due` },
+          { label: 'Collectible rent due', value: fmt(ps.ytd.due), accent: T.text, sub: 'Due so far this year', detail: `due to date · ${fmt(ps.ytd.notYetDue)} scheduled, not yet due · ${ps.ytd.counts.not_collectible} not collectible${ps.ytd.counts.duplicates ? ` (${ps.ytd.counts.duplicates} duplicate placeholders)` : ''}` },
+          { label: 'Current rent received', value: fmt(ps.ytd.received), accent: T.green, sub: ps.ytd.due > 0 ? `${Math.round(ps.ytd.received / ps.ytd.due * 100)}% of what was due` : 'Received so far this year', detail: `${ps.ytd.excess > 0 ? `+${fmt(ps.ytd.excess)} over the rent on single periods (not netted off) · ` : ''}${ps.needsBackfill.length} paid with no amount · ${fmt(ps.ytd.needsInfo)} unverified (needs information)` },
           { label: 'Current rent outstanding', value: fmt(ps.ytd.outstanding), accent: ps.ytd.outstanding > 0 ? T.red : T.green,
-            sub: `${fmt(ps.ytd.overdue)} overdue (${ps.ytd.counts.missed} missed) · ${fmt(ps.ytd.inWindow + ps.ytd.dueToday)} in payment window · pending review ${fmt(ps.ytd.pendingReview)} · combined ${fmt(ps.ytd.combined)} · historic arrears ${fmt(ps.arrears.balance)}${ps.arrears.unmatched ? ` (+${fmt(ps.arrears.unmatched)} paid with no opening balance)` : ''}${ps.arrears.overlap ? ` · ${fmt(ps.arrears.overlap)} arrears dated after 1 Jan 2026 not added (already in rent above)` : ''}` },
+            sub: ps.ytd.counts.missed > 0 ? `${ps.ytd.counts.missed} missed payment${ps.ytd.counts.missed===1?'':'s'}` : 'Nothing overdue',
+            detail: `${fmt(ps.ytd.overdue)} overdue (${ps.ytd.counts.missed} missed) · ${fmt(ps.ytd.inWindow + ps.ytd.dueToday)} in payment window · pending review ${fmt(ps.ytd.pendingReview)} · combined ${fmt(ps.ytd.combined)} · historic arrears ${fmt(ps.arrears.balance)}${ps.arrears.unmatched ? ` (+${fmt(ps.arrears.unmatched)} paid with no opening balance)` : ''}${ps.arrears.overlap ? ` · ${fmt(ps.arrears.overlap)} arrears dated after 1 Jan 2026 not added (already in rent above)` : ''}` },
         ]
         return (
           <div className="summary-cards" style={{display:'grid',gridTemplateColumns:'repeat(4,1fr)',gap:12,marginBottom:isMobile?14:20}}>
@@ -295,6 +304,12 @@ export function RentTrackerOverview({companies, properties, fmt, openDetail, onD
                 <div style={{fontFamily:MONO,fontSize:FS.xs,color:T.muted,textTransform:'uppercase',letterSpacing:'0.1em',marginBottom:6}}>{t.label}</div>
                 <div style={{fontFamily:MONO,fontSize:20,fontWeight:500,color:t.accent,letterSpacing:'-0.01em'}}>{t.value}</div>
                 {t.sub && <div style={{fontFamily:SANS,fontSize:FS.sm,color:T.muted,marginTop:4}}>{t.sub}</div>}
+                {/* The full breakdown stays one click away, so the tile reads
+                    as one number and one line. */}
+                {t.detail && <details style={{marginTop:6}}>
+                  <summary style={{fontFamily:SANS,fontSize:FS.xs,color:T.muted,cursor:'pointer'}}>Breakdown</summary>
+                  <div style={{fontFamily:SANS,fontSize:FS.sm,color:T.muted,marginTop:4}}>{t.detail}</div>
+                </details>}
               </div>
             ))}
           </div>
@@ -533,7 +548,7 @@ export function RentTrackerOverview({companies, properties, fmt, openDetail, onD
                                     </span>
                                   )}
                                   {(engineArrears.get(p.id)||0)>0&&<span title="Overdue rent plus unpaid historic arrears, from the rent records" style={{fontFamily:MONO,fontSize:FS.xs,color:T.red,fontWeight:700}}>⚠ {fmt(engineArrears.get(p.id))}</span>}
-                                  {(Number(p.arrears)||0)>0&&<span title="Arrears figure typed on the property (manual note)" style={{fontFamily:MONO,fontSize:FS.xs,color:T.muted}}>manual note {fmt(p.arrears)}</span>}
+                                  {(Number(p.arrears)||0)>0 && Math.round(Number(p.arrears))!==Math.round(engineArrears.get(p.id)||0) &&<span title="Arrears figure typed on the property (manual note); shown because it differs from the rent records" style={{fontFamily:MONO,fontSize:FS.xs,color:T.muted}}>manual note {fmt(p.arrears)}</span>}
                                 </div>
                                 {hasQuery && (p.address || p.tenant_name) && (
                                   <div style={{fontFamily:SANS,fontSize:FS.sm,color:T.muted,marginBottom:3,overflowWrap:'anywhere'}}>

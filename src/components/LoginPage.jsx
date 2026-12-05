@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react'
 import { supabase } from '../lib/supabase'
 import { logError } from '../lib/logError'
 import { revokeAllApiTokens } from '../lib/api/apiAccess'
-import { MONO, SANS, FS, STATUS } from '../lib/styles'
+import { MONO, SANS, SERIF, FS, STATUS } from '../lib/styles'
 import { useTheme, LIGHT, DARK } from '../lib/ThemeContext'
 import { normalizeHex, readableOr, textOn } from '../lib/contrast'
 import { Icon } from '../lib/icons'
@@ -247,7 +247,7 @@ export default function LoginPage({ initialMode = 'login', onClose, branding = n
 
       <div>
         {/* h1 — the page's single top-level heading (a11y: WCAG 2.4.1). */}
-        <h1 id="lp-title" style={{ fontSize:26, fontWeight:700, letterSpacing:'-0.02em', margin:'0 0 6px' }}>
+        <h1 id="lp-title" style={{ fontFamily:SERIF, fontSize:28, fontWeight:700, letterSpacing:'-0.01em', margin:'0 0 6px' }}>
           {branding
             ? (mode==='login' ? 'Sign in to your portal' : 'Create your account')
             : (mode==='login' ? 'Welcome back' : 'Create your free account')}

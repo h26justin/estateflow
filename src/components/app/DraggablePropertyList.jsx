@@ -3,15 +3,22 @@ import { useTheme } from '../../lib/ThemeContext'
 import * as api from '../../lib/api'
 import { buildingTailFromName, buildingKeyFromName, naturalCompare } from '../../lib/addressUtils'
 import { complianceStatusFor, complianceBadge } from '../../lib/complianceStatus'
-import { MONO, FS, SANS } from '../../lib/styles'
+import { MONO, FS, R, SANS } from '../../lib/styles'
 import { Icon } from '../../lib/icons'
 import { pressable } from '../../lib/pressable'
 import { plural, fmtYield, hasYield } from '../../lib/format'
+import { propValue } from '../../lib/propertyValue'
+import { useIsMobile } from '../../lib/useWindowSize'
 import { Badge, CompanyPill } from './Badges'
 
 // ─── DRAGGABLE PROPERTY LIST ─────────────────────────────────────────────────
 export function DraggablePropertyList({filtered, fmt, openDetail, calcGrossYield, setProperties, properties, sortBy, yieldBasis}) {
   const { T } = useTheme()
+  // Desktop gets the aligned table; below 1100px the stacked rows stay as
+  // they were. Between 1100 and 1360 the fixed columns tighten so the
+  // Property column keeps a readable width beside the sidebar.
+  const isStacked = useIsMobile(1100)
+  const isTight = useIsMobile(1360)
   // We deliberately do NOT keep a local `items` copy. Holding a duplicated
   // list created subtle bugs where the local copy lagged behind the parent's
   // `filtered` after deletes/edits — for example after soft-deleting a
@@ -117,6 +124,177 @@ export function DraggablePropertyList({filtered, fmt, openDetail, calcGrossYield
       if (ak !== bk) return firstSeen.get(ak).firstIdx - firstSeen.get(bk).firstIdx
       return naturalCompare(a.p.name, b.p.name)
     }).map(t => t.p)
+  }
+
+  if (!isStacked) {
+    // ── Desktop: one bordered table per company group ──────────────────
+    // Every row is its own CSS grid on the same fixed template, so columns
+    // line up across rows and across company groups without a shared
+    // parent grid (which drag wrappers and group headers would break).
+    const NONE = '–'
+    const gap = isTight ? 12 : 16
+    const lead = isCustomSort ? '60px ' : ''
+    const cols = lead + (isTight
+      ? 'minmax(0,1fr) 132px 88px 64px 100px 150px'
+      : 'minmax(0,1fr) 160px 96px 72px 112px 250px')
+    const colCount = isCustomSort ? 7 : 6
+    const rowGrid = {display:'grid',gridTemplateColumns:cols,columnGap:gap,alignItems:'center',padding:'0 16px'}
+    const num = {textAlign:'right',fontVariantNumeric:'tabular-nums',fontFamily:MONO,fontSize:FS.body,whiteSpace:'nowrap'}
+    const th = {fontFamily:SANS,fontSize:FS.xs,fontWeight:700,color:T.muted,textTransform:'uppercase',letterSpacing:'0.08em',padding:'10px 0',whiteSpace:'nowrap'}
+    const srOnly = {position:'absolute',width:1,height:1,overflow:'hidden',clip:'rect(0 0 0 0)',whiteSpace:'nowrap'}
+    const ellipsis = {overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap'}
+
+    // Split into one segment per company when sorted by company; otherwise
+    // the whole list is a single table. `idx` stays the index into
+    // renderItems so drag / move handlers are unchanged.
+    const segments = []
+    renderItems.forEach((p, idx) => {
+      const prev = idx > 0 ? renderItems[idx-1] : null
+      if (idx === 0 || (isByCompany && prev.company_id !== p.company_id)) segments.push({ co: p.company, rows: [] })
+      segments[segments.length-1].rows.push({ p, idx })
+    })
+
+    return (
+      <div>
+        {segments.map((seg, si) => {
+          const co = seg.co
+          const showCompanyHeader = isByCompany && !!co
+          return (
+            <div key={seg.rows[0].p.id} style={{marginTop: si>0 ? (isByCompany ? 24 : 0) : 0}}>
+              {showCompanyHeader&&(
+                <div style={{display:'flex',alignItems:'center',gap:10,marginBottom:8}}>
+                  <div style={{width:3,height:18,background:co.color||T.gold,borderRadius:2,flexShrink:0}}/>
+                  <span style={{fontFamily:MONO,fontSize:11,fontWeight:700,color:co.color||T.goldText}}>{co.abbr}</span>
+                  <span style={{fontSize:13,fontWeight:600,color:T.text}}>{co.name}</span>
+                  <span style={{fontFamily:MONO,fontSize:FS.xs,color:T.muted}}>
+                    {renderItems.filter(x=>x.company_id===co.id).length} properties
+                  </span>
+                </div>
+              )}
+              <div role="table" aria-label={showCompanyHeader ? `${co.name} properties` : 'Properties'}
+                style={{background:T.surface,border:`1px solid ${T.border}`,borderRadius:R.lg,overflow:'hidden'}}>
+                <div role="row" style={rowGrid}>
+                  {isCustomSort&&<div role="columnheader" style={th}><span style={srOnly}>Reorder</span></div>}
+                  <div role="columnheader" style={th}>Property</div>
+                  <div role="columnheader" style={th}>Type</div>
+                  <div role="columnheader" style={{...th,textAlign:'right'}}>Rent</div>
+                  <div role="columnheader" style={{...th,textAlign:'right'}}>Yield</div>
+                  <div role="columnheader" style={{...th,textAlign:'right'}}>Value</div>
+                  <div role="columnheader" style={th}>Status</div>
+                </div>
+                {seg.rows.map(({ p, idx }, ri) => {
+                  const prev = idx > 0 ? renderItems[idx-1] : null
+                  const tail = !isCustomSort ? buildingKeyFromName(p.name) : null
+                  const buildingSize = tail ? (buildingCounts.get(tail) || 0) : 0
+                  const inBuilding = buildingSize > 1
+                  const prevTail = prev ? buildingKeyFromName(prev.name) : null
+                  const showBuildingHeader = inBuilding && (tail !== prevTail || ri === 0)
+                  const displayName = inBuilding ? (String(p.name||'').split(',')[0].trim() || p.name) : p.name
+                  const isDropTarget = dragOver===idx && dragging!==idx
+                  const open = () => openDetail(p)
+                  const gy = calcGrossYield(p, yieldBasis)
+                  const value = propValue(p)
+                  const cfg = complianceBadge(complianceStatusFor(p), T)
+                  return [
+                    showBuildingHeader&&(
+                      <div key={`b-${p.id}`} role="row" style={{borderTop:`1px solid ${T.border}`,background:T.bg}}>
+                        <div role="cell" aria-colspan={colCount} style={{display:'flex',alignItems:'center',gap:8,padding:'8px 16px'}}>
+                          <Icon name="building" size={14} color={T.muted}/>
+                          <span style={{fontFamily:SANS,fontSize:FS.sm,fontWeight:700,color:T.text}}>{buildingTailFromName(p.name)}</span>
+                          <span style={{fontFamily:MONO,fontSize:FS.xs,color:T.muted}}>· {plural(buildingSize,'unit')}</span>
+                        </div>
+                      </div>
+                    ),
+                    <div key={p.id} role="row"
+                      draggable={isCustomSort}
+                      onDragStart={e=>isCustomSort&&handleDragStart(e,idx)}
+                      onDragOver={e=>isCustomSort&&handleDragOver(e,idx)}
+                      onDrop={e=>isCustomSort&&handleDrop(e,idx)}
+                      onDragEnd={handleDragEnd}
+                      onClick={open}
+                      onMouseEnter={e=>{e.currentTarget.style.background=T.card}}
+                      onMouseLeave={e=>{e.currentTarget.style.background='transparent'}}
+                      style={{...rowGrid,
+                        borderTop:`1px solid ${T.border}`,
+                        boxShadow: isDropTarget ? `inset 0 2px 0 ${T.gold}` : 'none',
+                        opacity: dragging===idx ? 0.4 : 1,
+                        transition:'opacity 0.15s, background 0.12s',
+                        cursor:'pointer',
+                      }}>
+                      {isCustomSort&&(
+                        <div role="cell" onClick={e=>e.stopPropagation()} style={{display:'flex',alignItems:'center',gap:6,cursor:'grab'}}>
+                          <div style={{color:T.faint,fontSize:14,cursor:'grab',userSelect:'none'}} title="Drag to reorder" aria-hidden="true">&#x283F;</div>
+                          {/* Move up / down — the non-drag way to reorder */}
+                          {items.length>1&&(
+                            <div style={{display:'flex',flexDirection:'column',gap:2,flexShrink:0}}>
+                              {[[-1,'up','▲'],[1,'down','▼']].map(([dir,word,glyph])=>{
+                                const off = idx+dir<0 || idx+dir>=items.length
+                                return (
+                                  <button key={word} type="button" onClick={()=>reorder(idx, idx+dir)} disabled={off}
+                                    aria-label={`Move ${p.name} ${word}`}
+                                    style={{fontFamily:MONO,fontSize:FS.xs,lineHeight:1,padding:'2px 6px',borderRadius:4,cursor:off?'default':'pointer',border:`1px solid ${T.border}`,background:T.surface,color:off?T.muted+'55':T.text}}>{glyph}</button>
+                                )
+                              })}
+                            </div>
+                          )}
+                        </div>
+                      )}
+                      {/* Property — the row's one keyboard "open" control. The
+                          click itself is handled once, on the row, so the
+                          whole line is a mouse target. */}
+                      <div role="cell" style={{minWidth:0,padding:'11px 0'}}>
+                        <div {...pressable(open, { onClick: undefined })}
+                          style={{minWidth:0,cursor:'pointer',borderRadius:R.sm,outlineOffset:4,
+                            ...(inBuilding ? {marginLeft:6,paddingLeft:14,borderLeft:`2px solid ${T.gold}33`} : null)}}>
+                          <div style={{display:'flex',alignItems:'center',gap:8,minWidth:0}}>
+                            <span style={{fontFamily:SANS,fontSize:FS.body,fontWeight:600,color:T.text,...ellipsis}}>{displayName}</span>
+                            {/* Under a company heading the chip would only
+                                repeat it; everywhere else (search, other
+                                sorts) it says whose property this is. */}
+                            {!showCompanyHeader&&<span style={{flexShrink:0,display:'inline-flex'}}><CompanyPill company={p.company}/></span>}
+                          </div>
+                          <div style={{display:'flex',alignItems:'center',gap:8,minWidth:0,marginTop:2,fontFamily:SANS,fontSize:FS.sm,color:T.muted}}>
+                            <span style={ellipsis}>{p.address}</span>
+                            {p.managed_by&&<span style={{color:T.faint,display:'inline-flex',alignItems:'center',gap:4,flexShrink:0,maxWidth:'45%',...ellipsis}}><Icon name="building" size={11}/> {p.managed_by}</span>}
+                          </div>
+                        </div>
+                      </div>
+                      <div role="cell" style={{fontFamily:SANS,fontSize:FS.base,color:T.muted,...ellipsis}} title={p.prop_type||undefined}>{p.prop_type || NONE}</div>
+                      <div role="cell" style={{...num,color:p.rent_pcm>0?T.text:T.faint}}>
+                        {p.rent_pcm>0
+                          ? <>{fmt(p.rent_pcm)}<span style={{fontSize:FS.xs,color:T.muted}}>/mo</span></>
+                          : <span title="No rent recorded">{NONE}</span>}
+                        {p.arrears>0&&<div title="Arrears" style={{display:'flex',alignItems:'center',justifyContent:'flex-end',gap:4,marginTop:2,fontSize:FS.xs,color:T.red,fontWeight:700}}><Icon name="alert-triangle" size={12}/><span style={srOnly}>Arrears </span>{fmt(p.arrears)}</div>}
+                      </div>
+                      <div role="cell" style={{...num,fontWeight:hasYield(gy)?600:400,color:hasYield(gy)?T.goldText:T.faint}}>
+                        {hasYield(gy) ? fmtYield(gy) : <span title="No yield — no rent or no cost/value recorded">{NONE}</span>}
+                      </div>
+                      <div role="cell" style={{...num,color:value>0?T.text:T.faint}}>
+                        {value>0 ? fmt(value) : <span title="No value recorded">{NONE}</span>}
+                      </div>
+                      <div role="cell" style={{display:'flex',alignItems:'center',flexWrap:'wrap',gap:6,minWidth:0,padding:'8px 0'}}>
+                        <Badge status={p.status}/>
+                        {/* Compliance pill — only for something expired /
+                            expiring / missing, as in the stacked row. */}
+                        {cfg&&(
+                          <div title="Tap to view compliance"
+                            onClick={(e)=>{e.stopPropagation(); openDetail(p)}}
+                            style={{display:'flex',alignItems:'center',gap:5,padding:'3px 9px',borderRadius:R.sm,
+                              background:cfg.bg,color:cfg.color,
+                              fontFamily:SANS,fontSize:FS.sm,fontWeight:700,whiteSpace:'nowrap'}}>
+                            <Icon name={cfg.iconName} size={12}/><span>{cfg.label}</span>
+                          </div>
+                        )}
+                      </div>
+                    </div>,
+                  ]
+                })}
+              </div>
+            </div>
+          )
+        })}
+      </div>
+    )
   }
 
   return (

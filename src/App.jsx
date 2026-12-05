@@ -398,6 +398,7 @@ export default function App({ initialLoginMode = null } = {}) {
   // add a new section, add it in BOTH places (the render fn list at
   // ~line 1750, plus the three constants here).
   const SECTION_META = {
+    this_week:          { icon:'clipboard-check',label:'This week',                   description:'Overdue rent, expired certificates and what expires or ends in the next 30 days' },
     rent_income:        { icon:'pound',          label:'Rental income',               description:'Due vs collected by month, year to date, with a per-company split' },
     kpi_grid:           { icon:'pie-chart',      label:'KPI cards',                   description:'Portfolio value, monthly rent, arrears, and other key metrics' },
     by_company:         { icon:'grid',           label:'By company',                  description:'A card per company with its property/rent stats' },
@@ -415,8 +416,8 @@ export default function App({ initialLoginMode = null } = {}) {
   // (user_profiles.dashboard_sections) keeps its own order, and the resolver
   // slots any section it lacks in after its nearest default predecessor, so
   // a layout saved before Rental Income existed gets it just below the KPIs.
-  const SECTION_DEFAULT_ORDER   = ['kpi_grid','rent_income','smart_alerts','autopilot_widget','tenant_inbox','portfolio_insights','by_company','property_map','portfolio_modeller','company_documents']
-  const SECTION_DEFAULT_ENABLED = { rent_income:true, kpi_grid:true, by_company:true, smart_alerts:true, autopilot_widget:true, tenant_inbox:true, portfolio_insights:true, property_map:true, portfolio_modeller:false, company_documents:true }
+  const SECTION_DEFAULT_ORDER   = ['this_week','kpi_grid','rent_income','smart_alerts','autopilot_widget','tenant_inbox','portfolio_insights','by_company','property_map','portfolio_modeller','company_documents']
+  const SECTION_DEFAULT_ENABLED = { this_week:true, rent_income:true, kpi_grid:true, by_company:true, smart_alerts:true, autopilot_widget:true, tenant_inbox:true, portfolio_insights:true, property_map:true, portfolio_modeller:false, company_documents:true }
 
   const WIDGET_META = {
     portfolio_value:    { icon:'home', label:'Portfolio Value',         description:'Total property value and unrealised gains' },

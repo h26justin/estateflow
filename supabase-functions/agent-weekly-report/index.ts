@@ -165,14 +165,14 @@ export function emailSubject(model: any, preview = false) {
 
 function emailHtml(model: any) {
   const s = model.summary
-  const tones: Record<string, string> = { bad: '#B8392D', warn: '#8A5600', ok: '#1F9D63', info: '#2D6FA8' }
-  const stat = (label: string, value: string) => `<td style="padding:12px 14px;background:#F4F3EF;border-radius:8px;width:33%"><div style="font-size:10px;color:#5A6A7A;text-transform:uppercase;letter-spacing:0.08em">${label}</div><div style="font-size:18px;font-weight:700;color:#1A2530;margin-top:3px">${value}</div></td>`
-  const lines = emailHeadlines(model).map(h => `<tr><td style="padding:9px 0 9px 12px;border-left:3px solid ${tones[h.tone]};font-size:14px;line-height:1.5;color:#1A2530"><b style="color:${tones[h.tone]}">${esc(h.title)}.</b> ${esc(h.text)}</td></tr><tr><td style="height:6px"></td></tr>`).join('')
+  const tones: Record<string, string> = { bad: '#B8392D', warn: '#8A5600', ok: '#3F7350', info: '#2D6FA8' }
+  const stat = (label: string, value: string) => `<td style="padding:12px 14px;background:#F6F1EC;border-radius:6px;width:33%"><div style="font-size:10px;color:#5A6269;text-transform:uppercase;letter-spacing:0.08em">${label}</div><div style="font-size:18px;font-weight:700;color:#2A343C;margin-top:3px">${value}</div></td>`
+  const lines = emailHeadlines(model).map(h => `<tr><td style="padding:9px 0 9px 12px;border-left:3px solid ${tones[h.tone]};font-size:14px;line-height:1.5;color:#2A343C"><b style="color:${tones[h.tone]}">${esc(h.title)}.</b> ${esc(h.text)}</td></tr><tr><td style="height:6px"></td></tr>`).join('')
   return `
-  <div style="font-family:system-ui,-apple-system,sans-serif;max-width:620px;margin:0 auto;padding:28px 22px;color:#1A2530">
+  <div style="font-family:system-ui,-apple-system,sans-serif;max-width:620px;margin:0 auto;padding:28px 22px;color:#2A343C">
     <div style="text-align:center;margin-bottom:22px"><img src="https://www.ownproperly.com/brand/email-lockup.png" alt="Properly" style="height:36px;width:auto"/></div>
     <h2 style="margin:0 0 6px;font-size:20px">Rent report</h2>
-    <p style="margin:0 0 18px;color:#5A6A7A;font-size:14px">${esc(dateLong(model.asOf))} &middot; ${s.units} properties managed by ${esc(model.agent?.name || 'you')}</p>
+    <p style="margin:0 0 18px;color:#5A6269;font-size:14px">${esc(dateLong(model.asOf))} &middot; ${s.units} properties managed by ${esc(model.agent?.name || 'you')}</p>
     <table style="width:100%;border-collapse:separate;border-spacing:6px 0;margin:0 -6px 22px"><tr>
       ${stat(`Collected ${model.year}`, `${money0(s.yearCollected)} of ${money0(s.yearDue)}`)}
       ${stat('Rent owed', money0(s.shortfallYear + s.arrears))}
@@ -180,8 +180,8 @@ function emailHtml(model: any) {
     </tr></table>
     <p style="margin:0 0 8px;font-weight:700;font-size:14px">This week</p>
     <table style="width:100%;border-collapse:collapse">${lines}</table>
-    <p style="margin:18px 0 0;color:#5A6A7A;font-size:13px;line-height:1.6">The full detail, company by company, is in the attached PDF. Rent owed means rent still unpaid after its payment window.</p>
-    <p style="margin:26px 0 0;color:#9CA3AF;font-size:11px;text-align:center">Sent every week by Properly on behalf of the property owner.</p>
+    <p style="margin:18px 0 0;color:#5A6269;font-size:13px;line-height:1.6">The full detail, company by company, is in the attached PDF. Rent owed means rent still unpaid after its payment window.</p>
+    <p style="margin:26px 0 0;color:#676C71;font-size:11px;text-align:center">Sent every week by Properly on behalf of the property owner.</p>
   </div>`
 }
 
