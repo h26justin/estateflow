@@ -16,6 +16,9 @@ import LoginPage from './components/LoginPage'
 import { ErrorBoundary } from './components/ErrorBoundary'
 import { isPropertyEarningRent, isPropertyOccupied, occupancySummary, planOnMarketPeriods } from './lib/propertyStatus'
 import { propValue } from './lib/propertyValue'
+import { usePersistedState } from './lib/usePersistedState'
+import { keepKnownIds } from './lib/savedFilters'
+import { isCoFilterShape, isPortfolioStatusFilter, isPortfolioSort, resolveCoFilter } from './lib/portfolioList'
 import { isHoldingCompany } from './lib/companyPnl'
 import { groupKeyForAddress, flatKeyWithinBuilding, groupPropertiesByBuilding } from './lib/addressUtils'
 import { matchesQuery } from './lib/propertySearch'
@@ -32,7 +35,7 @@ import { isSafeUrl, calcGrossYield } from './lib/propertyCalcs'
 import { pressable } from './lib/pressable'
 import { plural } from './lib/format'
 import AppShellStyles from './lib/AppShellStyles'
-import { SettingsPage, ReportsPage, AdminDashboard, PrivacyPolicy, TermsOfService, SecurityPage, FeedbackPage, TenantReferenceModal, SuspendedAccessBanner, BuildingMortgageModal, CompanyOwnershipSection, HoldingGroupPanel, CompanyLegalOwnerSetting, PropertyModal, CompanyModal, DeleteConfirmModal, SellPropertyModal, DeleteCompanyModal, PaymentModal, CustomizeDashModal, TenantPortal, RefurbsPage, DayTrackerPage, CompliancePage, MtdItsaPage, ShortTermLetIncomePage, AutopilotPage, RentersRightsCopilot, StatementImporter, StatementAuditPage, ExternalLoansPage, DataImporter, OnboardingWizard, OnboardingTour, BulkAddPropertyModal, ReceiptScanModal } from './components/app/lazyViews'
+import { SettingsPage, ReportsPage, AdminDashboard, PrivacyPolicy, TermsOfService, SecurityPage, FeedbackPage, TenantReferenceModal, SuspendedAccessBanner, BuildingMortgageModal, CompanyOwnershipSection, HoldingGroupPanel, CompanyLegalOwnerSetting, PropertyModal, CompanyModal, DeleteConfirmModal, SellPropertyModal, DeleteCompanyModal, PaymentModal, CustomizeDashModal, TenantPortal, RefurbsPage, DayTrackerPage, CompliancePage, MtdItsaPage, ShortTermLetIncomePage, AutopilotPage, RentersRightsCopilot, StatementImporter, StatementAuditPage, ExternalLoansPage, MaintenancePage, DataImporter, OnboardingWizard, OnboardingTour, BulkAddPropertyModal, ReceiptScanModal } from './components/app/lazyViews'
 import { fmt } from './lib/appFmt'
 import { Badge } from './components/app/Badges'
 import { StatCard } from './components/app/StatCard'
@@ -318,11 +321,25 @@ export default function App({ initialLoginMode = null } = {}) {
   // Portfolio properties layout: dense list (default) or gradient card grid.
   const [propLayout, setPropLayout] = useState(() => { try { return localStorage.getItem('ef_prop_layout') || 'list' } catch(e) { return 'list' } })
   useEffect(() => { try { localStorage.setItem('ef_prop_layout', propLayout) } catch(e) {} }, [propLayout])
-  const [coFilter,    setCoFilter]     = useState('all')
-  const [dashCoFilter, setDashCoFilter] = useState([]) // [] = all companies
-  const [statusFilter,setStatusFilter] = useState('all')
+  // Portfolio sort + company / status filters are remembered on this device
+  // (the search text is not). A remembered company that no longer exists for
+  // this user falls back to All once the company list has loaded.
+  const [coFilter,    setCoFilter]     = usePersistedState('properly.portfolio.coFilter', 'all', isCoFilterShape)
+  useEffect(() => {
+    const next = resolveCoFilter(coFilter, companies)
+    if (next !== coFilter) setCoFilter(next)
+  }, [coFilter, companies, setCoFilter])
+  // Dashboard company filter, remembered between visits. [] = all companies.
+  // Ids of companies that no longer exist are dropped once companies load.
+  const [dashCoFilterSaved, setDashCoFilterSaved] = usePersistedState('properly.dashboard.coFilter', [], Array.isArray)
+  const dashCoFilter = useMemo(() => companies.length ? keepKnownIds(dashCoFilterSaved, companies) : dashCoFilterSaved, [dashCoFilterSaved, companies])
+  const setDashCoFilter = next => setDashCoFilterSaved(typeof next === 'function' ? next(dashCoFilter) : next)
+  // One-shot hand-over to the Rent tracker (dashboard arrears card): cleared
+  // by the tracker as soon as it has read it.
+  const [rentPreset, setRentPreset] = useState(null)
+  const [statusFilter,setStatusFilter] = usePersistedState('properly.portfolio.statusFilter', 'all', isPortfolioStatusFilter)
   const [searchQ,     setSearchQ]      = useState('')
-  const [sortBy,      setSortBy]       = useState('company-name')
+  const [sortBy,      setSortBy]       = usePersistedState('properly.portfolio.sortBy', 'company-name', isPortfolioSort)
   const [showArchived,setShowArchived] = useState(false)
   const [activeCoTab, setActiveCoTab]  = useState(null)
   const [showAddProp, setShowAddProp]  = useState(false)
@@ -425,6 +442,7 @@ export default function App({ initialLoginMode = null } = {}) {
     monthly_rent:       { icon:'pound', label:'Monthly Rental Income',   description:'Rent expected this month from tenancies, contracted and annualised totals, next month ahead' },
     rent_received:      { icon:'receipt', label:'Rent Collected',         description:'Compact due / collected / outstanding table for the last three months and year to date (the Rental Income section shows this in full)' },
     arrears:          { icon:'alert-triangle', label:'Total Arrears',           description:'Overdue rent and vacant properties' },
+    maintenance:        { icon:'wrench', label:'Maintenance',             description:'Open repair jobs, with urgent ones called out' },
     refurb:             { icon:'hammer', label:'In Refurbishment',        description:'Properties under renovation' },
     mortgages:          { icon:'landmark', label:'Mortgages Outstanding',   description:'Debt, equity and repayment costs' },
     cashflow_forecast:  { icon:'wallet', label:'Cash Committed', description:'Total cash out across deals + properties, with 90-day urgency split' },
@@ -433,10 +451,10 @@ export default function App({ initialLoginMode = null } = {}) {
     property_count:     { icon:'home', label:'Property Count',          description:'Total properties with rented/vacant split' },
     occupancy_rate:     { icon:'pie-chart', label:'Occupancy Rate',          description:'Occupancy % and vacancy cost' },
   }
-  const WIDGET_DEFAULT_ORDER   = ['portfolio_value','monthly_rent','rent_received','arrears','refurb','mortgages','cashflow_forecast','insurance_renewals','compliance_status','property_count','occupancy_rate']
+  const WIDGET_DEFAULT_ORDER   = ['portfolio_value','monthly_rent','rent_received','arrears','maintenance','refurb','mortgages','cashflow_forecast','insurance_renewals','compliance_status','property_count','occupancy_rate']
   // rent_received is off by default now that the Rental Income section carries
   // the same figures in full; it stays available for anyone who hides the section.
-  const WIDGET_DEFAULT_ENABLED = { portfolio_value:true, monthly_rent:true, rent_received:false, arrears:true, refurb:true, mortgages:true, cashflow_forecast:true, insurance_renewals:true, compliance_status:true, property_count:false, occupancy_rate:false }
+  const WIDGET_DEFAULT_ENABLED = { portfolio_value:true, monthly_rent:true, rent_received:false, arrears:true, maintenance:true, refurb:true, mortgages:true, cashflow_forecast:true, insurance_renewals:true, compliance_status:true, property_count:false, occupancy_rate:false }
 
   // Impersonation: when set, platform admin sees the app filtered to this user's data (read-only)
   const [storedImpersonation, setImpersonatingUser] = useState(() => {
@@ -604,7 +622,7 @@ export default function App({ initialLoginMode = null } = {}) {
       // Unknown hashes (e.g. a stray #pricing from a marketing/blog link
       // opened while signed in) must not become a view — an unmatched view
       // key renders an empty main area. Fall back to the dashboard.
-      const KNOWN_VIEWS = ['dashboard','properties','rent','stl','deals','refurbs','loans','compliance','reports','mtd','autopilot','renters-rights','settings','daytracker','feedback','detail','import','import-data','statement-audit']
+      const KNOWN_VIEWS = ['dashboard','properties','rent','stl','deals','refurbs','loans','compliance','maintenance','reports','mtd','autopilot','renters-rights','settings','daytracker','feedback','detail','import','import-data','statement-audit']
       return { view: KNOWN_VIEWS.includes(parts[0]) ? parts[0] : 'dashboard' }
     }
 
@@ -2092,6 +2110,7 @@ export default function App({ initialLoginMode = null } = {}) {
             WIDGET_DEFAULT_ORDER={WIDGET_DEFAULT_ORDER} WIDGET_DEFAULT_ENABLED={WIDGET_DEFAULT_ENABLED}
             setCoFilter={setCoFilter} setCustomizeDashTab={setCustomizeDashTab}
             setShowCustomizeDash={setShowCustomizeDash}
+            openRentArrears={()=>{ setRentPreset({ arrearsOnly:true, companyIds:dashCoFilter }); setView('rent') }}
           />}
 
           {view==='deals'&&<DealsView
@@ -2123,7 +2142,7 @@ export default function App({ initialLoginMode = null } = {}) {
           {/* Standalone Companies view removed — Companies now lives solely
               as a Portfolio sub-tab (#/properties/companies); legacy #/companies
               deep links are mapped across in parseHash. */}
-          {view==='rent'&&<RentTrackerOverview companies={companies} properties={activeProperties} fmt={fmt} openDetail={openDetail} onDayTracker={()=>setView('daytracker')} yieldBasis={yieldBasis} onRefresh={refreshData} showToast={showToast} canSeed={cid=>canDo(permissionsMap, cid, 'edit_tenancies') || devModeActive} canEditRent={cid=>canDo(permissionsMap, cid, 'edit_rent') || devModeActive}/>}
+          {view==='rent'&&<RentTrackerOverview companies={companies} properties={activeProperties} fmt={fmt} openDetail={openDetail} onDayTracker={()=>setView('daytracker')} yieldBasis={yieldBasis} onRefresh={refreshData} showToast={showToast} canSeed={cid=>canDo(permissionsMap, cid, 'edit_tenancies') || devModeActive} canEditRent={cid=>canDo(permissionsMap, cid, 'edit_rent') || devModeActive} preset={rentPreset} onPresetUsed={()=>setRentPreset(null)}/>}
           {view==='stl'&&<ShortTermLetIncomePage companies={companies} properties={activeProperties} permissionsMap={permissionsMap} devModeActive={devModeActive} showToast={showToast} openDetail={openDetail} onPropertyUpdated={(id, patch)=>setProperties(prev=>prev.map(p=>p.id===id?{...p,...patch}:p))}/>}
           {view==='refurbs'&&<RefurbsPage user={user} companies={companies} properties={activeProperties} permissionsMap={permissionsMap} devModeActive={devModeActive} showToast={showToast} openDetail={openDetail} onPropertyPatch={(id, patch)=>setProperties(prev=>prev.map(p=>p.id===id?{...p,...patch}:p))}/>}
           {view==='loans'&&<ExternalLoansPage companies={companies} companySettings={companySettings} properties={activeProperties} permissionsMap={permissionsMap} devModeActive={devModeActive} showToast={showToast} openDetail={openDetail}/>}
@@ -2132,7 +2151,8 @@ export default function App({ initialLoginMode = null } = {}) {
           {view==='settings'&&<SettingsPage companies={companies} setCompanies={setCompanies} companySettings={companySettings} setCompanySettings={setCompanySettings} user={user} showToast={showToast} isAdmin={isAdmin} isPlatformAdmin={isPlatformAdmin} darkMode={darkMode} setDarkMode={setDarkMode} userNavPrefs={userNavPrefs} setUserNavPrefs={setUserNavPrefs} yieldBasis={yieldBasis} setYieldBasis={setYieldBasis} accountType={accountType} setAccountType={setAccountType} properties={activeProperties} activeFlags={activeFlags} companySubs={companySubs} activeCompanyId={activeCoTab||null} permissionsMap={permissionsMap} devModeActive={devModeActive}/>}
           {view==='reports'&&<div className="fade"><ReportsPage properties={properties} companies={companies} companySettings={companySettings} user={user} activeFlags={activeFlags} selectedReportId={selectedReportId} onSelectReport={setSelectedReportId}/></div>}
           {view==='mtd'&&<div className="fade"><MtdItsaPage properties={activeProperties} accountType={accountType}/></div>}
-          {view==='compliance'&&<div className="fade"><CompliancePage user={user} companies={companies} properties={activeProperties} companySettings={companySettings} showToast={showToast} openDetail={(p)=>openDetail(p,'compliance')}/></div>}
+          {view==='compliance'&&<div className="fade"><CompliancePage user={user} companies={companies} properties={activeProperties} companySettings={companySettings} showToast={showToast} openDetail={(p)=>openDetail(p,'compliance')} openReport={(id)=>{setSelectedId(null);setSelectedReportId(id);setView('reports')}}/></div>}
+          {view==='maintenance'&&<MaintenancePage user={user} companies={companies} properties={activeProperties} companySettings={companySettings} showToast={showToast} openDetail={openDetail}/>}
           {view==='feedback'&&<div className="fade"><FeedbackPage user={user} showToast={showToast}/></div>}
           {view==='import'&&<StatementImporter asPage initialDocIds={importDocs} properties={activeProperties} companies={companies} showToast={showToast} onClose={()=>{closeWorkflow(); refreshData()}}
             canEdit={companyId => canDo(permissionsMap, companyId, 'edit_rent') || devModeActive}/>}
@@ -2184,6 +2204,7 @@ export default function App({ initialLoginMode = null } = {}) {
             setEditingPayment={setEditingPayment} setView={setView} insurancePolicies={insurancePolicies}
             companies={companies} properties={properties} setProperties={setProperties}
             setSelectedId={setSelectedId} setShowReferencing={setShowReferencing}
+            orderedProperties={filtered}
           />}
         </Suspense></ErrorBoundary>}
       </main>

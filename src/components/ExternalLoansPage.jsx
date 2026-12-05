@@ -24,6 +24,10 @@ import {
 import { pressable } from '../lib/pressable'
 import { Skeleton, SkeletonList } from '../lib/Skeleton'
 import { EmptyState, Button } from './ui'
+import { usePersistedCompanyFilter } from '../lib/companyFilter'
+import { useClosedGroups } from '../lib/navGroups'
+import { downloadCsv } from '../lib/csv'
+import { groupLoansByCompany, loanTotals, buildLoanCsvRows } from '../lib/loanListView'
 
 const mono = MONO
 const fmt = n => '£' + Math.round(Number(n) || 0).toLocaleString('en-GB')
@@ -361,7 +365,8 @@ export default function ExternalLoansPage({ companies = [], companySettings = {}
   const [selectedId, setSelectedId] = useState(initial.id || null)
   const [loans, setLoans] = useState([])
   const [loading, setLoading] = useState(true)
-  const [coFilter, setCoFilter] = useState('all')
+  const [coFilter, setCoFilter] = usePersistedCompanyFilter('properly.loans.company', companies)
+  const [closedCos, toggleCo, setClosedCos] = useClosedGroups('properly.loans.closedCompanies')
   const [showRepaid, setShowRepaid] = useState(false)
   const [pdfBusy, setPdfBusy] = useState(null) // 'one' | 'all' | null
 
@@ -409,6 +414,23 @@ export default function ExternalLoansPage({ companies = [], companySettings = {}
       .sort((a, b) => (order[a.s.status] - order[b.s.status]) || String(a.s.nextDue?.due_date || '9999').localeCompare(String(b.s.nextDue?.due_date || '9999')))
   }, [withStatus, showRepaid])
   const repaidCount = withStatus.filter(x => x.s.status === 'repaid').length
+  // Company sections with subtotals; the totals row sums the rows on screen.
+  const groups = useMemo(() => groupLoansByCompany(listed, companies), [listed, companies])
+  const listTotals = useMemo(() => loanTotals(listed), [listed])
+  const grouped = groups.length > 1
+  const groupIds = groups.map(g => g.company?.id || 'none')
+  const anyGroupOpen = groupIds.some(id => !closedCos.includes(id))
+  // Like the PDF, the CSV carries every loan for the company filter,
+  // repaid ones included (they are marked in the Status column).
+  const exportCsv = () => {
+    const order = { overdue: 0, active: 1, repaid: 2 }
+    const items = groupLoansByCompany([...withStatus].sort((a, b) => order[a.s.status] - order[b.s.status]), companies).flatMap(g => g.items)
+    downloadCsv(`external-loans-${todayISO()}.csv`, buildLoanCsvRows(items, {
+      companyName: id => coById.get(id)?.name || '',
+      propertyName: id => { const pr = propById.get(id); return pr ? (pr.name || pr.address || '') : '' },
+      lenderTypeLabel, repaymentLabel: typeLabel,
+    }))
+  }
   const selected = selectedId ? loans.find(l => l.id === selectedId) : null
 
   const run = async (fn, okMsg) => {
@@ -469,6 +491,9 @@ export default function ExternalLoansPage({ companies = [], companySettings = {}
       {filtered.length > 0 && <Button variant="secondary" size="sm" onClick={() => downloadPdf(filtered)} disabled={!!pdfBusy} title="Download a PDF of every loan shown, with each loan's payment schedule">
         <Icon name="download" size={13} /> {pdfBusy === 'all' ? 'Preparing PDF…' : 'Download PDF'}
       </Button>}
+      {filtered.length > 0 && <Button variant="secondary" size="sm" onClick={exportCsv} title="Download a spreadsheet of every loan shown, repaid loans included">
+        <Icon name="download" size={13} /> Export CSV
+      </Button>}
       {editableCompanies.length > 0 && <Button variant="primary" size="sm" onClick={() => setMode('new')}>
         <Icon name="plus" size={13} /> New loan
       </Button>}
@@ -497,6 +522,19 @@ export default function ExternalLoansPage({ companies = [], companySettings = {}
 
   const th = thStyle(T)
   const td = tdStyle(T)
+  const colCount = isMobile ? 4 : 6
+  // Subtotal / total line: same columns as the loan rows above it.
+  const totalsRow = (label, t, strong) => {
+    const cell = { ...td, fontWeight: 700, background: strong ? T.bg : 'transparent', borderTop: strong ? `1px solid ${T.border}` : undefined, borderBottom: strong ? 'none' : td.borderBottom }
+    return <tr>
+      <th scope="row" style={{ ...cell, textAlign: 'left', fontFamily: SANS, fontSize: FS.sm, color: strong ? T.text : T.muted }}>{label}</th>
+      {!isMobile && <td style={{ ...cell, textAlign: 'right' }}>{fmt(t.borrowed)}</td>}
+      {!isMobile && <td style={cell} />}
+      <td style={{ ...cell, textAlign: 'right' }}>{fmtP(t.monthly)}</td>
+      <td style={{ ...cell, textAlign: 'right' }}>{fmt(t.outstanding)}</td>
+      <td style={cell} />
+    </tr>
+  }
 
   return <div className="fade">
     {pageHead}
@@ -504,7 +542,7 @@ export default function ExternalLoansPage({ companies = [], companySettings = {}
     {companies.length > 1 && <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginBottom: 14, alignItems: 'center' }}>
       <span style={{ fontFamily: mono, fontSize: FS.xs, color: T.muted, textTransform: 'uppercase', letterSpacing: '0.1em', marginRight: 4 }}>Filter:</span>
       {[{ id: 'all', abbr: 'All', color: T.goldText }, ...companies].map(c => (
-        <button key={c.id} onClick={() => setCoFilter(c.id)}
+        <button key={c.id} type="button" onClick={() => setCoFilter(c.id)} aria-pressed={coFilter === c.id}
           style={{ fontFamily: SANS, fontSize: FS.sm, padding: '5px 12px', borderRadius: 4, cursor: 'pointer', border: `1px solid ${coFilter === c.id ? (c.color || T.gold) : T.border}`, background: coFilter === c.id ? (c.color || T.gold) + '22' : 'transparent', color: coFilter === c.id ? (c.color || T.goldText) : T.muted }}>
           {c.abbr || c.name}
         </button>
@@ -532,19 +570,44 @@ export default function ExternalLoansPage({ companies = [], companySettings = {}
             {!isMobile && <th style={{ ...th, textAlign: 'right' }}>Borrowed</th>}
             {!isMobile && <th style={th}>Terms</th>}
             <th style={{ ...th, textAlign: 'right' }}>Monthly</th>
+            <th style={{ ...th, textAlign: 'right' }} title="Capital still owed: the amount borrowed less the capital part of every payment ticked off">Outstanding</th>
             <th style={th}>Progress</th>
           </tr></thead>
-          <tbody>{listed.map(({ loan, s }) => (
+          {groups.map((g, gi) => {
+            const gid = g.company?.id || 'none'
+            const closed = grouped && closedCos.includes(gid)
+            const name = g.company?.name || 'Other'
+            return <tbody key={gid}>
+              {grouped && <tr>
+                <th colSpan={colCount} scope="rowgroup" style={{ ...td, background: T.bg, padding: '4px 10px', textAlign: 'left', fontWeight: 400 }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+                    <button type="button" onClick={() => toggleCo(gid)} aria-expanded={!closed}
+                      style={{ display: 'flex', alignItems: 'center', gap: 8, flex: 1, minWidth: 0, background: 'none', border: 'none', padding: '4px 0', cursor: 'pointer', textAlign: 'left' }}>
+                      <span aria-hidden="true" style={{ display: 'flex', color: T.muted, transform: closed ? 'rotate(-90deg)' : 'none', transition: 'transform 160ms ease' }}><Icon name="chevron-down" size={15} /></span>
+                      <span style={{ width: 3, height: 14, borderRadius: 2, background: g.company?.color || T.gold, flexShrink: 0 }} />
+                      {g.company?.abbr && <span style={{ fontFamily: mono, fontSize: FS.xs, fontWeight: 700, color: g.company.color || T.goldText }}>{g.company.abbr}</span>}
+                      <span style={{ fontFamily: SANS, fontSize: 12, fontWeight: 600, color: T.text }}>{name}</span>
+                      <span style={{ fontFamily: mono, fontSize: FS.xs, color: T.muted }}>{g.items.length} loan{g.items.length === 1 ? '' : 's'}{closed ? ` · ${fmt(g.totals.outstanding)} outstanding` : ''}</span>
+                    </button>
+                    {gi === 0 && <button type="button" onClick={() => setClosedCos(anyGroupOpen ? groupIds : [])}
+                      style={{ background: 'none', border: 'none', cursor: 'pointer', fontFamily: SANS, fontSize: FS.sm, fontWeight: 600, color: T.goldText, padding: '4px 0', flexShrink: 0 }}>
+                      {anyGroupOpen ? 'Collapse all' : 'Expand all'}
+                    </button>}
+                  </div>
+                </th>
+              </tr>}
+              {!closed && g.items.map(({ loan, s }) => (
             <tr key={loan.id} {...pressable(() => { setSelectedId(loan.id); setMode('view') }, { role: null })} style={{ cursor: 'pointer' }}>
               <td style={td}>
                 <div style={{ fontFamily: 'inherit', fontSize: 13, fontWeight: 600, color: T.text }}>{loan.lender_name}</div>
                 <div style={{ display: 'flex', gap: 6, marginTop: 3, alignItems: 'center', flexWrap: 'wrap' }}>
-                  <CoChip company={coById.get(loan.company_id)} T={T} /><StatusChip status={s.status} T={T} />
+                  {!grouped && <CoChip company={coById.get(loan.company_id)} T={T} />}<StatusChip status={s.status} T={T} />
                 </div>
               </td>
               {!isMobile && <td style={{ ...td, textAlign: 'right' }}>{fmt(loan.principal)}<div style={{ fontSize: FS.xs, color: T.muted }}>{fmtDate(loan.received_date)}</div></td>}
               {!isMobile && <td style={{ ...td, color: T.muted }}>{Number(loan.annual_rate) || 0}% · {termLabel(loan.term_months)}<div style={{ fontSize: FS.xs }}>{typeLabel(loan.repayment_type)}</div></td>}
               <td style={{ ...td, textAlign: 'right', fontWeight: 700 }}>{loan.repayment_type === 'rolled_up' ? <span style={{ color: T.muted, fontWeight: 400 }}>at end</span> : fmtP(s.regularPayment)}</td>
+              <td style={{ ...td, textAlign: 'right' }}>{s.status === 'repaid' ? <span style={{ color: T.muted }}>Repaid</span> : fmt(s.outstanding)}</td>
               <td style={{ ...td, minWidth: 120 }}>
                 <div style={{ fontSize: 11 }}>{s.paidCount}/{s.periods} paid</div>
                 <div style={{ height: 5, background: T.bg, borderRadius: 3, overflow: 'hidden', marginTop: 4, border: `1px solid ${T.border}` }}>
@@ -553,7 +616,11 @@ export default function ExternalLoansPage({ companies = [], companySettings = {}
                 {s.nextDue && <div style={{ fontSize: FS.xs, color: s.nextDue.overdue ? T.red : T.muted, marginTop: 3 }}>{s.nextDue.overdue ? 'Overdue' : 'Next'} {fmtDate(s.nextDue.due_date)}</div>}
               </td>
             </tr>
-          ))}</tbody>
+              ))}
+              {grouped && !closed && totalsRow(`${g.company?.abbr || name} subtotal`, g.totals, false)}
+            </tbody>
+          })}
+          {listed.length > 0 && <tfoot>{totalsRow(`Total · ${listTotals.count} loan${listTotals.count === 1 ? '' : 's'}`, listTotals, true)}</tfoot>}
         </table>
         {repaidCount > 0 && <div style={{ padding: 10, textAlign: 'center' }}>
           <Button variant="secondary" size="sm" onClick={() => setShowRepaid(v => !v)}>{showRepaid ? 'Hide' : 'Show'} {repaidCount} repaid loan{repaidCount === 1 ? '' : 's'}</Button>

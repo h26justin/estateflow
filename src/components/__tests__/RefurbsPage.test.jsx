@@ -142,6 +142,28 @@ describe('RefurbsPage', () => {
     expect(screen.getByText('Stage payments')).toBeInTheDocument()
   })
 
+  it('groups the list by company with subtotals, folds a company and remembers it', () => {
+    localStorage.removeItem('properly.refurbs.list.closedCompanies'); localStorage.removeItem('properly.refurbs.list.groupByCompany')
+    window.location.hash = '#/refurbs/list'
+    const { unmount } = renderPage()
+    fireEvent.change(screen.getByLabelText('Status'), { target: { value: 'all' } })
+    const exh = screen.getByRole('button', { name: /ExH Property Group/ })
+    expect(exh).toHaveAttribute('aria-expanded', 'true')
+    expect(exh).toHaveTextContent('Agreed £31,800 · Paid £21,000 · Left to pay £10,800')
+    expect(screen.getByRole('button', { name: 'Export CSV' })).toBeInTheDocument()
+    fireEvent.click(exh)
+    expect(screen.queryByText('Flat 3 Douro Terrace')).not.toBeInTheDocument()
+    expect(screen.getByText('6 Garfield Street')).toBeInTheDocument()
+    unmount()
+    window.location.hash = '#/refurbs/list'
+    renderPage()
+    expect(screen.getByRole('button', { name: /ExH Property Group/ })).toHaveAttribute('aria-expanded', 'false')
+    fireEvent.click(screen.getByRole('button', { name: 'Group by company' }))
+    expect(screen.getByRole('button', { name: 'Group by company' })).toHaveAttribute('aria-pressed', 'false')
+    expect(screen.getByText('Flat 3 Douro Terrace')).toBeInTheDocument()
+    localStorage.removeItem('properly.refurbs.list.closedCompanies'); localStorage.removeItem('properly.refurbs.list.groupByCompany')
+  })
+
   it('hides write controls for a read-only collaborator', () => {
     renderPage({ permissionsMap: { c1: { view_financial: true }, c2: { view_financial: true } } })
     fireEvent.click(screen.getByText('List'))

@@ -27,6 +27,10 @@ import { addMonthsISO } from '../lib/possessionRules'
 import { isFormDirty } from '../lib/modalUtils'
 import { Button, EmptyState, Modal } from './ui'
 import { SkeletonRows } from '../lib/Skeleton'
+import { usePersistedCompanyFilter } from '../lib/companyFilter'
+import { downloadCsv } from '../lib/csv'
+import { annualPremiumTotals, policyMatchesSearch, buildPolicyCsvRows } from '../lib/insuranceView'
+import { propertyMatchesSearch } from '../lib/complianceView'
 
 const mono = MONO
 
@@ -56,12 +60,13 @@ const TYPE_LABEL = Object.fromEntries(api.POLICY_TYPES.map(t => [t.v, t.l]))
 
 // `embedded` — rendered as the Insurance sub-view of CompliancePage, which
 // already draws the page h1; suppress ours but keep the count + actions row.
-export default function InsurancePage({ user, companies = [], properties = [], showToast, embedded = false }) {
+export default function InsurancePage({ user, companies = [], properties = [], showToast, embedded = false, openDetail }) {
   const { T } = useTheme()
   const confirmDialog = useConfirm()
   const [policies, setPolicies] = useState([])
   const [loading, setLoading]   = useState(true)
-  const [coFilter, setCoFilter] = useState('all')
+  const [coFilter, setCoFilter] = usePersistedCompanyFilter('properly.insurance.company', companies)
+  const [query, setQuery] = useState('')
   const [view, setView]         = useState('by_property')  // 'by_property' | 'active' | 'expiring' | 'expired' | 'all' | 'history'
   const [historyChainId, setHistoryChainId] = useState(null)
   // Renewals reuse `editing` — handleRenew pre-fills it with the next year's
@@ -102,8 +107,24 @@ export default function InsurancePage({ user, companies = [], properties = [], s
     } else if (view === 'expired') {
       f = f.filter(p => expiryBucket(p.expiry_date) === 'expired')
     }
-    return f
-  }, [policies, coFilter, view])
+    return f.filter(p => policyMatchesSearch(p, query, v => TYPE_LABEL[v] || v))
+  }, [policies, coFilter, view, query])
+
+  // What the portfolio pays a year: policies in force today only (see
+  // lib/insuranceView.js), for the companies the filter shows. Not narrowed
+  // by the view tabs or the search, so the figure stays a portfolio total.
+  const premiums = useMemo(
+    () => annualPremiumTotals(coFilter === 'all' ? policies : policies.filter(p => p.company_id === coFilter), isoToday()),
+    [policies, coFilter]
+  )
+  const premiumCos = companies.filter(c => premiums.byCompany[c.id])
+  // Policy rows link to full property records (the policy's own links carry
+  // only id / name / address).
+  const openProperty = openDetail
+    ? linked => { const full = properties.find(p => p.id === linked.id); if (full) openDetail(full) }
+    : null
+  const exportCsv = () => downloadCsv(`insurance-policies-${isoToday()}.csv`,
+    buildPolicyCsvRows(filtered, { typeLabel: v => TYPE_LABEL[v] || v, today: isoToday() }))
 
   // For history view, build the chain by walking previous_policy_id from
   // the selected starting policy backwards.
@@ -224,7 +245,10 @@ export default function InsurancePage({ user, companies = [], properties = [], s
             {policies.length} {policies.length === 1 ? 'policy' : 'policies'} · {filtered.length} shown
           </div>
         </div>
-        <div style={{ display: 'flex', gap: 8 }}>
+        <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+          {filtered.length > 0 && <Button variant="secondary" size="sm" onClick={exportCsv} title="Download the policies shown as a spreadsheet">
+            <Icon name="download" size={13} /> Export CSV
+          </Button>}
           <Button variant="primary" size="sm" onClick={() => setEditing({})}>+ New policy</Button>
         </div>
       </div>
@@ -234,7 +258,7 @@ export default function InsurancePage({ user, companies = [], properties = [], s
         <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginBottom: 14, alignItems: 'center' }}>
           <span style={{ fontFamily: mono, fontSize: FS.xs, color: T.muted, textTransform: 'uppercase', letterSpacing: '0.1em', marginRight: 4 }}>Filter:</span>
           {[{ id: 'all', abbr: 'All', color: T.goldText }, ...companies].map(c => (
-            <button key={c.id} onClick={() => setCoFilter(c.id)}
+            <button key={c.id} type="button" onClick={() => setCoFilter(c.id)} aria-pressed={coFilter === c.id}
               style={{
                 fontFamily: SANS, fontSize: FS.sm, padding: '5px 12px', borderRadius: 4, cursor: 'pointer',
                 border: `1px solid ${coFilter === c.id ? (c.color || T.gold) : T.border}`,
@@ -248,10 +272,43 @@ export default function InsurancePage({ user, companies = [], properties = [], s
         </div>
       )}
 
+      {/* Annual premium: portfolio total, then one line per company */}
+      {!loading && !loadError && premiums.count > 0 && (
+        <div style={{ ...card, padding: '14px 18px', marginBottom: 14 }}>
+          <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap' }}>
+            <div>
+              <div style={{ fontFamily: mono, fontSize: FS.xs, color: T.muted, textTransform: 'uppercase', letterSpacing: '0.1em', marginBottom: 4 }}>Total annual premium</div>
+              <div style={{ fontFamily: SANS, fontSize: FS.sm, color: T.muted }}>
+                {plural(premiums.count, 'policy', 'policies')} in force today. Expired and not-yet-started policies are left out.
+              </div>
+            </div>
+            <div data-testid="premium-total" style={{ fontFamily: mono, fontSize: 22, fontWeight: 700, color: T.text, fontVariantNumeric: 'tabular-nums' }}>{fmt(premiums.total)}<span style={{ fontSize: FS.sm, fontWeight: 400, color: T.muted }}>/yr</span></div>
+          </div>
+          {premiumCos.length > 1 && (
+            <div style={{ marginTop: 10, borderTop: `1px solid ${T.border}` }}>
+              {premiumCos.map(c => (
+                <div key={c.id} style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '7px 0', borderBottom: `1px solid ${T.border}`, fontFamily: SANS, fontSize: FS.sm }}>
+                  <span style={{ fontFamily: mono, fontSize: FS.xs, fontWeight: 700, color: c.color || T.goldText, minWidth: 48 }}>{c.abbr}</span>
+                  <span style={{ flex: 1, minWidth: 0, color: T.text, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{c.name}</span>
+                  <span style={{ color: T.muted }}>{plural(premiums.byCompany[c.id].count, 'policy', 'policies')}</span>
+                  <span style={{ fontFamily: mono, fontWeight: 700, color: T.text, minWidth: 90, textAlign: 'right', fontVariantNumeric: 'tabular-nums' }}>{fmt(premiums.byCompany[c.id].total)}</span>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+      )}
+
+      <div style={{ position: 'relative', maxWidth: 360, marginBottom: 14 }}>
+        <span aria-hidden="true" style={{ position: 'absolute', left: 10, top: '50%', transform: 'translateY(-50%)', display: 'flex', color: T.muted, pointerEvents: 'none' }}><Icon name="search" size={14} /></span>
+        <input type="search" aria-label="Search policies and properties" placeholder="Search policy, provider or property" value={query} onChange={e => setQuery(e.target.value)}
+          style={{ width: '100%', boxSizing: 'border-box', padding: '7px 10px 7px 30px', borderRadius: 6, border: `1px solid ${T.border}`, background: T.bg, color: T.text, fontFamily: SANS, fontSize: FS.base }} />
+      </div>
+
       {/* View toggle */}
       <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginBottom: 16 }}>
         {[['by_property', 'By Property'], ['active', 'Active'], ['expiring', 'Expiring Soon'], ['expired', 'Expired'], ['all', 'All'], ['history', 'History']].map(([k, l]) => (
-          <button key={k} onClick={() => setView(k)}
+          <button key={k} type="button" onClick={() => setView(k)} aria-pressed={view === k}
             style={{
               fontFamily: SANS, fontSize: FS.sm, padding: '6px 14px', borderRadius: 6, cursor: 'pointer',
               border: `1px solid ${view === k ? T.gold : T.border}`,
@@ -278,8 +335,10 @@ export default function InsurancePage({ user, companies = [], properties = [], s
           companies={companies}
           policies={policies}
           coFilter={coFilter}
+          query={query}
           policiesForProperty={policiesForProperty}
           onPropertyClick={handlePropertyClick}
+          onOpenProperty={openDetail}
           T={T}
         />
       ) : view === 'history' ? (
@@ -313,6 +372,7 @@ export default function InsurancePage({ user, companies = [], properties = [], s
               onRenew={() => handleRenew(p)}
               onDelete={() => handleDelete(p)}
               onShowHistory={() => { setView('history'); setHistoryChainId(p.id) }}
+              onOpenProperty={openProperty}
               T={T}
             />
           ))}
@@ -402,7 +462,9 @@ export default function InsurancePage({ user, companies = [], properties = [], s
 }
 
 // ── Policy row in the list view ───────────────────────────────────────────
-function PolicyRow({ policy, onEdit, onRenew, onDelete, onShowHistory, T }) {
+// A portfolio policy can cover a hundred properties; link the first few.
+const LINKED_PROPS_SHOWN = 4
+function PolicyRow({ policy, onEdit, onRenew, onDelete, onShowHistory, onOpenProperty, T }) {
   const bucket = expiryBucket(policy.expiry_date)
   const days = daysUntil(policy.expiry_date)
 
@@ -444,6 +506,18 @@ function PolicyRow({ policy, onEdit, onRenew, onDelete, onShowHistory, T }) {
         <div style={{ fontFamily: mono, fontSize: 11, color: T.muted, marginBottom: 2 }}>
           {policy.provider || '—'} · {coverage}
         </div>
+        {onOpenProperty && propCount > 0 && (
+          <div style={{ display: 'flex', gap: '2px 12px', flexWrap: 'wrap', alignItems: 'center', fontFamily: SANS, fontSize: FS.sm, color: T.muted, marginBottom: 2 }}>
+            <span>Open property:</span>
+            {policy.properties.slice(0, LINKED_PROPS_SHOWN).map(lp => (
+              <button key={lp.id} type="button" onClick={() => onOpenProperty(lp)}
+                style={{ background: 'none', border: 'none', padding: '2px 0', cursor: 'pointer', color: T.goldText, fontFamily: SANS, fontSize: FS.sm, fontWeight: 600, textDecoration: 'underline', textAlign: 'left' }}>
+                {lp.name || lp.address || 'Property'}
+              </button>
+            ))}
+            {propCount > LINKED_PROPS_SHOWN && <span>and {propCount - LINKED_PROPS_SHOWN} more</span>}
+          </div>
+        )}
         <div style={{ fontFamily: mono, fontSize: 11, display: 'flex', gap: 14, flexWrap: 'wrap', alignItems: 'center' }}>
           <span style={{ color: T.muted }}>
             {fmtDate(policy.start_date)} → <span style={{ color: bucketStyle.color, fontWeight: 700 }}>{fmtDate(policy.expiry_date)}</span>
@@ -508,7 +582,7 @@ function PolicyRow({ policy, onEdit, onRenew, onDelete, onShowHistory, T }) {
 // This is the most useful default landing because it answers the question
 // "what's NOT insured?" at a glance — which is much harder to answer from
 // the policy-centric Active/All views.
-function ByPropertyView({ properties, companies, policies, coFilter, policiesForProperty, onPropertyClick, T }) {
+function ByPropertyView({ properties, companies, policies, coFilter, query = '', policiesForProperty, onPropertyClick, onOpenProperty, T }) {
   // Exclude sold/archived properties, like the rent tracker does.
   // 'archived_at' presence means manually archived; status='sold' means
   // disposed of. Neither needs insurance tracking going forward.
@@ -519,8 +593,8 @@ function ByPropertyView({ properties, companies, policies, coFilter, policiesFor
   // Apply the company filter from the parent (the pills at the top).
   // Default 'all' = every company; otherwise filter to one.
   const visibleProps = useMemo(
-    () => coFilter === 'all' ? activeProps : activeProps.filter(p => p.company_id === coFilter),
-    [activeProps, coFilter]
+    () => (coFilter === 'all' ? activeProps : activeProps.filter(p => p.company_id === coFilter)).filter(p => propertyMatchesSearch(p, query)),
+    [activeProps, coFilter, query]
   )
   const visibleCos = useMemo(
     () => coFilter === 'all' ? companies : companies.filter(c => c.id === coFilter),
@@ -601,7 +675,7 @@ function ByPropertyView({ properties, companies, policies, coFilter, policiesFor
       <div style={card}>
         {properties.length === 0
           ? <EmptyState compact icon="home" title="No properties yet" body="Add properties to start tracking insurance coverage."/>
-          : <EmptyState compact icon="home" title="No properties match the current filter."/>}
+          : <EmptyState compact icon="home" title={query.trim() ? 'No properties match the search.' : 'No properties match the current filter.'}/>}
       </div>
     )
   }
@@ -664,10 +738,12 @@ function ByPropertyView({ properties, companies, policies, coFilter, policiesFor
             {/* Property rows */}
             <div style={{ display: 'grid', gap: 6 }}>
               {ps.map(({ prop, status }) => (
+                <div key={prop.id} style={{ display: 'flex', gap: 6, alignItems: 'stretch' }}>
                 <button
-                  key={prop.id}
+                  type="button"
                   onClick={() => onPropertyClick(prop)}
                   style={{
+                    flex: 1, minWidth: 0,
                     display: 'grid', gridTemplateColumns: '1fr auto auto', gap: 12, alignItems: 'center',
                     padding: '10px 12px', borderRadius: 6, cursor: 'pointer',
                     background: T.bg, border: `1px solid ${T.border}`,
@@ -705,8 +781,16 @@ function ByPropertyView({ properties, companies, policies, coFilter, policiesFor
                       </div>
                     )}
                   </div>
-                  <div style={{ color: T.muted, fontSize: 16 }}>›</div>
+                  <div aria-hidden="true" style={{ color: T.muted, fontSize: 16 }}>›</div>
                 </button>
+                {onOpenProperty && (
+                  <button type="button" onClick={() => onOpenProperty(prop)}
+                    aria-label={`Open property page for ${prop.name || prop.address || 'this property'}`} title="Open this property's page"
+                    style={{ display: 'flex', alignItems: 'center', gap: 6, padding: '0 12px', borderRadius: 6, cursor: 'pointer', background: 'transparent', border: `1px solid ${T.border}`, color: T.goldText, fontFamily: SANS, fontSize: FS.sm, fontWeight: 600, whiteSpace: 'nowrap' }}>
+                    <Icon name="home" size={13} /> Property
+                  </button>
+                )}
+                </div>
               ))}
             </div>
           </div>

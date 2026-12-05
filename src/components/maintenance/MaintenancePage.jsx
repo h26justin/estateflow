@@ -1,0 +1,183 @@
+// ── MAINTENANCE PAGE ─────────────────────────────────────────────────────────
+// Every maintenance job across the portfolio in one table. Read-only: jobs
+// are logged and edited on each property's Maintenance tab, which every row
+// links to. Jobs come from the same query the reports use, scoped to the
+// properties this user can see (row security does the rest).
+import { useEffect, useMemo, useState } from 'react'
+import { useTheme } from '../../lib/ThemeContext'
+import * as api from '../../lib/api'
+import { MONO, FS, SANS, R } from '../../lib/styles'
+import { fmt } from '../../lib/appFmt'
+import { fmtDate } from '../../lib/format'
+import { downloadCsv } from '../../lib/csv'
+import { usePersistedState } from '../../lib/usePersistedState'
+import { SkeletonList } from '../../lib/Skeleton'
+import { Button, EmptyState } from '../ui'
+import {
+  JOB_FILTERS, JOB_SORTS, STATUS_LABELS, attachProperties, filterJobs, sortJobs, groupJobsByProperty,
+  summariseJobs, maintenanceCsvRows, jobCost, jobRaised, isOpenJob,
+} from '../../lib/maintenanceJobs'
+
+const isFilter = v => JOB_FILTERS.some(f => f.key === v)
+const isSort = v => JOB_SORTS.some(s => s.key === v)
+const isString = v => typeof v === 'string'
+
+export default function MaintenancePage({ user, companies = [], properties = [], companySettings = {}, openDetail, showToast }) {
+  const { T } = useTheme()
+  const [jobs, setJobs] = useState([])
+  const [loading, setLoading] = useState(true)
+  const [failed, setFailed] = useState(false)
+  const [filter, setFilter] = usePersistedState('properly.maintenance.filter', 'open', isFilter)
+  const [sort, setSort] = usePersistedState('properly.maintenance.sort', 'property', isSort)
+  const [storedCompany, setCompanyId] = usePersistedState('properly.maintenance.company', 'all', isString)
+  const [q, setQ] = useState('')
+
+  // Only properties whose company has Maintenance switched on: the rows link
+  // to the property's Maintenance tab, which does not exist otherwise.
+  const scoped = useMemo(
+    () => properties.filter(p => companySettings[p.company_id]?.feature_maintenance !== false),
+    [properties, companySettings])
+  const idsKey = useMemo(() => scoped.map(p => p.id).sort().join(','), [scoped])
+
+  useEffect(() => {
+    let live = true
+    const ids = idsKey ? idsKey.split(',') : []
+    setLoading(true); setFailed(false)
+    api.fetchAllMaintenanceJobs(user?.id, { propertyIds: ids })
+      .then(rows => { if (live) { setJobs(rows || []); setLoading(false) } })
+      .catch(e => {
+        if (!live) return
+        setFailed(true); setLoading(false)
+        showToast?.(e?.message || 'Failed to load maintenance jobs', 'error')
+      })
+    return () => { live = false }
+  }, [idsKey, user?.id, showToast])
+
+  const withProps = useMemo(() => attachProperties(jobs, scoped), [jobs, scoped])
+  const usedCompanies = useMemo(() => {
+    const ids = new Set(scoped.map(p => p.company_id))
+    return companies.filter(c => ids.has(c.id))
+  }, [companies, scoped])
+  // A remembered company that no longer exists must not hide everything.
+  const companyId = usedCompanies.some(c => c.id === storedCompany) ? storedCompany : 'all'
+
+  const inCompany = useMemo(() => filterJobs(withProps, { filter: 'all', companyId }), [withProps, companyId])
+  const summary = useMemo(() => summariseJobs(inCompany), [inCompany])
+  const counts = { open: summary.open, urgent: summary.urgent, all: summary.total }
+  const shown = useMemo(() => sortJobs(filterJobs(withProps, { filter, companyId, q }), sort), [withProps, filter, companyId, q, sort])
+  const grouped = sort === 'property'
+  const groups = useMemo(() => grouped ? groupJobsByProperty(shown) : [{ property: null, jobs: shown }], [grouped, shown])
+
+  const exportCsv = () => downloadCsv(`maintenance-${new Date().toISOString().slice(0, 10)}.csv`, maintenanceCsvRows(shown))
+  const openJob = j => openDetail?.(j.property, 'maintenance')
+
+  const PRIORITY_COLOR = { urgent: T.red, high: T.red, medium: T.amber, low: T.muted }
+  const STATUS_COLOR = { open: T.red, 'in-progress': T.amber, complete: T.green }
+  const th = { fontFamily: MONO, fontSize: FS.xs, color: T.muted, textTransform: 'uppercase', letterSpacing: '0.08em', fontWeight: 600, textAlign: 'left', padding: '10px 12px', borderBottom: `1px solid ${T.border}`, whiteSpace: 'nowrap' }
+  const td = { fontFamily: SANS, fontSize: FS.sm, color: T.text, padding: '10px 12px', borderBottom: `1px solid ${T.border}`, verticalAlign: 'top' }
+  const control = { fontFamily: SANS, fontSize: FS.sm, padding: '7px 10px', borderRadius: R.sm, border: `1px solid ${T.border}`, background: T.card, color: T.text, width: 'auto' }
+  const linkBtn = { background: 'none', border: 'none', padding: 0, cursor: 'pointer', fontFamily: SANS, fontSize: FS.sm, fontWeight: 600, color: T.text, textAlign: 'left', textDecoration: 'underline', textDecorationColor: T.border, textUnderlineOffset: 3 }
+  const cols = grouped ? 6 : 7
+
+  return (
+    <div className="fade">
+      <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', flexWrap: 'wrap', gap: 12, marginBottom: 18 }}>
+        <div>
+          <h1 style={{ fontSize: 26, fontWeight: 700, letterSpacing: '-0.03em', marginBottom: 4 }}>Maintenance</h1>
+          <p style={{ fontFamily: MONO, color: T.muted, fontSize: 12 }}>
+            {summary.open} open · {summary.urgent} urgent · {fmt(summary.openCost)} quoted or spent on open jobs
+          </p>
+        </div>
+        <Button variant="secondary" size="sm" icon="download" onClick={exportCsv} disabled={shown.length === 0}>Export CSV</Button>
+      </div>
+
+      <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap', marginBottom: 14 }}>
+        <div role="group" aria-label="Show jobs" style={{ display: 'flex', gap: 4 }}>
+          {JOB_FILTERS.map(f => (
+            <button key={f.key} type="button" className={`tab ${filter === f.key ? 'active' : ''}`} aria-pressed={filter === f.key} onClick={() => setFilter(f.key)}>
+              {f.label} <span style={{ fontFamily: MONO, fontSize: FS.xs, opacity: 0.8 }}>{counts[f.key]}</span>
+            </button>
+          ))}
+        </div>
+        <input type="search" value={q} onChange={e => setQ(e.target.value)} placeholder="Search job, property, contractor…" aria-label="Search maintenance jobs" style={{ ...control, flex: '1 1 200px', maxWidth: 320 }} />
+        {usedCompanies.length > 1 && (
+          <select value={companyId} onChange={e => setCompanyId(e.target.value)} aria-label="Company" style={control}>
+            <option value="all">All companies</option>
+            {usedCompanies.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
+          </select>
+        )}
+        <select value={sort} onChange={e => setSort(e.target.value)} aria-label="Sort by" style={control}>
+          {JOB_SORTS.map(s => <option key={s.key} value={s.key}>{s.key === 'property' ? 'Group by property' : `Sort by ${s.label.toLowerCase()}`}</option>)}
+        </select>
+      </div>
+
+      {loading ? <SkeletonList count={4} />
+        : failed ? <EmptyState compact icon="wrench" title="Maintenance jobs could not be loaded" body="Check your connection and reload the page." />
+        : withProps.length === 0 ? <EmptyState icon="wrench" title="No maintenance jobs logged yet" body="Log a job from a property's Maintenance tab and it will appear here." />
+        : shown.length === 0 ? <EmptyState compact icon="wrench" title="No jobs match these filters"
+            action={<Button variant="secondary" size="sm" onClick={() => { setFilter('all'); setCompanyId('all'); setQ('') }}>Clear filters</Button>} />
+        : (
+          <div className="card" style={{ padding: 0, overflowX: 'auto' }}>
+            <table style={{ width: '100%', borderCollapse: 'collapse', minWidth: 720 }}>
+              <thead>
+                <tr>
+                  <th scope="col" style={th}>Job</th>
+                  {!grouped && <th scope="col" style={th}>Property</th>}
+                  <th scope="col" style={th}>Priority</th>
+                  <th scope="col" style={th}>Status</th>
+                  <th scope="col" style={th}>Contractor</th>
+                  <th scope="col" style={th}>Raised</th>
+                  <th scope="col" style={{ ...th, textAlign: 'right' }}>Cost</th>
+                </tr>
+              </thead>
+              {groups.map((g, gi) => (
+                <tbody key={g.property?.id || `flat-${gi}`}>
+                  {grouped && (
+                    <tr>
+                      <th scope="colgroup" colSpan={cols} style={{ ...td, background: T.bg, textAlign: 'left' }}>
+                        <button type="button" onClick={() => openDetail?.(g.property, 'maintenance')} style={{ ...linkBtn, fontWeight: 700 }}
+                          aria-label={`Open maintenance for ${g.property.name}`}>{g.property.name}</button>
+                        <span style={{ fontFamily: MONO, fontSize: FS.xs, color: T.muted, marginLeft: 10, fontWeight: 400 }}>
+                          {g.property.company?.name ? `${g.property.company.name} · ` : ''}{g.jobs.length} {g.jobs.length === 1 ? 'job' : 'jobs'}
+                        </span>
+                      </th>
+                    </tr>
+                  )}
+                  {g.jobs.map(j => {
+                    const cost = jobCost(j)
+                    return (
+                      <tr key={j.id} style={{ opacity: isOpenJob(j) ? 1 : 0.75 }}>
+                        <td style={td}>
+                          <button type="button" onClick={() => openJob(j)} style={linkBtn}
+                            aria-label={`${j.title || 'Job'} at ${j.property.name}: open the property's maintenance`}>{j.title || 'Untitled job'}</button>
+                          {j.reported_by_tenant && <span style={{ fontFamily: MONO, fontSize: FS.xs, color: T.muted, marginLeft: 8 }}>Tenant reported</span>}
+                          {j.category && <div style={{ fontFamily: SANS, fontSize: FS.xs, color: T.muted, textTransform: 'capitalize', marginTop: 2 }}>{j.category}</div>}
+                        </td>
+                        {!grouped && <td style={td}>
+                          {j.property.name}
+                          {j.property.company?.name && <div style={{ fontFamily: SANS, fontSize: FS.xs, color: T.muted, marginTop: 2 }}>{j.property.company.name}</div>}
+                        </td>}
+                        <td style={{ ...td, fontFamily: MONO, fontSize: FS.xs, fontWeight: 700, textTransform: 'uppercase', color: PRIORITY_COLOR[j.priority] || T.muted }}>{j.priority || '—'}</td>
+                        <td style={{ ...td, whiteSpace: 'nowrap' }}>
+                          <span aria-hidden="true" style={{ display: 'inline-block', width: 7, height: 7, borderRadius: 999, background: STATUS_COLOR[j.status] || T.muted, marginRight: 6 }} />
+                          {STATUS_LABELS[j.status] || j.status || '—'}
+                        </td>
+                        <td style={td}>{j.contractor || <span style={{ color: T.muted }}>—</span>}</td>
+                        <td style={{ ...td, whiteSpace: 'nowrap' }}>{jobRaised(j) ? fmtDate(jobRaised(j)) : '—'}</td>
+                        <td style={{ ...td, textAlign: 'right', fontFamily: MONO, whiteSpace: 'nowrap' }}>{cost ? fmt(cost) : '—'}</td>
+                      </tr>
+                    )
+                  })}
+                </tbody>
+              ))}
+            </table>
+          </div>
+        )}
+      {!loading && shown.length > 0 && (
+        <p style={{ fontFamily: SANS, fontSize: FS.sm, color: T.muted, marginTop: 10 }}>
+          Showing {shown.length} of {inCompany.length} {inCompany.length === 1 ? 'job' : 'jobs'}. Open a job to edit it on its property.
+        </p>
+      )}
+    </div>
+  )
+}

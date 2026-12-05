@@ -258,6 +258,19 @@ export async function createContractor({ name, company_id, trade }) {
   return data
 }
 
+// Edit a contact in the contractors directory (Portfolio → Contractors).
+// Only the columns that page already writes; user_id (the creator) is left
+// alone. A write that touches zero rows throws, so a missing RLS grant can
+// never look like success.
+const CONTRACTOR_EDIT_FIELDS = ['name', 'trade', 'phone', 'email', 'notes', 'preferred', 'company_id', 'company_ids_json']
+export async function updateContractor(id, fields) {
+  const patch = Object.fromEntries(CONTRACTOR_EDIT_FIELDS.filter(k => k in fields).map(k => [k, fields[k]]))
+  const { data, error } = await supabase.from('contractors').update(patch).eq('id', id).select().maybeSingle()
+  if (error) throw error
+  if (!data) throw new Error('Contractor not found or no permission to edit it')
+  return data
+}
+
 // ── Files ─────────────────────────────────────────────────────────────────
 
 /**

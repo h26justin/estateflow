@@ -1,6 +1,7 @@
 import { useState, useEffect, useMemo, Fragment, useCallback, useRef } from 'react'
 import { MONO, FS, SANS } from '../lib/styles'
-import { REPORT_CATALOGUE } from '../lib/reportCatalogue'
+import { REPORT_CATALOGUE, searchReports, cleanPinnedReports, togglePinnedReport } from '../lib/reportCatalogue'
+import { usePersistedState, readPersisted } from '../lib/usePersistedState'
 import { SkeletonTiles, SkeletonRows } from '../lib/Skeleton'
 import { SOON_DAYS } from '../lib/complianceStatus'
 import { useTheme } from '../lib/ThemeContext'
@@ -22,7 +23,7 @@ import { currentNotes } from '../lib/arrearsNotes'
 import { downloadAgentReportPdf } from '../lib/agentReportPdf'
 import { pressable } from '../lib/pressable'
 import { plural } from '../lib/format'
-import { yearPeriod, yearBasis, yearMonths, TAX_MONTH_NOTE, indexRentReceiptDates, rentRowDate, rentRowColumn, expenseColumn, currentTaxYear, reportYearOptions, rentRowMonth, buildPnlReport, buildIncomeSchedule, buildCashFlow, buildMortgagePortfolio, buildArrearsReport, buildComplianceReport, buildTenancySchedule, maintenanceCost, maintenancePriorityRank, pnlExports, incomeScheduleExports, cashFlowExports, mortgagePortfolioExports, complianceExports, arrearsExports } from '../lib/reportBuilders'
+import { yearPeriod, yearBasis, yearMonths, TAX_MONTH_NOTE, indexRentReceiptDates, rentRowDate, rentRowColumn, expenseColumn, currentTaxYear, reportYearOptions, rentRowMonth, buildPnlReport, buildIncomeSchedule, buildCashFlow, buildMortgagePortfolio, buildArrearsReport, buildComplianceReport, buildTenancySchedule, maintenanceCost, maintenancePriorityRank, pnlExports, incomeScheduleExports, cashFlowExports, mortgagePortfolioExports, complianceExports, arrearsExports, buildInsurancePremiums, insurancePremiumsExports, INSURANCE_PREMIUMS_NOTE, INSURANCE_SOON_DAYS, buildExternalLoansReport, externalLoansExports, EXTERNAL_LOANS_NOTE } from '../lib/reportBuilders'
 import { EmptyState, Button } from './ui'
 import ReportSnapshots from './ReportSnapshots'
 
@@ -133,6 +134,20 @@ function consensusYearType(companies, companySettings) {
   return ['tax', 'fy', 'calendar'].reduce((best, k) => votes[k] > votes[best] ? k : best, 'tax')
 }
 
+// What the page remembers on this device between visits. Stored values are
+// validated on the way back in; anything unexpected falls back to the default.
+const STORE = { company: 'properly.reports.company', yearType: 'properly.reports.yearType', year: 'properly.reports.year',
+  customStart: 'properly.reports.customStart', customEnd: 'properly.reports.customEnd', pinned: 'properly.reports.pinned' }
+const isYearType = v => YEAR_TYPE_OPTIONS.some(([k]) => k === v)
+const isReportYear = v => Number.isInteger(v) && v >= 2000 && v <= currentTaxYear() + 1
+const isIsoDateOrBlank = v => v === '' || (typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v) && !isNaN(new Date(v).getTime()))
+function remember(key, value) {
+  try { window.localStorage.setItem(key, JSON.stringify(value)) } catch { /* private mode: keep it for this visit only */ }
+}
+// Reports whose data is loaded only when one of them is opened.
+const LENDING_REPORTS = ['insurance_premiums', 'external_loans']
+const policyTypeLabel = v => (api.POLICY_TYPES || []).find(t => t.v === v)?.l || v || ''
+
 export default function ReportsPage({ properties, companies, companySettings, user, selectedReportId, onSelectReport }) {
   const { T } = useTheme()
   const CAT_COLORS = catColors(T)
@@ -148,13 +163,23 @@ export default function ReportsPage({ properties, companies, companySettings, us
     : localActiveReport
   const view = activeReport ? 'report' : 'catalogue'
   const [catFilter, setCatFilter] = useState('all')
-  const [selectedCompany, setSelectedCompany] = useState('all')
-  const [yearType, setYearType] = useState('tax')
+  const [catSearch, setCatSearch] = useState('')
+  const [pinnedRaw, setPinnedRaw] = usePersistedState(STORE.pinned, [], Array.isArray)
+  const pinned = useMemo(() => cleanPinnedReports(pinnedRaw), [pinnedRaw])
+  const togglePin = id => setPinnedRaw(prev => togglePinnedReport(cleanPinnedReports(prev), id))
+  // Company, year type and year are remembered on this device. A remembered
+  // company the user can no longer see falls back to "All companies".
+  const [storedCompany, setSelectedCompany] = usePersistedState(STORE.company, 'all', v => typeof v === 'string')
+  const selectedCompany = storedCompany === 'all' || companies.some(c => c.id === storedCompany) ? storedCompany : 'all'
+  // Year type is written to this device only on an explicit pick (below), not
+  // when it is applied from a company's saved setting. A company's saved
+  // setting still wins when that company is selected.
+  const [yearType, setYearType] = useState(() => readPersisted(STORE.yearType, 'tax', isYearType))
   // Default: the tax year in progress (it starts on 6 April).
-  const [year, setYear]         = useState(() => currentTaxYear())
+  const [year, setYear]         = usePersistedState(STORE.year, currentTaxYear(), isReportYear)
   // Custom reporting period (ISO yyyy-mm-dd). Only used when yearType==='custom'.
-  const [customStart, setCustomStart] = useState('')
-  const [customEnd, setCustomEnd]     = useState('')
+  const [customStart, setCustomStart] = useState(() => readPersisted(STORE.customStart, '', isIsoDateOrBlank))
+  const [customEnd, setCustomEnd]     = useState(() => readPersisted(STORE.customEnd, '', isIsoDateOrBlank))
   // Full Portfolio P&L: month-by-month column toggle and year-end forecast
   // toggle. Live here (not in the report component) so the PDF/CSV exports
   // see the same mode.
@@ -189,6 +214,26 @@ export default function ReportsPage({ properties, companies, companySettings, us
     api.fetchArrearsNotes(ids).then(rows => setAgentNotes(currentNotes(rows)))
       .catch(e => { console.error('arrears notes', e); setAgentNotes(new Map()) })
   }, [activeReport?.id, properties, agentNotes])
+  // Insurance policies and external loans: loaded when one of their reports
+  // opens (the same fetchers the Insurance and External Loans pages use).
+  // A failed load is shown as a failure, never as an empty report.
+  const [lending, setLending] = useState({ status: 'idle', policies: [], loans: [] })
+  const loadLending = useCallback(async () => {
+    setLending(l => ({ ...l, status: 'loading' }))
+    try {
+      const [policies, loans] = await Promise.all([api.fetchInsurancePolicies(), api.fetchExternalLoans()])
+      setLending({ status: 'ready', policies: policies || [], loans: loans || [] })
+    } catch (e) {
+      console.error('Reports: failed to load insurance / external loans', e)
+      setLending({ status: 'error', policies: [], loans: [] })
+    }
+  }, [])
+  const needsLending = LENDING_REPORTS.includes(activeReport?.id)
+  useEffect(() => { if (needsLending && lending.status === 'idle') loadLending() }, [needsLending, lending.status, loadLending])
+  const filtPolicies = useMemo(() => lending.policies.filter(p => selectedCompany === 'all' || p.company_id === selectedCompany), [lending.policies, selectedCompany])
+  const filtLoans = useMemo(() => lending.loans.filter(l => selectedCompany === 'all' || l.company_id === selectedCompany), [lending.loans, selectedCompany])
+  const lendingExtras = { policies: filtPolicies, loans: filtLoans, lendingStatus: lending.status, retryLending: loadLending, properties }
+
   const [pnlInc, setPnlInc] = useState({ fees: true, expenses: true, mortgage: true, ct: true, divTax: false, fullOcc: false, estRents: false })
 
   // All data
@@ -245,7 +290,7 @@ export default function ReportsPage({ properties, companies, companySettings, us
 
   // A manual period pick while on "All companies" can't be persisted
   // anywhere, so remember it in-session and stop re-applying the consensus.
-  const [allPeriodTouched, setAllPeriodTouched] = useState(false)
+  const [allPeriodTouched, setAllPeriodTouched] = useState(() => readPersisted(STORE.yearType, null, isYearType) != null)
 
   // Load the saved reporting period from company settings when company changes.
   useEffect(() => {
@@ -278,13 +323,14 @@ export default function ReportsPage({ properties, companies, companySettings, us
   }
 
   function saveYearType(type) {
-    setYearType(type)
+    setYearType(type); remember(STORE.yearType, type)
     if (selectedCompany === 'all') setAllPeriodTouched(true)
     persistPeriod(type, customStart, customEnd)
   }
 
   function saveCustomDates(start, end) {
     setCustomStart(start); setCustomEnd(end); setYearType('custom')
+    remember(STORE.customStart, start || ''); remember(STORE.customEnd, end || ''); remember(STORE.yearType, 'custom')
     if (selectedCompany === 'all') setAllPeriodTouched(true)
     persistPeriod('custom', start, end)
   }
@@ -348,6 +394,35 @@ export default function ReportsPage({ properties, companies, companySettings, us
   // ── CATALOGUE VIEW ──────────────────────────────────────────────────────────
   if (view === 'catalogue') {
     const cats = catFilter === 'all' ? Object.keys(CAT_LABELS) : [catFilter]
+    // Search and category narrow the list; pinned reports are lifted into
+    // their own section at the top and left out of their category below.
+    const matching = searchReports(REPORT_CATALOGUE, catSearch).filter(r => cats.includes(r.cat))
+    const pinnedReports = pinned.map(id => matching.find(r => r.id === id)).filter(Boolean)
+    const reportCard = report => {
+      const cat = report.cat, isPinned = pinned.includes(report.id)
+      return (
+        <div key={report.id}
+          {...pressable(()=>openReport(report))}
+          style={{background:T.card,border:`1px solid ${T.border}`,borderRadius:8,padding:'18px 20px',cursor:'pointer',transition:'all 0.18s',borderLeft:`3px solid ${CAT_COLORS[cat]}`}}
+          onMouseEnter={e=>{e.currentTarget.style.transform='translateY(-2px)';e.currentTarget.style.boxShadow='0 4px 16px rgba(0,0,0,0.08)'}}
+          onMouseLeave={e=>{e.currentTarget.style.transform='none';e.currentTarget.style.boxShadow='none'}}>
+          <div style={{display:'flex',justifyContent:'space-between',alignItems:'flex-start',marginBottom:8,gap:8}}>
+            <span style={{width:38,height:38,borderRadius:6,background:CAT_COLORS[cat]+'18',display:'flex',alignItems:'center',justifyContent:'center'}}><Icon name={report.icon} size={19} color={CAT_COLORS[cat]}/></span>
+            <span style={{display:'flex',alignItems:'center',gap:6}}>
+              <span style={{fontFamily:mono,fontSize:FS.xs,color:CAT_COLORS[cat],background:CAT_COLORS[cat]+'18',padding:'2px 8px',borderRadius:6,textTransform:'uppercase',letterSpacing:'0.08em'}}>{CAT_LABELS[cat].split(' ')[0]}</span>
+              <button type="button" aria-pressed={isPinned} aria-label={`${isPinned?'Unpin':'Pin'} ${report.name}`} title={isPinned?'Unpin from the top':'Pin to the top'}
+                onClick={e=>{e.stopPropagation();togglePin(report.id)}}
+                style={{display:'inline-flex',alignItems:'center',justifyContent:'center',width:28,height:28,borderRadius:6,cursor:'pointer',border:`1px solid ${isPinned?T.gold:T.border}`,background:isPinned?T.gold+'14':'transparent',color:isPinned?T.goldText:T.muted,padding:0}}>
+                <Icon name="star" size={15} fill={isPinned?'currentColor':'none'}/>
+              </button>
+            </span>
+          </div>
+          <div style={{fontSize:14,fontWeight:700,color:T.text,marginBottom:5}}>{report.name}</div>
+          <div style={{fontFamily:SANS,fontSize:FS.sm,color:T.muted,lineHeight:1.6}}>{report.desc}</div>
+          <div style={{fontFamily:SANS,fontSize:FS.sm,color:CAT_COLORS[cat],marginTop:12}}>View report →</div>
+        </div>
+      )
+    }
     return (
       <div className="fade">
         {errorBanner}
@@ -378,38 +453,49 @@ export default function ReportsPage({ properties, companies, companySettings, us
         </div>
 
         {/* Category filter pills */}
-        <div style={{display:'flex',gap:8,flexWrap:'wrap',marginBottom:24}}>
-          <button onClick={()=>setCatFilter('all')} style={{fontFamily:SANS,fontSize:FS.sm,padding:'5px 14px',borderRadius:4,cursor:'pointer',border:`1px solid ${catFilter==='all'?T.gold:T.border}`,background:catFilter==='all'?T.gold+'22':'transparent',color:catFilter==='all'?T.goldText:T.muted}}>All reports</button>
+        <div style={{display:'flex',gap:8,flexWrap:'wrap',alignItems:'center',marginBottom:24}}>
+          <input type="search" value={catSearch} onChange={e=>setCatSearch(e.target.value)} placeholder="Search reports…" aria-label="Search reports"
+            style={{fontFamily:SANS,fontSize:FS.sm,background:T.surface,border:`1px solid ${T.border}`,color:T.text,borderRadius:6,padding:'6px 12px',width:220,maxWidth:'100%'}}/>
+          <button onClick={()=>setCatFilter('all')} aria-pressed={catFilter==='all'} style={{fontFamily:SANS,fontSize:FS.sm,padding:'5px 14px',borderRadius:4,cursor:'pointer',border:`1px solid ${catFilter==='all'?T.gold:T.border}`,background:catFilter==='all'?T.gold+'22':'transparent',color:catFilter==='all'?T.goldText:T.muted}}>All reports</button>
           {Object.entries(CAT_LABELS).map(([k,l])=>(
-            <button key={k} onClick={()=>setCatFilter(k)} style={{fontFamily:SANS,fontSize:FS.sm,padding:'5px 14px',borderRadius:4,cursor:'pointer',border:`1px solid ${catFilter===k?CAT_COLORS[k]:T.border}`,background:catFilter===k?CAT_COLORS[k]+'22':'transparent',color:catFilter===k?CAT_COLORS[k]:T.muted}}>{l}</button>
+            <button key={k} onClick={()=>setCatFilter(k)} aria-pressed={catFilter===k} style={{fontFamily:SANS,fontSize:FS.sm,padding:'5px 14px',borderRadius:4,cursor:'pointer',border:`1px solid ${catFilter===k?CAT_COLORS[k]:T.border}`,background:catFilter===k?CAT_COLORS[k]+'22':'transparent',color:catFilter===k?CAT_COLORS[k]:T.muted}}>{l}</button>
           ))}
         </div>
 
-        {cats.map(cat => (
-          <div key={cat} style={{marginBottom:28}}>
+        {matching.length === 0 && (
+          <div role="status" style={{fontFamily:SANS,fontSize:FS.base,color:T.muted,padding:'28px 0'}}>
+            No reports match “{catSearch.trim()}”{catFilter!=='all'?` in ${CAT_LABELS[catFilter]}`:''}.{' '}
+            <button type="button" onClick={()=>{setCatSearch('');setCatFilter('all')}} style={{fontFamily:SANS,fontSize:FS.base,fontWeight:600,background:'none',border:'none',padding:0,cursor:'pointer',color:T.goldText}}>Show all reports</button>
+          </div>
+        )}
+
+        {pinnedReports.length > 0 && (
+          <div style={{marginBottom:28}}>
             <div style={{display:'flex',alignItems:'center',gap:10,marginBottom:14}}>
-              <div style={{width:3,height:20,borderRadius:2,background:CAT_COLORS[cat]}}/>
-              <h2 style={{fontSize:16,fontWeight:700,color:T.text,margin:0}}>{CAT_LABELS[cat]}</h2>
+              <div style={{width:3,height:20,borderRadius:2,background:T.gold}}/>
+              <h2 style={{fontSize:16,fontWeight:700,color:T.text,margin:0}}>Pinned</h2>
             </div>
             <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fill,minmax(280px,1fr))',gap:12}}>
-              {REPORT_CATALOGUE.filter(r=>r.cat===cat).map(report=>(
-                <div key={report.id}
-                  {...pressable(()=>openReport(report))}
-                  style={{background:T.card,border:`1px solid ${T.border}`,borderRadius:8,padding:'18px 20px',cursor:'pointer',transition:'all 0.18s',borderLeft:`3px solid ${CAT_COLORS[cat]}`}}
-                  onMouseEnter={e=>{e.currentTarget.style.transform='translateY(-2px)';e.currentTarget.style.boxShadow='0 4px 16px rgba(0,0,0,0.08)'}}
-                  onMouseLeave={e=>{e.currentTarget.style.transform='none';e.currentTarget.style.boxShadow='none'}}>
-                  <div style={{display:'flex',justifyContent:'space-between',alignItems:'flex-start',marginBottom:8}}>
-                    <span style={{width:38,height:38,borderRadius:6,background:CAT_COLORS[cat]+'18',display:'flex',alignItems:'center',justifyContent:'center'}}><Icon name={report.icon} size={19} color={CAT_COLORS[cat]}/></span>
-                    <span style={{fontFamily:mono,fontSize:FS.xs,color:CAT_COLORS[cat],background:CAT_COLORS[cat]+'18',padding:'2px 8px',borderRadius:6,textTransform:'uppercase',letterSpacing:'0.08em'}}>{CAT_LABELS[cat].split(' ')[0]}</span>
-                  </div>
-                  <div style={{fontSize:14,fontWeight:700,color:T.text,marginBottom:5}}>{report.name}</div>
-                  <div style={{fontFamily:SANS,fontSize:FS.sm,color:T.muted,lineHeight:1.6}}>{report.desc}</div>
-                  <div style={{fontFamily:SANS,fontSize:FS.sm,color:CAT_COLORS[cat],marginTop:12}}>View report →</div>
-                </div>
-              ))}
+              {pinnedReports.map(reportCard)}
             </div>
           </div>
-        ))}
+        )}
+
+        {cats.map(cat => {
+          const list = matching.filter(r => r.cat === cat && !pinned.includes(r.id))
+          if (!list.length) return null
+          return (
+            <div key={cat} style={{marginBottom:28}}>
+              <div style={{display:'flex',alignItems:'center',gap:10,marginBottom:14}}>
+                <div style={{width:3,height:20,borderRadius:2,background:CAT_COLORS[cat]}}/>
+                <h2 style={{fontSize:16,fontWeight:700,color:T.text,margin:0}}>{CAT_LABELS[cat]}</h2>
+              </div>
+              <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fill,minmax(280px,1fr))',gap:12}}>
+                {list.map(reportCard)}
+              </div>
+            </div>
+          )
+        })}
       </div>
     )
   }
@@ -464,7 +550,7 @@ export default function ReportsPage({ properties, companies, companySettings, us
             </select>
           )}
           <ExportButtons reportId={activeReport?.id} filtProps={filtProps} filtExp={filtExp} filtRent={filtRent} filtComp={filtComp} filtMaint={filtMaint} filtTen={filtTen} range={range} companies={companies} co={co} cs={cs} T={T} accent={accent} reportName={activeReport?.name}
-            extras={{ shareholders, agents, companies, selectedCompany, user, year, yearType, pnlMonthly, pnlForecast, pnlMyShare, pnlInc, epcCerts: filtEpc, reportAgentId, companySettings, agentStl, agentNotes }}/>
+            extras={{ shareholders, agents, companies, selectedCompany, user, year, yearType, pnlMonthly, pnlForecast, pnlMyShare, pnlInc, epcCerts: filtEpc, reportAgentId, companySettings, agentStl, agentNotes, ...lendingExtras }}/>
         </div>
       </div>
 
@@ -481,14 +567,14 @@ export default function ReportsPage({ properties, companies, companySettings, us
       {!loading && <ReportBody id={activeReport?.id} filtProps={filtProps} filtExp={filtExp} filtRent={filtRent} filtComp={filtComp} filtMaint={filtMaint} filtTen={filtTen} filtEpc={filtEpc} range={range} year={year} yearType={yearType} T={T} accent={accent} fmt={fmt} fmtPct={fmtPct}
         shareholders={shareholders} agents={agents} companies={companies} selectedCompany={selectedCompany} user={user}
         pnlMonthly={pnlMonthly} setPnlMonthly={setPnlMonthly} pnlForecast={pnlForecast} setPnlForecast={setPnlForecast} pnlMyShare={pnlMyShare} setPnlMyShare={setPnlMyShare} pnlInc={pnlInc} setPnlInc={setPnlInc}
-        reportAgentId={reportAgentId} setReportAgentId={setReportAgentId} companySettings={companySettings} agentStl={agentStl} agentNotes={agentNotes}/>}
+        reportAgentId={reportAgentId} setReportAgentId={setReportAgentId} companySettings={companySettings} agentStl={agentStl} agentNotes={agentNotes} lending={lendingExtras}/>}
     </div>
   )
 }
 
 // ── REPORT BODY ROUTER ────────────────────────────────────────────────────────
-function ReportBody({ id, filtProps, filtExp, filtRent, filtComp, filtMaint, filtTen, filtEpc, range, year, yearType, T, accent, fmt, fmtPct, shareholders, agents, companies, selectedCompany, user, pnlMonthly, setPnlMonthly, pnlForecast, setPnlForecast, pnlMyShare, setPnlMyShare, pnlInc, setPnlInc, reportAgentId, setReportAgentId, companySettings, agentStl, agentNotes }) {
-  const props = { filtProps, filtExp, filtRent, filtComp, filtMaint, filtTen, filtEpc, range, year, yearType, T, accent, fmt, fmtPct, shareholders, agents, companies, selectedCompany, user, pnlMonthly, setPnlMonthly, pnlForecast, setPnlForecast, pnlMyShare, setPnlMyShare, pnlInc, setPnlInc, reportAgentId, setReportAgentId, companySettings, agentStl, agentNotes }
+function ReportBody({ id, filtProps, filtExp, filtRent, filtComp, filtMaint, filtTen, filtEpc, range, year, yearType, T, accent, fmt, fmtPct, shareholders, agents, companies, selectedCompany, user, pnlMonthly, setPnlMonthly, pnlForecast, setPnlForecast, pnlMyShare, setPnlMyShare, pnlInc, setPnlInc, reportAgentId, setReportAgentId, companySettings, agentStl, agentNotes, lending }) {
+  const props = { filtProps, filtExp, filtRent, filtComp, filtMaint, filtTen, filtEpc, range, year, yearType, T, accent, fmt, fmtPct, shareholders, agents, companies, selectedCompany, user, pnlMonthly, setPnlMonthly, pnlForecast, setPnlForecast, pnlMyShare, setPnlMyShare, pnlInc, setPnlInc, reportAgentId, setReportAgentId, companySettings, agentStl, agentNotes, lending }
   const map = {
     pnl: <ReportPnL {...props}/>,
     company_pnl: <ReportCompanyPnL {...props}/>,
@@ -508,6 +594,8 @@ function ReportBody({ id, filtProps, filtExp, filtRent, filtComp, filtMaint, fil
     equity: <ReportEquity {...props}/>,
     mortgage_port: <ReportMortgagePortfolio {...props}/>,
     arrears: <ReportArrears {...props}/>,
+    insurance_premiums: <ReportInsurancePremiums {...props}/>,
+    external_loans: <ReportExternalLoans {...props}/>,
     compliance: <ReportCompliance {...props}/>,
     epc_upgrade: <ReportEpcUpgrade {...props}/>,
     tenancy_sched: <ReportTenancySchedule {...props}/>,
@@ -619,6 +707,9 @@ function csvSafe(v) {
 
 function ExportButtons({ reportId, filtProps, filtExp, filtRent, filtComp, filtMaint, filtTen, range, companies, co, cs, T, accent, reportName, extras }) {
   const [exporting, setExporting] = useState(false)
+  // Insurance / loans reports: no export until their data has loaded, so a
+  // failed or unfinished load can never be exported as "no policies".
+  const notReady = LENDING_REPORTS.includes(reportId) && extras?.lendingStatus !== 'ready'
   function exportCSV() {
     if (reportId === 'agent_weekly') {
       const model = agentReportModel(filtProps, extras?.agents, extras?.reportAgentId, companies, extras?.companySettings, extras?.agentStl, extras?.agentNotes)
@@ -668,11 +759,11 @@ function ExportButtons({ reportId, filtProps, filtExp, filtRent, filtComp, filtM
   }
   return (
     <div style={{display:'flex',gap:8}}>
-      <button onClick={exportPDF} disabled={exporting}
+      <button onClick={exportPDF} disabled={exporting||notReady}
         style={{fontFamily:SANS,fontSize:FS.sm,padding:'7px 14px',borderRadius:6,border:`1px solid ${T.gold}`,background:T.gold+'22',color:T.goldText,cursor:exporting?'wait':'pointer',fontWeight:700}}>
         {exporting?'Generating...':'↓ PDF'}
       </button>
-      <button onClick={exportCSV} style={{fontFamily:SANS,fontSize:FS.sm,padding:'7px 14px',borderRadius:6,border:`1px solid ${T.border}`,background:'transparent',color:T.muted,cursor:'pointer'}}>↓ CSV</button>
+      <button onClick={exportCSV} disabled={notReady} style={{fontFamily:SANS,fontSize:FS.sm,padding:'7px 14px',borderRadius:6,border:`1px solid ${T.border}`,background:'transparent',color:T.muted,cursor:'pointer'}}>↓ CSV</button>
     </div>
   )
 }
@@ -1185,6 +1276,8 @@ function buildReportData(id, filtProps, filtExp, filtRent, filtComp, filtMaint, 
     }
     case 'mortgage_port': return mortgagePortfolioExports(buildMortgagePortfolio(filtProps), { fmt, fmtPct }).pdf
     case 'arrears': return arrearsExports(buildArrearsReport(filtProps), { fmt }).pdf
+    case 'insurance_premiums': return insurancePremiumsExports(insurancePremiumsModel(extras), { fmt }).pdf
+    case 'external_loans': return externalLoansExports(externalLoansModel(extras), { fmt, fmtPct }).pdf
     case 'compliance': return complianceExports(buildComplianceReport(filtComp)).pdf
     case 'epc_upgrade': {
       const d = computeEpcUpgrade(filtProps, extras?.epcCerts || [])
@@ -1300,6 +1393,8 @@ function buildCSVRows(id, filtProps, filtExp, filtRent, filtComp, filtMaint, fil
       return cashFlowExports(buildCashFlow({ properties: filtProps, payments: filtRent, receipts: propertyReceipts(filtProps), expenses: filtExp, months, basis: extras?.yearType }), { fmt }).csv
     }
     case 'arrears': return arrearsExports(buildArrearsReport(filtProps), { fmt }).csv
+    case 'insurance_premiums': return insurancePremiumsExports(insurancePremiumsModel(extras), { fmt }).csv
+    case 'external_loans': return externalLoansExports(externalLoansModel(extras), { fmt, fmtPct }).csv
     case 'ownership': {
       // Flat — one row per property, owner columns repeated on every row so
       // the sheet pivots and filters cleanly.
@@ -2810,6 +2905,99 @@ function ReportMortgagePortfolio({ filtProps, T, accent, fmt, fmtPct }) {
         totals={['Total',fmt(totalDebt),'','','',fmt(totalMonthly),'']}
       />
     </>
+  )
+}
+
+// Insurance premiums / External loans: the same models feed the screen, the
+// PDF and the CSV.
+function insurancePremiumsModel(x) {
+  return buildInsurancePremiums(x?.policies || [], { typeLabel: policyTypeLabel, companies: x?.companies || [] })
+}
+function externalLoansModel(x) {
+  return buildExternalLoansReport(x?.loans || [], { companies: x?.companies || [], properties: x?.properties || [] })
+}
+
+function LendingGate({ lending, what, T, children }) {
+  if (lending?.lendingStatus === 'error') return (
+    <div role="alert" style={{display:'flex',alignItems:'center',gap:12,flexWrap:'wrap',background:T.red+'18',border:`1px solid ${T.red}44`,borderRadius:6,padding:'10px 16px'}}>
+      <span style={{fontFamily:SANS,fontSize:FS.sm,color:T.red,flex:1}}>Couldn't load {what}. Nothing is shown rather than an incomplete report.</span>
+      <button onClick={lending.retryLending} style={{fontFamily:SANS,fontSize:FS.sm,fontWeight:700,padding:'5px 14px',borderRadius:6,border:`1px solid ${T.red}`,background:'transparent',color:T.red,cursor:'pointer'}}>Retry</button>
+    </div>
+  )
+  if (lending?.lendingStatus !== 'ready') return <div style={{display:'grid',gap:16}}><SkeletonTiles count={4}/><SkeletonRows rows={6}/></div>
+  return children
+}
+
+function PointInTimeNote({ T, children }) {
+  return <div style={{fontFamily:SANS,fontSize:FS.sm,color:T.muted,lineHeight:1.6,marginTop:14,maxWidth:920}}>{children}</div>
+}
+
+function ReportInsurancePremiums({ lending, companies, T, accent, fmt }) {
+  const d = buildInsurancePremiums(lending?.policies || [], { typeLabel: policyTypeLabel, companies })
+  const statusColor = r => r.status === 'expired' ? T.red : r.status === 'not_started' ? T.muted : (r.days != null && r.days <= INSURANCE_SOON_DAYS ? T.amber : T.green)
+  return (
+    <LendingGate lending={lending} what="insurance policies" T={T}>
+      <StatCards T={T} items={[
+        {label:'Annual premium in force',value:fmt(d.totals.inForce),color:accent},
+        {label:'Policies in force',value:d.totals.inForceCount,color:T.text},
+        {label:`Expiring within ${INSURANCE_SOON_DAYS} days`,value:d.expiringSoon,color:d.expiringSoon>0?T.amber:T.text},
+        {label:'Expired on file',value:d.expired,color:T.text},
+      ]}/>
+      {d.rows.length === 0
+        ? <EmptyState icon="shield-check" title="No insurance policies recorded" body="Policies added on the Insurance page appear here."/>
+        : <>
+          {d.byCompany.length > 1 && <>
+            <SectionTitle title="Annual premium in force by company" T={T}/>
+            <ReportTable T={T} accent={accent}
+              headers={[{label:'Company'},{label:'Policies in force',right:true,width:'160px'},{label:'Annual premium',right:true,width:'160px'}]}
+              rows={d.byCompany.map(g=>[g.company,{v:String(g.count),right:true},{v:fmt(g.total),bold:true,right:true}])}
+              totals={['Total',String(d.totals.inForceCount),fmt(d.totals.inForce)]}/>
+            <SectionTitle title="Policies" T={T}/>
+          </>}
+          <ReportTable T={T} accent={accent}
+            headers={[{label:'Policy'},{label:'Type',width:'140px'},{label:'Company',width:'150px'},{label:'Provider',width:'130px'},{label:'Covers'},{label:'Expiry',width:'110px'},{label:'Status',width:'110px'},{label:'Annual premium',right:true,width:'130px'}]}
+            rows={d.rows.map(r=>[
+              r.name||'—', r.type, r.company||'—', r.provider||'—', r.covers, r.expiry||'—',
+              {v:r.statusLabel,color:statusColor(r)},
+              {v:fmt(r.premium),color:r.inForce?T.text:T.muted,right:true},
+            ])}
+            totals={['Total in force','','','','','','',fmt(d.totals.inForce)]}/>
+        </>}
+      <PointInTimeNote T={T}>As at {d.asOf}. {INSURANCE_PREMIUMS_NOTE}</PointInTimeNote>
+    </LendingGate>
+  )
+}
+
+function ReportExternalLoans({ lending, companies, T, accent, fmt, fmtPct }) {
+  const d = buildExternalLoansReport(lending?.loans || [], { companies, properties: lending?.properties || [] })
+  const t = d.summary
+  return (
+    <LendingGate lending={lending} what="external loans" T={T}>
+      <StatCards T={T} items={[
+        {label:'Capital outstanding',value:fmt(t.outstanding),color:T.amber},
+        {label:'Monthly payments',value:fmt(t.monthlyOutgoing),color:T.text},
+        {label:'Loans running',value:t.active,color:T.text},
+        {label:'Overdue',value:t.overdueCount?`${t.overdueCount} · ${fmt(t.overdueAmount)}`:'None',color:t.overdueCount?T.red:T.green},
+      ]}/>
+      {d.rows.length === 0
+        ? <EmptyState icon="landmark" title="No external loans recorded" body="Loans added on the External Loans page appear here."/>
+        : <ReportTable T={T} accent={accent}
+            headers={[{label:'Lender'},{label:'Company',width:'150px'},{label:'Borrowed',right:true,width:'110px'},{label:'Rate',right:true,width:'70px'},{label:'Repayment',width:'120px'},{label:'Monthly',right:true,width:'100px'},{label:'Paid so far',right:true,width:'110px'},{label:'Outstanding',right:true,width:'120px'},{label:'Next due',width:'110px'},{label:'Status',width:'90px'}]}
+            rows={d.rows.map(r=>[
+              r.property ? `${r.lender} · ${r.property}` : r.lender,
+              r.company||'—',
+              {v:fmt(r.borrowed),right:true},
+              {v:fmtPct(r.rate,2),right:true},
+              r.repayment,
+              {v:r.monthly==null?'—':fmt(r.monthly),right:true},
+              {v:fmt(r.paidToDate),right:true},
+              {v:fmt(r.outstanding),color:T.amber,bold:true,right:true},
+              r.nextDue||'—',
+              {v:r.statusLabel,color:r.status==='overdue'?T.red:r.status==='repaid'?T.muted:T.green},
+            ])}
+            totals={['Total (running loans)','',fmt(t.borrowed),'','',fmt(t.monthlyOutgoing),'',fmt(t.outstanding),'','']}/>}
+      <PointInTimeNote T={T}>As at {d.asOf}. {EXTERNAL_LOANS_NOTE}</PointInTimeNote>
+    </LendingGate>
   )
 }
 

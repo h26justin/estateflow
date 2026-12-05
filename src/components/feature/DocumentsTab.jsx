@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from 'react'
+import { useState, useEffect, useCallback, useRef } from 'react'
 import { SignedPhoto } from '../../lib/SignedPhoto'
 import { useTheme } from '../../lib/ThemeContext'
 import { MONO, CV, FS, SANS } from '../../lib/styles'
@@ -11,6 +11,7 @@ import { Icon } from '../../lib/icons'
 import { SkeletonRows } from '../../lib/Skeleton'
 import { EmptyState, Button } from '../ui'
 import { fmtDate } from '../../lib/format'
+import { filterDocs } from '../../lib/docSearch'
 
 // ── DOCUMENTS TAB ────────────────────────────────────────────────────────────
 const DOC_CATEGORIES = [
@@ -43,8 +44,8 @@ export function DocumentsTab({propertyId, propertyName, showToast, isAdmin, user
   // Loaded lazily on demand when a doc card expands.
   const [complianceLinks, setComplianceLinks] = useState({})
   const [complianceBusy, setComplianceBusy] = useState(null)
-  const fileInputRef = useState(null)
-  const inputRef = { current: null }
+  const inputRef = useRef(null)
+  const [search, setSearch] = useState('')
 
   // When a doc panel expands, check if it's already linked to a compliance row.
   async function ensureComplianceLink(doc) {
@@ -176,7 +177,9 @@ export function DocumentsTab({propertyId, propertyName, showToast, isAdmin, user
     return DOC_CATEGORIES.find(c=>c.value===val) || DOC_CATEGORIES[DOC_CATEGORIES.length-1]
   }
 
-  const filtered = filterCategory==='all' ? docs : docs.filter(d=>d.category===filterCategory)
+  // Category pill, then the search box (file name and any OCR-extracted text).
+  const filtered = filterDocs(docs, { category: filterCategory, query: search })
+  const narrowed = filterCategory !== 'all' || search.trim() !== ''
   // Photos (e.g. carried across from a converted deal, or uploaded under the
   // Photos category) render as a thumbnail gallery; everything else is a row.
   const photoDocs = filtered.filter(d => d.category === 'photos')
@@ -221,13 +224,16 @@ export function DocumentsTab({propertyId, propertyName, showToast, isAdmin, user
             placeholder="Custom name (optional)"
             style={{fontSize:11,padding:'4px 8px',width:180}}/>
         </div>
-        <input ref={el=>inputRef.current=el} type="file" multiple accept="*/*" aria-label="Upload documents"
+        <input ref={inputRef} type="file" multiple accept="*/*" aria-label="Upload documents"
           style={{display:'none'}} onChange={e=>handleUpload(e.target.files)}/>
       </div>}
 
       {/* Filter bar */}
-      {docs.length>0&&<div style={{display:'flex',gap:6,flexWrap:'wrap',marginBottom:14}}>
-        <button onClick={()=>setFilterCategory('all')}
+      {docs.length>0&&<div style={{display:'flex',gap:6,flexWrap:'wrap',alignItems:'center',marginBottom:14}}>
+        <input type="search" value={search} onChange={e=>setSearch(e.target.value)} aria-label="Search documents"
+          placeholder="Search name or extracted text…"
+          style={{fontFamily:SANS,fontSize:FS.sm,padding:'4px 10px',width:230,maxWidth:'100%',borderRadius:6}}/>
+        <button onClick={()=>setFilterCategory('all')} aria-pressed={filterCategory==='all'}
           style={{fontFamily:SANS,fontSize:FS.sm,padding:'3px 10px',borderRadius:4,cursor:'pointer',
             border:`1px solid ${filterCategory==='all'?T.gold:T.border}`,
             background:filterCategory==='all'?T.gold+'22':'transparent',
@@ -235,7 +241,7 @@ export function DocumentsTab({propertyId, propertyName, showToast, isAdmin, user
           All ({docs.length})
         </button>
         {DOC_CATEGORIES.filter(c=>docs.some(d=>d.category===c.value)).map(c=>(
-          <button key={c.value} onClick={()=>setFilterCategory(c.value)}
+          <button key={c.value} onClick={()=>setFilterCategory(c.value)} aria-pressed={filterCategory===c.value}
             style={{fontFamily:SANS,fontSize:FS.sm,padding:'3px 10px',borderRadius:4,cursor:'pointer',
               border:`1px solid ${filterCategory===c.value?T.gold:T.border}`,
               background:filterCategory===c.value?T.gold+'22':'transparent',
@@ -268,7 +274,10 @@ export function DocumentsTab({propertyId, propertyName, showToast, isAdmin, user
       {loading
         ? <SkeletonRows rows={3} height={36}/>
         : listDocs.length===0
-          ? (photoDocs.length===0 && <EmptyState compact icon="folder" title="No documents yet" body="Upload tenancy agreements, certificates and other files here."/>)
+          ? (photoDocs.length===0 && (docs.length>0 && narrowed
+              ? <EmptyState compact icon="search" title="No documents match" body="Try a different search or category."
+                  action={<Button variant="secondary" size="sm" onClick={()=>{setSearch('');setFilterCategory('all')}}>Show all documents</Button>}/>
+              : <EmptyState compact icon="folder" title="No documents yet" body="Upload tenancy agreements, certificates and other files here."/>))
           : <div style={{display:'grid',gap:8}}>
               {listDocs.map(doc=>{
                 const cat = getCatInfo(doc.category)

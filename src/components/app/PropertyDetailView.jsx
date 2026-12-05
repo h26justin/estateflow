@@ -13,6 +13,7 @@ import { RentDots } from './RentDots'
 import { RentTab } from './RentTab'
 import { Icon } from '../../lib/icons'
 import { Button } from '../ui'
+import { PropertyStepper, BuildingUnitsCard, PropertyLoansCard } from './PropertyPageExtras'
 
 // Property detail view: header, tab bar and every per-property tab.
 // Moved verbatim from App.jsx; every value it reads is passed in explicitly.
@@ -21,11 +22,15 @@ export function PropertyDetailView({
   handleDuplicateProp, setShowSellModal, showToast, handleArchiveProp, confirmDialog,
   setShowDeleteConfirm, companySettings, activeFlags, detailTab, setDetailTab, yieldBasis, isAdmin,
   user, setEditingPayment, setView, insurancePolicies, companies, properties, setProperties,
-  setSelectedId, setShowReferencing,
+  setSelectedId, setShowReferencing, orderedProperties,
 }) {
   return (
     <div className="fade">
-      <Button variant="secondary" size="sm" onClick={closeDetail} style={{marginBottom:20}}>← Back</Button>
+      <div style={{display:'flex',alignItems:'center',justifyContent:'space-between',gap:12,flexWrap:'wrap',marginBottom:20}}>
+        <Button variant="secondary" size="sm" onClick={closeDetail}>← Back</Button>
+        {/* Steps through the list the Portfolio is showing; keeps the current tab. */}
+        <PropertyStepper ordered={orderedProperties} properties={properties} selected={selected} onStep={p=>setSelectedId(p.id)} T={T}/>
+      </div>
       <div style={{display:'grid',gridTemplateColumns:isMobile?'1fr':'1fr 280px',gap:18,alignItems:'start'}}>
         <div style={{minWidth:0}}>
           <div className="card" style={{padding:isMobile?'18px 16px':'24px 28px',marginBottom:16}}>
@@ -327,7 +332,7 @@ export function PropertyDetailView({
               </div>
             )
           })()}
-          {detailTab==='maintenance'&&<MaintenanceTab propertyId={selected.id} showToast={showToast} fmt={fmt} isAdmin={isAdmin} user={user} category="maintenance" canEdit={canDo(permissionsMap, selected.company_id, 'edit_maintenance') || devModeActive} activeFlags={activeFlags}/>}
+          {detailTab==='maintenance'&&<MaintenanceTab propertyId={selected.id} showToast={showToast} fmt={fmt} isAdmin={isAdmin} user={user} canEdit={canDo(permissionsMap, selected.company_id, 'edit_maintenance') || devModeActive} activeFlags={activeFlags}/>}
           {detailTab==='expenses'&&<ExpensesTab propertyId={selected.id} showToast={showToast} fmt={fmt} rentPcm={selected.rent_pcm||0} isAdmin={isAdmin} user={user} category="expenses" canEdit={canDo(permissionsMap, selected.company_id, 'edit_expenses') || devModeActive} canViewFinancial={canDo(permissionsMap, selected.company_id, 'view_financial') || devModeActive}/>}
           {detailTab==='documents'&&<DocumentsTab key={selected.id} propertyId={selected.id} propertyName={selected.name} showToast={showToast} isAdmin={isAdmin} user={user}/>}
           {detailTab==='rooms'&&(selected.is_hmo||activeFlags.has('hmo_rooms'))&&<HmoRoomsPanel propertyId={selected.id} isHmo={!!selected.is_hmo} onHmoChange={v=>setProperties(prev=>prev.map(p=>p.id===selected.id?{...p,is_hmo:v}:p))} canEdit={canDo(permissionsMap, selected.company_id, 'edit_properties') || devModeActive}/>}
@@ -408,6 +413,8 @@ export function PropertyDetailView({
             <div style={{fontFamily:MONO,fontSize:22,fontWeight:700,color:T.red,marginBottom:4}}>{fmt(selected.arrears)}</div>
             {selected.notes&&<div style={{fontFamily:SANS,fontSize:FS.sm,color:T.muted,lineHeight:1.6}}>{selected.notes}</div>}
           </div>}
+          <BuildingUnitsCard properties={properties} selected={selected} onOpen={p=>setSelectedId(p.id)} T={T}/>
+          <PropertyLoansCard propertyId={selected.id} T={T}/>
         </div>
       </div>
     </div>

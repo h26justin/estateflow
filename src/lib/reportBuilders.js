@@ -29,6 +29,8 @@ import { propValue } from './propertyValue'
 import { CATALOGUE_BY_KEY, canonicalCertType } from './complianceCatalogue'
 import { SOON_DAYS } from './complianceStatus'
 import { evaluateProperty, collectionStats, arrearsSummary, GO_LIVE, isoToday } from './rentEngine'
+import { annualPremiumTotals, isCurrentPolicy } from './insuranceView'
+import { loanStatus, summariseLoans, REPAYMENT_TYPES, LENDER_TYPES } from './externalLoans'
 
 const round2 = n => Math.round((Number(n) || 0) * 100) / 100
 const MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec']
@@ -486,6 +488,126 @@ export function arrearsExports(model, { fmt }) {
     ['Property', 'Overdue rent', 'Historic arrears', 'Total arrears', 'Monthly rent', 'Manual arrears figure', 'Note'],
     ...rows.map(r => [r.name, r.overdue, r.historic, r.total, r.rent, r.manual ?? '', manual(r)]),
     ['Total', totals.overdue, totals.historic, totals.total, '', '', ''],
+  ]
+  return { pdf, csv }
+}
+
+// ── Insurance premiums ──────────────────────────────────────────────────────
+
+// Policies expiring within this many days are flagged, as on the Insurance
+// page's "Expiring soon" tab.
+export const INSURANCE_SOON_DAYS = 90
+export const INSURANCE_PREMIUMS_NOTE = 'A point-in-time report: the year selector does not change these numbers. "Annual premium in force" adds the annual premium of every policy that has started and not expired today, exactly as the Insurance page does; a monthly-paid policy still counts its annual premium once. Expired and not-yet-started policies are listed for reference and left out of the totals.'
+
+const isoDay = v => { const s = String(v || '').slice(0, 10); return /^\d{4}-\d{2}-\d{2}$/.test(s) ? s : '' }
+const dayDiff = (from, to) => {
+  const u = iso => { const [y, m, d] = iso.split('-').map(Number); return Date.UTC(y, m - 1, d) }
+  return Math.round((u(to) - u(from)) / 86400000)
+}
+const INS_STATUS = { current: 'In force', not_started: 'Not started', expired: 'Expired' }
+const INS_RANK = { current: 0, not_started: 1, expired: 2 }
+
+// One row per policy. Premium totals come from annualPremiumTotals
+// (lib/insuranceView.js) so this report and the Insurance page cannot differ.
+export function buildInsurancePremiums(policies = [], { today = isoToday(), typeLabel = v => v, companies = [] } = {}) {
+  const live = (policies || []).filter(p => p && !p.deleted_at)
+  const coName = id => companies.find(c => c.id === id)?.name || ''
+  const rows = live.map(p => {
+    const start = isoDay(p.start_date), expiry = isoDay(p.expiry_date)
+    const status = isCurrentPolicy(p, today) ? 'current' : (expiry && expiry < today ? 'expired' : 'not_started')
+    const props = p.properties || []
+    return {
+      policy: p, name: p.policy_name || '', type: typeLabel(p.policy_type) || '', companyId: p.company_id ?? '',
+      company: p.company?.name || coName(p.company_id) || p.company?.abbr || '',
+      provider: p.provider || '', policyNumber: p.policy_number || '',
+      covers: props.length === 0 ? 'Whole company' : props.map(x => x.name || x.address || '').filter(Boolean).join('; '),
+      start, expiry, days: expiry ? dayDiff(today, expiry) : null,
+      status, statusLabel: INS_STATUS[status], inForce: status === 'current',
+      premium: round2(p.premium), paid: p.payment_freq === 'monthly' ? 'Monthly' : p.payment_freq === 'annual' ? 'Annual' : (p.payment_freq ? String(p.payment_freq) : ''),
+    }
+  }).sort((a, b) => (INS_RANK[a.status] - INS_RANK[b.status])
+    || (a.status === 'expired' ? (b.expiry || '').localeCompare(a.expiry || '') : (a.expiry || '9999').localeCompare(b.expiry || '9999'))
+    || a.name.localeCompare(b.name))
+  const t = annualPremiumTotals(live, today)
+  const byCompany = Object.entries(t.byCompany).map(([id, g]) => ({
+    companyId: id, company: rows.find(r => String(r.companyId) === id)?.company || coName(id) || 'No company', total: g.total, count: g.count,
+  })).sort((a, b) => b.total - a.total)
+  return {
+    asOf: today, rows, byCompany,
+    totals: { inForce: t.total, inForceCount: t.count },
+    expiringSoon: rows.filter(r => r.inForce && r.days != null && r.days <= INSURANCE_SOON_DAYS).length,
+    expired: rows.filter(r => r.status === 'expired').length,
+  }
+}
+
+export function insurancePremiumsExports(model, { fmt }) {
+  const { rows, totals, byCompany } = model
+  const pdf = {
+    title: 'Insurance Premiums',
+    note: `As at ${model.asOf}. ${INSURANCE_PREMIUMS_NOTE}`,
+    kpis: [['Annual premium in force', fmt(totals.inForce)], ['Policies in force', String(totals.inForceCount)], [`Expiring within ${INSURANCE_SOON_DAYS} days`, String(model.expiringSoon)], ['Expired on file', String(model.expired)]],
+    headers: ['Policy', 'Type', 'Company', 'Provider', 'Covers', 'Expiry', 'Status', 'Annual premium'],
+    rows: rows.length ? rows.map(r => [r.name, r.type, r.company, r.provider, r.covers, r.expiry || '—', r.statusLabel, fmt(r.premium)]) : [['No insurance policies recorded', '', '', '', '', '', '', '']],
+    totals: rows.length ? ['Total in force', '', '', '', '', '', '', fmt(totals.inForce)] : undefined,
+  }
+  const csv = [
+    ['Policy', 'Type', 'Company', 'Provider', 'Policy number', 'Covers', 'Start', 'Expiry', 'Days to expiry', 'Status', 'Annual premium', 'Paid', 'Counted in total'],
+    ...rows.map(r => [r.name, r.type, r.company, r.provider, r.policyNumber, r.covers, r.start, r.expiry, r.days ?? '', r.statusLabel, r.premium, r.paid, r.inForce ? 'Yes' : 'No']),
+    ['Total in force', '', '', '', '', '', '', '', '', '', totals.inForce, '', ''],
+    [''],
+    ['Company', 'Policies in force', 'Annual premium in force'],
+    ...byCompany.map(g => [g.company, g.count, g.total]),
+  ]
+  return { pdf, csv }
+}
+
+// ── External loans ──────────────────────────────────────────────────────────
+
+export const EXTERNAL_LOANS_NOTE = 'A point-in-time report: the year selector does not change these numbers. Every figure comes from each loan\'s repayment schedule and the payments ticked off on the External Loans page: capital outstanding is the amount borrowed less the capital share of each ticked payment. Totals cover loans still running; repaid loans are listed for reference. Nothing here is a redemption statement from the lender.'
+
+const LOAN_STATUS = { active: 'Running', overdue: 'Overdue', repaid: 'Repaid' }
+const LOAN_RANK = { overdue: 0, active: 1, repaid: 2 }
+
+// One row per loan from loanStatus(); KPIs and totals from summariseLoans()
+// (lib/externalLoans.js), the same functions the External Loans page uses.
+export function buildExternalLoansReport(loans = [], { today = isoToday(), companies = [], properties = [] } = {}) {
+  const live = (loans || []).filter(l => l && !l.deleted_at)
+  const label = (list, v) => { const o = list.find(x => x.value === v); return o ? (o.short || o.label) : (v || '') }
+  const rows = live.map(loan => {
+    const s = loanStatus(loan, today)
+    const prop = loan.property_id ? properties.find(p => p.id === loan.property_id) : null
+    return {
+      loan, lender: loan.lender_name || '', lenderType: label(LENDER_TYPES, loan.lender_type),
+      companyId: loan.company_id ?? '', company: companies.find(c => c.id === loan.company_id)?.name || '',
+      property: prop ? (prop.name || prop.address || '') : '', reference: loan.reference || '',
+      borrowed: round2(loan.principal), received: isoDay(loan.received_date), rate: Number(loan.annual_rate) || 0, term: Number(loan.term_months) || 0,
+      repayment: label(REPAYMENT_TYPES, loan.repayment_type), rolledUp: loan.repayment_type === 'rolled_up',
+      monthly: loan.repayment_type === 'rolled_up' ? null : s.regularPayment,
+      paidCount: s.paidCount, periods: s.periods, paidToDate: s.paidToDate, outstanding: s.outstanding,
+      totalInterest: s.totalInterest, nextDue: s.nextDue?.due_date || '', finalDate: s.finalDate || '',
+      overdueCount: s.overdueCount, overdueAmount: s.overdueAmount, status: s.status, statusLabel: LOAN_STATUS[s.status] || s.status,
+    }
+  }).sort((a, b) => (LOAN_RANK[a.status] - LOAN_RANK[b.status]) || (a.nextDue || '9999').localeCompare(b.nextDue || '9999') || a.lender.localeCompare(b.lender))
+  return { asOf: today, rows, summary: summariseLoans(live, today) }
+}
+
+export function externalLoansExports(model, { fmt, fmtPct }) {
+  const { rows, summary: t } = model
+  const pdf = {
+    title: 'External Loans',
+    note: `As at ${model.asOf}. ${EXTERNAL_LOANS_NOTE}`,
+    kpis: [['Capital outstanding', fmt(t.outstanding)], ['Monthly payments', fmt(t.monthlyOutgoing)], ['Loans running', String(t.active)], ['Overdue', t.overdueCount ? `${t.overdueCount} · ${fmt(t.overdueAmount)}` : 'None']],
+    headers: ['Lender', 'Company', 'Borrowed', 'Rate', 'Repayment', 'Monthly', 'Paid so far', 'Outstanding', 'Next due', 'Status'],
+    rows: rows.length ? rows.map(r => [r.lender, r.company, fmt(r.borrowed), fmtPct(r.rate, 2), r.repayment, r.monthly == null ? '—' : fmt(r.monthly), fmt(r.paidToDate), fmt(r.outstanding), r.nextDue || '—', r.statusLabel])
+      : [['No external loans recorded', '', '', '', '', '', '', '', '', '']],
+    totals: rows.length ? ['Total (running loans)', '', fmt(t.borrowed), '', '', fmt(t.monthlyOutgoing), '', fmt(t.outstanding), '', ''] : undefined,
+  }
+  const csv = [
+    ['Lender', 'Lender type', 'Company', 'Property', 'Reference', 'Borrowed', 'Received', 'Rate %', 'Term (months)', 'Repayment', 'Monthly payment',
+      'Payments made', 'Paid so far', 'Capital outstanding', 'Total interest over term', 'Next due', 'Final payment', 'Overdue payments', 'Overdue amount', 'Status'],
+    ...rows.map(r => [r.lender, r.lenderType, r.company, r.property, r.reference, r.borrowed, r.received, r.rate, r.term, r.repayment, r.monthly ?? '',
+      `${r.paidCount} of ${r.periods}`, r.paidToDate, r.outstanding, r.totalInterest, r.nextDue, r.finalDate, r.overdueCount, r.overdueAmount, r.statusLabel]),
+    ['Total (running loans)', '', '', '', '', t.borrowed, '', '', '', '', t.monthlyOutgoing, '', '', t.outstanding, '', '', '', t.overdueCount, t.overdueAmount, ''],
   ]
   return { pdf, csv }
 }

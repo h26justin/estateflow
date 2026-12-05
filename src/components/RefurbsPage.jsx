@@ -38,6 +38,10 @@ import { pressable } from '../lib/pressable'
 import { Icon } from '../lib/icons'
 import { Skeleton } from '../lib/Skeleton'
 import { Button } from './ui'
+import { downloadCsv } from '../lib/csv'
+import { ledgerCsvRows, projectsCsvRows, groupProjectsByCompany } from '../lib/refurbExport'
+import { usePersistedState } from '../lib/usePersistedState'
+import { useClosedGroups } from '../lib/navGroups'
 
 const mono = MONO
 const fmt = n => '£' + Math.round(Number(n) || 0).toLocaleString('en-GB')
@@ -656,13 +660,9 @@ function Ledger({ projects, onOpen, T }) {
   const payees = useMemo(() => knownPayees(projects), [projects])
   const total = rows.reduce((s, l) => s + (l.kind === 'credit' ? -1 : l.kind === 'extra' ? 0 : 1) * (Number(l.amount) || 0), 0)
 
-  function exportCsv() {
-    const esc = v => `"${String(v ?? '').replace(/"/g, '""')}"`
-    const head = ['Date', 'Property', 'Company', 'Type', 'Paid to', 'Note', 'Amount']
-    const body = rows.map(l => [l.date, l.project.property?.name || l.project.property?.address, l.project.property?.company?.abbr || '', l.kind, l.payee || '', l.description || '', l.kind === 'credit' ? -Number(l.amount) : Number(l.amount)].map(esc).join(','))
-    const blob = new Blob([[head.join(','), ...body].join('\n')], { type: 'text/csv;charset=utf-8' })
-    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `refurb-payments-${todayISO()}.csv`; a.click(); URL.revokeObjectURL(a.href)
-  }
+  // Shared exporter: lib/csv neutralises cells that a spreadsheet would run
+  // as a formula (a payee or note starting with = + - @).
+  function exportCsv() { downloadCsv(`refurb-payments-${todayISO()}.csv`, ledgerCsvRows(rows)) }
 
   const th = { fontFamily: mono, fontSize: FS.xs, letterSpacing: '0.1em', textTransform: 'uppercase', color: T.muted, textAlign: 'left', padding: '10px 12px', borderBottom: `1px solid ${T.border}`, whiteSpace: 'nowrap' }
   const td = { padding: '9px 12px', borderBottom: `1px solid ${T.border}`, fontSize: 13, verticalAlign: 'top' }
@@ -886,6 +886,10 @@ export default function RefurbsPage({ user, companies = [], properties = [], per
   const listed = useMemo(() => [...filtered]
     .sort((a, b) => (LIST_STAGE_ORDER[a.stage] - LIST_STAGE_ORDER[b.stage]) || String(a.target_end_date || '9999').localeCompare(String(b.target_end_date || '9999'))), [filtered])
 
+  const [groupByCo, setGroupByCo] = usePersistedState('properly.refurbs.list.groupByCompany', true, v => typeof v === 'boolean')
+  const [closedCos, toggleCo, setClosedCos] = useClosedGroups('properly.refurbs.list.closedCompanies')
+  const listGroups = useMemo(() => groupProjectsByCompany(listed), [listed])
+
   async function handleCreate(propertyId, fields, template) {
     const created = await createWithJourney(mutations, propertyId, fields, template, showToast)
     if (created) { setCreating(false); openProject(created); showToast?.('Refurb created. Add a cover photo and dates in the workspace.') }
@@ -1050,12 +1054,39 @@ export default function RefurbsPage({ user, companies = [], properties = [], per
         invoiced={invoicedMap.get(p.id) || 0} onOpen={() => openProject(p)} T={T} />)}
     </div>}
 
-    {sub === 'list' && <div>
-      <div style={{ fontFamily: mono, fontSize: 11, color: T.muted, marginBottom: 10 }}>List view · {listed.length} {listed.length === 1 ? 'refurb' : 'refurbs'}</div>
-      {listed.map(p => <div key={p.id}>
-        <ProjectRow project={p} journey={journeys.get(p.id)} canEdit={canEditFor(p.property?.company_id)} onOpen={() => openProject(p)} onQuickPay={() => setQuickPayFor(quickPayFor === p.id ? null : p.id)} T={T} isMobile={isMobile} />
-        {quickPayFor === p.id && <InlineQuickPay project={p} mutations={mutations} onDone={() => setQuickPayFor(null)} T={T} isMobile={isMobile} />}
-      </div>)}
+    {sub === 'list' && listed.length > 0 && <div>
+      <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap', marginBottom: 10 }}>
+        <span style={{ fontFamily: mono, fontSize: 11, color: T.muted, marginRight: 'auto' }}>List view · {listed.length} {listed.length === 1 ? 'refurb' : 'refurbs'}</span>
+        <button type="button" aria-pressed={groupByCo} onClick={() => setGroupByCo(v => !v)}
+          style={{ fontFamily: SANS, fontSize: FS.sm, fontWeight: 600, padding: '5px 10px', borderRadius: 6, cursor: 'pointer', border: `1px solid ${groupByCo ? T.gold : T.border}`, background: groupByCo ? T.gold + '14' : 'transparent', color: groupByCo ? T.goldText : T.muted }}>
+          Group by company
+        </button>
+        {groupByCo && listGroups.length > 1 && (() => {
+          const anyOpen = listGroups.some(g => !closedCos.includes(g.key))
+          return <Button variant="secondary" size="sm" onClick={() => setClosedCos(anyOpen ? listGroups.map(g => g.key) : [])}>{anyOpen ? 'Collapse all' : 'Expand all'}</Button>
+        })()}
+        <Button variant="secondary" size="sm" onClick={() => downloadCsv(`refurbs-${todayISO()}.csv`, projectsCsvRows(listed))}>Export CSV</Button>
+      </div>
+      {(groupByCo ? listGroups : [{ key: 'all', projects: listed }]).map(g => {
+        const closed = groupByCo && closedCos.includes(g.key)
+        const coLabel = g.company?.name || g.company?.abbr || 'No company'
+        return <div key={g.key} style={{ marginBottom: groupByCo ? 14 : 0 }}>
+          {groupByCo && <button type="button" onClick={() => toggleCo(g.key)} aria-expanded={!closed}
+            style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap', width: '100%', background: 'none', border: 'none', borderBottom: `1px solid ${T.border}`, padding: '6px 0', marginBottom: 10, cursor: 'pointer', textAlign: 'left', color: T.text }}>
+            <span aria-hidden="true" style={{ display: 'flex', color: T.muted, transform: closed ? 'rotate(-90deg)' : 'none', transition: 'transform 160ms ease' }}><Icon name="chevron-down" size={15} /></span>
+            <span aria-hidden="true" style={{ width: 3, height: 18, background: g.company?.color || T.gold, borderRadius: 2, flexShrink: 0 }} />
+            <span style={{ fontSize: 13, fontWeight: 600 }}>{coLabel}</span>
+            <span style={{ fontFamily: mono, fontSize: FS.xs, color: T.muted }}>{g.projects.length} {g.projects.length === 1 ? 'refurb' : 'refurbs'}</span>
+            <span style={{ fontFamily: mono, fontSize: 11, color: T.muted, marginLeft: 'auto', fontVariantNumeric: 'tabular-nums' }}>
+              Agreed {fmt(g.agreed)} · Paid {fmt(g.paid)} · Left to pay {fmt(g.remaining)}
+            </span>
+          </button>}
+          {!closed && g.projects.map(p => <div key={p.id}>
+            <ProjectRow project={p} journey={journeys.get(p.id)} canEdit={canEditFor(p.property?.company_id)} onOpen={() => openProject(p)} onQuickPay={() => setQuickPayFor(quickPayFor === p.id ? null : p.id)} T={T} isMobile={isMobile} />
+            {quickPayFor === p.id && <InlineQuickPay project={p} mutations={mutations} onDone={() => setQuickPayFor(null)} T={T} isMobile={isMobile} />}
+          </div>)}
+        </div>
+      })}
     </div>}
 
     {sub === 'board' && <Board projects={filterProjects(allProjects, { ...filters, status: 'all' })} canEdit={allProjects.every(p => canEditFor(p.property?.company_id))} onOpen={p => openProject(p)} onStage={handleStage} T={T} />}

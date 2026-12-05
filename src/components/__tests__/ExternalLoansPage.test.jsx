@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
-import { render, screen, fireEvent, waitFor } from '@testing-library/react'
+import { render, screen, fireEvent, waitFor, within } from '@testing-library/react'
 import { ThemeProvider } from '../../lib/ThemeContext'
 import * as api from '../../lib/api'
 import ExternalLoansPage from '../ExternalLoansPage'
@@ -92,5 +92,56 @@ describe('ExternalLoansPage PDF', () => {
     fireEvent.click(await screen.findByRole('button', { name: /Download PDF statement/ }))
     await waitFor(() => expect(exportLoansPdf).toHaveBeenCalled())
     expect(exportLoansPdf.mock.calls[0][0].loans.map(l => l.id)).toEqual(['L1'])
+  })
+})
+
+describe('ExternalLoansPage list: outstanding, grouping, CSV', () => {
+  const two = [{ id: 'c1', name: 'ExH Property Group', abbr: 'EXH' }, { id: 'c2', name: 'Second Co Ltd', abbr: 'SEC' }]
+  const loans = [loan, { ...loan, id: 'L2', company_id: 'c2', lender_name: 'Another Lender', principal: 20000 }]
+  const renderTwo = () => render(<ThemeProvider><ExternalLoansPage companies={two} properties={[]} permissionsMap={{ __owner: { c1: true, c2: true } }} showToast={vi.fn()} /></ThemeProvider>)
+  beforeEach(() => { window.localStorage.clear() })
+
+  it('shows an outstanding column, company subtotals and a totals row, and folds a company', async () => {
+    api.fetchExternalLoans.mockResolvedValueOnce(loans)
+    renderTwo()
+    const table = (await screen.findByRole('columnheader', { name: 'Outstanding' })).closest('table')
+    expect(within(table).getByText('A Private Lender')).toBeInTheDocument()
+    expect(screen.getByRole('rowheader', { name: 'EXH subtotal' }).closest('tr')).toHaveTextContent('£50,000')
+    expect(screen.getByRole('rowheader', { name: 'SEC subtotal' }).closest('tr')).toHaveTextContent('£20,000')
+    expect(screen.getByRole('rowheader', { name: 'Total · 2 loans' }).closest('tr')).toHaveTextContent('£70,000')
+    const head = screen.getByRole('button', { name: /Second Co Ltd/ })
+    fireEvent.click(head)
+    expect(head).toHaveAttribute('aria-expanded', 'false')
+    expect(within(table).queryByText('Another Lender')).toBeNull()
+    expect(screen.getByRole('rowheader', { name: 'Total · 2 loans' })).toBeInTheDocument()
+  })
+
+  it('remembers the company filter and marks it pressed', async () => {
+    api.fetchExternalLoans.mockResolvedValueOnce(loans)
+    const { unmount } = renderTwo()
+    await screen.findByRole('columnheader', { name: 'Outstanding' })
+    fireEvent.click(screen.getByRole('button', { name: 'SEC' }))
+    expect(screen.getByRole('button', { name: 'SEC' })).toHaveAttribute('aria-pressed', 'true')
+    expect(screen.queryByText('A Private Lender')).toBeNull()
+    unmount()
+    api.fetchExternalLoans.mockResolvedValueOnce(loans)
+    renderTwo()
+    expect((await screen.findAllByText('Another Lender')).length).toBeGreaterThan(0)
+    expect(screen.queryByText('A Private Lender')).toBeNull()
+  })
+
+  it('exports the loans as CSV with a total line', async () => {
+    const csv = await import('../../lib/csv')
+    const spy = vi.spyOn(csv, 'downloadCsv').mockImplementation(() => {})
+    api.fetchExternalLoans.mockResolvedValueOnce(loans)
+    renderTwo()
+    await screen.findByRole('columnheader', { name: 'Outstanding' })
+    fireEvent.click(screen.getByRole('button', { name: /Export CSV/ }))
+    const [name, rows] = spy.mock.calls[0]
+    expect(name).toMatch(/^external-loans-/)
+    expect(rows.slice(1).map(r => [r[0], r[2], r[13]])).toEqual([
+      ['A Private Lender', 'ExH Property Group', 50000], ['Another Lender', 'Second Co Ltd', 20000], ['Total', '', 70000],
+    ])
+    spy.mockRestore()
   })
 })

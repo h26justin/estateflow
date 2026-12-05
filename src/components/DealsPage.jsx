@@ -20,6 +20,7 @@ import { SignedPhoto } from '../lib/SignedPhoto'
 import { exportDealPdf } from '../lib/dealPdf'
 import CopyDealModal from './modals/CopyDealModal'
 import { summariseCopy } from '../lib/dealCopy'
+import { dealMatchesSearch, runBulk, bulkResultText } from '../lib/dealBulk'
 import { DEAL_STATUS_CFG, DEAL_STATUS_LABEL, LEGAL_STEPS, LEGAL_STEP_LABEL, legalStepText, showsLegalStep, LIFECYCLE, lifecycleIndex, isPostCompletion, ATTENTION_STATUSES, ATTENTION_CFG } from '../lib/dealStages'
 import { pressable } from '../lib/pressable'
 import { Button, EmptyState } from './ui'
@@ -351,7 +352,12 @@ export default function DealsPage({ user, companies, properties = [], onConvertT
   const [loading, setLoading] = useState(true)
   const [loadError, setLoadError] = useState(null)
   const [saving, setSaving]   = useState(false)
+  // The selected deals. One selection drives Compare (2 or 3 of them) and the
+  // bulk actions (any number).
   const [compareIds, setCompareIds] = useState([])
+  const [search, setSearch] = useState('')
+  const [bulkStage, setBulkStage] = useState('')
+  const [bulkBusy, setBulkBusy] = useState(false)
   const [showCompare, setShowCompare] = useState(false)
   // Deal awaiting a Copy — holds the source deal while the picker asks
   // which parts (tracker, contacts, photos, documents) come across.
@@ -569,8 +575,48 @@ export default function DealsPage({ user, companies, properties = [], onConvertT
     [coFilter, statusFilter, attentionFilter, ownerFilter, dueFilter, sortBy])
   const filtered = useMemo(() => {
     const today = isoToday()
-    return sortDeals(deals.filter(d => matchesFilters(d, listFilters, today)), listFilters.sort)
-  }, [deals, listFilters])
+    return sortDeals(deals.filter(d => matchesFilters(d, listFilters, today) && dealMatchesSearch(d, search)), listFilters.sort)
+  }, [deals, listFilters, search])
+  // Selected deals that still exist (a deal trashed elsewhere drops out).
+  const selectedDeals = useMemo(() => deals.filter(d => compareIds.includes(d.id)), [deals, compareIds])
+  const namesOf = list => list.slice(0, 5).map(d => d.name || 'Untitled deal').join(', ') + (list.length > 5 ? ` and ${list.length - 5} more` : '')
+
+  // Bulk stage change: the same api.updateDeal call the stage picker on a
+  // single deal makes, once per selected deal. Deals already at that stage
+  // are left alone.
+  async function bulkChangeStage() {
+    const stage = bulkStage
+    const targets = selectedDeals.filter(d => (d.status || 'analysing') !== stage)
+    if (!stage || bulkBusy) return
+    const label = STATUS_CFG[stage]?.label || stage
+    if (!targets.length) { showToast(`Every selected deal is already at ${label}`); return }
+    if (!await confirmDialog({ title: `Move ${targets.length} deal${targets.length === 1 ? '' : 's'} to ${label}?`,
+      body: `${namesOf(targets)}. Each deal's stage history records the change. Nothing else on the deals changes.`, confirmLabel: `Move to ${label}` })) return
+    setBulkBusy(true)
+    const updated = []
+    const result = await runBulk(targets, async d => { updated.push(await api.updateDeal(d.id, { status: stage })) })
+    if (updated.length) setDeals(prev => prev.map(d => updated.find(u => u.id === d.id) || d))
+    setBulkBusy(false); setBulkStage('')
+    if (!result.failed.length) setCompareIds([])
+    else setCompareIds(result.failed.map(f => f.item.id))
+    showToast(bulkResultText(result, `moved to ${label}`), result.failed.length ? 'error' : undefined)
+  }
+
+  // Bulk "move to Trash": the same soft delete as Delete on one deal
+  // (restorable from Trash for 30 days). Deals has no separate archive.
+  async function bulkTrash() {
+    const targets = selectedDeals
+    if (!targets.length || bulkBusy) return
+    if (!await confirmDialog({ title: `Move ${targets.length} deal${targets.length === 1 ? '' : 's'} to Trash?`,
+      body: `${namesOf(targets)}. You can restore them from Trash within 30 days.`, confirmLabel: 'Move to Trash', destructive: true })) return
+    setBulkBusy(true)
+    const result = await runBulk(targets, d => api.deleteDeal(d.id, user?.id))
+    const gone = new Set(result.done.map(d => d.id))
+    if (gone.size) setDeals(prev => prev.filter(d => !gone.has(d.id)))
+    setBulkBusy(false)
+    setCompareIds(result.failed.map(f => f.item.id))
+    showToast(bulkResultText(result, 'moved to Trash'), result.failed.length ? 'error' : undefined)
+  }
   const owners = useMemo(() => ownerOptions(deals), [deals])
   const activeView = savedViews.find(v => v.id === activeViewId) || null
   // Leave the view's name showing only while its filters are unchanged.
@@ -682,9 +728,10 @@ export default function DealsPage({ user, companies, properties = [], onConvertT
         </div>
         {/* Right side: tab switcher + action button — always same elements, never changes width */}
         <div style={{display:'flex',gap:10,alignItems:'center',flexShrink:0}}>
-          {compareIds.length >= 2 && dealView==='list' && (
-            <Button variant="secondary" size="sm" onClick={()=>setShowCompare(true)}>
-              Compare ({compareIds.length})
+          {selectedDeals.length >= 2 && dealView==='list' && (
+            <Button variant="secondary" size="sm" onClick={()=>setShowCompare(true)} disabled={selectedDeals.length > 3}
+              title={selectedDeals.length > 3 ? 'Compare works with 2 or 3 selected deals' : undefined}>
+              Compare ({selectedDeals.length})
             </Button>
           )}
           <div style={{display:'flex',background:T.surface,borderRadius:6,border:`1px solid ${T.border}`,overflow:'hidden'}}>
@@ -761,6 +808,8 @@ export default function DealsPage({ user, companies, properties = [], onConvertT
       {/* Filters - only show on list view */}
       {dealView === 'list' && <div style={{display:'flex',gap:10,marginBottom:4,flexWrap:'wrap',fontSize:11}}><span style={{fontFamily:SANS,color:T.muted,fontSize:FS.sm,alignSelf:'center'}}>List view · {filtered.length} deals</span></div>}
       <div style={{display:'flex',gap:10,marginBottom:20,flexWrap:'wrap'}}>
+        <input type="search" value={search} onChange={e=>setSearch(e.target.value)} placeholder="Search name or address…" aria-label="Search deals"
+          style={{...filterSelect,width:220}}/>
         <select aria-label="Saved view" value={activeView && !viewChanged ? activeView.id : ''} onChange={e=>chooseView(e.target.value)}
           style={{...filterSelect,fontWeight:700}}>
           <option value="">{activeView && viewChanged ? `${activeView.name} (changed)` : 'All deals (no saved view)'}</option>
@@ -789,16 +838,35 @@ export default function DealsPage({ user, companies, properties = [], onConvertT
         </select>
         <Button variant="secondary" size="sm" onClick={saveView} disabled={!isFiltered(listFilters) && !activeView}>Save view</Button>
         {activeView && <Button variant="ghost" size="sm" destructive onClick={deleteView}>Delete view</Button>}
-        {isFiltered(listFilters) && <Button variant="ghost" size="sm" onClick={()=>chooseView('')}>Clear</Button>}
+        {(isFiltered(listFilters) || search) && <Button variant="ghost" size="sm" onClick={()=>{ chooseView(''); setSearch('') }}>Clear</Button>}
         {/* All Deals export (Deals brief §10): the deals listed below, with
             the company and stage filters printed on the output. */}
         {!loading && !loadError && deals.length > 0 && (
           <DealExportMenu deals={filtered} companies={companies} align="left" showToast={showToast} refurbProjects={refurbProjects}
             title={coFilter === 'all' ? 'All deals' : coFilter === '' ? 'Unassigned deals' : (companies.find(c => c.id === coFilter)?.name || 'Deals')}
-            scopeLabel={coFilter === 'all' ? 'all deals' : 'filtered deals'}
+            scopeLabel={coFilter === 'all' && !search.trim() ? 'all deals' : 'filtered deals'}
             filters={{ companyId: coFilter, status: statusFilter, attention: attentionFilter, owner: ownerFilter, due: dueFilter, view: activeView && !viewChanged ? activeView.name : null }}/>
         )}
       </div>
+
+      {/* Bulk actions for the selected deals. Selection is the "Select"
+          toggle on each card, shared with Compare. */}
+      {selectedDeals.length > 0 && !loading && !loadError && (
+        <div role="region" aria-label="Bulk actions" style={{display:'flex',gap:10,alignItems:'center',flexWrap:'wrap',background:T.surface,border:`1px solid ${T.border}`,borderRadius:6,padding:'8px 12px',marginBottom:12}}>
+          <span role="status" style={{fontFamily:SANS,fontSize:FS.sm,fontWeight:700,color:T.text}}>{selectedDeals.length} selected</span>
+          <select aria-label="Move selected deals to stage" value={bulkStage} onChange={e=>setBulkStage(e.target.value)} disabled={bulkBusy} style={filterSelect}>
+            <option value="">Move to stage…</option>
+            {Object.entries(STATUS_CFG).map(([k,v])=>(<option key={k} value={k}>{v.label}</option>))}
+          </select>
+          <Button variant="secondary" size="sm" onClick={bulkChangeStage} disabled={!bulkStage || bulkBusy}>{bulkBusy ? 'Working…' : 'Change stage'}</Button>
+          <Button variant="ghost" size="sm" destructive onClick={bulkTrash} disabled={bulkBusy}>Move to Trash</Button>
+          <span style={{flex:1}}/>
+          {filtered.some(d => !compareIds.includes(d.id)) && (
+            <Button variant="ghost" size="sm" disabled={bulkBusy} onClick={()=>setCompareIds(prev => [...new Set([...prev, ...filtered.map(d => d.id)])])}>Select all {filtered.length} shown</Button>
+          )}
+          <Button variant="ghost" size="sm" disabled={bulkBusy} onClick={()=>setCompareIds([])}>Clear selection</Button>
+        </div>
+      )}
 
       {loading
         ? <SkeletonList count={5}/>
@@ -812,7 +880,7 @@ export default function DealsPage({ user, companies, properties = [], onConvertT
           ? <div className="card">
               {deals.length > 0
                 ? <EmptyState icon="target" title="No deals match these filters" body="Change or clear the filters to see more deals."
-                    action={<Button variant="secondary" onClick={()=>chooseView('')}>Clear filters</Button>}/>
+                    action={<Button variant="secondary" onClick={()=>{ chooseView(''); setSearch('') }}>Clear filters</Button>}/>
                 : <EmptyState icon="target" title="No deals yet" body="Add your first deal to analyse."
                     action={<Button icon="plus" onClick={()=>createNewDeal()} disabled={creatingDeal}>Add deal</Button>}/>}
             </div>
@@ -874,16 +942,17 @@ export default function DealsPage({ user, companies, properties = [], onConvertT
                           style={{fontFamily:SANS,fontSize:FS.sm,padding:'4px 12px',borderRadius:4,cursor:'pointer',border:`1px solid ${T.gold}`,background:T.gold+'22',color:T.goldText}}>
                           Edit →
                         </button>
-                        {/* Compare stays visible: it's a multi-select toggle
-                            whose state needs to show on the card. Copy and
-                            Delete live in the ⋯ menu; Delete still confirms. */}
-                        <button onClick={()=>setCompareIds(prev=>inCompare?prev.filter(id=>id!==deal.id):prev.length<3?[...prev,deal.id]:prev)}
-                          aria-pressed={inCompare}
-                          disabled={!inCompare && compareIds.length>=3}
-                          title={!inCompare && compareIds.length>=3 ? 'You can compare up to 3 deals' : undefined}
+                        {/* Select stays visible: it's a multi-select toggle
+                            whose state needs to show on the card. Two or three
+                            selected deals can be compared; any number can be
+                            moved to a stage or to Trash from the bulk bar. Copy
+                            and Delete live in the ⋯ menu; Delete still confirms. */}
+                        <button onClick={()=>setCompareIds(prev=>inCompare?prev.filter(id=>id!==deal.id):[...prev,deal.id])}
+                          aria-pressed={inCompare} aria-label={`Select ${deal.name || 'deal'}`}
+                          title="Select to compare (2 or 3 deals) or to change several deals at once"
                           style={{fontFamily:SANS,fontSize:FS.sm,padding:'4px 10px',borderRadius:4,cursor:'pointer',
                             border:`1px solid ${inCompare?T.gold:T.border}`,background:inCompare?T.gold+'22':'transparent',color:inCompare?T.goldText:T.muted}}>
-                          {inCompare?'✓ Comparing':'Compare'}
+                          {inCompare?'✓ Selected':'Select'}
                         </button>
                         <ActionMenu buttonLabel={`More actions for ${deal.name}`} items={[
                           { label: 'Copy deal', icon: 'file-text', onSelect: () => setCopyTarget(deal) },
@@ -905,8 +974,8 @@ export default function DealsPage({ user, companies, properties = [], onConvertT
       )}
 
       {/* Compare modal */}
-      {showCompare && compareIds.length >= 2 && (
-        <CompareModal deals={deals.filter(d=>compareIds.includes(d.id))} companies={companies} onClose={()=>setShowCompare(false)}/>
+      {showCompare && selectedDeals.length >= 2 && selectedDeals.length <= 3 && (
+        <CompareModal deals={selectedDeals} companies={companies} onClose={()=>setShowCompare(false)}/>
       )}
       </div>}
     </div>

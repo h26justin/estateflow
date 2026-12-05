@@ -27,6 +27,10 @@ import { plural } from '../lib/format'
 import { isoToday } from '../lib/rentEngine'
 import { readableOn } from '../lib/contrast'
 import { Button, EmptyState } from './ui'
+import { useClosedGroups } from '../lib/navGroups'
+import { usePersistedCompanyFilter } from '../lib/companyFilter'
+import { downloadCsv } from '../lib/csv'
+import { propertyMatchesSearch, hasProblem, buildMatrixCsvRows } from '../lib/complianceView'
 
 const mono = MONO
 const SUBS = [['overview', 'Overview'], ['matrix', 'Matrix'], ['insurance', 'Insurance']]
@@ -37,6 +41,30 @@ function CoPill({ company, T }) {
   if (!company) return null
   const col = company.color || T.gold
   return <span style={{ fontFamily: SANS, fontSize: FS.sm, fontWeight: 700, color: company.color || T.goldText, background: col + '1A', padding: '2px 8px', borderRadius: 999, whiteSpace: 'nowrap' }}>{company.abbr || company.name}</span>
+}
+
+// Company section heading that folds its properties away (same pattern as
+// the Portfolio list's CompanyHeader). The first heading also carries the
+// Collapse all / Expand all control.
+function CoFoldHeader({ co, count, closed, onToggle, allIds, setAllClosed, anyOpen, showAll, T, style }) {
+  return (
+    <div style={{ display: 'flex', alignItems: 'center', gap: 10, ...style }}>
+      <button type="button" onClick={onToggle} aria-expanded={!closed}
+        style={{ display: 'flex', alignItems: 'center', gap: 8, flex: 1, minWidth: 0, background: 'none', border: 'none', padding: '4px 0', cursor: 'pointer', textAlign: 'left' }}>
+        <span aria-hidden="true" style={{ display: 'flex', color: T.muted, transform: closed ? 'rotate(-90deg)' : 'none', transition: 'transform 160ms ease' }}><Icon name="chevron-down" size={15} /></span>
+        <span style={{ width: 3, height: 14, borderRadius: 2, background: co.color || T.gold, flexShrink: 0 }} />
+        <span style={{ fontFamily: mono, fontSize: FS.xs, fontWeight: 700, color: co.color || T.goldText }}>{co.abbr}</span>
+        <span style={{ fontSize: 12, fontWeight: 600, color: T.text }}>{co.name}</span>
+        <span style={{ fontFamily: mono, fontSize: FS.xs, color: T.muted }}>{plural(count, 'property', 'properties')}</span>
+      </button>
+      {showAll && allIds.length > 1 && (
+        <button type="button" onClick={() => setAllClosed(anyOpen ? allIds : [])}
+          style={{ background: 'none', border: 'none', cursor: 'pointer', fontFamily: SANS, fontSize: FS.sm, fontWeight: 600, color: T.goldText, padding: '4px 0', flexShrink: 0 }}>
+          {anyOpen ? 'Collapse all' : 'Expand all'}
+        </button>
+      )}
+    </div>
+  )
 }
 
 // One requirement line on a property card: status glyph + label + detail.
@@ -179,7 +207,7 @@ function PropertyCard({ property, company, settings, policies, T, openDetail, go
 // Overview cards where there's room to read it), filtered to what at least
 // one visible company still tracks. n/a cells mark not-applicable, so a
 // gas-free flat isn't "missing" a CP12.
-function ComplianceMatrix({ properties, companies, settingsFor, policies, openDetail, T }) {
+function ComplianceMatrix({ properties, companies, settingsFor, policies, openDetail, openReport, fold, filtersActive, T }) {
   const trackedAnywhere = useMemo(() => {
     const keys = new Set()
     const lists = companies.length ? companies.map(c => trackedRequirements(settingsFor(c.id))) : [trackedRequirements({})]
@@ -212,10 +240,22 @@ function ComplianceMatrix({ properties, companies, settingsFor, policies, openDe
   }
 
   const GRID = `minmax(150px,1.4fr) repeat(${cols.length}, minmax(58px,1fr))`
-  if (!properties.length) return <EmptyState compact icon="shield-check" title="No properties to track compliance for yet." body="Add a property and its certificates will be tracked here."/>
+  if (!properties.length) return filtersActive
+    ? <EmptyState compact icon="search" title="No properties match the search."/>
+    : <EmptyState compact icon="shield-check" title="No properties to track compliance for yet." body="Add a property and its certificates will be tracked here."/>
   const ordered = [...companies, { id: null }].flatMap(co => properties.filter(p => p.company_id === co.id).map(p => ({ ...p, _co: co })))
+  const exportCsv = () => downloadCsv(`compliance-matrix-${isoToday()}.csv`,
+    buildMatrixCsvRows(ordered, cols, cellFor, id => companies.find(c => c.id === id)?.name || ''))
   return (
     <div className="fade">
+      <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 8, flexWrap: 'wrap', marginBottom: 10 }}>
+        {openReport && <Button variant="secondary" size="sm" onClick={() => openReport('compliance')} title="Open the Compliance status report (PDF and CSV of every certificate)">
+          <Icon name="file-text" size={13} /> Compliance report
+        </Button>}
+        <Button variant="secondary" size="sm" onClick={exportCsv} title="Download this grid as a spreadsheet">
+          <Icon name="download" size={13} /> Export CSV
+        </Button>
+      </div>
       <div className="summary-cards" style={{ display: 'grid', gridTemplateColumns: 'repeat(3,1fr)', gap: 12, marginBottom: 18 }}>
         {tiles.map(t => (
           <div key={t.l} style={{ background: T.card, border: `1px solid ${T.border}`, borderRadius: 8, padding: '16px 18px' }}>
@@ -254,22 +294,23 @@ function ComplianceMatrix({ properties, companies, settingsFor, policies, openDe
           {ordered.map((p, i) => {
             const prev = i > 0 ? ordered[i - 1] : null
             const showCo = !prev || prev.company_id !== p.company_id
+            const coClosed = !!p._co?.id && fold.isClosed(p._co.id)
+            if (coClosed && !showCo) return null
             return (
               <div key={p.id}>
                 {showCo && p._co?.id && (
-                  <div style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '8px 14px', background: T.bg, borderBottom: `1px solid ${T.border}` }}>
-                    <span style={{ width: 3, height: 14, borderRadius: 2, background: p._co.color || T.gold }} />
-                    <span style={{ fontFamily: mono, fontSize: FS.xs, fontWeight: 700, color: p._co.color || T.goldText }}>{p._co.abbr}</span>
-                    <span style={{ fontSize: 12, fontWeight: 600, color: T.text }}>{p._co.name}</span>
-                  </div>
+                  <CoFoldHeader co={p._co} T={T} count={ordered.filter(x => x.company_id === p._co.id).length}
+                    closed={coClosed} onToggle={() => fold.toggle(p._co.id)}
+                    allIds={fold.ids} setAllClosed={fold.setAll} anyOpen={fold.anyOpen} showAll={i === 0}
+                    style={{ padding: '4px 14px', background: T.bg, borderBottom: `1px solid ${T.border}` }} />
                 )}
-                <div {...pressable(() => openDetail(p))} className="pcard" style={{ display: 'grid', gridTemplateColumns: GRID, alignItems: 'center', padding: '9px 14px', borderBottom: `1px solid ${T.border}`, cursor: 'pointer' }}>
+                {!coClosed && <div {...pressable(() => openDetail(p))} className="pcard" style={{ display: 'grid', gridTemplateColumns: GRID, alignItems: 'center', padding: '9px 14px', borderBottom: `1px solid ${T.border}`, cursor: 'pointer' }}>
                   <div style={{ minWidth: 0, paddingRight: 8 }}>
                     <div style={{ fontSize: 12, fontWeight: 600, color: T.text, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{p.name}</div>
                     <div style={{ fontFamily: SANS, fontSize: FS.sm, color: T.faint, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{p.prop_type}</div>
                   </div>
                   {cols.map(req => <div key={req.key} style={{ textAlign: 'center' }}>{cellPill(cellFor(p, req))}</div>)}
-                </div>
+                </div>}
               </div>
             )
           })}
@@ -283,7 +324,7 @@ function ComplianceMatrix({ properties, companies, settingsFor, policies, openDe
 // month end (31 Jan + 1 month is 28/29 Feb, not 3 Mar); '' while no date.
 const addMonthsISO = (iso, months) => (iso && addMonths(iso, months)) || ''
 
-export default function CompliancePage({ user, companies = [], properties = [], companySettings = {}, showToast, openDetail }) {
+export default function CompliancePage({ user, companies = [], properties = [], companySettings = {}, showToast, openDetail, openReport }) {
   const { T } = useTheme()
   // Sub-view is addressable (#/compliance/<sub>) so deep links from the old
   // #/insurance route and the dashboard widget land on the right pane.
@@ -294,7 +335,11 @@ export default function CompliancePage({ user, companies = [], properties = [], 
   }
   const [sub, setSub] = useState(initialSub)
   const [policies, setPolicies] = useState([])
-  const [coFilter, setCoFilter] = useState('all')
+  const [coFilter, setCoFilter] = usePersistedCompanyFilter('properly.compliance.company', companies)
+  const [query, setQuery] = useState('')
+  // 'all' | 'expired' | 'expiring' | 'missing': set from the summary tiles.
+  const [problem, setProblem] = useState('all')
+  const [closedCos, toggleCo, setClosedCos] = useClosedGroups('properly.compliance.closedCompanies')
 
   useEffect(() => {
     const handler = (e) => { const t = e.detail?.tab; if (t && SUBS.some(([k]) => k === t)) setSub(t) }
@@ -315,7 +360,10 @@ export default function CompliancePage({ user, companies = [], properties = [], 
   // Sold/archived properties don't need live compliance (matches the old
   // Portfolio matrix behaviour).
   const active = useMemo(() => (properties || []).filter(p => p.status !== 'sold' && !p.archived_at), [properties])
-  const filtered = coFilter === 'all' ? active : active.filter(p => p.company_id === coFilter)
+  const filtered = useMemo(() => coFilter === 'all' ? active : active.filter(p => p.company_id === coFilter), [active, coFilter])
+  // Search narrows both sub-views and the tiles; the building-wide form keeps
+  // working from the company's full list so a search can't shrink a building.
+  const searched = useMemo(() => filtered.filter(p => propertyMatchesSearch(p, query)), [filtered, query])
 
   // Items logged from this page in this session, merged into each property so
   // the cards and tiles update without a reload (properties arrive as props).
@@ -385,7 +433,7 @@ export default function CompliancePage({ user, companies = [], properties = [], 
     // advisory item stopped a property ever reading as "fully in date", which
     // is how a 153-property portfolio showed 0 in date and 1,221 missing.
     let expired = 0, expiring = 0, missingRequired = 0, advisoryGaps = 0, fullyInDate = 0
-    for (const p of filtered.map(withAdded)) {
+    for (const p of searched.map(withAdded)) {
       const s = propertyComplianceSummary(p, settingsFor(p.company_id), policies)
       expired += s.expired
       expiring += s.expiring
@@ -396,9 +444,29 @@ export default function CompliancePage({ user, companies = [], properties = [], 
     }
     return { expired, expiring, missingRequired, advisoryGaps, fullyInDate }
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [filtered, policies, companySettings, added])
+  }, [searched, policies, companySettings, added])
 
-  const ordered = [...companies, { id: null }].flatMap(co => filtered.filter(p => p.company_id === co.id).map(p => ({ p: withAdded(p), co: co.id ? co : null })))
+  // Overview list: search, then the problem picked on a tile, grouped by
+  // company (properties without a company last, with no heading).
+  const groups = [...companies, { id: null }].map(co => ({
+    co: co.id ? co : null,
+    items: searched.filter(p => p.company_id === co.id).map(withAdded)
+      .filter(p => problem === 'all' || hasProblem(propertyComplianceSummary(p, settingsFor(p.company_id), policies), problem)),
+  })).filter(g => g.items.length > 0)
+  const shownCount = groups.reduce((n, g) => n + g.items.length, 0)
+  const searching = query.trim() !== ''
+  // Folds are ignored while searching, so a match is never hidden in a
+  // folded company.
+  const foldFor = list => {
+    const ids = companies.filter(c => list.some(p => p.company_id === c.id)).map(c => c.id)
+    return {
+      ids, toggle: toggleCo, setAll: setClosedCos,
+      isClosed: id => !searching && closedCos.includes(id),
+      anyOpen: ids.some(id => !closedCos.includes(id)),
+    }
+  }
+  const overviewFold = foldFor(groups.flatMap(g => g.items))
+  const PROBLEM_LABEL = { expired: 'expired', expiring: 'expiring soon', missing: 'missing a legal item' }
 
   return (
     <div>
@@ -423,14 +491,14 @@ export default function CompliancePage({ user, companies = [], properties = [], 
       </div>
 
       {sub === 'insurance' ? (
-        <InsurancePage embedded user={user} companies={companies} properties={properties} showToast={showToast} />
+        <InsurancePage embedded user={user} companies={companies} properties={properties} showToast={showToast} openDetail={openDetail} />
       ) : (
         <>
           {companies.length > 1 && (
             <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginBottom: 14, alignItems: 'center' }}>
               <span style={{ fontFamily: mono, fontSize: FS.xs, color: T.muted, textTransform: 'uppercase', letterSpacing: '0.1em', marginRight: 4 }}>Filter:</span>
               {[{ id: 'all', abbr: 'All', color: T.goldText }, ...companies].map(c => (
-                <button key={c.id} onClick={() => setCoFilter(c.id)}
+                <button key={c.id} type="button" onClick={() => setCoFilter(c.id)} aria-pressed={coFilter === c.id}
                   style={{
                     fontFamily: SANS, fontSize: FS.sm, padding: '5px 12px', borderRadius: 4, cursor: 'pointer',
                     border: `1px solid ${coFilter === c.id ? (c.color || T.gold) : T.border}`,
@@ -441,8 +509,15 @@ export default function CompliancePage({ user, companies = [], properties = [], 
             </div>
           )}
 
+          <div style={{ position: 'relative', maxWidth: 360, marginBottom: 14 }}>
+            <span aria-hidden="true" style={{ position: 'absolute', left: 10, top: '50%', transform: 'translateY(-50%)', display: 'flex', color: T.muted, pointerEvents: 'none' }}><Icon name="search" size={14} /></span>
+            <input type="search" aria-label="Search properties by name or address" placeholder="Search name or address" value={query} onChange={e => setQuery(e.target.value)}
+              style={{ width: '100%', boxSizing: 'border-box', padding: '7px 10px 7px 30px', borderRadius: 6, border: `1px solid ${T.border}`, background: T.bg, color: T.text, fontFamily: SANS, fontSize: FS.base }} />
+          </div>
+
           {sub === 'matrix' ? (
-            <ComplianceMatrix properties={filtered} companies={companies} settingsFor={settingsFor} policies={policies} openDetail={openDetail} T={T} />
+            <ComplianceMatrix properties={searched} companies={companies} settingsFor={settingsFor} policies={policies} openDetail={openDetail}
+              openReport={openReport} fold={foldFor(searched)} filtersActive={searching} T={T} />
           ) : (
             <div className="fade">
               {buildings.length > 0 && (
@@ -475,35 +550,50 @@ export default function CompliancePage({ user, companies = [], properties = [], 
               )}
               <div className="summary-cards" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))', gap: 12, marginBottom: 18 }}>
                 {[
-                  { l: 'Expired', v: totals.expired, c: T.red },
-                  { l: 'Expiring soon', v: totals.expiring, c: T.amber },
-                  { l: 'Missing (legal)', v: totals.missingRequired, c: T.red, hint: 'Tier 1 and 2: required by law for this property' },
+                  { l: 'Expired', v: totals.expired, c: T.red, k: 'expired', hint: 'Show only properties with an expired item' },
+                  { l: 'Expiring soon', v: totals.expiring, c: T.amber, k: 'expiring', hint: 'Show only properties with an item expiring soon' },
+                  { l: 'Missing (legal)', v: totals.missingRequired, c: T.red, k: 'missing', hint: 'Tier 1 and 2: required by law for this property. Show only properties missing one' },
                   { l: 'Advisory gaps', v: totals.advisoryGaps, c: T.muted, hint: 'Tier 3: recommended or lender-required, not statutory' },
                   { l: 'Legally in date', v: totals.fullyInDate, c: T.green, hint: 'Properties with every legal requirement valid' },
-                ].map(t => (
-                  <div key={t.l} title={t.hint || ''} style={{ background: T.card, border: `1px solid ${T.border}`, borderRadius: 8, padding: '16px 18px' }}>
+                ].map(t => {
+                  const on = !!t.k && problem === t.k
+                  const tileStyle = { background: T.card, border: `1px solid ${on ? T.gold : T.border}`, boxShadow: on ? `inset 0 0 0 1px ${T.gold}` : 'none', borderRadius: 8, padding: '16px 18px', textAlign: 'left', display: 'block', width: '100%', font: 'inherit' }
+                  const inner = <>
                     <div style={{ fontFamily: mono, fontSize: FS.xs, color: T.muted, textTransform: 'uppercase', letterSpacing: '0.1em', marginBottom: 6 }}>{t.l}</div>
                     <div style={{ fontFamily: mono, fontSize: 24, fontWeight: 500, color: t.c }}>{t.v}</div>
-                  </div>
-                ))}
+                  </>
+                  return t.k
+                    ? <button key={t.l} type="button" title={t.hint} aria-pressed={on} onClick={() => setProblem(on ? 'all' : t.k)} style={{ ...tileStyle, cursor: 'pointer' }}>{inner}</button>
+                    : <div key={t.l} title={t.hint || ''} style={tileStyle}>{inner}</div>
+                })}
               </div>
-              {ordered.length === 0
-                ? <EmptyState compact icon="shield-check" title="No properties to track compliance for yet." body="Add a property and its certificates will be tracked here."/>
+              {(problem !== 'all' || searching) && (
+                <div role="status" style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap', marginBottom: 12, fontFamily: SANS, fontSize: FS.sm, color: T.muted }}>
+                  <span>
+                    Showing {shownCount} of {filtered.length} {filtered.length === 1 ? 'property' : 'properties'}
+                    {problem !== 'all' ? `: ${PROBLEM_LABEL[problem]}` : ''}{searching ? ` matching "${query.trim()}"` : ''}
+                  </span>
+                  <Button variant="secondary" size="sm" onClick={() => { setProblem('all'); setQuery('') }}>Show all properties</Button>
+                </div>
+              )}
+              {shownCount === 0
+                ? (problem !== 'all' || searching
+                  ? <EmptyState compact icon="search" title="No properties match." body="Clear the search or the tile filter to see every property."/>
+                  : <EmptyState compact icon="shield-check" title="No properties to track compliance for yet." body="Add a property and its certificates will be tracked here."/>)
                 : <div style={{ display: 'grid', gap: 12 }}>
-                    {ordered.map(({ p, co }, i) => {
-                      const prev = i > 0 ? ordered[i - 1] : null
-                      const showCo = co && (!prev || prev.p.company_id !== p.company_id)
+                    {groups.map(({ co, items }, gi) => {
+                      const closed = !!co && overviewFold.isClosed(co.id)
                       return (
-                        <div key={p.id}>
-                          {showCo && (
-                            <div style={{ display: 'flex', alignItems: 'center', gap: 8, margin: '10px 0 10px 2px' }}>
-                              <span style={{ width: 3, height: 14, borderRadius: 2, background: co.color || T.gold }} />
-                              <span style={{ fontFamily: mono, fontSize: FS.xs, fontWeight: 700, color: co.color || T.goldText }}>{co.abbr}</span>
-                              <span style={{ fontSize: 12, fontWeight: 600, color: T.text }}>{co.name}</span>
-                            </div>
+                        <div key={co?.id || 'none'} style={{ display: 'grid', gap: 12 }}>
+                          {co && (
+                            <CoFoldHeader co={co} T={T} count={items.length} closed={closed} onToggle={() => toggleCo(co.id)}
+                              allIds={overviewFold.ids} setAllClosed={setClosedCos} anyOpen={overviewFold.anyOpen} showAll={gi === 0}
+                              style={{ margin: '6px 0 0 2px' }} />
                           )}
-                          <PropertyCard property={p} company={co} settings={settingsFor(p.company_id)} policies={policies}
-                            T={T} openDetail={openDetail} gotoInsurance={() => changeSub('insurance')} />
+                          {!closed && items.map(p => (
+                            <PropertyCard key={p.id} property={p} company={co} settings={settingsFor(p.company_id)} policies={policies}
+                              T={T} openDetail={openDetail} gotoInsurance={() => changeSub('insurance')} />
+                          ))}
                         </div>
                       )
                     })}

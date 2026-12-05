@@ -2,7 +2,8 @@
 // consumers — the command palette needs ids + names — can import it without
 // statically pulling the whole lazy-loaded ReportsPage chunk into the main
 // bundle.
-// Curated to 16 reports — May 2026. Removed 4 redundancies whose data
+// Curated to 16 reports — May 2026 (more have been added since; the list
+// below is the count). Removed 4 redundancies whose data
 // is now folded into the surviving reports:
 //   - "expiring_certs" → top section of Compliance
 //   - "best_worst"     → Yield Comparison already ranks (and best_worst
@@ -27,6 +28,8 @@ export const REPORT_CATALOGUE = [
   { id:'cashflow',      cat:'finance',    icon:'wallet', name:'Monthly cash flow',            desc:'Real monthly rent in, all costs out, net cash month-by-month' },
   { id:'equity',        cat:'finance',    icon:'building', name:'Equity report',                desc:'Property values, debt, equity, LTV and unrealised gain per property' },
   { id:'mortgage_port', cat:'finance',    icon:'file-text', name:'Mortgage portfolio',           desc:'All mortgages, rates, terms, monthly payments and LTV ratios' },
+  { id:'external_loans', cat:'finance',   icon:'landmark', name:'External loans',               desc:'Every private, director and bridging loan: borrowed, rate, monthly payment, paid so far, capital outstanding and what is overdue' },
+  { id:'insurance_premiums', cat:'finance', icon:'shield-check', name:'Insurance premiums',        desc:'Every policy with its annual premium, what is in force today, the yearly cost by company and what expires in the next 90 days' },
   { id:'arrears',       cat:'finance',    icon:'alert-triangle', name:'Arrears report',               desc:'Overdue rent from the rent tracker plus historic arrears, by property' },
   { id:'compliance',    cat:'compliance', icon:'shield-check', name:'Compliance status',            desc:'Latest certificate per property and type — expired, expiring soon, valid (RAG)' },
   { id:'epc_upgrade',   cat:'compliance', icon:'zap', name:'EPC upgrade plan',             desc:'Builder-ready: every EPC band, the register\'s recommended works and indicative costs to reach band C' },
@@ -35,3 +38,27 @@ export const REPORT_CATALOGUE = [
   { id:'contractor_spend',cat:'maintenance',icon:'users',name:'Contractor spend',            desc:'Total paid to each contractor, job counts, average cost' },
 ]
 
+
+// Catalogue search: every word typed must appear in the report's name or
+// description (case-insensitive). An empty query returns the whole list.
+export function searchReports(catalogue, query) {
+  const words = String(query || '').toLowerCase().split(/\s+/).filter(Boolean)
+  if (!words.length) return catalogue
+  return catalogue.filter(r => {
+    const hay = `${r.name} ${r.desc}`.toLowerCase()
+    return words.every(w => hay.includes(w))
+  })
+}
+
+// Pinned favourites are kept on this device as a list of report ids. Anything
+// that is not a known report id (a renamed or removed report, hand-edited
+// storage) is dropped, as are repeats; pin order is kept.
+export function cleanPinnedReports(ids, catalogue = REPORT_CATALOGUE) {
+  if (!Array.isArray(ids)) return []
+  const known = new Set(catalogue.map(r => r.id))
+  return [...new Set(ids)].filter(id => typeof id === 'string' && known.has(id))
+}
+
+export function togglePinnedReport(ids, id) {
+  return ids.includes(id) ? ids.filter(x => x !== id) : [...ids, id]
+}
