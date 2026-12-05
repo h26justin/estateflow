@@ -9,6 +9,7 @@ import { Button, Modal } from './ui'
 import { listAutopilotActions, actOnAutopilotAction, dismissAutopilotAction, bulkActOnAutopilotActions, bulkDismissAutopilotActions, snoozeAutopilotAction } from '../lib/api/autopilot'
 import { SkeletonRows } from '../lib/Skeleton'
 import { readableOn } from '../lib/contrast'
+import { inCompanySelection } from '../lib/companyFilter'
 
 const KIND_META = {
   arrears:         { icon: 'pound', label: 'Arrears' },
@@ -119,10 +120,11 @@ export function AutopilotPage({ companyId = null, companies = [] }) {
   const [viewing, setViewing] = useState(null)
   // Company tabs on the page are the scoping control: we always load open
   // actions across ALL companies and filter client-side, seeding the selected
-  // tab from the app-level company tab (if any).
-  const [coFilter, setCoFilter] = useState(companyId || 'all')
+  // tab from the app-level company tab (if any). The selection is a set of
+  // company ids; [] = all companies.
+  const [coFilter, setCoFilter] = useState(companyId ? [companyId] : [])
   const [kindFilter, setKindFilter] = useState('all')
-  useEffect(() => { setCoFilter(companyId || 'all') }, [companyId])
+  useEffect(() => { setCoFilter(companyId ? [companyId] : []) }, [companyId])
 
   const load = useCallback(() => {
     setLoading(true)
@@ -206,9 +208,7 @@ export function AutopilotPage({ companyId = null, companies = [] }) {
     }
   }
 
-  const companyFiltered = coFilter !== 'all'
-    ? actions.filter(a => a.company_id === coFilter)
-    : actions
+  const companyFiltered = actions.filter(a => inCompanySelection(coFilter, a.company_id))
   // Task-type filter: work through one kind of job at a time (e.g. all the
   // missing gas certificates), scoped within the selected company.
   const kindsPresent = [...new Set(companyFiltered.map(a => a.kind))]

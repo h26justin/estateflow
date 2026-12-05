@@ -45,6 +45,8 @@ function ownersOf(shareholders, companyId, nameById) {
  * @param companies      companies rows the caller can see
  * @param shareholders   company_shareholders rows across ALL companies
  * @param user           signed-in user, for the effective-share column
+ * @param scopeCompanyIds when the report is filtered to several companies,
+ *                       their ids ([] or null = no such filter).
  * @param scopeCompanyId when the report is filtered to one company, its id.
  *                       The full companies + shareholders lists are still
  *                       needed to resolve names and look through holding
@@ -58,7 +60,7 @@ function ownersOf(shareholders, companyId, nameById) {
  *                   (with what they hold) and empty operating companies
  *   totals          register-wide counts and value
  */
-export function buildOwnershipRegister({ properties = [], companies = [], shareholders = [], user = null, scopeCompanyId = null } = {}) {
+export function buildOwnershipRegister({ properties = [], companies = [], shareholders = [], user = null, scopeCompanyId = null, scopeCompanyIds = null } = {}) {
   const nameById = new Map(companies.map(c => [c.id, c.abbr || c.name]))
   const eff = viewerEffectiveShares({ shareholders, companies, user })
 
@@ -125,6 +127,7 @@ export function buildOwnershipRegister({ properties = [], companies = [], shareh
   const otherCompanies = [...companies]
     .filter(c => (byCompany.get(c.id) || []).length === 0)
     .filter(c => !scopeCompanyId || c.id === scopeCompanyId)
+    .filter(c => !scopeCompanyIds?.length || scopeCompanyIds.includes(c.id))
     .sort((a, b) => nat(a.abbr || a.name, b.abbr || b.name))
     .map(c => {
       const holding = isHoldingCompany(c)

@@ -36,12 +36,14 @@ export function attachProperties(jobs, properties) {
 // filter: 'open' | 'urgent' | 'all'; companyId: 'all' or a company id;
 // q: every whitespace-separated word must appear somewhere in the job's
 // title, description, contractor, category or its property's name / address.
-export function filterJobs(jobs, { filter = 'open', companyId = 'all', q = '' } = {}) {
+export function filterJobs(jobs, { filter = 'open', companyId = 'all', companyIds = [], q = '' } = {}) {
   const words = String(q || '').toLowerCase().split(/\s+/).filter(Boolean)
+  // The selected companies ([] = all). `companyId` is the one-company form.
+  const wanted = companyId !== 'all' ? [companyId] : (companyIds || [])
   return (jobs || []).filter(j => {
     if (filter === 'open' && !isOpenJob(j)) return false
     if (filter === 'urgent' && !isUrgentJob(j)) return false
-    if (companyId !== 'all' && j.property?.company_id !== companyId) return false
+    if (wanted.length && !wanted.includes(j.property?.company_id)) return false
     if (!words.length) return true
     const hay = [j.title, j.description, j.contractor, j.category, j.property?.name, j.property?.address]
       .filter(Boolean).join(' ').toLowerCase()

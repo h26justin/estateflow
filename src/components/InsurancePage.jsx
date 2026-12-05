@@ -28,7 +28,7 @@ import { addMonthsISO } from '../lib/possessionRules'
 import { isFormDirty } from '../lib/modalUtils'
 import { Button, EmptyState, Modal } from './ui'
 import { SkeletonRows } from '../lib/Skeleton'
-import { usePersistedCompanyFilter } from '../lib/companyFilter'
+import { usePersistedCompanyFilter, inCompanySelection } from '../lib/companyFilter'
 import { downloadCsv } from '../lib/csv'
 import { annualPremiumTotals, policyMatchesSearch, buildPolicyCsvRows } from '../lib/insuranceView'
 import { propertyMatchesSearch } from '../lib/complianceView'
@@ -96,7 +96,7 @@ export default function InsurancePage({ user, companies = [], properties = [], s
   // Filter: by company first, then by view
   const filtered = useMemo(() => {
     let f = policies
-    if (coFilter !== 'all') f = f.filter(p => p.company_id === coFilter)
+    f = f.filter(p => inCompanySelection(coFilter, p.company_id))
     if (view === 'active') {
       // Show policies whose expiry is in the future (or within last 30 days
       // so a just-expired one stays visible for renewal prompts).
@@ -115,7 +115,7 @@ export default function InsurancePage({ user, companies = [], properties = [], s
   // lib/insuranceView.js), for the companies the filter shows. Not narrowed
   // by the view tabs or the search, so the figure stays a portfolio total.
   const premiums = useMemo(
-    () => annualPremiumTotals(coFilter === 'all' ? policies : policies.filter(p => p.company_id === coFilter), isoToday()),
+    () => annualPremiumTotals(policies.filter(p => inCompanySelection(coFilter, p.company_id)), isoToday()),
     [policies, coFilter]
   )
   const premiumCos = companies.filter(c => premiums.byCompany[c.id])
@@ -576,13 +576,13 @@ function ByPropertyView({ properties, companies, policies, coFilter, query = '',
     [properties]
   )
   // Apply the company filter from the parent (the pills at the top).
-  // Default 'all' = every company; otherwise filter to one.
+  // An empty selection = every company; otherwise only the selected ones.
   const visibleProps = useMemo(
-    () => (coFilter === 'all' ? activeProps : activeProps.filter(p => p.company_id === coFilter)).filter(p => propertyMatchesSearch(p, query)),
+    () => activeProps.filter(p => inCompanySelection(coFilter, p.company_id)).filter(p => propertyMatchesSearch(p, query)),
     [activeProps, coFilter, query]
   )
   const visibleCos = useMemo(
-    () => coFilter === 'all' ? companies : companies.filter(c => c.id === coFilter),
+    () => companies.filter(c => inCompanySelection(coFilter, c.id)),
     [companies, coFilter]
   )
 

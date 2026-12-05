@@ -29,12 +29,16 @@ import ActionMenu from './ActionMenu'
 import { CostsFundingTab, CompanyFundingDashboard, DealExportMenu } from './DealFinance'
 import DealDocumentExtract, { isExtractableDoc } from './DealDocumentExtract'
 import { runDealExport } from '../lib/dealExportRun'
+import { validCompanySelection, inCompanySelection, migrateCompanySelection } from '../lib/companyFilter'
 import { DEFAULT_FILTERS, DUE_OPTIONS, SORT_OPTIONS, matchesFilters, sortDeals, ownerOptions, cleanViews, upsertView, isFiltered } from '../lib/dealViews'
 import { resolveDealGroups, groupParentOptions, wouldCreateLoop, groupBadge } from '../lib/dealGroups'
 import { projectsFromProperties, projectTotals, STAGE_CFG as REFURB_STAGE_CFG } from '../lib/refurbs'
 import { refurbProjectCandidates, propertiesForRefurb, findDuplicateRefurbProject, refurbProjectFieldsFromDeal, dealRefurbBudget } from '../lib/dealRefurbLink'
 
 const fmt = n => new Intl.NumberFormat('en-GB',{style:'currency',currency:'GBP',maximumFractionDigits:0}).format(n||0)
+// The company filter's extra member: '' selects deals with no company.
+const UNASSIGNED_IDS = ['']
+const NO_COMPANIES = []
 const fmtPct = n => (n||0).toFixed(1) + '%'
 // Shown in place of a return figure that cannot be worked out yet.
 function NotAssessed({ reason, T }) {
@@ -369,7 +373,9 @@ export default function DealsPage({ user, companies, properties = [], onConvertT
   const [copyTarget, setCopyTarget] = useState(null)
   const [copyBusy, setCopyBusy] = useState(false)
   const [statusFilter, setStatusFilter] = useState('all')
-  const [coFilter, setCoFilter] = useState('all')
+  // Selected companies; '' is the "Unassigned" chip. [] = all.
+  const [coFilterRaw, setCoFilter] = useState([])
+  const coFilter = useMemo(() => validCompanySelection(coFilterRaw, companies, UNASSIGNED_IDS), [coFilterRaw, companies])
   // More list filters and saved views (lib/dealViews.js). Company and stage
   // keep their own state: the funding cards and cashflow panel use coFilter.
   const [attentionFilter, setAttentionFilter] = useState('all')
@@ -570,9 +576,7 @@ export default function DealsPage({ user, companies, properties = [], onConvertT
   }
 
   // '' is the "Unassigned" chip: unassigned deals have company_id null.
-  const companyMatch = useCallback(d => coFilter === 'all' ? true
-    : coFilter === '' ? !d.company_id
-    : d.company_id === coFilter, [coFilter])
+  const companyMatch = useCallback(d => inCompanySelection(coFilter, d.company_id || ''), [coFilter])
   // width:auto overrides the app-wide `select { width: 100% }` so the filters
   // sit side by side and wrap, instead of stacking one per row.
   const filterSelect = {fontFamily:SANS,fontSize:FS.sm,background:T.surface,border:`1px solid ${T.border}`,color:T.text,borderRadius:6,padding:'7px 12px',width:'auto',maxWidth:'100%',flex:'0 1 auto'}
@@ -628,7 +632,7 @@ export default function DealsPage({ user, companies, properties = [], onConvertT
   const viewChanged = activeView && JSON.stringify(activeView.filters) !== JSON.stringify({ ...DEFAULT_FILTERS, ...listFilters })
   function applyFilters(f) {
     const x = { ...DEFAULT_FILTERS, ...f }
-    setCoFilter(x.company); setStatusFilter(x.status); setAttentionFilter(x.attention)
+    setCoFilter(migrateCompanySelection(x.company)); setStatusFilter(x.status); setAttentionFilter(x.attention)
     setOwnerFilter(x.owner); setDueFilter(x.due); setSortBy(x.sort)
   }
   function chooseView(id) {
@@ -839,9 +843,9 @@ export default function DealsPage({ user, companies, properties = [], onConvertT
             the company and stage filters printed on the output. */}
         {!loading && !loadError && deals.length > 0 && (
           <DealExportMenu deals={filtered} companies={companies} align="left" showToast={showToast} refurbProjects={refurbProjects}
-            title={coFilter === 'all' ? 'All deals' : coFilter === '' ? 'Unassigned deals' : (companies.find(c => c.id === coFilter)?.name || 'Deals')}
-            scopeLabel={coFilter === 'all' && !search.trim() ? 'all deals' : 'filtered deals'}
-            filters={{ companyId: coFilter, status: statusFilter, attention: attentionFilter, owner: ownerFilter, due: dueFilter, view: activeView && !viewChanged ? activeView.name : null }}/>
+            title={coFilter.length === 0 ? 'All deals' : coFilter.length > 1 ? 'Deals for selected companies' : coFilter[0] === '' ? 'Unassigned deals' : (companies.find(c => c.id === coFilter[0])?.name || 'Deals')}
+            scopeLabel={coFilter.length === 0 && !search.trim() ? 'all deals' : 'filtered deals'}
+            filters={{ companyIds: coFilter, status: statusFilter, attention: attentionFilter, owner: ownerFilter, due: dueFilter, view: activeView && !viewChanged ? activeView.name : null }}/>
         )}
       </div>
 
@@ -1074,7 +1078,7 @@ function CashflowBreakdown({ deals = [], properties = [], T }) {
   )
 }
 
-function CashflowPanel({ deals, properties, coFilter = 'all', T }) {
+function CashflowPanel({ deals, properties, coFilter = NO_COMPANIES, T }) {
   const [collapsed, setCollapsed] = useState(false)
   const [view, setView] = useState('group') // 'group' or 'timeline'
   // Which group/bucket row is expanded to show its contributing items.
@@ -1083,20 +1087,12 @@ function CashflowPanel({ deals, properties, coFilter = 'all', T }) {
   const [expanded, setExpanded] = useState(null)
   const toggleExpanded = (key) => setExpanded(prev => prev === key ? null : key)
 
-  // Filter deals + properties by company. 'all' = everything; '' = unassigned
-  // (no company_id); otherwise = exact company id match. Matches the filter
-  // semantics used elsewhere in the app.
-  const filteredDeals = useMemo(() => {
-    if (coFilter === 'all') return deals || []
-    if (coFilter === '')    return (deals || []).filter(d => !d.company_id)
-    return (deals || []).filter(d => d.company_id === coFilter)
-  }, [deals, coFilter])
+  // Filter deals + properties by company. coFilter is the selected set of
+  // company ids; [] = everything and '' stands for unassigned (no
+  // company_id). Matches the filter semantics used elsewhere in the app.
+  const filteredDeals = useMemo(() => (deals || []).filter(d => inCompanySelection(coFilter, d.company_id || '')), [deals, coFilter])
 
-  const filteredProperties = useMemo(() => {
-    if (coFilter === 'all') return properties || []
-    if (coFilter === '')    return (properties || []).filter(p => !p.company_id)
-    return (properties || []).filter(p => p.company_id === coFilter)
-  }, [properties, coFilter])
+  const filteredProperties = useMemo(() => (properties || []).filter(p => inCompanySelection(coFilter, p.company_id || '')), [properties, coFilter])
 
   // Aggregate once per filtered list change. Pure function so re-runs are cheap.
   const agg = useMemo(() => aggregateDeals(filteredDeals, filteredProperties), [filteredDeals, filteredProperties])

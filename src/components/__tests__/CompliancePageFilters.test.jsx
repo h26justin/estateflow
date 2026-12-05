@@ -105,6 +105,46 @@ describe('Compliance page filters', () => {
     expect(screen.getByRole('button', { name: 'All companies' })).toHaveAttribute('aria-pressed', 'true')
   })
 
+  it('filters to several companies at once, on the overview and in the matrix export', async () => {
+    const three = [...companies, { id: 'cC', name: 'Gamma Estates Ltd', abbr: 'GAMMA' }]
+    const props3 = [...properties, { id: 'p3', name: 'Gamma Lodge', address: '3 Dock Street', company_id: 'cC', status: 'rented', has_gas_supply: true,
+      compliance_items: [{ id: 'g3', cert_type: 'gas_safety', expiry_date: iso(300) }] }]
+    const renderThree = () => render(
+      <ThemeProvider><ConfirmProvider>
+        <CompliancePage user={{ id: 'u1' }} companies={three} properties={props3} companySettings={{}} showToast={() => {}} openDetail={openDetail} openReport={openReport} />
+      </ConfirmProvider></ThemeProvider>
+    )
+    const first = renderThree()
+    await screen.findByText('Missing (legal)')
+    fireEvent.click(screen.getByRole('button', { name: 'Alpha Lets Ltd' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Gamma Estates Ltd' }))
+    expect(screen.getByRole('button', { name: 'Alpha Lets Ltd' })).toHaveAttribute('aria-pressed', 'true')
+    expect(screen.getByRole('button', { name: 'Gamma Estates Ltd' })).toHaveAttribute('aria-pressed', 'true')
+    expect(screen.getByRole('button', { name: 'Beta Homes Ltd' })).toHaveAttribute('aria-pressed', 'false')
+    expect(screen.getByRole('button', { name: 'All companies' })).toHaveAttribute('aria-pressed', 'false')
+    expect(screen.getByText('Alpha Flat')).toBeInTheDocument()
+    expect(screen.getByText('Gamma Lodge')).toBeInTheDocument()
+    expect(screen.queryByText('Beta House')).toBeNull()
+    expect(JSON.parse(window.localStorage.getItem('properly.compliance.company'))).toEqual(['cA', 'cC'])
+    // Taking one off again leaves the other.
+    fireEvent.click(screen.getByRole('button', { name: 'Alpha Lets Ltd' }))
+    expect(screen.queryByText('Alpha Flat')).toBeNull()
+    expect(screen.getByText('Gamma Lodge')).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: 'Alpha Lets Ltd' }))
+    first.unmount()
+
+    // Remembered, and the matrix CSV covers the same set.
+    const spy = vi.spyOn(csv, 'downloadCsv').mockImplementation(() => {})
+    window.location.hash = '#/compliance/matrix'
+    renderThree()
+    fireEvent.click(await screen.findByRole('button', { name: /Export CSV/ }))
+    expect(spy.mock.calls[0][1].slice(1).map(r => r[0])).toEqual(['Alpha Flat', 'Gamma Lodge'])
+    spy.mockRestore()
+    // All companies clears it.
+    fireEvent.click(screen.getByRole('button', { name: 'All companies' }))
+    expect(JSON.parse(window.localStorage.getItem('properly.compliance.company'))).toEqual([])
+  })
+
   it('matrix links to the Compliance report and exports the grid as CSV', async () => {
     const spy = vi.spyOn(csv, 'downloadCsv').mockImplementation(() => {})
     window.location.hash = '#/compliance/matrix'

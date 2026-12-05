@@ -475,8 +475,8 @@ export default function ShortTermLetIncomePage({ companies = [], properties = []
         <>
           {/* Filters */}
           <div style={{ display: 'flex', flexDirection: 'column', gap: 10, marginBottom: 16 }}>
-            <CompanyFilter companies={stlCompanies} value={coFilter.length === 1 ? coFilter[0] : 'all'} T={T}
-              onChange={id => { setCoFilter(id === 'all' ? [] : [id]); setPropFilter('all') }} />
+            <CompanyFilter companies={stlCompanies} value={coFilter} T={T}
+              onChange={ids => { setCoFilter(ids); setPropFilter('all') }} />
             <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
               <span style={{ fontFamily: MONO, fontSize: FS.xs, color: T.muted, marginRight: 4 }}>PERIOD:</span>
               {PERIODS.map(p => <button key={p.v} type="button" aria-pressed={period === p.v} onClick={() => setPeriod(p.v)} style={pillBtn(period === p.v)}>{p.l}</button>)}

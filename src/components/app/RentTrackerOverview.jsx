@@ -24,7 +24,7 @@ import { RentDots } from './RentDots'
 import { Button, EmptyState } from '../ui'
 import { usePersistedState } from '../../lib/usePersistedState'
 import { useClosedGroups } from '../../lib/navGroups'
-import { keepKnownIds, singleSelection } from '../../lib/savedFilters'
+import { keepKnownIds } from '../../lib/savedFilters'
 import { downloadCsv } from '../../lib/csv'
 import { rentTrackerCsvRows, rentTrackerCsvFilename } from '../../lib/rentTrackerExport'
 
@@ -101,7 +101,7 @@ export function RentTrackerOverview({companies, properties, fmt, openDetail, onD
   // Remembered between visits; ids of companies that no longer exist are
   // ignored (and "every company" reads as all).
   const [savedCoFilter, setSavedCoFilter] = usePersistedState('properly.rent.coFilter', [], Array.isArray)
-  const coFilter = useMemo(() => singleSelection(companies.length ? keepKnownIds(savedCoFilter, companies) : savedCoFilter), [savedCoFilter, companies])
+  const coFilter = useMemo(() => (companies.length ? keepKnownIds(savedCoFilter, companies) : savedCoFilter), [savedCoFilter, companies])
   const setCoFilter = next => setSavedCoFilter(typeof next === 'function' ? next(coFilter) : next)
 
   // Search + optional filters (Rent Tracker stage 1). The text search uses
@@ -381,10 +381,9 @@ export function RentTrackerOverview({companies, properties, fmt, openDetail, onD
       {showMonthEnd && <MonthEndReviewPanel companies={visCos} properties={shownProps} canEditRent={canEditRent} showToast={showToast} openDetail={openDetail} onClose={()=>setShowMonthEnd(false)}/>}
       {showReview && <ReviewQueuePanel companies={visCos} properties={shownProps} companyIds={visCos.map(c=>c.id)} canEdit={visCos.some(c=>canEditRent?.(c.id))} showToast={showToast} onClose={()=>setShowReview(false)} onChanged={onRefresh}/>}
 
-      {/* Company filter: one company or all (hidden for solo landlords) */}
+      {/* Company filter: any number of companies, none = all (hidden for solo landlords) */}
       <CompanyFilter companies={companies} T={T} style={{marginBottom:18}}
-        value={coFilter.length===1?coFilter[0]:'all'}
-        onChange={id=>setCoFilter(id==='all'?[]:[id])}/>
+        value={coFilter} onChange={setCoFilter}/>
 
       {/* Fold every company away, or open them all. Hidden during a search,
           which forces every match open. */}
@@ -631,7 +630,7 @@ export function RentTrackerOverview({companies, properties, fmt, openDetail, onD
       ) : shownProps.length === 0 && (
         <div style={{fontFamily:SANS,color:T.muted,fontSize:FS.sm,textAlign:'center',padding:40}}>
           {hasQuery ? <>No properties match <span style={{color:T.text}}>"{searchQ.trim()}"</span></> : 'No properties match these filters'}
-          {coFilter.length > 0 ? ' in the selected company.' : '.'}
+          {coFilter.length > 1 ? ' in the selected companies.' : coFilter.length === 1 ? ' in the selected company.' : '.'}
           {narrowing && (
             <><br/><Button variant="secondary" size="sm" type="button" onClick={clearSearchAndFilters} style={{marginTop:12}}>Clear search &amp; filters</Button></>
           )}

@@ -98,6 +98,14 @@ describe('buildOwnershipRegister', () => {
     expect(scoped.otherCompanies).toEqual([])
   })
 
+  it('scopeCompanyIds limits the empty-company list to the selected companies', () => {
+    const all = buildOwnershipRegister({ properties: [], companies: COMPANIES, shareholders: SHAREHOLDERS, user: USER })
+    const some = buildOwnershipRegister({ properties: [], companies: COMPANIES, shareholders: SHAREHOLDERS, user: USER, scopeCompanyIds: ['op2'] })
+    expect(all.otherCompanies.length).toBe(COMPANIES.length)
+    expect(some.otherCompanies.map(c => c.id)).toEqual(['op2'])
+    expect(buildOwnershipRegister({ properties: [], companies: COMPANIES, shareholders: SHAREHOLDERS, user: USER, scopeCompanyIds: [] }).otherCompanies.length).toBe(COMPANIES.length)
+  })
+
   it('handles an empty account', () => {
     const r = buildOwnershipRegister({})
     expect(r.groups).toEqual([])

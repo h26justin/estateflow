@@ -42,6 +42,7 @@ import { Button } from './ui'
 import { downloadCsv } from '../lib/csv'
 import { ledgerCsvRows, projectsCsvRows, groupProjectsByCompany } from '../lib/refurbExport'
 import { usePersistedState } from '../lib/usePersistedState'
+import { migrateCompanySelection, validCompanySelection, inCompanySelection, soleCompany } from '../lib/companyFilter'
 import { useClosedGroups } from '../lib/navGroups'
 
 const mono = MONO
@@ -760,9 +761,16 @@ function parseRefurbHash() {
 }
 
 const FILTER_KEY = 'refurbs.filters.v1'
+// companyIds is the selected set of companies ([] = all). A tab opened before
+// the filter became multi-select has `companyId` ('all' or one id) instead.
+const DEFAULT_FILTERS = { type: 'residential', q: '', companyIds: [], status: 'active', contractor: 'all', manager: 'all', from: '', to: '', archived: false }
+export function readRefurbFilters(stored) {
+  const { companyId, companyIds, ...rest } = stored && typeof stored === 'object' ? stored : {}
+  return { ...DEFAULT_FILTERS, ...rest, companyIds: migrateCompanySelection(companyIds ?? companyId) }
+}
 const loadFilters = () => {
-  try { return { type: 'residential', q: '', companyId: 'all', status: 'active', contractor: 'all', manager: 'all', from: '', to: '', archived: false, ...JSON.parse(sessionStorage.getItem(FILTER_KEY) || '{}') } }
-  catch (_) { return { type: 'residential', q: '', companyId: 'all', status: 'active', contractor: 'all', manager: 'all', from: '', to: '', archived: false } }
+  try { return readRefurbFilters(JSON.parse(sessionStorage.getItem(FILTER_KEY) || '{}')) }
+  catch (_) { return readRefurbFilters(null) }
 }
 
 // List sort: live work first, finished last.
@@ -784,14 +792,17 @@ export default function RefurbsPage({ user, companies = [], properties = [], per
   const [invoiceId, setInvoiceId] = useState(initial?.invoiceId || null)
   const [importing, setImporting] = useState(!!initial?.importing)
   const { invoices, setInvoices } = useRefurbInvoices(showToast)
-  const [filters, setFilters] = useState(loadFilters)
+  const [storedFilters, setFilters] = useState(loadFilters)
+  // The company selection, minus any company that no longer exists.
+  const coSel = useMemo(() => validCompanySelection(storedFilters.companyIds, companies), [storedFilters.companyIds, companies])
+  const filters = useMemo(() => ({ ...storedFilters, companyIds: coSel }), [storedFilters, coSel])
   const [creating, setCreating] = useState(false)
   const [quickPayFor, setQuickPayFor] = useState(null)
   const [portfolio, setPortfolio] = useState({ stages: [], tasks: [], covers: [], loaded: false })
   const [coverUrls, setCoverUrls] = useState(new Map())
   const [templates, setTemplates] = useState([])
   const setFilter = (k, v) => setFilters(f => ({ ...f, [k]: v }))
-  useEffect(() => { try { sessionStorage.setItem(FILTER_KEY, JSON.stringify(filters)) } catch (_) { /* per-tab convenience only */ } }, [filters])
+  useEffect(() => { try { sessionStorage.setItem(FILTER_KEY, JSON.stringify(storedFilters)) } catch (_) { /* per-tab convenience only */ } }, [storedFilters])
 
   // URL sync: the hash always says which project and section is open, so
   // coming back from an attachment, the property page or a search lands in
@@ -855,7 +866,7 @@ export default function RefurbsPage({ user, companies = [], properties = [], per
   const selected = selectedId ? allProjects.find(p => p.id === selectedId) : null
   const allLines = useMemo(() => allLinesOf(allProjects), [allProjects])
   const invoicedMap = useMemo(() => invoicedByProject(invoices), [invoices])
-  const coInvoices = useMemo(() => filters.companyId === 'all' ? invoices : invoices.filter(i => i.company_id === filters.companyId), [invoices, filters.companyId])
+  const coInvoices = useMemo(() => invoices.filter(i => inCompanySelection(coSel, i.company_id)), [invoices, coSel])
   const invoicesUnpaid = useMemo(() => coInvoices.reduce((s, i) => s + outstandingOn(i, allLines), 0), [coInvoices, allLines])
   const selectedInvoice = invoiceId ? invoices.find(i => i.id === invoiceId) : null
   const journeys = useMemo(() => {
@@ -939,7 +950,7 @@ export default function RefurbsPage({ user, companies = [], properties = [], per
   if (sub === 'invoices' && importing) return <div className="fade">
     {pageHead}
     <ImportRefurbInvoice properties={properties} companies={companies} invoices={invoices} canEditFor={canEditFor} canApproveFor={canApproveFor} mutations={mutations}
-      defaultCompanyId={filters.companyId !== 'all' ? filters.companyId : null} showToast={showToast} T={T} isMobile={isMobile}
+      defaultCompanyId={soleCompany(coSel)} showToast={showToast} T={T} isMobile={isMobile}
       onCancel={() => setImporting(false)}
       onCreated={({ invoice, extras }) => {
         setInvoices(list => [invoice, ...list])
@@ -996,7 +1007,7 @@ export default function RefurbsPage({ user, companies = [], properties = [], per
   // On a phone the filter selects pair up two-per-row at equal widths
   // instead of wrapping raggedly at their content widths.
   const fsel = isMobile ? { ...inputStyle(T), width: 0, flex: '1 1 calc(50% - 4px)', minWidth: 0 } : { ...inputStyle(T), width: 'auto', minWidth: 120 }
-  const activeFilters = ['q', 'contractor', 'manager', 'from', 'to'].some(k => filters[k] && filters[k] !== 'all') || filters.companyId !== 'all' || filters.status !== 'active'
+  const activeFilters = ['q', 'contractor', 'manager', 'from', 'to'].some(k => filters[k] && filters[k] !== 'all') || coSel.length > 0 || filters.status !== 'active'
 
   return <div className="fade">
     {pageHead}
@@ -1013,7 +1024,7 @@ export default function RefurbsPage({ user, companies = [], properties = [], per
     {/* Search and filters */}
     <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center', marginBottom: 14 }}>
       <input value={filters.q} onChange={e => setFilter('q', e.target.value)} placeholder="Search address, contractor, PM…" aria-label="Search refurbs" style={{ ...inputStyle(T), width: isMobile ? '100%' : 240 }} />
-      <CompanyFilter companies={companies} value={filters.companyId} onChange={id => setFilter('companyId', id)} T={T} />
+      <CompanyFilter companies={companies} value={coSel} onChange={ids => setFilter('companyIds', ids)} T={T} />
       <select value={filters.status} onChange={e => setFilter('status', e.target.value)} style={fsel} aria-label="Status">
         <option value="active">Active</option><option value="all">All statuses</option>
         {STAGES.map(s => <option key={s} value={s}>{STAGE_CFG[s].label}</option>)}
@@ -1035,7 +1046,7 @@ export default function RefurbsPage({ user, companies = [], properties = [], per
       <label style={{ fontFamily: SANS, fontSize: FS.sm, color: T.muted, display: 'inline-flex', gap: 6, alignItems: 'center', cursor: 'pointer' }}>
         <input type="checkbox" checked={filters.archived} onChange={e => setFilter('archived', e.target.checked)} style={{ width: 'auto', margin: 0 }} /> Archived only
       </label>
-      {activeFilters && <Button variant="secondary" size="sm" onClick={() => setFilters(f => ({ ...f, q: '', companyId: 'all', status: 'active', contractor: 'all', manager: 'all', from: '', to: '' }))}>Clear filters</Button>}
+      {activeFilters && <Button variant="secondary" size="sm" onClick={() => setFilters(f => ({ ...f, q: '', companyIds: [], status: 'active', contractor: 'all', manager: 'all', from: '', to: '' }))}>Clear filters</Button>}
     </div>
 
     {creating && <NewRefurbForm properties={properties.filter(p => canEditFor(p.company_id))} companies={companies} defaultType={filters.type} templates={templates} people={people}

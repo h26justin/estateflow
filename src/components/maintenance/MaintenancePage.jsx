@@ -13,6 +13,7 @@ import { fmt } from '../../lib/appFmt'
 import { fmtDate } from '../../lib/format'
 import { downloadCsv } from '../../lib/csv'
 import { usePersistedState } from '../../lib/usePersistedState'
+import { usePersistedCompanyFilter } from '../../lib/companyFilter'
 import { useIsMobile } from '../../lib/useWindowSize'
 import { SkeletonList } from '../../lib/Skeleton'
 import { Button, EmptyState } from '../ui'
@@ -23,7 +24,6 @@ import {
 
 const isFilter = v => JOB_FILTERS.some(f => f.key === v)
 const isSort = v => JOB_SORTS.some(s => s.key === v)
-const isString = v => typeof v === 'string'
 // Below this width the table becomes one card per job. Phones get cards; an
 // opened folding phone (~717px) and anything wider keeps the table.
 export const CARD_BREAKPOINT = 640
@@ -35,7 +35,6 @@ export default function MaintenancePage({ user, companies = [], properties = [],
   const [failed, setFailed] = useState(false)
   const [filter, setFilter] = usePersistedState('properly.maintenance.filter', 'open', isFilter)
   const [sort, setSort] = usePersistedState('properly.maintenance.sort', 'property', isSort)
-  const [storedCompany, setCompanyId] = usePersistedState('properly.maintenance.company', 'all', isString)
   const [q, setQ] = useState('')
   const stacked = useIsMobile(CARD_BREAKPOINT)
   // Table shown on a touch-sized screen (opened folding phone, small tablet):
@@ -68,13 +67,14 @@ export default function MaintenancePage({ user, companies = [], properties = [],
     const ids = new Set(scoped.map(p => p.company_id))
     return companies.filter(c => ids.has(c.id))
   }, [companies, scoped])
-  // A remembered company that no longer exists must not hide everything.
-  const companyId = usedCompanies.some(c => c.id === storedCompany) ? storedCompany : 'all'
+  // The selected companies ([] = all). A remembered company that no longer
+  // exists is dropped, so it cannot hide everything.
+  const [companyIds, setCompanyIds] = usePersistedCompanyFilter('properly.maintenance.company', usedCompanies)
 
-  const inCompany = useMemo(() => filterJobs(withProps, { filter: 'all', companyId }), [withProps, companyId])
+  const inCompany = useMemo(() => filterJobs(withProps, { filter: 'all', companyIds }), [withProps, companyIds])
   const summary = useMemo(() => summariseJobs(inCompany), [inCompany])
   const counts = { open: summary.open, urgent: summary.urgent, all: summary.total }
-  const shown = useMemo(() => sortJobs(filterJobs(withProps, { filter, companyId, q }), sort), [withProps, filter, companyId, q, sort])
+  const shown = useMemo(() => sortJobs(filterJobs(withProps, { filter, companyIds, q }), sort), [withProps, filter, companyIds, q, sort])
   const grouped = sort === 'property'
   const groups = useMemo(() => grouped ? groupJobsByProperty(shown) : [{ property: null, jobs: shown }], [grouped, shown])
 
@@ -112,7 +112,7 @@ export default function MaintenancePage({ user, companies = [], properties = [],
           ))}
         </div>
         <input type="search" value={q} onChange={e => setQ(e.target.value)} placeholder="Search job, property, contractor…" aria-label="Search maintenance jobs" style={{ ...control, flex: '1 1 200px', maxWidth: stacked ? '100%' : 320 }} />
-        <CompanyFilter companies={usedCompanies} value={companyId} onChange={setCompanyId} T={T} />
+        <CompanyFilter companies={usedCompanies} value={companyIds} onChange={setCompanyIds} T={T} />
         <select value={sort} onChange={e => setSort(e.target.value)} aria-label="Sort by" style={{ ...control, ...(stacked ? { flex: '1 1 100%' } : null) }}>
           {JOB_SORTS.map(s => <option key={s.key} value={s.key}>{s.key === 'property' ? 'Group by property' : `Sort by ${s.label.toLowerCase()}`}</option>)}
         </select>
@@ -122,7 +122,7 @@ export default function MaintenancePage({ user, companies = [], properties = [],
         : failed ? <EmptyState compact icon="wrench" title="Maintenance jobs could not be loaded" body="Check your connection and reload the page." />
         : withProps.length === 0 ? <EmptyState icon="wrench" title="No maintenance jobs logged yet" body="Log a job from a property's Maintenance tab and it will appear here." />
         : shown.length === 0 ? <EmptyState compact icon="wrench" title="No jobs match these filters"
-            action={<Button variant="secondary" size="sm" onClick={() => { setFilter('all'); setCompanyId('all'); setQ('') }}>Clear filters</Button>} />
+            action={<Button variant="secondary" size="sm" onClick={() => { setFilter('all'); setCompanyIds([]); setQ('') }}>Clear filters</Button>} />
         : stacked ? (
           <div data-maintenance-layout="cards">
             {groups.map((g, gi) => (

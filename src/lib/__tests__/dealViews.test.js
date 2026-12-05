@@ -15,6 +15,11 @@ describe('matchesFilters', () => {
   it('company, unassigned and stage', () => {
     expect(ids({ company: 'vpg' })).toEqual(['a', 'b'])
     expect(ids({ company: '' })).toEqual(['c'])
+    // The filter is a set now: several companies, with '' for unassigned.
+    expect(ids({ company: [] })).toEqual(['a', 'b', 'c', 'd'])
+    expect(ids({ company: ['vpg', 'wxh'] })).toEqual(['a', 'b', 'd'])
+    expect(ids({ company: ['wxh', ''] })).toEqual(['c', 'd'])
+    expect(ids({ company: 'all' })).toEqual(['a', 'b', 'c', 'd'])
     expect(ids({ status: 'conveyancing' })).toEqual(['b', 'd'])
   })
   it('attention: needs attention means set and not on track', () => {
@@ -66,6 +71,14 @@ describe('saved views', () => {
   it('owner options and isFiltered', () => {
     expect(ownerOptions(deals)).toEqual(['Justin', 'Tiffany'])
     expect(isFiltered(DEFAULT_FILTERS)).toBe(false)
+    expect(isFiltered({ ...DEFAULT_FILTERS, company: [] })).toBe(false)
+    expect(isFiltered({ ...DEFAULT_FILTERS, company: 'all' })).toBe(false)
+    expect(isFiltered({ ...DEFAULT_FILTERS, company: ['vpg'] })).toBe(true)
+    // A view saved before the filter became multi-select holds one id.
+    expect(cleanViews([{ id: 'v', name: 'Old', filters: { company: 'vpg' } }])[0].filters.company).toEqual(['vpg'])
+    expect(cleanViews([{ id: 'v', name: 'Old', filters: { company: 'all' } }])[0].filters.company).toEqual([])
+    expect(cleanViews([{ id: 'v', name: 'Old', filters: { company: '' } }])[0].filters.company).toEqual([''])
+    expect(cleanViews([{ id: 'v', name: 'New', filters: { company: ['vpg', 'wxh'] } }])[0].filters.company).toEqual(['vpg', 'wxh'])
     expect(isFiltered({ ...DEFAULT_FILTERS, sort: 'due' })).toBe(true)
   })
 })

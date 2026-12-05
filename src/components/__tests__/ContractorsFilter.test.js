@@ -30,6 +30,11 @@ describe('filterContractors', () => {
   })
   it('filters by linked company', () => {
     expect(ids(filterContractors(list, { companyId: 'c2' }))).toEqual(['1', '2'])
+    expect(ids(filterContractors(list, { companyIds: ['c2'] }))).toEqual(['1', '2'])
+    expect(ids(filterContractors(list, { companyIds: [] }))).toEqual(['1', '2', '3', '4'])
+    // Several companies: anyone who works for at least one of them.
+    expect(ids(filterContractors(list, { companyIds: ['c1', 'c2'] }))).toEqual(['1', '2', '3'])
+    expect(ids(filterContractors(list, { companyIds: ['c1', 'c9'] }))).toEqual(['1', '3'])
     expect(ids(filterContractors(list, { companyId: 'c1', q: 'spark' }))).toEqual(['3'])
   })
 })
