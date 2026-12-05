@@ -2,15 +2,18 @@
 // and storage (user_profiles.deal_saved_views, one array per user).
 //
 // A view is { id, name, filters } where filters holds:
-//   company   'all' | '' (unassigned) | company id
+//   company   the selected set: an array of company ids, '' standing for
+//             unassigned; [] = all. Views saved before the filter became
+//             multi-select hold 'all' | '' | one id, read by cleanFilters.
 //   status    'all' | deal status key
 //   attention 'all' | 'needs' (anything but on track) | attention key
 //   owner     'all' | '' (no owner) | owner text (case-insensitive)
 //   due       'all' | 'overdue' | 'week' (overdue or due in 7 days) | 'none'
 //   sort      'default' | 'due' | 'price_desc' | 'updated'
 import { ATTENTION_CFG } from './dealStages'
+import { migrateCompanySelection } from './companyFilter'
 
-export const DEFAULT_FILTERS = Object.freeze({ company: 'all', status: 'all', attention: 'all', owner: 'all', due: 'all', sort: 'default' })
+export const DEFAULT_FILTERS = Object.freeze({ company: Object.freeze([]), status: 'all', attention: 'all', owner: 'all', due: 'all', sort: 'default' })
 export const MAX_SAVED_VIEWS = 20
 const MAX_NAME = 60
 
@@ -45,7 +48,8 @@ export function ownerOptions(deals) {
 /** Does `deal` pass `filters`? `today` is ISO. */
 export function matchesFilters(deal, filters = DEFAULT_FILTERS, today = new Date().toISOString().slice(0, 10)) {
   const f = { ...DEFAULT_FILTERS, ...filters }
-  if (f.company !== 'all' && (f.company === '' ? !!deal.company_id : deal.company_id !== f.company)) return false
+  const cos = migrateCompanySelection(f.company)
+  if (cos.length && !cos.includes(deal.company_id || '')) return false
   if (f.status !== 'all' && deal.status !== f.status) return false
   if (f.attention === 'needs') { if (!deal.attention_status || deal.attention_status === 'on_track') return false }
   else if (f.attention !== 'all' && deal.attention_status !== f.attention) return false
@@ -71,7 +75,7 @@ export function cleanFilters(raw) {
   const f = { ...DEFAULT_FILTERS }
   if (!raw || typeof raw !== 'object') return f
   const str = (v, max = 120) => typeof v === 'string' ? v.slice(0, max) : null
-  if (str(raw.company) != null) f.company = str(raw.company)
+  if (typeof raw.company === 'string' || Array.isArray(raw.company)) f.company = migrateCompanySelection(raw.company).slice(0, 200).map(id => id.slice(0, 120))
   if (str(raw.status) != null) f.status = str(raw.status, 40)
   if (raw.attention === 'all' || raw.attention === 'needs' || ATTENTION_CFG[raw.attention]) f.attention = raw.attention
   if (str(raw.owner) != null) f.owner = str(raw.owner)
@@ -101,4 +105,6 @@ export function upsertView(views, name, filters, makeId = () => Math.random().to
 }
 
 /** True when filters differ from the defaults (something is filtered or sorted). */
-export const isFiltered = filters => Object.keys(DEFAULT_FILTERS).some(k => (filters?.[k] ?? DEFAULT_FILTERS[k]) !== DEFAULT_FILTERS[k])
+export const isFiltered = filters => Object.keys(DEFAULT_FILTERS).some(k => k === 'company'
+  ? migrateCompanySelection(filters?.company).length > 0
+  : (filters?.[k] ?? DEFAULT_FILTERS[k]) !== DEFAULT_FILTERS[k])

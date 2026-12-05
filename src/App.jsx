@@ -18,8 +18,9 @@ import { isPropertyEarningRent, isPropertyOccupied, occupancySummary, planOnMark
 import { propValue } from './lib/propertyValue'
 import { moveAfterSaveMessage } from './lib/propertyMove'
 import { usePersistedState } from './lib/usePersistedState'
-import { keepKnownIds, singleSelection } from './lib/savedFilters'
-import { isCoFilterShape, isPortfolioStatusFilter, isPortfolioSort, resolveCoFilter } from './lib/portfolioList'
+import { keepKnownIds } from './lib/savedFilters'
+import { isPortfolioStatusFilter, isPortfolioSort } from './lib/portfolioList'
+import { usePersistedCompanyFilter, inCompanySelection } from './lib/companyFilter'
 import { isHoldingCompany } from './lib/companyPnl'
 import { groupKeyForAddress, flatKeyWithinBuilding, groupPropertiesByBuilding } from './lib/addressUtils'
 import { matchesQuery } from './lib/propertySearch'
@@ -323,17 +324,15 @@ export default function App({ initialLoginMode = null } = {}) {
   const [propLayout, setPropLayout] = useState(() => { try { return localStorage.getItem('ef_prop_layout') || 'list' } catch(e) { return 'list' } })
   useEffect(() => { try { localStorage.setItem('ef_prop_layout', propLayout) } catch(e) {} }, [propLayout])
   // Portfolio sort + company / status filters are remembered on this device
-  // (the search text is not). A remembered company that no longer exists for
-  // this user falls back to All once the company list has loaded.
-  const [coFilter,    setCoFilter]     = usePersistedState('properly.portfolio.coFilter', 'all', isCoFilterShape)
-  useEffect(() => {
-    const next = resolveCoFilter(coFilter, companies)
-    if (next !== coFilter) setCoFilter(next)
-  }, [coFilter, companies, setCoFilter])
+  // (the search text is not). The company filter is a set of ids ([] = all);
+  // a remembered company that no longer exists for this user is dropped once
+  // the company list has loaded. setCoFilter also takes a single id, which is
+  // how the header and the dashboard jump to one company's properties.
+  const [coFilter,    setCoFilter]     = usePersistedCompanyFilter('properly.portfolio.coFilter', companies)
   // Dashboard company filter, remembered between visits. [] = all companies.
   // Ids of companies that no longer exist are dropped once companies load.
   const [dashCoFilterSaved, setDashCoFilterSaved] = usePersistedState('properly.dashboard.coFilter', [], Array.isArray)
-  const dashCoFilter = useMemo(() => singleSelection(companies.length ? keepKnownIds(dashCoFilterSaved, companies) : dashCoFilterSaved), [dashCoFilterSaved, companies])
+  const dashCoFilter = useMemo(() => (companies.length ? keepKnownIds(dashCoFilterSaved, companies) : dashCoFilterSaved), [dashCoFilterSaved, companies])
   const setDashCoFilter = next => setDashCoFilterSaved(typeof next === 'function' ? next(dashCoFilter) : next)
   // One-shot hand-over to the Rent tracker (dashboard arrears card): cleared
   // by the tracker as soon as it has read it.
@@ -1252,7 +1251,7 @@ export default function App({ initialLoginMode = null } = {}) {
   const filtered = useMemo(()=>{
     const f = properties.filter(p=>{
       if(!showArchived && p.archived_at) return false
-      if(coFilter!=='all'&&p.company_id!==coFilter) return false
+      if(!inCompanySelection(coFilter,p.company_id)) return false
       if(statusFilter!=='all'&&p.status!==statusFilter) return false
       // Name, address, building, unit, company and tenant name — every
       // whitespace-separated token must match somewhere (lib/propertySearch).

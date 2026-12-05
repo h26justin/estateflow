@@ -3,6 +3,7 @@ import { useState, useEffect, useMemo, Fragment, useCallback, useRef } from 'rea
 import { MONO, FS, SANS } from '../lib/styles'
 import { REPORT_CATALOGUE, searchReports, cleanPinnedReports, togglePinnedReport } from '../lib/reportCatalogue'
 import { usePersistedState, readPersisted } from '../lib/usePersistedState'
+import { usePersistedCompanyFilter, inCompanySelection, soleCompanyOrAll } from '../lib/companyFilter'
 import { SkeletonTiles, SkeletonRows } from '../lib/Skeleton'
 import { SOON_DAYS } from '../lib/complianceStatus'
 import { useTheme } from '../lib/ThemeContext'
@@ -122,6 +123,8 @@ const YEAR_TYPE_OPTIONS = [['tax', 'Tax year (6 Apr – 5 Apr)'], ['fy', 'Financ
 // type comes from what the companies themselves are set to: the majority
 // of saved year_type values (custom ranges are per-company dates, so they
 // don't vote). Null when no company has a saved type — leave the default.
+const NO_COMPANY_IDS = []
+
 function consensusYearType(companies, companySettings) {
   const votes = { tax: 0, fy: 0, calendar: 0 }
   companies.forEach(c => {
@@ -168,10 +171,17 @@ export default function ReportsPage({ properties, companies, companySettings, us
   const [pinnedRaw, setPinnedRaw] = usePersistedState(STORE.pinned, [], Array.isArray)
   const pinned = useMemo(() => cleanPinnedReports(pinnedRaw), [pinnedRaw])
   const togglePin = id => setPinnedRaw(prev => togglePinnedReport(cleanPinnedReports(prev), id))
-  // Company, year type and year are remembered on this device. A remembered
-  // company the user can no longer see falls back to "All companies".
-  const [storedCompany, setSelectedCompany] = usePersistedState(STORE.company, 'all', v => typeof v === 'string')
-  const selectedCompany = storedCompany === 'all' || companies.some(c => c.id === storedCompany) ? storedCompany : 'all'
+  // Company, year type and year are remembered on this device. The company
+  // filter is a set (companySel; [] = all companies), and a remembered
+  // company the user can no longer see is dropped from it.
+  // selectedCompany is that set read as one company: the id when exactly one
+  // is selected, otherwise 'all'. Everything that only makes sense for a
+  // single company (its saved year type, its logo and colour on a PDF, the
+  // single-company P&L views) keys off it; with several companies selected
+  // those behave as they do for all companies, limited to the selected set.
+  const [companySel, setCompanySel] = usePersistedCompanyFilter(STORE.company, companies)
+  const selectedCompany = soleCompanyOrAll(companySel)
+  const scopeCos = useMemo(() => companies.filter(c => inCompanySelection(companySel, c.id)), [companies, companySel])
   // Year type is written to this device only on an explicit pick (below), not
   // when it is applied from a company's saved setting. A company's saved
   // setting still wins when that company is selected.
@@ -245,8 +255,8 @@ export default function ReportsPage({ properties, companies, companySettings, us
   }, [])
   const needsLending = LENDING_REPORTS.includes(activeReport?.id)
   useEffect(() => { if (needsLending && lending.status === 'idle') loadLending() }, [needsLending, lending.status, loadLending])
-  const filtPolicies = useMemo(() => lending.policies.filter(p => selectedCompany === 'all' || p.company_id === selectedCompany), [lending.policies, selectedCompany])
-  const filtLoans = useMemo(() => lending.loans.filter(l => selectedCompany === 'all' || l.company_id === selectedCompany), [lending.loans, selectedCompany])
+  const filtPolicies = useMemo(() => lending.policies.filter(p => inCompanySelection(companySel, p.company_id)), [lending.policies, companySel])
+  const filtLoans = useMemo(() => lending.loans.filter(l => inCompanySelection(companySel, l.company_id)), [lending.loans, companySel])
   const lendingExtras = { policies: filtPolicies, loans: filtLoans, lendingStatus: lending.status, retryLending: loadLending, properties }
 
   const [pnlInc, setPnlInc] = useState({ fees: true, expenses: true, mortgage: true, ct: true, divTax: false, fullOcc: false, estRents: false })
@@ -317,10 +327,10 @@ export default function ReportsPage({ properties, companies, companySettings, us
         setCustomEnd(cs.custom_period_end || '')
       }
     } else if (!allPeriodTouched) {
-      const t = consensusYearType(companies, companySettings)
+      const t = consensusYearType(scopeCos, companySettings)
       if (t) setYearType(t)
     }
-  }, [selectedCompany, companies, companySettings, allPeriodTouched])
+  }, [selectedCompany, scopeCos, companySettings, allPeriodTouched])
 
   // Persist the current selection back to the company (no-op for "all").
   async function persistPeriod(internalType, start, end) {
@@ -363,16 +373,16 @@ export default function ReportsPage({ properties, companies, companySettings, us
   }, [year, yearType, customStart, customEnd])
 
   // Filtered by company
-  const filtProps = useMemo(() => sortByCompanyName(selectedCompany === 'all' ? properties : properties.filter(p => p.company_id === selectedCompany)), [properties, selectedCompany])
-  const filtExp   = useMemo(() => expenses.filter(e => (selectedCompany==='all'||e.property?.company_id===selectedCompany) && inRange(e.date, range)), [expenses, selectedCompany, range])
+  const filtProps = useMemo(() => sortByCompanyName(properties.filter(p => inCompanySelection(companySel, p.company_id))), [properties, companySel])
+  const filtExp   = useMemo(() => expenses.filter(e => inCompanySelection(companySel, e.property?.company_id) && inRange(e.date, range)), [expenses, companySel, range])
   // Tax year (6 April): a rent row is dated by its receipt when it has one
   // (rentRowDate), so the filter and the tax-month columns agree.
   const receiptDates = useMemo(() => yearType === 'tax' ? indexRentReceiptDates((properties || []).flatMap(p => p.rent_receipts || [])) : null, [properties, yearType])
-  const filtRent  = useMemo(() => rentPayments.filter(r => (selectedCompany==='all'||r.property?.company_id===selectedCompany) && inRange(yearType === 'tax' ? rentRowDate(r, 'tax', receiptDates) : rentPaymentDate(r), range)), [rentPayments, selectedCompany, range, yearType, receiptDates])
-  const filtComp  = useMemo(() => compliance.filter(c => selectedCompany==='all'||c.property?.company_id===selectedCompany), [compliance, selectedCompany])
-  const filtMaint = useMemo(() => maintenance.filter(m => selectedCompany==='all'||m.property?.company_id===selectedCompany), [maintenance, selectedCompany])
-  const filtTen   = useMemo(() => tenancies.filter(t => selectedCompany==='all'||t.property?.company_id===selectedCompany), [tenancies, selectedCompany])
-  const filtEpc   = useMemo(() => epcCerts.filter(c => selectedCompany==='all'||c.property?.company_id===selectedCompany), [epcCerts, selectedCompany])
+  const filtRent  = useMemo(() => rentPayments.filter(r => inCompanySelection(companySel, r.property?.company_id) && inRange(yearType === 'tax' ? rentRowDate(r, 'tax', receiptDates) : rentPaymentDate(r), range)), [rentPayments, companySel, range, yearType, receiptDates])
+  const filtComp  = useMemo(() => compliance.filter(c => inCompanySelection(companySel, c.property?.company_id)), [compliance, companySel])
+  const filtMaint = useMemo(() => maintenance.filter(m => inCompanySelection(companySel, m.property?.company_id)), [maintenance, companySel])
+  const filtTen   = useMemo(() => tenancies.filter(t => inCompanySelection(companySel, t.property?.company_id)), [tenancies, companySel])
+  const filtEpc   = useMemo(() => epcCerts.filter(c => inCompanySelection(companySel, c.property?.company_id)), [epcCerts, companySel])
   // Period picker years: earliest dated rent/expense row (2022 without data)
   // to the current tax year + 1.
   const years = useMemo(() => reportYearOptions(
@@ -394,6 +404,8 @@ export default function ReportsPage({ properties, companies, companySettings, us
 
   const co = companies.find(c => c.id === selectedCompany)
   const cs = companySettings?.[selectedCompany] || {}
+  // What the filter covers, in words, for headings and exports.
+  const companyLabel = co ? co.name : companySel.length ? scopeCos.map(c => c.name).join(', ') : 'All companies'
 
   // Shown in both views when one or more datasets failed to load, so a
   // partial failure never masquerades as "no data".
@@ -448,7 +460,7 @@ export default function ReportsPage({ properties, companies, companySettings, us
             <p style={{fontFamily:SANS,color:T.muted,fontSize:FS.base}}>{REPORT_CATALOGUE.length} reports available · click any report to open full screen</p>
           </div>
           <div style={{display:'flex',gap:10,flexWrap:'wrap',alignItems:'center'}}>
-            <CompanyFilter companies={companies} value={selectedCompany} onChange={setSelectedCompany} T={T}/>
+            <CompanyFilter companies={companies} value={companySel} onChange={setCompanySel} T={T}/>
             <select value={year} onChange={e=>setYear(Number(e.target.value))}
               aria-label="Year for the Year-End Pack" title="Year (and basis) applied to the Year-End Pack"
               style={{fontFamily:SANS,fontSize:FS.sm,background:T.surface,border:`1px solid ${T.border}`,color:T.text,borderRadius:6,padding:'7px 12px'}}>
@@ -457,7 +469,7 @@ export default function ReportsPage({ properties, companies, companySettings, us
             <YearEndPackButton
               filtProps={filtProps} filtExp={filtExp} filtRent={filtRent}
               filtComp={filtComp} filtMaint={filtMaint} filtTen={filtTen}
-              range={range} year={year} yearType={yearType} co={co} cs={cs}
+              range={range} year={year} yearType={yearType} co={co} cs={cs} companyLabel={companyLabel}
               T={T}/>
           </div>
         </div>
@@ -522,7 +534,7 @@ export default function ReportsPage({ properties, companies, companySettings, us
           <h1 style={{fontSize:22,fontWeight:700,letterSpacing:'-0.02em',margin:0,display:'flex',alignItems:'center',gap:10}}>{activeReport&&<Icon name={activeReport.icon} size={22} color={accent}/>} {activeReport?.name}</h1>
         </div>
         <div style={{display:'flex',gap:8,flexWrap:'wrap',alignItems:'center'}}>
-          <CompanyFilter companies={companies} value={selectedCompany} onChange={setSelectedCompany} T={T}/>
+          <CompanyFilter companies={companies} value={companySel} onChange={setCompanySel} T={T}/>
           {/* Year type toggle */}
           {/* Phones (≤480px) drop the dates in brackets so all four fit; if
               they still do not, the strip scrolls rather than clipping. */}
@@ -559,14 +571,14 @@ export default function ReportsPage({ properties, companies, companySettings, us
               {years.map(y=><option key={y} value={y}>{getYearRange(y,yearType).label}</option>)}
             </select>
           )}
-          <ExportButtons reportId={activeReport?.id} filtProps={filtProps} filtExp={filtExp} filtRent={filtRent} filtComp={filtComp} filtMaint={filtMaint} filtTen={filtTen} range={range} companies={companies} co={co} cs={cs} T={T} accent={accent} reportName={activeReport?.name}
-            extras={{ shareholders, agents, companies, selectedCompany, user, year, yearType, pnlMonthly, pnlForecast, pnlMyShare, pnlInc, epcCerts: filtEpc, reportAgentId, reportContractor, companySettings, agentStl, agentNotes, ...lendingExtras }}/>
+          <ExportButtons reportId={activeReport?.id} filtProps={filtProps} filtExp={filtExp} filtRent={filtRent} filtComp={filtComp} filtMaint={filtMaint} filtTen={filtTen} range={range} companies={companies} co={co} cs={cs} companyLabel={companyLabel} T={T} accent={accent} reportName={activeReport?.name}
+            extras={{ shareholders, agents, companies, selectedCompany, companyIds: companySel, user, year, yearType, pnlMonthly, pnlForecast, pnlMyShare, pnlInc, epcCerts: filtEpc, reportAgentId, reportContractor, companySettings, agentStl, agentNotes, ...lendingExtras }}/>
         </div>
       </div>
 
       {/* Range label */}
       <div style={{fontFamily:mono,fontSize:11,color:T.muted,marginBottom:20}}>
-        {range.label} · {filtProps.length} {filtProps.length===1?'property':'properties'}{selectedCompany!=='all'?` · ${co?.name}`:''}{activeReport?.id==='contractor_spend'&&contractorKey(reportContractor)!==ALL_CONTRACTORS?` · Contractor: ${reportContractor}`:''}
+        {range.label} · {filtProps.length} {filtProps.length===1?'property':'properties'}{companySel.length>0?` · ${companyLabel}`:''}{activeReport?.id==='contractor_spend'&&contractorKey(reportContractor)!==ALL_CONTRACTORS?` · Contractor: ${reportContractor}`:''}
         {selectedCompany!=='all' && (
           <button onClick={()=>saveYearType(yearType)} style={{fontFamily:SANS,fontSize:FS.sm,color:accent,background:'none',border:`1px solid ${accent}44`,borderRadius:4,padding:'1px 8px',marginLeft:10,cursor:'pointer'}}>Save year type for {co?.name}</button>
         )}
@@ -575,7 +587,7 @@ export default function ReportsPage({ properties, companies, companySettings, us
       {errorBanner}
       {loading && <div style={{display:'grid',gap:16}}><SkeletonTiles count={4}/><SkeletonRows rows={6}/></div>}
       {!loading && <ReportBody id={activeReport?.id} filtProps={filtProps} filtExp={filtExp} filtRent={filtRent} filtComp={filtComp} filtMaint={filtMaint} filtTen={filtTen} filtEpc={filtEpc} range={range} year={year} yearType={yearType} T={T} accent={accent} fmt={fmt} fmtPct={fmtPct}
-        shareholders={shareholders} agents={agents} companies={companies} selectedCompany={selectedCompany} user={user}
+        shareholders={shareholders} agents={agents} companies={companies} selectedCompany={selectedCompany} companyIds={companySel} user={user}
         pnlMonthly={pnlMonthly} setPnlMonthly={setPnlMonthly} pnlForecast={pnlForecast} setPnlForecast={setPnlForecast} pnlMyShare={pnlMyShare} setPnlMyShare={setPnlMyShare} pnlInc={pnlInc} setPnlInc={setPnlInc}
         reportAgentId={reportAgentId} setReportAgentId={setReportAgentId} reportContractor={reportContractor} setReportContractor={setReportContractor} companySettings={companySettings} agentStl={agentStl} agentNotes={agentNotes} lending={lendingExtras}/>}
     </div>
@@ -583,8 +595,8 @@ export default function ReportsPage({ properties, companies, companySettings, us
 }
 
 // ── REPORT BODY ROUTER ────────────────────────────────────────────────────────
-function ReportBody({ id, filtProps, filtExp, filtRent, filtComp, filtMaint, filtTen, filtEpc, range, year, yearType, T, accent, fmt, fmtPct, shareholders, agents, companies, selectedCompany, user, pnlMonthly, setPnlMonthly, pnlForecast, setPnlForecast, pnlMyShare, setPnlMyShare, pnlInc, setPnlInc, reportAgentId, setReportAgentId, reportContractor, setReportContractor, companySettings, agentStl, agentNotes, lending }) {
-  const props = { filtProps, filtExp, filtRent, filtComp, filtMaint, filtTen, filtEpc, range, year, yearType, T, accent, fmt, fmtPct, shareholders, agents, companies, selectedCompany, user, pnlMonthly, setPnlMonthly, pnlForecast, setPnlForecast, pnlMyShare, setPnlMyShare, pnlInc, setPnlInc, reportAgentId, setReportAgentId, reportContractor, setReportContractor, companySettings, agentStl, agentNotes, lending }
+function ReportBody({ id, filtProps, filtExp, filtRent, filtComp, filtMaint, filtTen, filtEpc, range, year, yearType, T, accent, fmt, fmtPct, shareholders, agents, companies, selectedCompany, companyIds, user, pnlMonthly, setPnlMonthly, pnlForecast, setPnlForecast, pnlMyShare, setPnlMyShare, pnlInc, setPnlInc, reportAgentId, setReportAgentId, reportContractor, setReportContractor, companySettings, agentStl, agentNotes, lending }) {
+  const props = { filtProps, filtExp, filtRent, filtComp, filtMaint, filtTen, filtEpc, range, year, yearType, T, accent, fmt, fmtPct, shareholders, agents, companies, selectedCompany, companyIds, user, pnlMonthly, setPnlMonthly, pnlForecast, setPnlForecast, pnlMyShare, setPnlMyShare, pnlInc, setPnlInc, reportAgentId, setReportAgentId, reportContractor, setReportContractor, companySettings, agentStl, agentNotes, lending }
   const map = {
     pnl: <ReportPnL {...props}/>,
     company_pnl: <ReportCompanyPnL {...props}/>,
@@ -715,7 +727,7 @@ function csvSafe(v) {
   return s
 }
 
-function ExportButtons({ reportId, filtProps, filtExp, filtRent, filtComp, filtMaint, filtTen, range, companies, co, cs, T, accent, reportName, extras }) {
+function ExportButtons({ reportId, filtProps, filtExp, filtRent, filtComp, filtMaint, filtTen, range, companies, co, cs, companyLabel, T, accent, reportName, extras }) {
   const [exporting, setExporting] = useState(false)
   // Insurance / loans reports: no export until their data has loaded, so a
   // failed or unfinished load can never be exported as "no policies".
@@ -755,7 +767,7 @@ function ExportButtons({ reportId, filtProps, filtExp, filtRent, filtComp, filtM
       await renderReportPDF({
         ...data,
         reportName: data.reportName || reportName || data.title,
-        company: co?.name || 'All companies',
+        company: co?.name || companyLabel || 'All companies',
         period: range.label,
         // Use the company's brand colour if set; otherwise fall back to the
         // report category's accent (gold for tax, green for performance,
@@ -784,7 +796,7 @@ function ExportButtons({ reportId, filtProps, filtExp, filtRent, filtComp, filtM
 // catalogue so accountants don't have to download 5 separate files.
 const TAX_PACK_REPORTS = ['pnl','income_sched','expense_breakdown','mortgage_interest','capital_gains','tenancy_sched']
 
-function YearEndPackButton({ filtProps, filtExp, filtRent, filtComp, filtMaint, filtTen, range, year, yearType, co, cs, T }) {
+function YearEndPackButton({ filtProps, filtExp, filtRent, filtComp, filtMaint, filtTen, range, year, yearType, co, cs, companyLabel, T }) {
   const [busy, setBusy] = useState(false)
   async function run() {
     setBusy(true)
@@ -795,7 +807,7 @@ function YearEndPackButton({ filtProps, filtExp, filtRent, filtComp, filtMaint, 
           name: REPORT_CATALOGUE.find(r => r.id === id)?.name || id,
           data: buildReportData(id, filtProps, filtExp, filtRent, filtComp, filtMaint, filtTen, range, { year, yearType }),
         })),
-        company: co?.name || 'All companies',
+        company: co?.name || companyLabel || 'All companies',
         companyColor: co?.color,
         logoUrl: cs?.logo_url,
         period: range.label,
@@ -921,9 +933,10 @@ function viewerTakeFromPnl(pnl, companyId, eff, periodEnd = null) {
 // the month-by-month variant and forecastNow (a Date) to project expected
 // rent over the period's remaining months.
 function computePortfolioPnl(filtProps, filtExp, filtRent, range, extras, monthKeys, forecastNow, include, fullOccupancy, rentEstimates) {
-  const { agents = [], companies = [], selectedCompany = 'all' } = extras || {}
+  const { agents = [], companies = [], selectedCompany = 'all', companyIds = [] } = extras || {}
   const nat = (a, b) => String(a.name || '').localeCompare(String(b.name || ''), undefined, { numeric: true, sensitivity: 'base' })
-  const active = (selectedCompany === 'all' ? companies : companies.filter(c => c.id === selectedCompany))
+  // One company, or the selected set of companies (none selected = all).
+  const active = (selectedCompany === 'all' ? companies.filter(c => inCompanySelection(companyIds, c.id)) : companies.filter(c => c.id === selectedCompany))
   // Tax year (6 April): month columns are tax months — place rows the way
   // the period filter dated them.
   const taxBasis = yearBasis(extras?.yearType) === 'tax'
@@ -1006,7 +1019,7 @@ const GRID_TOO_WIDE_DATA = title => ({ title, kpis: [], headers: ['Report'], row
 function buildReportData(id, filtProps, filtExp, filtRent, filtComp, filtMaint, filtTen, range, extras) {
   switch(id) {
     case 'company_pnl': {
-      const { companies = [], selectedCompany = 'all', user } = extras || {}
+      const { companies = [], selectedCompany = 'all', companyIds = [], user } = extras || {}
       const months = monthsInRange(range.start, range.end)
       if (selectedCompany === 'all') {
         // One row per company + cross-company portfolio totals per person.
@@ -1016,7 +1029,7 @@ function buildReportData(id, filtProps, filtExp, filtRent, filtComp, filtMaint, 
         // Operating companies only: a holding company's P&L here is all
         // zeros (no properties) and the viewer's take from it arrives via
         // look-through on the operating rows — listing it would double-count.
-        const perCo = companies.filter(c => !isHoldingCompany(c)).map(c => {
+        const perCo = companies.filter(c => !isHoldingCompany(c) && inCompanySelection(companyIds, c.id)).map(c => {
           const pnl = computeCompanyPnl(c.id, filtProps, filtExp, filtRent, range, extras)
           const viewer = viewerTakeFromPnl(pnl, c.id, eff, periodEndIso(range))
           return { c, pnl, viewer }
@@ -1208,10 +1221,10 @@ function buildReportData(id, filtProps, filtExp, filtRent, filtComp, filtMaint, 
       return { title:'Capital Gains Summary', note:'Unrealised gains based on estimated values. Consult your accountant for CGT planning.', kpis:[['Cost base',fmt(tC)],['Portfolio value',fmt(tV)],['Unrealised gain',fmt(tV-tC)]], headers:['Property','Cost Base','Est. Value','Gain','Gain %'], rows:rows.map(r=>[r.name,fmt(r.cost),fmt(r.val),fmt(r.gain),r.cost>0?fmtPct(r.gain/r.cost*100):'—']), totals:['Total',fmt(tC),fmt(tV),fmt(tV-tC),''] }
     }
     case 'ownership': {
-      const { companies = [], shareholders = [], selectedCompany = 'all', user } = extras || {}
+      const { companies = [], shareholders = [], selectedCompany = 'all', companyIds = [], user } = extras || {}
       const reg = buildOwnershipRegister({
         properties: filtProps, companies, shareholders, user,
-        scopeCompanyId: selectedCompany === 'all' ? null : selectedCompany,
+        scopeCompanyId: selectedCompany === 'all' ? null : selectedCompany, scopeCompanyIds: companyIds,
       })
       const rows = []
       for (const g of reg.groups) {
@@ -1403,10 +1416,10 @@ function buildCSVRows(id, filtProps, filtExp, filtRent, filtComp, filtMaint, fil
     case 'ownership': {
       // Flat — one row per property, owner columns repeated on every row so
       // the sheet pivots and filters cleanly.
-      const { companies = [], shareholders = [], selectedCompany = 'all', user } = extras || {}
+      const { companies = [], shareholders = [], selectedCompany = 'all', companyIds = [], user } = extras || {}
       const reg = buildOwnershipRegister({
         properties: filtProps, companies, shareholders, user,
-        scopeCompanyId: selectedCompany === 'all' ? null : selectedCompany,
+        scopeCompanyId: selectedCompany === 'all' ? null : selectedCompany, scopeCompanyIds: companyIds,
       })
       return [
         ['Property','Address','Owner','Owner type','Owned by','Your effective share %','Held via','Property type','Status','Archived','Sold','Estimated value','Purchase price','Purchase date'],
@@ -1505,8 +1518,8 @@ function ReportPnL({ filtProps, filtRent, filtExp, range, T, accent, fmt, fmtPct
 // "All companies" selected it becomes a personal-income summary: your net
 // share of every company, side by side, with the monthly total that answers
 // "what do I actually take home each month".
-function ReportCompanyPnL({ filtProps, filtExp, filtRent, range, T, accent, fmt, fmtPct, shareholders, agents, companies, selectedCompany, user }) {
-  const extras = { shareholders, agents, companies, selectedCompany, user }
+function ReportCompanyPnL({ filtProps, filtExp, filtRent, range, T, accent, fmt, fmtPct, shareholders, agents, companies, selectedCompany, companyIds = NO_COMPANY_IDS, user }) {
+  const extras = { shareholders, agents, companies, selectedCompany, companyIds, user }
   const months = monthsInRange(range.start, range.end)
   const assocCount = countAssociatedCompanies(companies)
   const passiveHoldcos = companies.length - assocCount
@@ -1595,7 +1608,7 @@ function ReportCompanyPnL({ filtProps, filtExp, filtRent, range, T, accent, fmt,
     // Operating companies only: a holding company's rent P&L is all zeros
     // and your take from it arrives via look-through on the operating rows —
     // listing it here would double-count. Its own view lives under its name.
-    const opCos = companies.filter(c => !isHoldingCompany(c))
+    const opCos = companies.filter(c => !isHoldingCompany(c) && inCompanySelection(companyIds, c.id))
     const rows = opCos.map(c => {
       const pnl = computeCompanyPnl(c.id, filtProps, filtExp, filtRent, range, extras)
       const viewer = viewerTakeFromPnl(pnl, c.id, eff, periodEndIso(range))
@@ -1765,14 +1778,14 @@ function ReportCompanyPnL({ filtProps, filtExp, filtRent, range, T, accent, fmt,
 // costs = pre-tax, company corporation tax apportioned back per unit →
 // post-tax, plus a per-month average. The "Month by month" toggle swaps
 // the columns for one pre-tax net column per calendar month (Xero-style).
-function ReportFullPnL({ filtProps, filtExp, filtRent, range, year, yearType, T, accent, fmt, agents, companies, selectedCompany, shareholders, user, pnlMonthly, setPnlMonthly, pnlForecast, setPnlForecast, pnlMyShare, setPnlMyShare, pnlInc, setPnlInc }) {
+function ReportFullPnL({ filtProps, filtExp, filtRent, range, year, yearType, T, accent, fmt, agents, companies, selectedCompany, companyIds = NO_COMPANY_IDS, shareholders, user, pnlMonthly, setPnlMonthly, pnlForecast, setPnlForecast, pnlMyShare, setPnlMyShare, pnlInc, setPnlInc }) {
   // Forecasting needs month buckets even in summary view (actual past +
   // expected future months are combined per bucket).
   const wantMonths = (pnlMonthly || pnlForecast || pnlInc.fullOcc) ? periodMonths(year, yearType, range) : null
   const tooWide = !!wantMonths && wantMonths.length > MAX_GRID_MONTHS
   const bucketKeys = tooWide ? null : wantMonths
   const rentEstimates = pnlInc.estRents ? estimateMissingRents(filtProps) : null
-  const raw = computePortfolioPnl(filtProps, filtExp, filtRent, range, { agents, companies, selectedCompany, yearType }, bucketKeys, pnlForecast && bucketKeys ? new Date() : null,
+  const raw = computePortfolioPnl(filtProps, filtExp, filtRent, range, { agents, companies, selectedCompany, companyIds, yearType }, bucketKeys, pnlForecast && bucketKeys ? new Date() : null,
     { managementFees: pnlInc.fees, expenses: pnlInc.expenses, mortgage: pnlInc.mortgage, corporationTax: pnlInc.ct }, pnlInc.fullOcc, rentEstimates)
   // "My share" scales every company block by the viewer's shareholding;
   // dividend tax (if switched on) uses the band on their shareholder entry.
@@ -2256,11 +2269,11 @@ function ownershipHoldsLabel(c, fmtPct) {
   return c.holds.map(h => `${h.name} ${fmtPct(h.pct, 2)}`).join(', ')
 }
 
-function ReportPropertyOwnership({ filtProps, companies, shareholders, selectedCompany, user, T, accent, fmt, fmtPct }) {
+function ReportPropertyOwnership({ filtProps, companies, shareholders, selectedCompany, companyIds = NO_COMPANY_IDS, user, T, accent, fmt, fmtPct }) {
   const scopeCompanyId = selectedCompany === 'all' ? null : selectedCompany
   const { groups, otherCompanies, totals } = useMemo(
-    () => buildOwnershipRegister({ properties: filtProps, companies, shareholders, user, scopeCompanyId }),
-    [filtProps, companies, shareholders, user, scopeCompanyId])
+    () => buildOwnershipRegister({ properties: filtProps, companies, shareholders, user, scopeCompanyId, scopeCompanyIds: companyIds }),
+    [filtProps, companies, shareholders, user, scopeCompanyId, companyIds])
 
   // Property table: a bold company row, then that company's properties
   // indented beneath it — same grouped shape the Full Portfolio P&L uses.

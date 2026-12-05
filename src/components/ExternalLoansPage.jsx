@@ -25,7 +25,7 @@ import {
 import { pressable } from '../lib/pressable'
 import { Skeleton, SkeletonList } from '../lib/Skeleton'
 import { EmptyState, Button } from './ui'
-import { usePersistedCompanyFilter } from '../lib/companyFilter'
+import { usePersistedCompanyFilter, inCompanySelection, soleCompany } from '../lib/companyFilter'
 import { useClosedGroups } from '../lib/navGroups'
 import { downloadCsv } from '../lib/csv'
 import { groupLoansByCompany, loanTotals, buildLoanCsvRows } from '../lib/loanListView'
@@ -376,7 +376,7 @@ export default function ExternalLoansPage({ companies = [], companySettings = {}
     setPdfBusy(which)
     try {
       const { exportLoansPdf } = await import('../lib/loanPdf')
-      await exportLoansPdf({ loans: list, companies, companySettings, properties, companyId: coFilter === 'all' ? null : coFilter })
+      await exportLoansPdf({ loans: list, companies, companySettings, properties, companyId: soleCompany(coFilter) })
     } catch (e) {
       console.error('loan PDF failed', e)
       showToast?.('Could not create the PDF. ' + (e?.message || ''), 'error')
@@ -405,7 +405,7 @@ export default function ExternalLoansPage({ companies = [], companySettings = {}
 
   const coById = useMemo(() => new Map(companies.map(c => [c.id, c])), [companies])
   const propById = useMemo(() => new Map(properties.map(p => [p.id, p])), [properties])
-  const filtered = useMemo(() => coFilter === 'all' ? loans : loans.filter(l => l.company_id === coFilter), [loans, coFilter])
+  const filtered = useMemo(() => loans.filter(l => inCompanySelection(coFilter, l.company_id)), [loans, coFilter])
   const summary = useMemo(() => summariseLoans(filtered), [filtered])
   const upcoming = useMemo(() => upcomingPayments(filtered, { limit: 8 }), [filtered])
   const withStatus = useMemo(() => filtered.map(l => ({ loan: l, s: loanStatus(l) })), [filtered])

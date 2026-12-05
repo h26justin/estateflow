@@ -22,7 +22,7 @@ afterEach(() => { window.matchMedia = realMatchMedia; window.innerWidth = realWi
 
 describe('CompanyFilter', () => {
   it('shows All companies and one chip per company, marking the selected one', () => {
-    render(<CompanyFilter companies={cos} value="b" onChange={() => {}} T={T} />)
+    render(<CompanyFilter companies={cos} value={['b']} onChange={() => {}} T={T} />)
     expect(screen.getByRole('group', { name: 'Company' })).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'All companies' })).toHaveAttribute('aria-pressed', 'false')
     expect(screen.getByRole('button', { name: 'Alpha Lettings Ltd' })).toHaveAttribute('aria-pressed', 'false')
@@ -34,18 +34,53 @@ describe('CompanyFilter', () => {
     expect(screen.getAllByRole('button')).toHaveLength(4)
   })
 
-  it('reports the picked company id, and "all"', () => {
+  it('tapping a company adds it to the selection, tapping it again removes it', () => {
     const onChange = vi.fn()
-    render(<CompanyFilter companies={cos} value="all" onChange={onChange} T={T} />)
+    const { rerender } = render(<CompanyFilter companies={cos} value={[]} onChange={onChange} T={T} />)
     expect(screen.getByRole('button', { name: 'All companies' })).toHaveAttribute('aria-pressed', 'true')
     fireEvent.click(screen.getByRole('button', { name: 'Alpha Lettings Ltd' }))
-    expect(onChange).toHaveBeenLastCalledWith('a')
+    expect(onChange).toHaveBeenLastCalledWith(['a'])
+    rerender(<CompanyFilter companies={cos} value={['a']} onChange={onChange} T={T} />)
+    expect(screen.getByRole('button', { name: 'All companies' })).toHaveAttribute('aria-pressed', 'false')
+    fireEvent.click(screen.getByRole('button', { name: 'Gamma Estates' }))
+    expect(onChange).toHaveBeenLastCalledWith(['a', 'c'])
+    rerender(<CompanyFilter companies={cos} value={['a', 'c']} onChange={onChange} T={T} />)
+    expect(screen.getByRole('button', { name: 'Alpha Lettings Ltd' })).toHaveAttribute('aria-pressed', 'true')
+    expect(screen.getByRole('button', { name: 'Beta Homes Ltd' })).toHaveAttribute('aria-pressed', 'false')
+    expect(screen.getByRole('button', { name: 'Gamma Estates' })).toHaveAttribute('aria-pressed', 'true')
+    fireEvent.click(screen.getByRole('button', { name: 'Alpha Lettings Ltd' }))
+    expect(onChange).toHaveBeenLastCalledWith(['c'])
+  })
+
+  it('All companies clears the selection', () => {
+    const onChange = vi.fn()
+    render(<CompanyFilter companies={cos} value={['a', 'b']} onChange={onChange} T={T} />)
     fireEvent.click(screen.getByRole('button', { name: 'All companies' }))
-    expect(onChange).toHaveBeenLastCalledWith('all')
+    expect(onChange).toHaveBeenLastCalledWith([])
+  })
+
+  it('selecting every company is the same as all', () => {
+    const onChange = vi.fn()
+    const { rerender } = render(<CompanyFilter companies={cos} value={['a', 'b']} onChange={onChange} T={T} />)
+    fireEvent.click(screen.getByRole('button', { name: 'Gamma Estates' }))
+    expect(onChange).toHaveBeenLastCalledWith([])
+    // A value naming every company (or one that no longer exists) shows as all.
+    rerender(<CompanyFilter companies={cos} value={['a', 'b', 'c']} onChange={onChange} T={T} />)
+    expect(screen.getByRole('button', { name: 'All companies' })).toHaveAttribute('aria-pressed', 'true')
+    expect(screen.getByRole('button', { name: 'Alpha Lettings Ltd' })).toHaveAttribute('aria-pressed', 'false')
+    rerender(<CompanyFilter companies={cos} value={['gone']} onChange={onChange} T={T} />)
+    expect(screen.getByRole('button', { name: 'All companies' })).toHaveAttribute('aria-pressed', 'true')
+  })
+
+  it('still reads an old single value', () => {
+    const { rerender } = render(<CompanyFilter companies={cos} value="b" onChange={() => {}} T={T} />)
+    expect(screen.getByRole('button', { name: 'Beta Homes Ltd' })).toHaveAttribute('aria-pressed', 'true')
+    rerender(<CompanyFilter companies={cos} value="all" onChange={() => {}} T={T} />)
+    expect(screen.getByRole('button', { name: 'All companies' })).toHaveAttribute('aria-pressed', 'true')
   })
 
   it('uses real buttons, so the chips are reachable by keyboard', () => {
-    render(<CompanyFilter companies={cos} value="all" onChange={() => {}} T={T} />)
+    render(<CompanyFilter companies={cos} value={[]} onChange={() => {}} T={T} />)
     for (const b of screen.getAllByRole('button')) {
       expect(b.tagName).toBe('BUTTON')
       expect(b).toHaveAttribute('type', 'button')
@@ -54,15 +89,15 @@ describe('CompanyFilter', () => {
   })
 
   it('renders nothing with one company or none', () => {
-    const { container, rerender } = render(<CompanyFilter companies={[cos[0]]} value="all" onChange={() => {}} T={T} />)
+    const { container, rerender } = render(<CompanyFilter companies={[cos[0]]} value={[]} onChange={() => {}} T={T} />)
     expect(container).toBeEmptyDOMElement()
-    rerender(<CompanyFilter companies={[]} value="all" onChange={() => {}} T={T} />)
+    rerender(<CompanyFilter companies={[]} value={[]} onChange={() => {}} T={T} />)
     expect(container).toBeEmptyDOMElement()
   })
 
   it('keeps the chips on one scrolling row, however many companies there are', () => {
     const many = Array.from({ length: 12 }, (_, i) => ({ id: `c${i}`, name: `Company ${i}` }))
-    render(<CompanyFilter companies={many} value="all" onChange={() => {}} T={T} />)
+    render(<CompanyFilter companies={many} value={[]} onChange={() => {}} T={T} />)
     const row = screen.getByRole('button', { name: 'All companies' }).parentElement
     expect(row.style.flexWrap).toBe('nowrap')
     expect(row.style.overflowX).toBe('auto')
@@ -70,7 +105,7 @@ describe('CompanyFilter', () => {
 
   it('gives each chip a 44px touch target on a phone', () => {
     setWidth(390)
-    render(<CompanyFilter companies={cos} value="all" onChange={() => {}} T={T} />)
+    render(<CompanyFilter companies={cos} value={[]} onChange={() => {}} T={T} />)
     expect(screen.getByRole('group', { name: 'Company' })).toHaveAttribute('data-company-filter', 'phone')
     for (const b of screen.getAllByRole('button')) expect(b.style.minHeight).toBe('44px')
     expect(screen.getByRole('button', { name: 'All companies' }).parentElement.style.flexWrap).toBe('nowrap')
@@ -78,20 +113,32 @@ describe('CompanyFilter', () => {
 
   it('is compact on a wide screen', () => {
     setWidth(1200)
-    render(<CompanyFilter companies={cos} value="all" onChange={() => {}} T={T} />)
+    render(<CompanyFilter companies={cos} value={[]} onChange={() => {}} T={T} />)
     expect(screen.getByRole('group', { name: 'Company' })).toHaveAttribute('data-company-filter', 'wide')
     expect(screen.getByRole('button', { name: 'All companies' }).style.minHeight).toBe('30px')
   })
 
   it('supports a custom label, extra options and counts', () => {
     const onChange = vi.fn()
-    render(<CompanyFilter companies={cos} value="" onChange={onChange} T={T} label="Owner"
-      extraOptions={[{ id: '', label: 'Unassigned' }]} counts={{ all: 5, a: 2, b: 0 }} />)
+    const extra = [{ id: '', label: 'Unassigned' }]
+    const { rerender } = render(<CompanyFilter companies={cos} value={['']} onChange={onChange} T={T} label="Owner"
+      extraOptions={extra} counts={{ all: 5, a: 2, b: 0 }} />)
     expect(screen.getByRole('group', { name: 'Owner' })).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Unassigned' })).toHaveAttribute('aria-pressed', 'true')
     expect(screen.getByRole('button', { name: 'Alpha Lettings Ltd (2)' })).toHaveTextContent('ALP (2)')
     expect(screen.getByRole('button', { name: 'Beta Homes Ltd' })).toHaveTextContent(/^BET$/)
+    // Extra options are members of the same set: they toggle like a company.
     fireEvent.click(screen.getByRole('button', { name: 'Unassigned' }))
-    expect(onChange).toHaveBeenCalledWith('')
+    expect(onChange).toHaveBeenLastCalledWith([])
+    fireEvent.click(screen.getByRole('button', { name: 'Alpha Lettings Ltd (2)' }))
+    expect(onChange).toHaveBeenLastCalledWith(['a', ''])
+    // Every company without Unassigned is not "all"; with it, it is.
+    rerender(<CompanyFilter companies={cos} value={['a', 'b']} onChange={onChange} T={T} extraOptions={extra} />)
+    fireEvent.click(screen.getByRole('button', { name: 'Gamma Estates' }))
+    expect(onChange).toHaveBeenLastCalledWith(['a', 'b', 'c'])
+    rerender(<CompanyFilter companies={cos} value={['a', 'b', 'c']} onChange={onChange} T={T} extraOptions={extra} />)
+    expect(screen.getByRole('button', { name: 'All companies' })).toHaveAttribute('aria-pressed', 'false')
+    fireEvent.click(screen.getByRole('button', { name: 'Unassigned' }))
+    expect(onChange).toHaveBeenLastCalledWith([])
   })
 })

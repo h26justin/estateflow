@@ -380,7 +380,10 @@ export function CompanyFundingDashboard({ deals = [], companies = [], coFilter, 
   }, [groups, deals, data, cashByCompany, today, in30, refurbProjects])
 
   if (!groups.length || !deals.length) return null
-  const selected = coFilter !== 'all' ? groups.find(g => g.id === coFilter) : null
+  // The weekly schedule opens for one company: only when exactly one is
+  // selected in the company filter.
+  const soleId = coFilter.length === 1 ? coFilter[0] : null
+  const selected = soleId != null ? groups.find(g => g.id === soleId) : null
 
   return (
     <div style={{marginBottom:20}}>
@@ -389,11 +392,11 @@ export function CompanyFundingDashboard({ deals = [], companies = [], coFilter, 
         {groups.map(g => {
           const s = summaries[g.id]
           const f = s.next30
-          const isSel = coFilter === g.id
+          const isSel = soleId === g.id
           const accent = g.color || T.gold
           return (
             <div key={g.id || 'unassigned'} className="card" aria-pressed={isSel}
-              {...pressable(()=>setCoFilter(isSel ? 'all' : g.id))}
+              {...pressable(()=>setCoFilter(isSel ? [] : [g.id]))}
               style={{padding:'14px 16px',cursor:'pointer',minWidth:0,borderTop:`3px solid ${accent}`,
                 outline:isSel?`2px solid ${accent}`:'none',background:isSel?accent+'12':undefined}}>
               <div style={{display:'flex',justifyContent:'space-between',alignItems:'baseline',gap:8,marginBottom:10}}>

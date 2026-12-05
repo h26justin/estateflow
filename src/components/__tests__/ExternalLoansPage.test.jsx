@@ -130,6 +130,58 @@ describe('ExternalLoansPage list: outstanding, grouping, CSV', () => {
     expect(screen.queryByText('A Private Lender')).toBeNull()
   })
 
+  it('filters to several companies at once: list, totals, CSV and PDF follow the set', async () => {
+    const three = [...two, { id: 'c3', name: 'Third Co Ltd', abbr: 'THI' }]
+    const threeLoans = [...loans, { ...loan, id: 'L3', company_id: 'c3', lender_name: 'Third Lender', principal: 5000 }]
+    const exportLoansPdf = vi.fn(async () => ({ pages: 1 }))
+    vi.doMock('../../lib/loanPdf', () => ({ exportLoansPdf }))
+    const csv = await import('../../lib/csv')
+    const spy = vi.spyOn(csv, 'downloadCsv').mockImplementation(() => {})
+    api.fetchExternalLoans.mockResolvedValueOnce(threeLoans)
+    render(<ThemeProvider><ExternalLoansPage companies={three} properties={[]} permissionsMap={{ __owner: { c1: true, c2: true, c3: true } }} showToast={vi.fn()} /></ThemeProvider>)
+    const table = (await screen.findByRole('columnheader', { name: 'Outstanding' })).closest('table')
+    expect(screen.getByRole('rowheader', { name: 'Total · 3 loans' }).closest('tr')).toHaveTextContent('£75,000')
+
+    fireEvent.click(screen.getByRole('button', { name: 'ExH Property Group' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Third Co Ltd' }))
+    expect(screen.getByRole('button', { name: 'ExH Property Group' })).toHaveAttribute('aria-pressed', 'true')
+    expect(screen.getByRole('button', { name: 'Third Co Ltd' })).toHaveAttribute('aria-pressed', 'true')
+    expect(screen.getByRole('button', { name: 'Second Co Ltd' })).toHaveAttribute('aria-pressed', 'false')
+    expect(screen.getByRole('button', { name: 'All companies' })).toHaveAttribute('aria-pressed', 'false')
+    expect(within(table).getByText('A Private Lender')).toBeInTheDocument()
+    expect(within(table).getByText('Third Lender')).toBeInTheDocument()
+    expect(within(table).queryByText('Another Lender')).toBeNull()
+    expect(screen.getByRole('rowheader', { name: 'Total · 2 loans' }).closest('tr')).toHaveTextContent('£55,000')
+    expect(screen.queryByRole('rowheader', { name: 'SEC subtotal' })).toBeNull()
+    expect(JSON.parse(window.localStorage.getItem('properly.loans.company'))).toEqual(['c1', 'c3'])
+
+    fireEvent.click(screen.getByRole('button', { name: /Export CSV/ }))
+    expect(spy.mock.calls[0][1].slice(1).map(r => [r[0], r[13]])).toEqual([['A Private Lender', 50000], ['Third Lender', 5000], ['Total', 55000]])
+    spy.mockRestore()
+
+    // The PDF covers the same loans; with two companies it carries no single
+    // company's header.
+    fireEvent.click(screen.getByRole('button', { name: /PDF/ }))
+    await waitFor(() => expect(exportLoansPdf).toHaveBeenCalled())
+    expect(exportLoansPdf.mock.calls[0][0].loans.map(l => l.id)).toEqual(['L1', 'L3'])
+    expect(exportLoansPdf.mock.calls[0][0].companyId).toBeNull()
+
+    // Ticking the last company is the same as all.
+    fireEvent.click(screen.getByRole('button', { name: 'Second Co Ltd' }))
+    expect(screen.getByRole('button', { name: 'All companies' })).toHaveAttribute('aria-pressed', 'true')
+    expect(screen.getByRole('rowheader', { name: 'Total · 3 loans' })).toBeInTheDocument()
+    expect(JSON.parse(window.localStorage.getItem('properly.loans.company'))).toEqual([])
+  })
+
+  it('reads a company filter stored by an older build as a single id', async () => {
+    window.localStorage.setItem('properly.loans.company', JSON.stringify('c2'))
+    api.fetchExternalLoans.mockResolvedValueOnce(loans)
+    renderTwo()
+    expect((await screen.findAllByText('Another Lender')).length).toBeGreaterThan(0)
+    expect(screen.queryByText('A Private Lender')).toBeNull()
+    expect(screen.getByRole('button', { name: 'Second Co Ltd' })).toHaveAttribute('aria-pressed', 'true')
+  })
+
   it('exports the loans as CSV with a total line', async () => {
     const csv = await import('../../lib/csv')
     const spy = vi.spyOn(csv, 'downloadCsv').mockImplementation(() => {})

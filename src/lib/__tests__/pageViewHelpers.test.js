@@ -1,18 +1,18 @@
 import { describe, it, expect } from 'vitest'
-import { validCompanyFilter } from '../companyFilter'
+import { validCompanySelection } from '../companyFilter'
 import { propertyMatchesSearch, propertyProblems, hasProblem, matrixCellText, buildMatrixCsvRows } from '../complianceView'
 import { isCurrentPolicy, annualPremiumTotals, policyMatchesSearch, buildPolicyCsvRows } from '../insuranceView'
 import { loanTotals, groupLoansByCompany, buildLoanCsvRows } from '../loanListView'
 import { loanStatus } from '../externalLoans'
 
-describe('validCompanyFilter', () => {
+describe('validCompanySelection', () => {
   const cos = [{ id: 'a' }, { id: 'b' }]
   it('keeps all and ids that exist, drops ids that do not', () => {
-    expect(validCompanyFilter('all', cos)).toBe('all')
-    expect(validCompanyFilter('b', cos)).toBe('b')
-    expect(validCompanyFilter('gone', cos)).toBe('all')
-    expect(validCompanyFilter(null, cos)).toBe('all')
-    expect(validCompanyFilter('a', [])).toBe('all')
+    expect(validCompanySelection('all', cos)).toEqual([])
+    expect(validCompanySelection('b', cos)).toEqual(['b'])
+    expect(validCompanySelection('gone', cos)).toEqual([])
+    expect(validCompanySelection(null, cos)).toEqual([])
+    expect(validCompanySelection(['a', 'b'], cos)).toEqual([])
   })
 })
 

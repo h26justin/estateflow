@@ -34,7 +34,7 @@ function Harness({ permissionsMap = { __owner: { c1: true }, c2: {} }, companies
   const noop = () => {}
   return <PropertiesView isMobile={false} T={T} filtered={properties.filter(p => !p.archived_at)} properties={properties}
     setPortfolioTab={noop} portfolioTab="properties" companies={companies} showToast={showToast}
-    setCoFilter={noop} coFilter="all" setProperties={setProperties}
+    setCoFilter={noop} coFilter={[]} setProperties={setProperties}
     permissionsMap={permissionsMap} activeCoTab={null} devModeActive={false}
     searchQ="" setSearchQ={noop} setStatusFilter={noop} statusFilter="all" archivedCount={0}
     setShowArchived={noop} showArchived={false} setSortBy={noop} sortBy="name" propLayout="list" setPropLayout={noop}
