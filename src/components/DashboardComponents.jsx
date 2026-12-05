@@ -251,11 +251,14 @@ export function contractorCompanyIds(c) {
 }
 
 // Search (every word must match name, trade, phone, email or notes) plus an
-// optional company filter ('all' or a company id).
-export function filterContractors(contractors, { q = '', companyId = 'all' } = {}) {
+// optional company filter: `companyIds` is the selected set ([] = all), and a
+// contractor passes when it works for any of them. `companyId` ('all' or one
+// id) is the single-company form of the same thing.
+export function filterContractors(contractors, { q = '', companyId = 'all', companyIds = [] } = {}) {
   const words = String(q || '').toLowerCase().split(/\s+/).filter(Boolean)
+  const wanted = companyId !== 'all' ? [companyId] : (companyIds || [])
   return (contractors || []).filter(c => {
-    if (companyId !== 'all' && !contractorCompanyIds(c).includes(companyId)) return false
+    if (wanted.length && !contractorCompanyIds(c).some(id => wanted.includes(id))) return false
     if (!words.length) return true
     const hay = [c.name, c.trade, c.phone, c.email, c.notes].filter(Boolean).join(' ').toLowerCase()
     return words.every(w => hay.includes(w))
@@ -271,7 +274,7 @@ export function ContractorsPage({companies, showToast}) {
   const [showForm, setShowForm] = useState(false)
   const [editId, setEditId] = useState(null)
   const [q, setQ] = useState('')
-  const [coFilter, setCoFilter] = useState('all')
+  const [coFilter, setCoFilter] = useState([])
   const blank = {name:'',trade:'',phone:'',email:'',company_ids:[],notes:'',preferred:false}
   const [form, setForm] = useState(blank)
   const s = (k,v) => setForm(f=>({...f,[k]:v}))
@@ -356,7 +359,7 @@ export function ContractorsPage({companies, showToast}) {
     } catch(e) { showToast(e.message,'error') }
   }
 
-  const shown = filterContractors(contractors, { q, companyId: coFilter })
+  const shown = filterContractors(contractors, { q, companyIds: coFilter })
   const byTrade = shown.reduce((acc,c)=>{
     const t = c.trade||'Other'
     if (!acc[t]) acc[t]=[]
@@ -364,7 +367,7 @@ export function ContractorsPage({companies, showToast}) {
     return acc
   },{})
   const tradeCount = new Set(contractors.map(c=>c.trade||'Other')).size
-  const filtering = q.trim() !== '' || coFilter !== 'all'
+  const filtering = q.trim() !== '' || coFilter.length > 0
   const control = {fontFamily:SANS,fontSize:FS.sm,padding:'7px 10px',borderRadius:4,border:`1px solid ${T.border}`,background:T.card,color:T.text,width:'auto'}
 
   return (
@@ -427,7 +430,7 @@ export function ContractorsPage({companies, showToast}) {
         : contractors.length===0
           ? <EmptyState compact icon="wrench" title="No contractors added yet" body="Add your plumber, electrician and other regular trades here."/>
         : shown.length===0
-          ? <EmptyState compact icon="wrench" title="No contractors match" action={<Button variant="secondary" size="sm" onClick={()=>{setQ('');setCoFilter('all')}}>Clear filters</Button>}/>
+          ? <EmptyState compact icon="wrench" title="No contractors match" action={<Button variant="secondary" size="sm" onClick={()=>{setQ('');setCoFilter([])}}>Clear filters</Button>}/>
           : Object.entries(byTrade).sort().map(([trade,list])=>(
             <div key={trade} style={{marginBottom:20}}>
               <div style={{fontFamily:MONO,fontSize:FS.xs,color:T.muted,textTransform:'uppercase',letterSpacing:'0.1em',marginBottom:10}}>{trade}</div>

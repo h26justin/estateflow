@@ -29,7 +29,7 @@ import { isoToday } from '../lib/rentEngine'
 import { readableOn } from '../lib/contrast'
 import { Button, EmptyState } from './ui'
 import { useClosedGroups } from '../lib/navGroups'
-import { usePersistedCompanyFilter } from '../lib/companyFilter'
+import { usePersistedCompanyFilter, inCompanySelection } from '../lib/companyFilter'
 import { downloadCsv } from '../lib/csv'
 import { propertyMatchesSearch, hasProblem, buildMatrixCsvRows } from '../lib/complianceView'
 
@@ -361,7 +361,7 @@ export default function CompliancePage({ user, companies = [], properties = [], 
   // Sold/archived properties don't need live compliance (matches the old
   // Portfolio matrix behaviour).
   const active = useMemo(() => (properties || []).filter(p => p.status !== 'sold' && !p.archived_at), [properties])
-  const filtered = useMemo(() => coFilter === 'all' ? active : active.filter(p => p.company_id === coFilter), [active, coFilter])
+  const filtered = useMemo(() => active.filter(p => inCompanySelection(coFilter, p.company_id)), [active, coFilter])
   // Search narrows both sub-views and the tiles; the building-wide form keeps
   // working from the company's full list so a search can't shrink a building.
   const searched = useMemo(() => filtered.filter(p => propertyMatchesSearch(p, query)), [filtered, query])

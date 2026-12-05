@@ -433,7 +433,9 @@ export function templateFromStages(stages) {
 /**
  * Filter workspace projects for the Refurbs page. Each project is a
  * refurb_projects row with `property` attached (projectsFromProperties).
- * filters: { type, q, companyId, status, contractor, manager, from, to, archived }
+ * filters: { type, q, companyIds, status, contractor, manager, from, to, archived }
+ * companyIds is the selected set of companies ([] = all); companyId ('all'
+ * or one id) is the single-company form of the same filter.
  * from / to match on the forecast completion (target_end_date), falling
  * back to the start date when there is no completion date.
  */
@@ -444,6 +446,7 @@ export function filterProjects(projects, f = {}) {
     if (f.archived ? !p.archived_at : p.archived_at) return false
     if (f.type && (p.project_type || 'residential') !== f.type) return false
     if (f.companyId && f.companyId !== 'all' && p.property?.company_id !== f.companyId) return false
+    if (Array.isArray(f.companyIds) && f.companyIds.length && !f.companyIds.includes(p.property?.company_id)) return false
     if (f.status && f.status !== 'all') {
       if (f.status === 'active' ? p.stage === 'complete' : p.stage !== f.status) return false
     }

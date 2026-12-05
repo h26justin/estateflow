@@ -47,6 +47,10 @@ describe('filterJobs', () => {
   })
   it('filters by company', () => {
     expect(ids(filterJobs(jobs, { filter: 'all', companyId: 'c2' }))).toEqual(['j3', 'j4'])
+    expect(ids(filterJobs(jobs, { filter: 'all', companyIds: ['c2'] }))).toEqual(['j3', 'j4'])
+    expect(ids(filterJobs(jobs, { filter: 'all', companyIds: [] }))).toEqual(['j1', 'j2', 'j3', 'j4'])
+    expect(ids(filterJobs(jobs, { filter: 'all', companyIds: ['c1', 'c2'] }))).toEqual(['j1', 'j2', 'j3', 'j4'])
+    expect(filterJobs(jobs, { filter: 'all', companyIds: ['nope'] })).toEqual([])
   })
   it('searches job, contractor and property text, every word required', () => {
     expect(ids(filterJobs(jobs, { filter: 'all', q: 'bob' }))).toEqual(['j1'])

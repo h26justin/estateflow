@@ -155,8 +155,7 @@ export function DashboardView({
         </div>
         {/* Company filter pills */}
         <CompanyFilter companies={companies} T={T}
-          value={dashCoFilter.length===1?dashCoFilter[0]:'all'}
-          onChange={id=>setDashCoFilter(id==='all'?[]:[id])}/>
+          value={dashCoFilter} onChange={setDashCoFilter}/>
       </div>
       {(() => {
         // First-run: the welcome hero above is the whole dashboard.
@@ -215,7 +214,7 @@ export function DashboardView({
               const scopedId = dashCoFilter.length === 1 ? dashCoFilter[0] : null
               return (
                 <div style={{ marginTop: 20 }}>
-                  <AutopilotWidget companyId={scopedId} companies={companies} onOpenFull={() => { window.location.hash = '#/autopilot' }}/>
+                  <AutopilotWidget companyId={scopedId} companies={dashCos} onOpenFull={() => { window.location.hash = '#/autopilot' }}/>
                 </div>
               )
             },

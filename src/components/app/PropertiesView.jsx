@@ -192,14 +192,14 @@ export function PropertiesView({
   useSlashFocus(searchRef, portfolioTab === 'properties')
 
   const statusLabel = f => PROPERTY_STATUS_LABELS[f] || statusCfg(T)[f]?.label || f
-  const activeCo = companies.find(c => c.id === coFilter)
+  // One removable chip per selected company.
   const activeChips = [
-    coFilter !== 'all' && activeCo && { k: 'co', l: activeCo.abbr || activeCo.name, clear: () => setCoFilter('all') },
+    ...companies.filter(c => coFilter.includes(c.id)).map(c => ({ k: `co-${c.id}`, l: c.abbr || c.name, clear: () => setCoFilter(coFilter.filter(id => id !== c.id)) })),
     statusFilter !== 'all' && { k: 'st', l: statusLabel(statusFilter), clear: () => setStatusFilter('all') },
     showArchived && { k: 'ar', l: 'Archived shown', clear: () => setShowArchived(false) },
   ].filter(Boolean)
   const activeCount = activeChips.length
-  function clearFilters() { setCoFilter('all'); setStatusFilter('all'); setShowArchived(false) }
+  function clearFilters() { setCoFilter([]); setStatusFilter('all'); setShowArchived(false) }
 
   const chip = {fontFamily:MONO,fontSize:11,padding:'5px 12px',minHeight:30,borderRadius:4,cursor:'pointer',transition:'all 0.18s',whiteSpace:'nowrap'}
   const groupLbl = {fontFamily:MONO,fontSize:FS.xs,color:T.muted,textTransform:'uppercase',letterSpacing:'0.1em',minWidth:isMobile?'100%':72}

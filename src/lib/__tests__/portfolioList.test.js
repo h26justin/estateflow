@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest'
 import {
-  portfolioTotals, companyTotals, portfolioCsvRows, PORTFOLIO_CSV_HEADER, resolveCoFilter,
+  portfolioTotals, companyTotals, portfolioCsvRows, PORTFOLIO_CSV_HEADER,
   isPortfolioSort, isPortfolioStatusFilter, toggleSelected, setManySelected, pruneSelected,
   selectionState, BULK_STATUS_TARGETS, planBulkStatus, bulkResultMessage,
 } from '../portfolioList'
@@ -41,13 +41,6 @@ describe('remembered filters', () => {
     expect(isPortfolioStatusFilter('all')).toBe(true)
     expect(isPortfolioStatusFilter('rented')).toBe(true)
     expect(isPortfolioStatusFilter(7)).toBe(false)
-  })
-  it('drops a company that no longer exists, but not before companies load', () => {
-    const cos = [{ id: 'c1' }, { id: 'c2' }]
-    expect(resolveCoFilter('c1', cos)).toBe('c1')
-    expect(resolveCoFilter('gone', cos)).toBe('all')
-    expect(resolveCoFilter('gone', [])).toBe('gone')
-    expect(resolveCoFilter('all', cos)).toBe('all')
   })
 })
 

@@ -63,15 +63,22 @@ function localISODate(d) {
 
 /**
  * Describe the filters in words.
- * filters: { companyId: 'all' | '' (unassigned) | id, status: 'all' | key, search: string, scope: 'all'|'company'|'deal' }
+ * filters: { companyIds: selected company ids ('' = unassigned; [] = all), or
+ *   companyId: 'all' | '' (unassigned) | id for a single company, status: 'all' | key, search: string, scope: 'all'|'company'|'deal' }
  */
+// The companies an export is limited to: [] = all, '' = unassigned.
+function exportCompanyIds(f) {
+  if (Array.isArray(f?.companyIds)) return f.companyIds
+  return f?.companyId == null || f.companyId === 'all' ? [] : [f.companyId]
+}
+
 export function describeFilters(filters = {}, companies = []) {
   const f = filters || {}
   const labels = []
-  const companyId = f.companyId == null ? 'all' : f.companyId
-  if (companyId === 'all') labels.push('Company: All companies')
-  else if (companyId === '') labels.push('Company: Unassigned')
-  else labels.push(`Company: ${(companies || []).find(c => c.id === companyId)?.name || 'Unknown company'}`)
+  const ids = exportCompanyIds(f)
+  const coName = id => id === '' ? 'Unassigned' : ((companies || []).find(c => c.id === id)?.name || 'Unknown company')
+  if (!ids.length) labels.push('Company: All companies')
+  else labels.push(`${ids.length === 1 ? 'Company' : 'Companies'}: ${ids.map(coName).join(', ')}`)
   const status = f.status || 'all'
   labels.push(`Stage: ${status === 'all' ? 'All stages' : (DEAL_STATUS_LABEL[status] || status)}`)
   if (f.attention && f.attention !== 'all') labels.push(`Attention: ${f.attention === 'needs' ? 'Needs attention' : (ATTENTION_CFG[f.attention]?.label || f.attention)}`)
@@ -409,9 +416,10 @@ export function costLinesToCsv(model) {
 /** File name for an export: deals-<scope>-<as-of date>.<ext>. */
 export function exportFileName(model, kind, ext) {
   const scope = model.filters?.dealId ? (modelGroups(model)[0]?.deals[0]?.name || 'deal')
-    : model.filters?.companyId == null || model.filters.companyId === 'all' ? 'all-deals'
-      : model.filters.companyId === '' ? 'unassigned'
-        : (model.companies[0]?.company.name || 'company')
+    : (ids => ids.length === 0 ? 'all-deals'
+      : ids.length > 1 ? 'selected-companies'
+        : ids[0] === '' ? 'unassigned'
+          : (model.companies[0]?.company.name || 'company'))(exportCompanyIds(model.filters))
   const slug = String(scope).replace(/[^a-zA-Z0-9]+/g, '-').replace(/^-|-$/g, '').toLowerCase().slice(0, 50) || 'deals'
   const status = model.filters?.status && model.filters.status !== 'all' ? `-${model.filters.status}` : ''
   return `${kind}-${slug}${status}-${model.asOfDate}.${ext}`

@@ -1,7 +1,7 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { render, screen, fireEvent, waitFor, within } from '@testing-library/react'
 import { ThemeProvider } from '../../lib/ThemeContext'
-import RefurbsPage, { RefurbPropertyTab } from '../RefurbsPage'
+import RefurbsPage, { RefurbPropertyTab, readRefurbFilters } from '../RefurbsPage'
 
 // Projects arrive embedded on properties; the workspace (stages, tasks,
 // history, files) loads per project through lib/api, mocked here.
@@ -259,5 +259,15 @@ describe('RefurbPropertyTab', () => {
     expect(screen.getByText(/£4,000 of historic refurb spend/)).toBeInTheDocument()
     fireEvent.click(screen.getByRole('button', { name: 'New refurb' }))
     expect(screen.getByText('Create refurb')).toBeInTheDocument()
+  })
+})
+
+describe('readRefurbFilters', () => {
+  it('reads the single company an older tab stored as a set', () => {
+    expect(readRefurbFilters({ companyId: 'c1', q: 'roof' })).toMatchObject({ companyIds: ['c1'], q: 'roof' })
+    expect(readRefurbFilters({ companyId: 'all' }).companyIds).toEqual([])
+    expect(readRefurbFilters({ companyIds: ['c1', 'c2'] }).companyIds).toEqual(['c1', 'c2'])
+    expect(readRefurbFilters(null)).toMatchObject({ companyIds: [], status: 'active', type: 'residential' })
+    expect(readRefurbFilters({ companyId: 'c1' })).not.toHaveProperty('companyId')
   })
 })

@@ -246,11 +246,17 @@ describe('helpers', () => {
   it('describeFilters names the company and stage', () => {
     expect(describeFilters({ companyId: 'c2', status: 'dead' }, companies)).toEqual(['Company: Beta Lets Ltd', 'Stage: Fallen through'])
     expect(describeFilters({ companyId: '' }, companies)[0]).toBe('Company: Unassigned')
+    expect(describeFilters({ companyIds: [] }, companies)[0]).toBe('Company: All companies')
+    expect(describeFilters({ companyIds: ['c2'] }, companies)[0]).toBe('Company: Beta Lets Ltd')
+    expect(describeFilters({ companyIds: ['c2', ''] }, companies)[0]).toBe('Companies: Beta Lets Ltd, Unassigned')
   })
   it('file names carry the scope and as-of date', () => {
     expect(exportFileName(build(), 'deals', 'csv')).toBe('deals-all-deals-2026-11-19.csv')
     const one = build({ deals: deals.filter(d => d.company_id === 'c2'), filters: { companyId: 'c2', status: 'all' } })
     expect(exportFileName(one, 'deals-funding', 'pdf')).toBe('deals-funding-beta-lets-ltd-2026-11-19.pdf')
+    expect(exportFileName(build({ filters: { companyIds: [] } }), 'deals', 'csv')).toBe('deals-all-deals-2026-11-19.csv')
+    expect(exportFileName(build({ filters: { companyIds: ['c1', 'c2'] } }), 'deals', 'csv')).toBe('deals-selected-companies-2026-11-19.csv')
+    expect(exportFileName(build({ filters: { companyIds: [''] } }), 'deals', 'csv')).toBe('deals-unassigned-2026-11-19.csv')
   })
   it('a bare ISO date as-of is that day', () => {
     expect(normaliseAsOf('2026-11-19')).toMatchObject({ date: '2026-11-19', iso: '2026-11-19' })

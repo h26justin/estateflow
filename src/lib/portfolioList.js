@@ -18,14 +18,6 @@ export const PORTFOLIO_SORT_OPTIONS = [
 // Validators for values remembered on this device (usePersistedState).
 export const isPortfolioSort = v => PORTFOLIO_SORT_OPTIONS.some(o => o.v === v)
 export const isPortfolioStatusFilter = v => v === 'all' || PROPERTY_STATUSES.includes(v)
-export const isCoFilterShape = v => typeof v === 'string' && v.length > 0
-
-// A remembered company filter is only good while that company still exists
-// for this user. `companies` empty means "not loaded yet": keep the value.
-export function resolveCoFilter(coFilter, companies) {
-  if (coFilter === 'all' || !companies || companies.length === 0) return coFilter
-  return companies.some(c => c.id === coFilter) ? coFilter : 'all'
-}
 
 // The figures a row shows: rent is p.rent_pcm when above zero, value is
 // propValue(p). Totals add exactly those.
