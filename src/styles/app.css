@@ -353,11 +353,18 @@ html:where(.ef-app), :where(.ef-app) body, :where(.ef-app) #root { width: 100%; 
 
    Opt out with data-tap="inline" — for a text link inside a sentence, where
    a 44px box would push the lines apart (WCAG 2.5.8 exempts inline targets) —
-   or data-tap="pad" (below). */
-@media (max-width: 768px) {
+   or data-tap="pad" (below).
+
+   Also applies at ANY width when the main pointer is a finger (pointer:
+   coarse): a folding iPhone opened sideways is about 890px wide and an iPad
+   wider still, so they get the desktop layout but still need finger-sized
+   targets. A laptop with a mouse or trackpad is unaffected. */
+@media (max-width: 768px), (pointer: coarse) {
   /* For inline styles that need the floor themselves: minWidth: 'max(36px, var(--tap-min, 0px))'. */
   :root { --tap-min: 44px; }
   :where(.ef-app) :is(button, [role="button"], [role="tab"], select, a.ui-btn, a.btn):not([data-tap], [role="switch"]) { min-height: 44px !important; min-width: 44px; }
+  /* A link styled as a row in a list (Settings sub-sections). */
+  :where(.ef-app) a.tap-row { min-height: 44px; display: flex; align-items: center; }
   /* data-tap="pad": a small glyph button (an "i" beside a figure) keeps its
      size and gets an invisible 44px hit area instead. */
   :where(.ef-app) [data-tap="pad"] { position: relative; }

@@ -347,7 +347,7 @@ export function SettingsPage({companies, setCompanies, companySettings, setCompa
                   {p.sections.map(sec=>{
                     const on = sec.key===activeSection
                     return (
-                      <a role="listitem" key={sec.key} href={`#/settings/${sec.key}`}
+                      <a role="listitem" className="tap-row" key={sec.key} href={`#/settings/${sec.key}`}
                         onClick={e=>{e.preventDefault();setSettingsTab(sec.key)}}
                         aria-current={on?'location':undefined}
                         style={{fontFamily:SANS,fontSize:FS.sm,padding:'5px 10px',textDecoration:'none',
