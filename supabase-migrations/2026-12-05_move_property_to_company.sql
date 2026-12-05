@@ -1,9 +1,10 @@
 -- ----------------------------------------------------------------------------
 -- move_property_to_company(p_property_id, p_target_company_id)
--- 5 Dec 2026 — NOT YET APPLIED AND NEVER EXECUTED (desk-checked only against
--- the live catalogue). Production change: apply only after the owner has
--- confirmed the open decisions at the bottom of this header, and try it on
--- one test property first.
+-- 5 Dec 2026 — APPLIED to production (hqrhqbkqxzllmzhcofrh) on 5 Dec 2026
+-- after the owner confirmed. The live function body was checked identical to
+-- this file. Every refusal query was run read-only against the live schema
+-- before applying; a real move has NOT yet been executed, so try it on one
+-- property first.
 --
 -- WHY
 --   Changing a property's company used to be a plain
