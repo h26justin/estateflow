@@ -1,4 +1,4 @@
-import { describe, it, expect, vi } from 'vitest'
+import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { render, screen, fireEvent, within } from '@testing-library/react'
 import { ThemeProvider } from '../../lib/ThemeContext'
 import { ConfirmProvider } from '../../lib/ConfirmContext'
@@ -65,6 +65,8 @@ function renderPage() {
 // The by-room card: heading label -> header row -> card. Room names also appear
 // in the manager assignment list and the property dropdown, so scope to it.
 const byRoomCard = async () => (await screen.findByText(/By room ·/)).parentElement.parentElement
+
+beforeEach(() => { localStorage.clear() })
 
 describe('Short-Term Let Income page', () => {
   it('renders the new sections once the data lands', async () => {
@@ -153,5 +155,37 @@ describe('Short-Term Let Income page', () => {
     expect(screen.getByText(/now computes/)).toBeInTheDocument()   // 99.99 is not what 12% works out to
     expect(screen.getByText(/carries into the next open pay run/)).toBeInTheDocument()
     expect(screen.getByText(/Payout history · 1 recorded/)).toBeInTheDocument()
+  })
+
+  it('remembers the chosen period between visits and ignores a stored value that is not a period', async () => {
+    const first = renderPage()
+    fireEvent.click(await screen.findByRole('button', { name: 'Last month' }))
+    expect(screen.getByRole('button', { name: 'Last month' })).toHaveAttribute('aria-pressed', 'true')
+    first.unmount()
+    const second = renderPage()
+    expect(await screen.findByRole('button', { name: 'Last month' })).toHaveAttribute('aria-pressed', 'true')
+    second.unmount()
+    localStorage.setItem('properly.stlIncome.period', JSON.stringify('next_decade'))
+    renderPage()
+    expect(await screen.findByRole('button', { name: 'This month' })).toHaveAttribute('aria-pressed', 'true')
+  })
+
+  it('payout history shows 40, then more on request, then all', async () => {
+    const api = await import('../../lib/api')
+    const rows = Array.from({ length: 95 }, (_, i) => {
+      const y = 2010 + Math.floor(i / 12), m = String((i % 12) + 1).padStart(2, '0')
+      return { id: 'H' + i, company_id: 'cA', manager_id: 'mgr1', manager_name: 'Stacey', period_from: `${y}-${m}-01`, period_to: `${y}-${m}-28`, amount: 10 + i, base_amount: 100, percentage: 12, basis: 'net_after_platform_fees', paid_on: `${y}-${m}-28`, breakdown: [] }
+    })
+    api.fetchStlPayouts.mockResolvedValueOnce(rows)
+    renderPage()
+    expect(await screen.findByText(/Payout history · 95 recorded/)).toBeInTheDocument()
+    const details = () => screen.getAllByRole('button', { name: 'Details' }).length
+    expect(details()).toBe(40)
+    expect(screen.getByText('Showing 40 of 95')).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: 'Show more' }))
+    expect(details()).toBe(80)
+    fireEvent.click(screen.getByRole('button', { name: 'Show all' }))
+    expect(details()).toBe(95)
+    expect(screen.queryByRole('button', { name: 'Show more' })).toBeNull()
   })
 })

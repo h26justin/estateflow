@@ -1,4 +1,4 @@
-import { useState, useMemo, useId } from 'react'
+import { useState, useMemo, useId, useEffect } from 'react'
 import { useTheme } from '../../lib/ThemeContext'
 import { useIsMobile } from '../../lib/useWindowSize'
 import { defaultRentYear, getMonthlyRentStats, legacyCollectionRate, stlPaymentIds } from '../../lib/rentStats'
@@ -21,6 +21,11 @@ import { monthEndQueue } from '../../lib/arrearsNotes'
 import { Badge } from './Badges'
 import { RentDots } from './RentDots'
 import { Button, EmptyState } from '../ui'
+import { usePersistedState } from '../../lib/usePersistedState'
+import { useClosedGroups } from '../../lib/navGroups'
+import { keepKnownIds } from '../../lib/savedFilters'
+import { downloadCsv } from '../../lib/csv'
+import { rentTrackerCsvRows, rentTrackerCsvFilename } from '../../lib/rentTrackerExport'
 
 // ─── RENT TRACKER OVERVIEW PAGE ──────────────────────────────────────────────
 // Month counts and money received for a set of properties, from the rent
@@ -77,7 +82,10 @@ export function RentLegend({ small = false, collapsible = false }) {
 // Flip to true once bank connections can actually be made.
 const SHOW_BANK_CONNECT = false
 
-export function RentTrackerOverview({companies, properties, fmt, openDetail, onDayTracker, yieldBasis, onRefresh, showToast, canSeed, canEditRent}) {
+// `preset` is a one-shot hand-over from another page (the dashboard's Total
+// Arrears card): { arrearsOnly, companyIds }. It is read once on arrival and
+// `onPresetUsed` then clears it, so a later visit opens as the user left it.
+export function RentTrackerOverview({companies, properties, fmt, openDetail, onDayTracker, yieldBasis, onRefresh, showToast, canSeed, canEditRent, preset = null, onPresetUsed}) {
   const { T } = useTheme()
   const isMobile = useIsMobile(769)
   // The aligned 12-month ledger row needs ~1,050px of content width; below
@@ -88,7 +96,11 @@ export function RentTrackerOverview({companies, properties, fmt, openDetail, onD
   const [showBankInbox, setShowBankInbox] = useState(false)
   // Empty array = "all companies visible". Toggle pills below the header
   // to focus on a subset; identical UX to the dashboard's dashCoFilter.
-  const [coFilter, setCoFilter] = useState([])
+  // Remembered between visits; ids of companies that no longer exist are
+  // ignored (and "every company" reads as all).
+  const [savedCoFilter, setSavedCoFilter] = usePersistedState('properly.rent.coFilter', [], Array.isArray)
+  const coFilter = useMemo(() => companies.length ? keepKnownIds(savedCoFilter, companies) : savedCoFilter, [savedCoFilter, companies])
+  const setCoFilter = next => setSavedCoFilter(typeof next === 'function' ? next(coFilter) : next)
 
   // Search + optional filters (Rent Tracker stage 1). The text search uses
   // the shared matcher in lib/propertySearch (name, address, building,
@@ -96,8 +108,20 @@ export function RentTrackerOverview({companies, properties, fmt, openDetail, onD
   // Tenancy status / payment source / payment plan / benefit type filters
   // are later stages and will sit alongside these.
   const [searchQ, setSearchQ] = useState('')
-  const [statusFilter, setStatusFilter] = useState('all')
-  const [arrearsOnly, setArrearsOnly] = useState(false)
+  // The status filter is remembered between visits; the search text is not.
+  const [statusFilter, setStatusFilter] = usePersistedState('properly.rent.statusFilter', 'all', v => v === 'all' || PROPERTY_STATUSES.includes(v))
+  const [arrearsOnly, setArrearsOnly] = useState(() => !!preset?.arrearsOnly)
+  // Arriving from the dashboard's arrears card: show every property in
+  // arrears for the companies the dashboard was showing, so the list adds up
+  // to the figure just clicked.
+  useEffect(() => {
+    if (!preset) return
+    if (preset.arrearsOnly) setStatusFilter('all')
+    if (Array.isArray(preset.companyIds)) setSavedCoFilter(preset.companyIds)
+    onPresetUsed?.()
+    // One-shot on arrival only.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
   const hasQuery = normaliseQuery(searchQ).length > 0
   const narrowing = hasQuery || statusFilter !== 'all' || arrearsOnly
   // Clearing a search brings the user back to the company and position they
@@ -145,11 +169,9 @@ export function RentTrackerOverview({companies, properties, fmt, openDetail, onD
   const [globalYear, setGlobalYear] = useState(() => defaultRentYear(allPayments))
   const [showReview, setShowReview] = useState(false)
   const [showMonthEnd, setShowMonthEnd] = useState(false)
-  const [expandedCompanies, setExpandedCompanies] = useState({})
-
-  function toggleCompany(id) {
-    setExpandedCompanies(prev=>({...prev,[id]:!prev[id]}))
-  }
+  // Which companies are folded is remembered on this device. Every company
+  // starts open.
+  const [closedCompanies, toggleCompany, setClosedCompanies] = useClosedGroups('properly.rent.closedCompanies')
 
   // Per-property year stats — shared month-collapsing helper
   const getStats = getMonthlyRentStats
@@ -159,6 +181,19 @@ export function RentTrackerOverview({companies, properties, fmt, openDetail, onD
     const e = engineSummary(companyProps, year)
     return { paid: e.paid, due: e.due, missed: e.missed, nc: e.nc, backfill: e.backfill, income: e.received }
   }
+
+  // What the company list below actually shows (short-term lets live on their
+  // own page), for the export and the collapse / expand controls.
+  const listedProps = shownProps.filter(p => p.status !== 'short_term_let')
+  const listedCoIds = visCos.filter(c => listedProps.some(p => p.company_id === c.id)).map(c => c.id)
+  const allClosed = listedCoIds.length > 0 && listedCoIds.every(id => closedCompanies.includes(id))
+  const noneClosed = !listedCoIds.some(id => closedCompanies.includes(id))
+  function exportCsv() {
+    downloadCsv(rentTrackerCsvFilename(globalYear), rentTrackerCsvRows({
+      companies: visCos, properties: listedProps, year: globalYear, arrearsFor: p => engineArrears.get(p.id) || 0,
+    }))
+  }
+  const foldBtn = {fontFamily:SANS,fontSize:FS.sm,padding:'4px 10px',minHeight:28,borderRadius:4,border:`1px solid ${T.border}`,background:'transparent',color:T.muted}
 
   return (
     <div className="fade">
@@ -220,6 +255,12 @@ export function RentTrackerOverview({companies, properties, fmt, openDetail, onD
             style={{fontFamily:SANS,fontSize:FS.sm,fontWeight:700,padding:'6px 14px',borderRadius:4,cursor:'pointer',
               border:`1px solid ${T.border}`,background:T.surface,color:T.text,whiteSpace:'nowrap',display:'inline-flex',alignItems:'center',gap:6}}>
             <Icon name="calendar" size={13}/> {isMobile ? 'Day' : 'Day view'}
+          </button>
+          <button onClick={exportCsv} disabled={!listedProps.length}
+            title="Download the properties listed below as a spreadsheet (CSV)" aria-label="Export CSV"
+            style={{fontFamily:SANS,fontSize:FS.sm,fontWeight:700,padding:'6px 14px',borderRadius:4,cursor:listedProps.length?'pointer':'not-allowed',opacity:listedProps.length?1:0.55,
+              border:`1px solid ${T.border}`,background:T.surface,color:T.text,whiteSpace:'nowrap',display:'inline-flex',alignItems:'center',gap:6}}>
+            <Icon name="download" size={13}/> {isMobile ? 'CSV' : 'Export CSV'}
           </button>
         </div>
       </div>
@@ -343,7 +384,7 @@ export function RentTrackerOverview({companies, properties, fmt, openDetail, onD
       {companies.length > 1 && (
         <div style={{display:'flex',flexWrap:'wrap',gap:8,alignItems:'center',marginBottom:18}}>
           <span style={{fontFamily:MONO,fontSize:FS.xs,color:T.muted,textTransform:'uppercase',letterSpacing:'0.1em',marginRight:4}}>Filter:</span>
-          <button onClick={()=>setCoFilter([])}
+          <button onClick={()=>setCoFilter([])} aria-pressed={coFilter.length===0}
             style={{fontFamily:SANS,fontSize:FS.sm,padding:'5px 14px',borderRadius:4,cursor:'pointer',transition:'all 0.18s',
               border:`1px solid ${coFilter.length===0?T.gold:T.border}`,
               background:coFilter.length===0?T.gold:'transparent',
@@ -353,7 +394,7 @@ export function RentTrackerOverview({companies, properties, fmt, openDetail, onD
           {companies.map(c => {
             const sel = coFilter.includes(c.id)
             return (
-              <button key={c.id}
+              <button key={c.id} aria-pressed={sel}
                 onClick={()=>setCoFilter(prev => {
                   if (prev.length === 0) return [c.id]  // was 'all' → focus this one
                   if (prev.includes(c.id)) {
@@ -374,6 +415,17 @@ export function RentTrackerOverview({companies, properties, fmt, openDetail, onD
         </div>
       )}
 
+      {/* Fold every company away, or open them all. Hidden during a search,
+          which forces every match open. */}
+      {listedCoIds.length > 1 && !hasQuery && (
+        <div style={{display:'flex',justifyContent:'flex-end',gap:8,marginBottom:10}}>
+          <button type="button" onClick={()=>setClosedCompanies([...new Set([...closedCompanies, ...listedCoIds])])} disabled={allClosed}
+            style={{...foldBtn,cursor:allClosed?'default':'pointer',opacity:allClosed?0.55:1}}>Collapse all</button>
+          <button type="button" onClick={()=>setClosedCompanies(closedCompanies.filter(id=>!listedCoIds.includes(id)))} disabled={noneClosed}
+            style={{...foldBtn,cursor:noneClosed?'default':'pointer',opacity:noneClosed?0.55:1}}>Expand all</button>
+        </div>
+      )}
+
       {/* Companies — filtered by the pill row above, then by search / status / arrears */}
       {visCos.map(c=>{
         // Short-term lets are reported under Short-Term Let Income, not here.
@@ -383,7 +435,7 @@ export function RentTrackerOverview({companies, properties, fmt, openDetail, onD
         // Default open; while a search is active every company with a
         // match is forced open so results are never hidden in a collapsed
         // accordion.
-        const isOpen = hasQuery || expandedCompanies[c.id] !== false
+        const isOpen = hasQuery || !closedCompanies.includes(c.id)
 
         return (
           <div key={c.id} style={{marginBottom:20}}>
@@ -433,7 +485,7 @@ export function RentTrackerOverview({companies, properties, fmt, openDetail, onD
                   </span>
                 ))}
                 <span style={{fontFamily:MONO,fontSize:12,fontWeight:700,color:T.goldText}}>{fmt(totals.income)}</span>
-                <span style={{fontFamily:MONO,fontSize:12,color:T.muted}}>{isOpen?'▲':'▼'}</span>
+                <span aria-hidden="true" style={{display:'flex',color:T.muted,transform:isOpen?'none':'rotate(-90deg)',transition:'transform 160ms ease'}}><Icon name="chevron-down" size={15}/></span>
               </div>
             </div>
 

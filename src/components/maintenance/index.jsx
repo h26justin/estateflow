@@ -17,6 +17,7 @@ import { useLoadGuard } from '../../lib/useLoadGuard'
 import { NotesTimeline } from '../feature/NotesTimeline'
 import MoneyInput from '../../lib/MoneyInput'
 import TriageButton from './TriageButton'
+import { contractorOptions, directoryMatch } from '../../lib/maintenanceJobs'
 import { Button, EmptyState } from '../ui'
 import { SkeletonList } from '../../lib/Skeleton'
 
@@ -43,6 +44,24 @@ export function MaintenanceTab({propertyId, showToast, fmt, isAdmin, user, canEd
   const CATEGORIES = ['plumbing','electrical','structural','appliance','decoration','roofing','damp','other']
   const PRIORITIES = [{v:'low',c:T.muted},{v:'medium',c:T.amber},{v:'high',c:T.red},{v:'urgent',c:T.red}]
   const STATUSES   = [{v:'open',c:T.red,l:'Open'},{v:'in-progress',c:T.amber,l:'In Progress'},{v:'complete',c:T.green,l:'Complete'}]
+
+  // The shared contractors directory (Portfolio → Contractors), offered as
+  // suggestions on the Contractor field. Free text is still allowed and the
+  // job stores the name as typed, exactly as before.
+  const [directory, setDirectory] = useState([])
+  useEffect(() => {
+    let live = true
+    api.fetchContractors().then(rows => { if (live) setDirectory(rows || []) }).catch(() => { /* suggestions are optional */ })
+    return () => { live = false }
+  }, [])
+  function setContractor(name) {
+    setForm(f => {
+      const match = directoryMatch(directory, name)
+      // Picking a directory contact fills their phone number, but never
+      // overwrites one already typed.
+      return { ...f, contractor: name, contractor_phone: f.contractor_phone || match?.phone || '' }
+    })
+  }
 
   const beginLoad = useLoadGuard()
 
@@ -118,7 +137,8 @@ export function MaintenanceTab({propertyId, showToast, fmt, isAdmin, user, canEd
           <div><label>Date raised</label><input aria-label="Date Raised" type="date" value={form.date_raised} onChange={e=>s('date_raised',e.target.value)}/></div>
         </div>
         <div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:12,marginBottom:12}}>
-          <div><label>Contractor</label><input aria-label="Contractor" value={form.contractor} onChange={e=>s('contractor',e.target.value)} placeholder="e.g. Bob's Plumbing"/></div>
+          <div><label>Contractor</label><input aria-label="Contractor" list="maintenance-contractors" autoComplete="off" value={form.contractor||''} onChange={e=>setContractor(e.target.value)} placeholder={directory.length?'Pick from your contractors or type a name':"e.g. Bob's Plumbing"}/>
+            <datalist id="maintenance-contractors">{contractorOptions(directory).map(c=><option key={c.name} value={c.name}>{c.trade||''}</option>)}</datalist></div>
           <div><label>Contractor phone</label><input aria-label="Contractor Phone" value={form.contractor_phone} onChange={e=>s('contractor_phone',e.target.value)}/></div>
         </div>
         <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit, minmax(160px, 1fr))',gap:12,marginBottom:12}}>

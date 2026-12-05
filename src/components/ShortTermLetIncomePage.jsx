@@ -8,6 +8,7 @@
 //
 // All arithmetic is in lib/stlIncome (pure, tested). This file is layout,
 // filters and the adjustment form only.
+import { usePersistedState } from '../lib/usePersistedState'
 import { useState, useEffect, useMemo, useRef, Fragment } from 'react'
 import { MONO, monoLabel, fieldLabel, inp, card, FS, SANS } from '../lib/styles'
 import * as api from '../lib/api'
@@ -53,6 +54,10 @@ const PERIODS = [
   { v: 'custom',     l: 'Custom' },
 ]
 
+const isPeriod = v => PERIODS.some(p => p.v === v)
+const isIsoDateOrBlank = v => v === '' || (typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v) && !isNaN(new Date(v + 'T00:00:00').getTime()))
+const HISTORY_PAGE = 40   // payout history rows shown before "Show more"
+
 // A function, so the default date is today when the form opens, not when the
 // module first loaded (a tab left open overnight).
 const emptyAdj = () => ({ property_id: '', booking_id: '', adjustment_date: toISO(new Date()), amount: '', kind: 'refund', channel: '', reference: '', notes: '' })
@@ -73,9 +78,12 @@ export default function ShortTermLetIncomePage({ companies = [], properties = []
   // ── Filters ─────────────────────────────────────────────────────────────
   const [coFilter, setCoFilter] = useState([])          // [] = all
   const [propFilter, setPropFilter] = useState('all')
-  const [period, setPeriod] = useState('this_month')
-  const [customFrom, setCustomFrom] = useState(periodRange('ytd').from)
-  const [customTo, setCustomTo] = useState(periodRange('ytd').to)
+  // The period is remembered on this device. A stored value is only used if
+  // it is still one of the offered periods (and, for custom, a real date).
+  const [period, setPeriod] = usePersistedState('properly.stlIncome.period', 'this_month', isPeriod)
+  const [customFrom, setCustomFrom] = usePersistedState('properly.stlIncome.customFrom', periodRange('ytd').from, isIsoDateOrBlank)
+  const [customTo, setCustomTo] = usePersistedState('properly.stlIncome.customTo', periodRange('ytd').to, isIsoDateOrBlank)
+  const [historyShown, setHistoryShown] = useState(HISTORY_PAGE)
   const [search, setSearch] = useState('')
   const [showNonRevenue, setShowNonRevenue] = useState(false)
 
@@ -480,7 +488,7 @@ export default function ShortTermLetIncomePage({ companies = [], properties = []
             )}
             <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
               <span style={{ fontFamily: MONO, fontSize: FS.xs, color: T.muted, marginRight: 4 }}>PERIOD:</span>
-              {PERIODS.map(p => <button key={p.v} onClick={() => setPeriod(p.v)} style={pillBtn(period === p.v)}>{p.l}</button>)}
+              {PERIODS.map(p => <button key={p.v} type="button" aria-pressed={period === p.v} onClick={() => setPeriod(p.v)} style={pillBtn(period === p.v)}>{p.l}</button>)}
               {period === 'custom' && (
                 <span style={{ display: 'inline-flex', gap: 6, alignItems: 'center' }}>
                   <input type="date" value={customFrom || ''} onChange={e => setCustomFrom(e.target.value)} style={{ ...inp(T), width: 'auto', padding: '5px 8px', fontSize: 11 }} />
@@ -956,7 +964,7 @@ export default function ShortTermLetIncomePage({ companies = [], properties = []
                     <div style={{ marginTop: 14 }}>
                       <div style={{ ...monoLabel(T), marginBottom: 6 }}>Payout history · {visibleLedger.length} recorded</div>
                       <div style={{ maxHeight: 220, overflowY: 'auto' }}>
-                        {visibleLedger.slice(0, 40).map(l => {
+                        {visibleLedger.slice(0, historyShown).map(l => {
                           const rooms = snapshotRooms(l.breakdown), carried = snapshotCorrections(l.breakdown)
                           const open = openPayout === l.id
                           return (
@@ -988,6 +996,17 @@ export default function ShortTermLetIncomePage({ companies = [], properties = []
                           )
                         })}
                       </div>
+                      {visibleLedger.length > HISTORY_PAGE && (
+                        <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap', marginTop: 8 }}>
+                          <span role="status" style={{ fontFamily: SANS, fontSize: FS.sm, color: T.muted }}>Showing {Math.min(historyShown, visibleLedger.length)} of {visibleLedger.length}</span>
+                          {historyShown < visibleLedger.length
+                            ? <>
+                                <Button variant="secondary" size="sm" onClick={() => setHistoryShown(n => n + HISTORY_PAGE)}>Show more</Button>
+                                <Button variant="secondary" size="sm" onClick={() => setHistoryShown(Infinity)}>Show all</Button>
+                              </>
+                            : <Button variant="secondary" size="sm" onClick={() => setHistoryShown(HISTORY_PAGE)}>Show fewer</Button>}
+                        </div>
+                      )}
                     </div>
                   )}
                 </div>

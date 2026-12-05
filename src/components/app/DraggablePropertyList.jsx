@@ -10,9 +10,67 @@ import { plural, fmtYield, hasYield } from '../../lib/format'
 import { propValue } from '../../lib/propertyValue'
 import { useIsMobile } from '../../lib/useWindowSize'
 import { Badge, CompanyPill } from './Badges'
+import { useClosedGroups } from '../../lib/navGroups'
+import { portfolioTotals, companyTotals, selectionState } from '../../lib/portfolioList'
+
+const SR_ONLY = {position:'absolute',width:1,height:1,overflow:'hidden',clip:'rect(0 0 0 0)',whiteSpace:'nowrap'}
+
+// Building sub-heading ("1 Park Place West · 4 units"): a button that folds
+// that building's units away, remembered on this device like the companies.
+function BuildingToggle({ label, units, closed, onToggle, T }) {
+  return (
+    <button type="button" onClick={onToggle} aria-expanded={!closed}
+      style={{display:'flex',alignItems:'center',gap:8,flex:1,minWidth:0,background:'none',border:'none',padding:'2px 0',cursor:'pointer',textAlign:'left'}}>
+      <span aria-hidden="true" style={{display:'flex',color:T.muted,transform:closed?'rotate(-90deg)':'none',transition:'transform 160ms ease'}}><Icon name="chevron-down" size={13}/></span>
+      <Icon name="building" size={14} color={T.muted}/>
+      <span style={{fontFamily:SANS,fontSize:FS.sm,fontWeight:700,color:T.text}}>{label}</span>
+      <span style={{fontFamily:MONO,fontSize:FS.xs,color:T.muted}}>· {plural(units,'unit')}</span>
+    </button>
+  )
+}
+
+// Tick-box that can show the "some selected" dash.
+function TickBox({ state, ...rest }) {
+  return <input type="checkbox" checked={state==='all'} ref={el=>{ if (el) el.indeterminate = state==='some' }}
+    style={{width:16,height:16,margin:0,cursor:rest.disabled?'default':'pointer',accentColor:'currentColor'}} {...rest}/>
+}
+
+// Company heading when sorted by company: a button that folds that company's
+// properties away. The choice is remembered on this device.
+function CompanyHeader({ co, count, closed, onToggle, T, allIds, setAllClosed, anyOpen, showAll, style, totals, fmt }) {
+  return (
+    <div style={{display:'flex',alignItems:'center',flexWrap:'wrap',columnGap:10,marginBottom:closed?0:8,...style}}>
+      <button type="button" onClick={onToggle} aria-expanded={!closed}
+        style={{display:'flex',alignItems:'center',gap:10,flex:'1 1 220px',minWidth:0,background:'none',border:'none',padding:'4px 0',cursor:'pointer',textAlign:'left'}}>
+        <span aria-hidden="true" style={{display:'flex',color:T.muted,transform:closed?'rotate(-90deg)':'none',transition:'transform 160ms ease'}}><Icon name="chevron-down" size={15}/></span>
+        <span style={{width:3,height:18,background:co.color||T.gold,borderRadius:2,flexShrink:0}}/>
+        <span style={{fontFamily:MONO,fontSize:11,fontWeight:700,color:co.color||T.goldText}}>{co.abbr}</span>
+        <span style={{fontSize:13,fontWeight:600,color:T.text}}>{co.name}</span>
+        <span style={{fontFamily:MONO,fontSize:FS.xs,color:T.muted}}>{plural(count,'property','properties')}</span>
+      </button>
+      {/* Company subtotal — the same rent / value figures the rows show.
+          Stays visible when the company is folded. */}
+      {totals&&fmt&&(
+        <span style={{marginLeft:'auto',flexShrink:0,fontFamily:MONO,fontSize:FS.xs,color:T.muted,fontVariantNumeric:'tabular-nums',whiteSpace:'nowrap',textAlign:'right'}}>
+          <span style={SR_ONLY}>{co.name} total: </span>{fmt(totals.rent)}/mo<span aria-hidden="true"> · </span><span style={SR_ONLY}> rent, </span>{fmt(totals.value)} value
+        </span>
+      )}
+      {showAll && allIds.length > 1 && (
+        <button type="button" onClick={()=>setAllClosed(anyOpen ? allIds : [])}
+          style={{background:'none',border:'none',cursor:'pointer',fontFamily:SANS,fontSize:FS.sm,fontWeight:600,color:T.goldText,padding:'4px 0',flexShrink:0}}>
+          {anyOpen ? 'Collapse all' : 'Expand all'}
+        </button>
+      )}
+    </div>
+  )
+}
 
 // ─── DRAGGABLE PROPERTY LIST ─────────────────────────────────────────────────
-export function DraggablePropertyList({filtered, fmt, openDetail, calcGrossYield, setProperties, properties, sortBy, yieldBasis}) {
+// `selection` (optional, desktop table only): { selected: id[], onToggle(id),
+// onToggleMany(ids, on), canSelect(p) } adds a tick-box column for bulk actions.
+export function DraggablePropertyList({filtered, fmt, openDetail, calcGrossYield, setProperties, properties, sortBy, yieldBasis, selection}) {
+  const [closedCos, toggleCo, setClosedCos] = useClosedGroups('properly.portfolio.closedCompanies')
+  const [closedBuildings, toggleBuilding] = useClosedGroups('properly.portfolio.closedBuildings')
   const { T } = useTheme()
   // Desktop gets the aligned table; below 1100px the stacked rows stay as
   // they were. Between 1100 and 1360 the fixed columns tighten so the
@@ -126,6 +184,18 @@ export function DraggablePropertyList({filtered, fmt, openDetail, calcGrossYield
     }).map(t => t.p)
   }
 
+  // Folding only applies when grouped by company.
+  const companyIds = isByCompany ? [...new Set(renderItems.map(p => p.company_id).filter(Boolean))] : []
+  const coClosed = (id) => isByCompany && closedCos.includes(id)
+  const anyCoOpen = companyIds.some(id => !closedCos.includes(id))
+
+  // Totals use the same figures the rows show (rent_pcm, propValue).
+  const grand = portfolioTotals(renderItems)
+  const coTotals = isByCompany ? companyTotals(renderItems) : null
+  // Building fold key. Under company headings a building belongs to its
+  // company; in the other sorts the building group is keyed by itself.
+  const buildingId = (p, tail) => `${isByCompany ? (p.company_id || '') : ''}:${tail}`
+
   if (!isStacked) {
     // ── Desktop: one bordered table per company group ──────────────────
     // Every row is its own CSS grid on the same fixed template, so columns
@@ -133,15 +203,15 @@ export function DraggablePropertyList({filtered, fmt, openDetail, calcGrossYield
     // parent grid (which drag wrappers and group headers would break).
     const NONE = '–'
     const gap = isTight ? 12 : 16
-    const lead = isCustomSort ? '60px ' : ''
+    const lead = (selection ? '20px ' : '') + (isCustomSort ? '60px ' : '')
     const cols = lead + (isTight
       ? 'minmax(0,1fr) 132px 88px 64px 100px 150px'
       : 'minmax(0,1fr) 160px 96px 72px 112px 250px')
-    const colCount = isCustomSort ? 7 : 6
+    const colCount = (isCustomSort ? 7 : 6) + (selection ? 1 : 0)
     const rowGrid = {display:'grid',gridTemplateColumns:cols,columnGap:gap,alignItems:'center',padding:'0 16px'}
     const num = {textAlign:'right',fontVariantNumeric:'tabular-nums',fontFamily:MONO,fontSize:FS.body,whiteSpace:'nowrap'}
     const th = {fontFamily:SANS,fontSize:FS.xs,fontWeight:700,color:T.muted,textTransform:'uppercase',letterSpacing:'0.08em',padding:'10px 0',whiteSpace:'nowrap'}
-    const srOnly = {position:'absolute',width:1,height:1,overflow:'hidden',clip:'rect(0 0 0 0)',whiteSpace:'nowrap'}
+    const srOnly = SR_ONLY
     const ellipsis = {overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap'}
 
     // Split into one segment per company when sorted by company; otherwise
@@ -162,18 +232,25 @@ export function DraggablePropertyList({filtered, fmt, openDetail, calcGrossYield
           return (
             <div key={seg.rows[0].p.id} style={{marginTop: si>0 ? (isByCompany ? 24 : 0) : 0}}>
               {showCompanyHeader&&(
-                <div style={{display:'flex',alignItems:'center',gap:10,marginBottom:8}}>
-                  <div style={{width:3,height:18,background:co.color||T.gold,borderRadius:2,flexShrink:0}}/>
-                  <span style={{fontFamily:MONO,fontSize:11,fontWeight:700,color:co.color||T.goldText}}>{co.abbr}</span>
-                  <span style={{fontSize:13,fontWeight:600,color:T.text}}>{co.name}</span>
-                  <span style={{fontFamily:MONO,fontSize:FS.xs,color:T.muted}}>
-                    {renderItems.filter(x=>x.company_id===co.id).length} properties
-                  </span>
-                </div>
+                <CompanyHeader co={co} T={T} count={renderItems.filter(x=>x.company_id===co.id).length}
+                  closed={coClosed(co.id)} onToggle={()=>toggleCo(co.id)} totals={coTotals.get(co.id)} fmt={fmt}
+                  allIds={companyIds} setAllClosed={setClosedCos} anyOpen={anyCoOpen} showAll={si===0}/>
               )}
+              {!(showCompanyHeader && coClosed(co.id)) && (
               <div role="table" aria-label={showCompanyHeader ? `${co.name} properties` : 'Properties'}
                 style={{background:T.surface,border:`1px solid ${T.border}`,borderRadius:R.lg,overflow:'hidden'}}>
                 <div role="row" style={rowGrid}>
+                  {selection&&(()=>{
+                    const ids = seg.rows.filter(r=>selection.canSelect(r.p)).map(r=>r.p.id)
+                    const state = selectionState(selection.selected, ids)
+                    return (
+                      <div role="columnheader" style={{display:'flex',alignItems:'center',color:T.goldText}}>
+                        <TickBox state={state} disabled={ids.length===0}
+                          aria-label={showCompanyHeader ? `Select all ${co.name} properties` : 'Select all properties shown'}
+                          onChange={()=>selection.onToggleMany(ids, state!=='all')}/>
+                      </div>
+                    )
+                  })()}
                   {isCustomSort&&<div role="columnheader" style={th}><span style={srOnly}>Reorder</span></div>}
                   <div role="columnheader" style={th}>Property</div>
                   <div role="columnheader" style={th}>Type</div>
@@ -190,6 +267,8 @@ export function DraggablePropertyList({filtered, fmt, openDetail, calcGrossYield
                   const prevTail = prev ? buildingKeyFromName(prev.name) : null
                   const showBuildingHeader = inBuilding && (tail !== prevTail || ri === 0)
                   const displayName = inBuilding ? (String(p.name||'').split(',')[0].trim() || p.name) : p.name
+                  const bId = inBuilding ? buildingId(p, tail) : null
+                  const bClosed = inBuilding && closedBuildings.includes(bId)
                   const isDropTarget = dragOver===idx && dragging!==idx
                   const open = () => openDetail(p)
                   const gy = calcGrossYield(p, yieldBasis)
@@ -198,14 +277,12 @@ export function DraggablePropertyList({filtered, fmt, openDetail, calcGrossYield
                   return [
                     showBuildingHeader&&(
                       <div key={`b-${p.id}`} role="row" style={{borderTop:`1px solid ${T.border}`,background:T.bg}}>
-                        <div role="cell" aria-colspan={colCount} style={{display:'flex',alignItems:'center',gap:8,padding:'8px 16px'}}>
-                          <Icon name="building" size={14} color={T.muted}/>
-                          <span style={{fontFamily:SANS,fontSize:FS.sm,fontWeight:700,color:T.text}}>{buildingTailFromName(p.name)}</span>
-                          <span style={{fontFamily:MONO,fontSize:FS.xs,color:T.muted}}>· {plural(buildingSize,'unit')}</span>
+                        <div role="cell" aria-colspan={colCount} style={{display:'flex',alignItems:'center',gap:8,padding:'6px 16px'}}>
+                          <BuildingToggle label={buildingTailFromName(p.name)} units={buildingSize} closed={bClosed} onToggle={()=>toggleBuilding(bId)} T={T}/>
                         </div>
                       </div>
                     ),
-                    <div key={p.id} role="row"
+                    !bClosed&&<div key={p.id} role="row"
                       draggable={isCustomSort}
                       onDragStart={e=>isCustomSort&&handleDragStart(e,idx)}
                       onDragOver={e=>isCustomSort&&handleDragOver(e,idx)}
@@ -221,6 +298,13 @@ export function DraggablePropertyList({filtered, fmt, openDetail, calcGrossYield
                         transition:'opacity 0.15s, background 0.12s',
                         cursor:'pointer',
                       }}>
+                      {selection&&(
+                        <div role="cell" onClick={e=>e.stopPropagation()} style={{display:'flex',alignItems:'center',alignSelf:'stretch',cursor:'default',color:T.goldText}}>
+                          <TickBox state={selection.selected.includes(p.id)?'all':'none'} disabled={!selection.canSelect(p)}
+                            title={selection.canSelect(p) ? undefined : 'You don\'t have permission to edit this property'}
+                            aria-label={`Select ${p.name}`} onChange={()=>selection.onToggle(p.id)}/>
+                        </div>
+                      )}
                       {isCustomSort&&(
                         <div role="cell" onClick={e=>e.stopPropagation()} style={{display:'flex',alignItems:'center',gap:6,cursor:'grab'}}>
                           <div style={{color:T.faint,fontSize:14,cursor:'grab',userSelect:'none'}} title="Drag to reorder" aria-hidden="true">&#x283F;</div>
@@ -290,9 +374,22 @@ export function DraggablePropertyList({filtered, fmt, openDetail, calcGrossYield
                   ]
                 })}
               </div>
+              )}
             </div>
           )
         })}
+        {/* Grand total for everything shown, on the table's own columns. */}
+        <div role="group" aria-label="Total for the properties shown"
+          style={{...rowGrid,marginTop:12,padding:'10px 16px',border:`1px solid ${T.border}`,borderRadius:R.lg,background:T.bg}}>
+          {selection&&<span/>}
+          {isCustomSort&&<span/>}
+          <span style={{fontFamily:SANS,fontSize:FS.sm,fontWeight:700,color:T.text}}>Total <span style={{fontFamily:MONO,fontSize:FS.xs,fontWeight:400,color:T.muted}}>· {plural(grand.count,'property','properties')}</span></span>
+          <span/>
+          <span style={{...num,fontWeight:700,color:T.text}}><span style={srOnly}>Total rent </span>{fmt(grand.rent)}<span style={{fontSize:FS.xs,fontWeight:400,color:T.muted}}>/mo</span></span>
+          <span/>
+          <span style={{...num,fontWeight:700,color:T.text}}><span style={srOnly}>Total value </span>{fmt(grand.value)}</span>
+          <span/>
+        </div>
       </div>
     )
   }
@@ -313,7 +410,9 @@ export function DraggablePropertyList({filtered, fmt, openDetail, calcGrossYield
         const buildingSize = tail ? (buildingCounts.get(tail) || 0) : 0
         const inBuilding = buildingSize > 1
         const prevTail = prev ? buildingKeyFromName(prev.name) : null
-        const showBuildingHeader = inBuilding && tail !== prevTail
+        const showBuildingHeader = inBuilding && (tail !== prevTail || showCompanyHeader)
+        const bId = inBuilding ? buildingId(p, tail) : null
+        const bClosed = inBuilding && closedBuildings.includes(bId)
         // Inside a multi-unit building, drop the redundant suffix from the
         // displayed name (so "Room 1, Watts Moses House" → "Room 1").
         const displayName = inBuilding ? (String(p.name||'').split(',')[0].trim() || p.name) : p.name
@@ -321,23 +420,17 @@ export function DraggablePropertyList({filtered, fmt, openDetail, calcGrossYield
         return (
         <div key={p.id}>
           {showCompanyHeader&&co&&(
-            <div style={{display:'flex',alignItems:'center',gap:10,marginTop:idx>0?16:0,marginBottom:8}}>
-              <div style={{width:3,height:18,background:co.color||T.gold,borderRadius:2,flexShrink:0}}/>
-              <span style={{fontFamily:MONO,fontSize:11,fontWeight:700,color:co.color||T.goldText}}>{co.abbr}</span>
-              <span style={{fontSize:13,fontWeight:600,color:T.text}}>{co.name}</span>
-              <span style={{fontFamily:MONO,fontSize:FS.xs,color:T.muted}}>
-                {renderItems.filter(x=>x.company_id===co.id).length} properties
-              </span>
-            </div>
+            <CompanyHeader co={co} T={T} count={renderItems.filter(x=>x.company_id===co.id).length}
+              closed={coClosed(co.id)} onToggle={()=>toggleCo(co.id)} style={{marginTop:idx>0?16:0}} totals={coTotals.get(co.id)} fmt={fmt}
+              allIds={companyIds} setAllClosed={setClosedCos} anyOpen={anyCoOpen} showAll={idx===0}/>
           )}
+          {!(isByCompany && co && coClosed(co.id)) && (<>
           {showBuildingHeader&&(
             <div style={{display:'flex',alignItems:'center',gap:8,marginTop:showCompanyHeader?6:10,marginBottom:6,paddingLeft:8}}>
-              <Icon name="building" size={14} color={T.muted}/>
-              <span style={{fontFamily:SANS,fontSize:FS.sm,fontWeight:700,color:T.text}}>{buildingTailFromName(p.name)}</span>
-              <span style={{fontFamily:MONO,fontSize:FS.xs,color:T.muted}}>· {plural(buildingSize,'unit')}</span>
+              <BuildingToggle label={buildingTailFromName(p.name)} units={buildingSize} closed={bClosed} onToggle={()=>toggleBuilding(bId)} T={T}/>
             </div>
           )}
-          <div
+          {!bClosed&&<div
           draggable={isCustomSort}
           onDragStart={e=>isCustomSort&&handleDragStart(e,idx)}
           onDragOver={e=>isCustomSort&&handleDragOver(e,idx)}
@@ -415,9 +508,16 @@ export function DraggablePropertyList({filtered, fmt, openDetail, calcGrossYield
               <Badge status={p.status}/>
             </div>
           </div>
-        </div>
+        </div>}
+          </>)}
         </div>
       )})}
+      {/* Grand total for everything shown */}
+      <div role="group" aria-label="Total for the properties shown"
+        style={{display:'flex',flexWrap:'wrap',alignItems:'baseline',justifyContent:'space-between',gap:'4px 14px',marginTop:6,padding:'10px 14px',border:`1px solid ${T.border}`,borderRadius:R.lg,background:T.bg}}>
+        <span style={{fontFamily:SANS,fontSize:FS.sm,fontWeight:700,color:T.text}}>Total <span style={{fontFamily:MONO,fontSize:FS.xs,fontWeight:400,color:T.muted}}>· {plural(grand.count,'property','properties')}</span></span>
+        <span style={{fontFamily:MONO,fontSize:FS.sm,fontWeight:700,color:T.text,fontVariantNumeric:'tabular-nums'}}>{fmt(grand.rent)}<span style={{fontSize:FS.xs,fontWeight:400,color:T.muted}}>/mo</span> · {fmt(grand.value)} <span style={{fontSize:FS.xs,fontWeight:400,color:T.muted}}>value</span></span>
+      </div>
     </div>
   )
 }

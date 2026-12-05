@@ -7,7 +7,7 @@ import { useClosedNavGroups } from '../../lib/navGroups'
 // Desktop left navigation rail (redesign app shell). Moved verbatim from
 // App.jsx; every value it reads is passed in explicitly.
 export function LeftRail({
-  railWidth, T, railCollapsed, navItems, view, setView, setSelectedId, setRailCollapsed,
+  railWidth, T, railCollapsed, navItems, view, setView, setSelectedId, setRailCollapsed, viewAs = null,
 }) {
   const [closedGroups, toggleGroup] = useClosedNavGroups()
   return (
@@ -54,6 +54,8 @@ export function LeftRail({
           )
         })}
       </nav>
+      {/* "Viewing as" switcher (platform admins only) */}
+      {viewAs}
       {/* Collapse toggle */}
       <button onClick={()=>setRailCollapsed(c=>!c)} aria-label={railCollapsed?'Expand sidebar':'Collapse sidebar'}
         style={{display:'flex',alignItems:'center',gap:10,padding:railCollapsed?'12px 0':'12px 16px',justifyContent:railCollapsed?'center':'flex-start',

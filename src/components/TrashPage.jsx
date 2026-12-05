@@ -55,6 +55,12 @@ export default function TrashPage({ user, onRestored }) {
   const [working, setWorking] = useState(null)
   // A failed load used to render as "Your trash is empty".
   const [loadError, setLoadError] = useState(null)
+  // Ticked rows, keyed type-id. Only for "Restore selected": there is no bulk
+  // purge, permanent deletion stays one item at a time.
+  const [selected, setSelected] = useState([])
+  const [bulkBusy, setBulkBusy] = useState(false)
+  const keyOf = item => `${item._type}-${item.id}`
+  const chooseFilter = key => { setFilter(key); setSelected([]) }
 
   const load = useCallback(async () => {
     setLoading(true)
@@ -75,16 +81,42 @@ export default function TrashPage({ user, onRestored }) {
     if (!await confirmDialog({ title: `Restore "${item._name}"?`, confirmLabel: 'Restore' })) return
     setWorking(item.id)
     try {
-      // Companies use a cascade-aware restore so cascade-deleted properties also come back
-      if (item._type === 'companies') {
-        await api.restoreCompanyAndCascade(item.id, user.id)
-      } else {
-        await api.restoreEntity(item._type, item.id)
-      }
+      await restoreOne(item)
+      setSelected(prev => prev.filter(k => k !== keyOf(item)))
       await load()
       if (onRestored) onRestored()
     } catch(e) { showAppToast('Restore failed: ' + (e.message || 'unknown error'), 'error') }
     setWorking(null)
+  }
+
+  // The one restore path, used by the row button and by "Restore selected".
+  // Companies use a cascade-aware restore so cascade-deleted properties also come back.
+  function restoreOne(item) {
+    return item._type === 'companies'
+      ? api.restoreCompanyAndCascade(item.id, user.id)
+      : api.restoreEntity(item._type, item.id)
+  }
+
+  async function restoreSelected(items) {
+    if (!items.length || bulkBusy) return
+    const names = items.slice(0, 5).map(i => i._name || 'Unnamed').join(', ') + (items.length > 5 ? ` and ${items.length - 5} more` : '')
+    if (!await confirmDialog({ title: `Restore ${items.length} item${items.length === 1 ? '' : 's'}?`, body: names, confirmLabel: 'Restore selected' })) return
+    setBulkBusy(true)
+    // Parents first, so a company or property is back before the things in it.
+    const rank = t => t === 'companies' ? 0 : t === 'properties' ? 1 : 2
+    let done = 0
+    const failed = []
+    for (const item of [...items].sort((a, b) => rank(a._type) - rank(b._type))) {
+      try { await restoreOne(item); done++ }
+      catch (e) { console.error('Restore failed', item._type, item.id, e); failed.push(item) }
+    }
+    setSelected(failed.map(keyOf))
+    try { await load() } catch { /* load reports its own failure */ }
+    if (done && onRestored) onRestored()
+    setBulkBusy(false)
+    showAppToast(failed.length
+      ? `${done} restored, ${failed.length} failed. The ones that failed are still ticked.`
+      : `${done} item${done === 1 ? '' : 's'} restored`, failed.length ? 'error' : undefined)
   }
 
   async function purgeNow(item) {
@@ -119,6 +151,10 @@ export default function TrashPage({ user, onRestored }) {
 
   const filtered = filter === 'all' ? allItems : allItems.filter(i => i._type === filter)
   const totalCount = allItems.length
+  const selectedItems = filtered.filter(i => selected.includes(keyOf(i)))
+  const allTicked = filtered.length > 0 && selectedItems.length === filtered.length
+  const toggleOne = item => setSelected(prev => prev.includes(keyOf(item)) ? prev.filter(k => k !== keyOf(item)) : [...prev, keyOf(item)])
+  const COLS = '28px 100px 1fr 140px 140px 200px'
 
   // Tabs with counts
   const tabs = [
@@ -155,7 +191,7 @@ export default function TrashPage({ user, onRestored }) {
           {/* Filter tabs */}
           <div style={{display:'flex',gap:6,flexWrap:'wrap',marginBottom:16}}>
             {tabs.map(tab => (
-              <button key={tab.key} onClick={() => setFilter(tab.key)}
+              <button key={tab.key} onClick={() => chooseFilter(tab.key)} aria-pressed={filter===tab.key}
                 style={{
                   fontFamily:SANS, fontSize:FS.sm, padding:'6px 14px', borderRadius:4, cursor:'pointer',
                   border:`1px solid ${filter===tab.key?T.gold:T.border}`,
@@ -169,11 +205,24 @@ export default function TrashPage({ user, onRestored }) {
             ))}
           </div>
 
+          {/* Bulk restore for the ticked rows */}
+          <div style={{display:'flex',gap:10,alignItems:'center',flexWrap:'wrap',marginBottom:10,minHeight:32}}>
+            <span role="status" style={{fontFamily:SANS,fontSize:FS.sm,color:selectedItems.length?T.text:T.muted,fontWeight:selectedItems.length?700:400}}>
+              {selectedItems.length ? `${selectedItems.length} selected` : 'Tick items to restore several at once'}
+            </span>
+            {selectedItems.length > 0 && <>
+              <Button variant="secondary" size="sm" onClick={()=>restoreSelected(selectedItems)} disabled={bulkBusy}>{bulkBusy ? 'Restoring…' : 'Restore selected'}</Button>
+              <Button variant="ghost" size="sm" onClick={()=>setSelected([])} disabled={bulkBusy}>Clear selection</Button>
+            </>}
+          </div>
+
           {/* Items — horizontal scroll on narrow screens, same pattern as the compliance matrix */}
           <div style={{background:T.card,border:`1px solid ${T.border}`,borderRadius:8,overflow:'hidden'}}>
             <div style={{overflowX:'auto',WebkitOverflowScrolling:'touch'}}>
-            <div style={{minWidth:660}}>
-            <div style={{display:'grid',gridTemplateColumns:'100px 1fr 140px 140px 200px',gap:12,padding:'12px 20px',background:T.bg,borderBottom:`1px solid ${T.border}`}}>
+            <div style={{minWidth:700}}>
+            <div style={{display:'grid',gridTemplateColumns:COLS,gap:12,padding:'12px 20px',background:T.bg,borderBottom:`1px solid ${T.border}`,alignItems:'center'}}>
+              <input type="checkbox" aria-label="Select all shown" checked={allTicked} disabled={bulkBusy}
+                onChange={()=>setSelected(allTicked ? [] : filtered.map(keyOf))} style={{width:'auto',margin:0}}/>
               {['Type','Item','Deleted','Auto-purge in','Actions'].map(h=><div key={h} style={{fontFamily:mono,fontSize:FS.xs,color:T.muted,textTransform:'uppercase',letterSpacing:'0.1em'}}>{h}</div>)}
             </div>
             {filtered.map(item => {
@@ -181,7 +230,9 @@ export default function TrashPage({ user, onRestored }) {
               const purgeDays = daysUntilPurge(item.deleted_at)
               const urgent = purgeDays <= 3
               return (
-                <div key={`${item._type}-${item.id}`} style={{display:'grid',gridTemplateColumns:'100px 1fr 140px 140px 200px',gap:12,padding:'13px 20px',borderBottom:`1px solid ${T.border}`,alignItems:'center'}}>
+                <div key={`${item._type}-${item.id}`} style={{display:'grid',gridTemplateColumns:COLS,gap:12,padding:'13px 20px',borderBottom:`1px solid ${T.border}`,alignItems:'center'}}>
+                  <input type="checkbox" aria-label={`Select ${cfg.label} ${item._name || 'Unnamed'}`} checked={selected.includes(keyOf(item))} disabled={bulkBusy}
+                    onChange={()=>toggleOne(item)} style={{width:'auto',margin:0}}/>
                   <div style={{display:'flex',alignItems:'center',gap:6}}>
                     <span style={{display:'inline-flex'}}>{ICON_NAMES.includes(cfg.icon)?<Icon name={cfg.icon} size={15}/>:cfg.icon}</span>
                     <span style={{fontFamily:SANS,fontSize:FS.sm,color:cfg.color,fontWeight:700}}>{cfg.label}</span>
@@ -192,11 +243,11 @@ export default function TrashPage({ user, onRestored }) {
                     {purgeDays} {purgeDays===1?'day':'days'}
                   </div>
                   <div style={{display:'flex',gap:6}}>
-                    <button onClick={()=>restore(item)} disabled={working===item.id}
+                    <button onClick={()=>restore(item)} disabled={working===item.id||bulkBusy}
                       style={{fontFamily:SANS,fontSize:FS.sm,padding:'5px 12px',borderRadius:4,cursor:working===item.id?'wait':'pointer',border:`1px solid ${T.green}44`,background:T.green+'11',color:T.green,fontWeight:700}}>
                       {working===item.id?'…':'↶ Restore'}
                     </button>
-                    <button onClick={()=>purgeNow(item)} disabled={working===item.id}
+                    <button onClick={()=>purgeNow(item)} disabled={working===item.id||bulkBusy}
                       style={{fontFamily:SANS,fontSize:FS.sm,padding:'5px 12px',borderRadius:4,cursor:working===item.id?'wait':'pointer',border:`1px solid ${T.red}44`,background:'transparent',color:T.red}}>
                       Purge now
                     </button>

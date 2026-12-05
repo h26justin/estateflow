@@ -1,4 +1,4 @@
-import { describe, it, expect, vi } from 'vitest'
+import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { render, screen, fireEvent } from '@testing-library/react'
 import { ThemeProvider } from '../../lib/ThemeContext'
 import ReportsPage from '../ReportsPage'
@@ -56,6 +56,10 @@ function renderReport(companySettings = {}) {
     </ThemeProvider>
   )
 }
+
+// The page remembers company, year type and year on this device; start each
+// test from a clean device so one test's pick is not the next one's default.
+beforeEach(() => { localStorage.clear() })
 
 describe('Full Portfolio P&L report', () => {
   it('renders company blocks with property rows, totals, and tax columns', async () => {

@@ -87,6 +87,8 @@ export const StatementImporter = lazyNamed(() => import('../StatementImporter'),
 // Reads and writes only its own statement_audit_* tables.
 export const StatementAuditPage = lazy(() => import('../StatementAuditPage'))
 export const ExternalLoansPage = lazy(() => import('../ExternalLoansPage'))
+// Portfolio-wide maintenance jobs table (2026-12). Read-only.
+export const MaintenancePage = lazy(() => import('../maintenance/MaintenancePage'))
 export const DataImporter = lazyNamed(() => import('../DataImporter'), 'DataImporter')
 export const OnboardingWizard = lazy(() => import('../OnboardingWizard'))
 export const OnboardingTour = lazy(() => import('../OnboardingTour'))

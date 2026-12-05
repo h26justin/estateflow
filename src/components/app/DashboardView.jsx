@@ -1,4 +1,4 @@
-import { useMemo } from 'react'
+import { useMemo, useState, useEffect } from 'react'
 import { monthRate } from '../../lib/rentForecast'
 import { propertyArrears } from '../../lib/rentEngine'
 import { resolveWidgetPrefs } from '../../lib/dashboardPrefs'
@@ -23,6 +23,7 @@ import { portfolioHealthFor, refurbSummary } from '../../lib/dashboardKpis'
 import { PortfolioModellerWidget } from './PortfolioModellerWidget'
 import { EmptyState, Button, Card } from '../ui'
 import ThisWeekPanel from './ThisWeekPanel'
+import { jobsForProperties, maintenanceSummary } from '../../lib/dashboardMaintenance'
 
 // Dashboard view: welcome zero-state, company filter pills and the
 // user-orderable section registry (KPI grid, rent income, alerts, widgets).
@@ -34,7 +35,7 @@ export function DashboardView({
   isPlatformAdmin, setProperties, setSelectedId, setDetailTab, setPortfolioTab, activeCoTab,
   isAdmin, sectionPrefs, SECTION_DEFAULT_ORDER, SECTION_DEFAULT_ENABLED, setStatusFilter,
   dashboardDeals, insurancePolicies, widgetPrefs, WIDGET_DEFAULT_ORDER, WIDGET_DEFAULT_ENABLED,
-  setCoFilter, setCustomizeDashTab, setShowCustomizeDash,
+  setCoFilter, setCustomizeDashTab, setShowCustomizeDash, openRentArrears,
 }) {
   // One compliance rollup per property, shared by the health ring and the
   // Portfolio Compliance card (and only recomputed when its inputs change).
@@ -49,6 +50,26 @@ export function DashboardView({
     .filter(r => r.owed > 0), [dashProps])
   const engineArrearsTotal = arrearsRows.reduce((t, r) => t + r.owed, 0)
   const manualArrearsProps = dashProps.filter(p => (Number(p.arrears) || 0) > 0)
+  // Open repair jobs for the Maintenance card. The property list does not
+  // embed maintenance_jobs, so the portfolio's jobs are read once here
+  // (read-only); if a property does carry them, those are used instead.
+  const [loadedJobs, setLoadedJobs] = useState([])
+  const jobsEmbedded = activeProperties.some(p => Array.isArray(p.maintenance_jobs))
+  useEffect(() => {
+    if (jobsEmbedded || activeProperties.length === 0) return
+    let live = true
+    api.fetchAllMaintenanceJobs().then(rows => { if (live) setLoadedJobs(rows || []) }).catch(() => {})
+    return () => { live = false }
+  }, [jobsEmbedded, activeProperties.length])
+  const maint = useMemo(() => maintenanceSummary(jobsForProperties(dashProps, loadedJobs)), [dashProps, loadedJobs])
+  // Insurance is a sub-view of Compliance. Put the sub-view in the URL first
+  // (CompliancePage reads it when it mounts), then navigate with setView like
+  // every other card; the event covers an already-mounted page.
+  const openInsurance = () => {
+    window.history.pushState({ view: 'compliance', complianceTab: 'insurance' }, '', '#/compliance/insurance')
+    setView('compliance')
+    window.dispatchEvent(new CustomEvent('ownproperly:set-compliance-tab', { detail: { tab: 'insurance' } }))
+  }
   return (
     <div className="fade">
       {/* First-run zero-state. Accounts with no properties land here —
@@ -193,7 +214,7 @@ export function DashboardView({
             render: () => <ThisWeekPanel properties={dashProps} summaries={complianceSummaries} isMobile={isMobile}
               onOpen={t => { const p = dashProps.find(x => x.id === t.propertyId)
                 if (t.view === 'rent') { if (p) openDetail(p, 'rent'); else setView('rent') }
-                else if (t.view === 'insurance') window.location.hash = '#/compliance/insurance'
+                else if (t.view === 'insurance') openInsurance()
                 else if (t.view === 'property' && p) openDetail(p)
                 else setView('compliance') }}/>,
           },
@@ -461,7 +482,9 @@ export function DashboardView({
               )
             }},
             arrears: { icon:'alert-triangle', label:'Total Arrears', render: () => (
-              <StatCard icon="alert-triangle" label="Total Arrears" value={fmt(engineArrearsTotal)} sub={`${stats.vacant} vacant`} accent={engineArrearsTotal>0?T.red:T.green} onNavigate={()=>setView('rent')} navLabel="Rent"
+              <StatCard icon="alert-triangle" label="Total Arrears" value={fmt(engineArrearsTotal)} sub={`${stats.vacant} vacant`} accent={engineArrearsTotal>0?T.red:T.green}
+                // Opens the Rent tracker with its arrears-only filter on.
+                onNavigate={()=>openRentArrears ? openRentArrears() : setView('rent')} navLabel="Arrears in Rent tracker"
                 breakdown={[
                   // Each property in arrears links straight to its Rent
                   // tab — that's where the payment history and arrears
@@ -476,6 +499,31 @@ export function DashboardView({
                 ]}
               />
             )},
+            maintenance: { icon:'wrench', label:'Maintenance', render: () => {
+              const sub = maint.open === 0 ? 'No open repair jobs'
+                : maint.urgent > 0 ? `${maint.urgent} urgent`
+                : maint.high > 0 ? `${maint.high} high priority`
+                : 'None urgent'
+              // Properties with the most open jobs first; each links to its Maintenance tab.
+              const rows = dashProps.filter(p => maint.byProperty.get(p.id))
+                .sort((a, b) => maint.byProperty.get(b.id) - maint.byProperty.get(a.id)).slice(0, 8)
+              return (
+                <StatCard icon="wrench" label="Maintenance" value={plural(maint.open, 'open job')} sub={sub}
+                  accent={maint.urgent > 0 ? T.red : maint.open > 0 ? T.amber : T.green}
+                  onNavigate={()=>setView('maintenance')} navLabel="Maintenance"
+                  breakdown={[
+                    {label:'Open jobs', value:maint.open, note:'Every repair job not yet marked complete'},
+                    {label:'Urgent', value:maint.urgent, color:maint.urgent>0?T.red:T.muted, indent:true},
+                    {label:'High priority', value:maint.high, color:maint.high>0?T.amber:T.muted, indent:true},
+                    {label:'In progress', value:maint.inProgress},
+                    {label:'Not started', value:maint.notStarted, color:maint.notStarted>0?T.amber:T.muted},
+                    ...rows.map((p, i) => ({label:p.name, value:maint.byProperty.get(p.id), separator:i===0,
+                      onClick:()=>openDetail(p,'maintenance'), linkTitle:`Open ${p.name} — maintenance`})),
+                    ...(maint.properties > rows.length ? [{label:`and ${plural(maint.properties - rows.length, 'more property', 'more properties')}`, value:''}] : []),
+                  ]}
+                />
+              )
+            }},
             refurb: { icon:'hammer', label:'In Refurbishment', render: () => (
               <StatCard icon="hammer" label="In Refurbishment" value={refurb.count}
                 sub={`${refurb.count === 1 ? 'property' : 'properties'} · ${refurb.activeProjects} active ${refurb.activeProjects === 1 ? 'project' : 'projects'}`}
@@ -608,7 +656,7 @@ export function DashboardView({
                     ? `${bucketed.d30.length} renewing in 30 days · ${activeCount} active`
                     : `${activeCount} active ${activeCount === 1 ? 'policy' : 'policies'}`
               return (
-                <StatCard icon="shield-check" label="Insurance Renewals" value={fmt(totalAnnual)} sub={sub} accent={accent} onNavigate={()=>{window.location.hash='#/compliance/insurance'}} navLabel="Insurance"
+                <StatCard icon="shield-check" label="Insurance Renewals" value={fmt(totalAnnual)} sub={sub} accent={accent} onNavigate={openInsurance} navLabel="Insurance"
                   breakdown={[
                     ...(bucketed.expired.length > 0 ? [{label:`Expired (${bucketed.expired.length})`, value:fmt(sumP(bucketed.expired)), color:T.red, separator:true, note:'Policies past their expiry date. Renew immediately.'}] : []),
                     {label:'Next 30 days', value:fmt(sumP(bucketed.d30)), color:bucketed.d30.length > 0 ? T.amber : T.muted, note:`${bucketed.d30.length} ${bucketed.d30.length === 1 ? 'policy' : 'policies'} renewing this month`},

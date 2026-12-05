@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from 'react'
+import { useState, useEffect, useCallback, useRef } from 'react'
 import { useTheme } from '../../lib/ThemeContext'
 import { MONO, FS, SANS } from '../../lib/styles'
 import * as api from '../../lib/api'
@@ -8,6 +8,7 @@ import { logError } from '../../lib/logError'
 import { Icon } from '../../lib/icons'
 import { SkeletonRows } from '../../lib/Skeleton'
 import { Button, EmptyState } from '../ui'
+import { filterDocs } from '../../lib/docSearch'
 
 // ── COMPANY DOCUMENTS TAB ────────────────────────────────────────────────────
 export function CompanyDocumentsTab({companyId, showToast, isAdmin, user}) {
@@ -18,7 +19,9 @@ export function CompanyDocumentsTab({companyId, showToast, isAdmin, user}) {
   const [dragOver, setDragOver] = useState(false)
   const [selectedCategory, setSelectedCategory] = useState('other')
   const [docName, setDocName] = useState('')
-  const inputRef = { current: null }
+  const inputRef = useRef(null)
+  const [filterCategory, setFilterCategory] = useState('all')
+  const [search, setSearch] = useState('')
 
   const COMPANY_DOC_CATEGORIES = [
     {value:'insurance',   label:'Company Insurance',   icon:'shield-check'},
@@ -113,6 +116,10 @@ export function CompanyDocumentsTab({companyId, showToast, isAdmin, user}) {
     return COMPANY_DOC_CATEGORIES.find(c=>c.value===val)||COMPANY_DOC_CATEGORIES[COMPANY_DOC_CATEGORIES.length-1]
   }
 
+  const filtered = filterDocs(docs, { category: filterCategory, query: search })
+  const pill = on => ({fontFamily:SANS,fontSize:FS.sm,padding:'3px 10px',borderRadius:4,cursor:'pointer',
+    border:`1px solid ${on?T.gold:T.border}`,background:on?T.gold+'22':'transparent',color:on?T.goldText:T.muted})
+
   return (
     <div>
       {isAdmin&&<div
@@ -138,16 +145,34 @@ export function CompanyDocumentsTab({companyId, showToast, isAdmin, user}) {
             onClick={e=>e.stopPropagation()} onKeyDown={e=>e.stopPropagation()} aria-label="Custom document name (optional)" placeholder="Custom name (optional)"
             style={{fontSize:11,padding:'4px 8px',width:160}}/>
         </div>
-        <input ref={el=>inputRef.current=el} type="file" multiple aria-label="Upload company documents" style={{display:'none'}}
+        <input ref={inputRef} type="file" multiple aria-label="Upload company documents" style={{display:'none'}}
           onChange={e=>handleUpload(e.target.files)}/>
+      </div>}
+
+      {/* Search and category filter, the same as a property's Documents tab */}
+      {docs.length>0&&<div style={{display:'flex',gap:6,flexWrap:'wrap',alignItems:'center',marginBottom:14}}>
+        <input type="search" value={search} onChange={e=>setSearch(e.target.value)} aria-label="Search company documents"
+          placeholder="Search by name…"
+          style={{fontFamily:SANS,fontSize:FS.sm,padding:'4px 10px',width:230,maxWidth:'100%',borderRadius:6}}/>
+        <button onClick={()=>setFilterCategory('all')} aria-pressed={filterCategory==='all'} style={pill(filterCategory==='all')}>
+          All ({docs.length})
+        </button>
+        {COMPANY_DOC_CATEGORIES.filter(c=>docs.some(d=>d.category===c.value)).map(c=>(
+          <button key={c.value} onClick={()=>setFilterCategory(c.value)} aria-pressed={filterCategory===c.value} style={pill(filterCategory===c.value)}>
+            <Icon name={c.icon} size={12} style={{display:'inline-block',verticalAlign:'-2px'}}/> {c.label} ({docs.filter(d=>d.category===c.value).length})
+          </button>
+        ))}
       </div>}
 
       {loading
         ? <SkeletonRows rows={3} height={36}/>
         : docs.length===0
           ? <EmptyState compact icon="folder" title="No company documents yet"/>
+          : filtered.length===0
+          ? <EmptyState compact icon="search" title="No documents match" body="Try a different search or category."
+              action={<Button variant="secondary" size="sm" onClick={()=>{setSearch('');setFilterCategory('all')}}>Show all documents</Button>}/>
           : <div style={{display:'grid',gap:8}}>
-              {docs.map(doc=>{
+              {filtered.map(doc=>{
                 const cat = getCat(doc.category)
                 return (
                   <div key={doc.id} style={{background:T.bg,borderRadius:6,padding:'12px 16px',

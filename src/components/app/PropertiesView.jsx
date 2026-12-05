@@ -1,4 +1,4 @@
-import { useState, useRef, useId } from 'react'
+import { useState, useRef, useId, useMemo } from 'react'
 import useSlashFocus from '../../lib/useSlashFocus'
 import { canDo } from '../../lib/permissions'
 import ActionMenu from '../ActionMenu'
@@ -14,17 +14,13 @@ import { statusCfg } from './Badges'
 import { PropertyGrid } from './PropertyGrid'
 import { DraggablePropertyList } from './DraggablePropertyList'
 import { Button } from '../ui'
-
-const SORT_OPTIONS = [
-  {v:'company-name', l:'Company'},
-  {v:'name',         l:'Name A–Z'},
-  {v:'status',       l:'Status'},
-  {v:'rent-high',    l:'Rent (high–low)'},
-  {v:'yield-high',   l:'Yield (high–low)'},
-  {v:'arrears',      l:'Arrears'},
-  {v:'value-high',   l:'Value (high–low)'},
-  {v:'custom',       l:'Custom order'},
-]
+import * as api from '../../lib/api'
+import { useConfirm } from '../../lib/ConfirmContext'
+import { downloadCsv } from '../../lib/csv'
+import {
+  PORTFOLIO_SORT_OPTIONS as SORT_OPTIONS, portfolioCsvRows, toggleSelected, setManySelected,
+  pruneSelected, BULK_STATUS_TARGETS, planBulkStatus, bulkResultMessage,
+} from '../../lib/portfolioList'
 
 // Properties view: filters, sort, layout toggle and the list / grid /
 // map of properties. Every value it reads is passed in explicitly.
@@ -47,6 +43,78 @@ export function PropertiesView({
   const filtersId = useId()
   const searchRef = useRef(null)
   const [filtersOpen, setFiltersOpen] = useState(false)
+  const confirmDialog = useConfirm()
+
+  // ── Bulk selection (desktop table) ──────────────────────────────────────
+  // Only properties the user may edit can be ticked, and only ones still in
+  // the filtered list count: changing a filter drops what is no longer shown.
+  const canEditProp = p => canDo(permissionsMap, p.company_id, 'edit_properties') || devModeActive
+  const [selectedRaw, setSelectedRaw] = useState([])
+  const [bulkBusy, setBulkBusy] = useState(false)
+  const selectedIds = useMemo(
+    () => pruneSelected(selectedRaw, filtered.filter(p => canDo(permissionsMap, p.company_id, 'edit_properties') || devModeActive).map(p => p.id)),
+    [selectedRaw, filtered, permissionsMap, devModeActive])
+  const selectedProps = filtered.filter(p => selectedIds.includes(p.id))
+  const selection = {
+    selected: selectedIds,
+    canSelect: canEditProp,
+    onToggle: id => setSelectedRaw(toggleSelected(selectedIds, id)),
+    onToggleMany: (ids, on) => setSelectedRaw(setManySelected(selectedIds, ids, on)),
+  }
+
+  // Run `change(p)` — the same single-property call the property page makes —
+  // for each property in turn. A failure is recorded and the run carries on.
+  async function runBulk(props, change, verb, skipped = 0) {
+    setBulkBusy(true)
+    const done = [], failed = []
+    for (const p of props) {
+      try {
+        const updated = await change(p)
+        setProperties(prev => prev.map(x => x.id === p.id ? { ...x, ...updated } : x))
+        done.push(p.id)
+      } catch { failed.push(p) }
+    }
+    setBulkBusy(false)
+    // Whatever failed stays ticked so it can be retried.
+    setSelectedRaw(failed.map(p => p.id))
+    showToast(bulkResultMessage(verb, done.length, failed.map(p => p.name || p.address || 'Unnamed'), skipped), failed.length ? 'error' : 'success')
+  }
+
+  async function bulkArchive() {
+    const props = selectedProps.filter(p => !p.archived_at)
+    const skipped = selectedProps.length - props.length
+    if (!props.length) { showToast('Those properties are already archived', 'error'); return }
+    const ok = await confirmDialog({
+      title: `Archive ${plural(props.length, 'property', 'properties')}?`,
+      body: 'They will be hidden from the active list and dashboard. You can restore them later.',
+      confirmLabel: 'Archive',
+    })
+    if (ok) runBulk(props, p => api.archiveProperty(p.id), 'archived', skipped)
+  }
+
+  async function bulkStatus(status) {
+    const { apply, skip } = planBulkStatus(selectedProps, status)
+    const label = statusLabel(status)
+    if (!apply.length) { showToast(`Nothing to change. ${skipReason(skip)}`, 'error'); return }
+    const ok = await confirmDialog({
+      title: `Set ${plural(apply.length, 'property', 'properties')} to ${label}?`,
+      body: skip.length ? `${skipReason(skip)}` : 'Each property is updated in turn.',
+      confirmLabel: 'Change status',
+    })
+    if (ok) runBulk(apply, p => api.updateProperty(p.id, { status }), `set to ${label}`, skip.length)
+  }
+  function skipReason(skip) {
+    const dated = skip.filter(s => s.why !== 'already').length
+    const same = skip.length - dated
+    return [
+      same ? `${plural(same, 'property is', 'properties are')} already at that status.` : '',
+      dated ? `${plural(dated, 'property', 'properties')} on the rental market or sold will be left as they are: change those one at a time, because the dates matter.` : '',
+    ].filter(Boolean).join(' ')
+  }
+
+  function exportCsv() {
+    downloadCsv(`portfolio-${new Date().toISOString().slice(0, 10)}.csv`, portfolioCsvRows(filtered, p => calcGrossYield(p, yieldBasis)))
+  }
 
   // "/" focuses the page search (the header search steps aside on this page).
   useSlashFocus(searchRef, portfolioTab === 'properties')
@@ -127,9 +195,9 @@ export function PropertiesView({
         <Button variant="secondary" size="sm" onClick={()=>setFiltersOpen(o=>!o)} aria-expanded={filtersOpen} aria-controls={filtersId}
           aria-label={activeCount ? `Filters, ${activeCount} active` : 'Filters'}
           style={activeCount ? {borderColor:T.gold,color:T.goldText} : undefined}>
-          <Icon name="list" size={14}/>Filters
+          <span style={{display:'inline-flex',alignItems:'center',gap:6,whiteSpace:'nowrap'}}><Icon name="list" size={14}/>Filters
           {activeCount>0&&<span aria-hidden="true" style={{minWidth:18,height:18,padding:'0 5px',borderRadius:9,background:T.gold,color:CV.onGold,fontSize:FS.xs,fontWeight:700,display:'inline-flex',alignItems:'center',justifyContent:'center'}}>{activeCount}</span>}
-          <Icon name={filtersOpen?'chevron-down':'chevron-right'} size={12}/>
+          <Icon name={filtersOpen?'chevron-down':'chevron-right'} size={12}/></span>
         </Button>
         <label style={{display:'inline-flex',alignItems:'center',gap:6,flex:isMobile?'1 1 0':'0 0 auto',minWidth:0,fontFamily:MONO,fontSize:FS.xs,color:T.muted,textTransform:'uppercase',letterSpacing:'0.08em'}}>
           {!isMobile&&'Sort'}
@@ -141,6 +209,9 @@ export function PropertiesView({
         {sortBy==='custom'&&(
           <Button variant="ghost" size="sm" onClick={resetCustomOrder} title="Reset to the default order (company → building → unit)" aria-label="Reset custom order">↺{!isMobile&&' Reset order'}</Button>
         )}
+        <Button variant="secondary" size="sm" onClick={exportCsv} disabled={filtered.length===0} aria-label="Export CSV of the properties shown" title="Download the properties shown as a CSV file">
+          <span style={{display:'inline-flex',alignItems:'center',gap:6,whiteSpace:'nowrap'}}><Icon name="download" size={14}/>{!isMobile&&'Export CSV'}</span>
+        </Button>
         {/* List / Grid layout toggle (grid is the redesign card view) */}
         <div role="group" aria-label="Layout" style={{display:'flex',gap:2,background:T.card,border:`1px solid ${T.border}`,borderRadius:6,padding:2,marginLeft:isMobile?0:'auto'}}>
           {[['list','list','List'],['grid','grid-2','Grid']].map(([k,ic,lbl])=>(
@@ -189,9 +260,23 @@ export function PropertiesView({
           ))}
         </div>
       )}
+      {/* Bulk action bar: only while something is ticked in the table */}
+      {propLayout!=='grid'&&selectedIds.length>0&&(
+        <div role="region" aria-label="Bulk actions" style={{display:'flex',gap:8,flexWrap:'wrap',alignItems:'center',padding:'6px 12px',marginBottom:10,border:`1px solid ${T.border}`,borderRadius:6,background:T.card}}>
+          <span aria-live="polite" style={{fontFamily:SANS,fontSize:FS.sm,fontWeight:700,color:T.text,marginRight:4}}>{selectedIds.length} selected</span>
+          <select value="" disabled={bulkBusy} onChange={e=>{ if (e.target.value) bulkStatus(e.target.value) }} aria-label="Change status of the selected properties"
+            style={{width:'auto',padding:'5px 8px',fontFamily:SANS,fontSize:FS.sm,minHeight:30}}>
+            <option value="">Change status…</option>
+            {BULK_STATUS_TARGETS.map(st=><option key={st} value={st}>{statusLabel(st)}</option>)}
+          </select>
+          <Button variant="secondary" size="sm" onClick={bulkArchive} disabled={bulkBusy}>Archive</Button>
+          <Button variant="ghost" size="sm" onClick={()=>setSelectedRaw([])} disabled={bulkBusy}>Clear</Button>
+          {bulkBusy&&<span role="status" style={{fontFamily:SANS,fontSize:FS.sm,color:T.muted}}>Working…</span>}
+        </div>
+      )}
       {propLayout==='grid'
         ? <PropertyGrid filtered={filtered} fmt={fmt} openDetail={openDetail} calcGrossYield={calcGrossYield} yieldBasis={yieldBasis}/>
-        : <DraggablePropertyList filtered={filtered} fmt={fmt} openDetail={openDetail} calcGrossYield={calcGrossYield} setProperties={setProperties} properties={properties} sortBy={sortBy} yieldBasis={yieldBasis}/>}
+        : <DraggablePropertyList filtered={filtered} fmt={fmt} openDetail={openDetail} calcGrossYield={calcGrossYield} setProperties={setProperties} properties={properties} sortBy={sortBy} yieldBasis={yieldBasis} selection={selection}/>}
       </div>}
     </div>
   )

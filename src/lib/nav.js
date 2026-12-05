@@ -37,6 +37,11 @@ export const ALL_NAV = [
   // (2026-10): it was the only item in a 'Compliance' group, so the rail
   // showed a COMPLIANCE header directly above a Compliance link.
   { key: 'compliance',     label: 'Compliance',     icon: 'shield-check', short: 'Comply',    required: false, group: 'Portfolio',   mobileRank: 5 },
+  // Maintenance (2026-12): every maintenance job across every property in
+  // one table; jobs are still logged on each property's Maintenance tab.
+  // In AUTO_ENABLE_NAV_KEYS so existing accounts get it once. mobileRank 11
+  // so it never displaces an existing bottom-bar slot.
+  { key: 'maintenance',    label: 'Maintenance',    icon: 'wrench',       short: 'Repairs',   required: false, group: 'Portfolio',   mobileRank: 11 },
   { key: 'rent',           label: 'Rent tracker',   icon: 'pound',        short: 'Rent',      required: false, group: 'Money',       mobileRank: 1 },
   // Short-term-let booking income (Hostaway / Lodgify), kept out of the
   // residential collection rate. Added 2026-09: users whose stored nav_items
@@ -66,7 +71,7 @@ export const ALL_NAV = [
 // 'stl' added 2026-09-15: Short-Term Let Income was left off this list, so
 // accounts that saved their navigation before it existed saw the link during
 // load (the default list has it) and lost it once their stored prefs arrived.
-export const AUTO_ENABLE_NAV_KEYS = ['refurbs', 'stl', 'loans']
+export const AUTO_ENABLE_NAV_KEYS = ['refurbs', 'stl', 'loans', 'maintenance']
 export const navSeenMarker = key => `seen:${key}`
 
 // The one default list, used both as the runtime pref fallback and as the
