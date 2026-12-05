@@ -1,8 +1,10 @@
 // ── MAINTENANCE PAGE ─────────────────────────────────────────────────────────
-// Every maintenance job across the portfolio in one table. Read-only: jobs
+// Every maintenance job across the portfolio in one table (stacked cards on
+// phones, where seven columns do not fit). Read-only: jobs
 // are logged and edited on each property's Maintenance tab, which every row
 // links to. Jobs come from the same query the reports use, scoped to the
 // properties this user can see (row security does the rest).
+import CompanyFilter from '../app/CompanyFilter'
 import { useEffect, useMemo, useState } from 'react'
 import { useTheme } from '../../lib/ThemeContext'
 import * as api from '../../lib/api'
@@ -11,6 +13,7 @@ import { fmt } from '../../lib/appFmt'
 import { fmtDate } from '../../lib/format'
 import { downloadCsv } from '../../lib/csv'
 import { usePersistedState } from '../../lib/usePersistedState'
+import { useIsMobile } from '../../lib/useWindowSize'
 import { SkeletonList } from '../../lib/Skeleton'
 import { Button, EmptyState } from '../ui'
 import {
@@ -21,6 +24,9 @@ import {
 const isFilter = v => JOB_FILTERS.some(f => f.key === v)
 const isSort = v => JOB_SORTS.some(s => s.key === v)
 const isString = v => typeof v === 'string'
+// Below this width the table becomes one card per job. Phones get cards; an
+// opened folding phone (~717px) and anything wider keeps the table.
+export const CARD_BREAKPOINT = 640
 
 export default function MaintenancePage({ user, companies = [], properties = [], companySettings = {}, openDetail, showToast }) {
   const { T } = useTheme()
@@ -31,6 +37,10 @@ export default function MaintenancePage({ user, companies = [], properties = [],
   const [sort, setSort] = usePersistedState('properly.maintenance.sort', 'property', isSort)
   const [storedCompany, setCompanyId] = usePersistedState('properly.maintenance.company', 'all', isString)
   const [q, setQ] = useState('')
+  const stacked = useIsMobile(CARD_BREAKPOINT)
+  // Table shown on a touch-sized screen (opened folding phone, small tablet):
+  // the 44px-high links sit on their own line.
+  const touchTable = useIsMobile() && !stacked
 
   // Only properties whose company has Maintenance switched on: the rows link
   // to the property's Maintenance tab, which does not exist otherwise.
@@ -78,6 +88,8 @@ export default function MaintenancePage({ user, companies = [], properties = [],
   const control = { fontFamily: SANS, fontSize: FS.sm, padding: '7px 10px', borderRadius: R.sm, border: `1px solid ${T.border}`, background: T.card, color: T.text, width: 'auto' }
   const linkBtn = { background: 'none', border: 'none', padding: 0, cursor: 'pointer', fontFamily: SANS, fontSize: FS.sm, fontWeight: 600, color: T.text, textAlign: 'left', textDecoration: 'underline', textDecorationColor: T.border, textUnderlineOffset: 3 }
   const cols = grouped ? 6 : 7
+  const chip = color => ({ display: 'inline-flex', alignItems: 'center', gap: 6, fontFamily: SANS, fontSize: FS.sm, fontWeight: 600, lineHeight: 1.2, padding: '4px 9px', borderRadius: R.sm, border: `1px solid ${color}55`, background: color + '14', color, whiteSpace: 'nowrap' })
+  const fact = { fontFamily: MONO, fontSize: FS.xs, color: T.muted, textTransform: 'uppercase', letterSpacing: '0.08em' }
 
   return (
     <div className="fade">
@@ -99,14 +111,9 @@ export default function MaintenancePage({ user, companies = [], properties = [],
             </button>
           ))}
         </div>
-        <input type="search" value={q} onChange={e => setQ(e.target.value)} placeholder="Search job, property, contractor…" aria-label="Search maintenance jobs" style={{ ...control, flex: '1 1 200px', maxWidth: 320 }} />
-        {usedCompanies.length > 1 && (
-          <select value={companyId} onChange={e => setCompanyId(e.target.value)} aria-label="Company" style={control}>
-            <option value="all">All companies</option>
-            {usedCompanies.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
-          </select>
-        )}
-        <select value={sort} onChange={e => setSort(e.target.value)} aria-label="Sort by" style={control}>
+        <input type="search" value={q} onChange={e => setQ(e.target.value)} placeholder="Search job, property, contractor…" aria-label="Search maintenance jobs" style={{ ...control, flex: '1 1 200px', maxWidth: stacked ? '100%' : 320 }} />
+        <CompanyFilter companies={usedCompanies} value={companyId} onChange={setCompanyId} T={T} />
+        <select value={sort} onChange={e => setSort(e.target.value)} aria-label="Sort by" style={{ ...control, ...(stacked ? { flex: '1 1 100%' } : null) }}>
           {JOB_SORTS.map(s => <option key={s.key} value={s.key}>{s.key === 'property' ? 'Group by property' : `Sort by ${s.label.toLowerCase()}`}</option>)}
         </select>
       </div>
@@ -116,9 +123,66 @@ export default function MaintenancePage({ user, companies = [], properties = [],
         : withProps.length === 0 ? <EmptyState icon="wrench" title="No maintenance jobs logged yet" body="Log a job from a property's Maintenance tab and it will appear here." />
         : shown.length === 0 ? <EmptyState compact icon="wrench" title="No jobs match these filters"
             action={<Button variant="secondary" size="sm" onClick={() => { setFilter('all'); setCompanyId('all'); setQ('') }}>Clear filters</Button>} />
-        : (
+        : stacked ? (
+          <div data-maintenance-layout="cards">
+            {groups.map((g, gi) => (
+              <section key={g.property?.id || `flat-${gi}`} style={{ marginBottom: grouped ? 18 : 0 }}>
+                {grouped && (
+                  <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', flexWrap: 'wrap', gap: '0 10px', marginBottom: 4 }}>
+                    <button type="button" onClick={() => openDetail?.(g.property, 'maintenance')} style={{ ...linkBtn, fontSize: FS.body, fontWeight: 700 }}
+                      aria-label={`Open maintenance for ${g.property.name}`}>{g.property.name}</button>
+                    <span style={{ fontFamily: MONO, fontSize: FS.xs, color: T.muted }}>
+                      {g.property.company?.name ? `${g.property.company.name} · ` : ''}{g.jobs.length} {g.jobs.length === 1 ? 'job' : 'jobs'}
+                    </span>
+                  </div>
+                )}
+                <ul style={{ listStyle: 'none', display: 'grid', gap: 8 }}>
+                  {g.jobs.map(j => {
+                    const cost = jobCost(j)
+                    const pc = PRIORITY_COLOR[j.priority] || T.muted
+                    const sc = STATUS_COLOR[j.status] || T.muted
+                    return (
+                      <li key={j.id} className="card" style={{ padding: '10px 14px 12px', opacity: isOpenJob(j) ? 1 : 0.75 }}>
+                        <button type="button" onClick={() => openJob(j)} style={{ ...linkBtn, fontSize: FS.body, width: '100%', overflowWrap: 'anywhere' }}
+                          aria-label={`${j.title || 'Job'} at ${j.property.name}: open the property's maintenance`}>{j.title || 'Untitled job'}</button>
+                        {(!grouped || j.category || j.reported_by_tenant) && (
+                          <div style={{ fontFamily: SANS, fontSize: FS.sm, color: T.muted, marginBottom: 8, overflowWrap: 'anywhere' }}>
+                            {[!grouped && j.property.name, !grouped && j.property.company?.name,
+                              j.category && j.category.charAt(0).toUpperCase() + j.category.slice(1),
+                              j.reported_by_tenant && 'Tenant reported'].filter(Boolean).join(' · ')}
+                          </div>
+                        )}
+                        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, marginBottom: 10 }}>
+                          <span style={{ ...chip(pc), textTransform: 'capitalize' }}>{j.priority || 'No priority'}</span>
+                          <span style={chip(sc)}>
+                            <span aria-hidden="true" style={{ width: 7, height: 7, borderRadius: 999, background: sc }} />
+                            {STATUS_LABELS[j.status] || j.status || 'No status'}
+                          </span>
+                        </div>
+                        <dl style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1.4fr) minmax(0, 1fr) auto', gap: 10, alignItems: 'start' }}>
+                          <div style={{ minWidth: 0 }}>
+                            <dt style={fact}>Contractor</dt>
+                            <dd style={{ fontFamily: SANS, fontSize: FS.base, color: j.contractor ? T.text : T.muted, overflowWrap: 'anywhere' }}>{j.contractor || '—'}</dd>
+                          </div>
+                          <div style={{ minWidth: 0 }}>
+                            <dt style={fact}>Raised</dt>
+                            <dd style={{ fontFamily: MONO, fontSize: FS.base, color: T.text }}>{jobRaised(j) ? fmtDate(jobRaised(j)) : '—'}</dd>
+                          </div>
+                          <div style={{ textAlign: 'right' }}>
+                            <dt style={fact}>Cost</dt>
+                            <dd style={{ fontFamily: MONO, fontSize: FS.base, fontWeight: 700, color: T.text, whiteSpace: 'nowrap' }}>{cost ? fmt(cost) : '—'}</dd>
+                          </div>
+                        </dl>
+                      </li>
+                    )
+                  })}
+                </ul>
+              </section>
+            ))}
+          </div>
+        ) : (
           <div className="card" style={{ padding: 0, overflowX: 'auto' }}>
-            <table style={{ width: '100%', borderCollapse: 'collapse', minWidth: 720 }}>
+            <table style={{ width: '100%', borderCollapse: 'collapse', minWidth: 640 }}>
               <thead>
                 <tr>
                   <th scope="col" style={th}>Job</th>
@@ -134,7 +198,7 @@ export default function MaintenancePage({ user, companies = [], properties = [],
                 <tbody key={g.property?.id || `flat-${gi}`}>
                   {grouped && (
                     <tr>
-                      <th scope="colgroup" colSpan={cols} style={{ ...td, background: T.bg, textAlign: 'left' }}>
+                      <th scope="colgroup" colSpan={cols} style={{ ...td, background: T.bg, textAlign: 'left', ...(touchTable ? { padding: '2px 12px', verticalAlign: 'middle' } : null) }}>
                         <button type="button" onClick={() => openDetail?.(g.property, 'maintenance')} style={{ ...linkBtn, fontWeight: 700 }}
                           aria-label={`Open maintenance for ${g.property.name}`}>{g.property.name}</button>
                         <span style={{ fontFamily: MONO, fontSize: FS.xs, color: T.muted, marginLeft: 10, fontWeight: 400 }}>
@@ -148,9 +212,9 @@ export default function MaintenancePage({ user, companies = [], properties = [],
                     return (
                       <tr key={j.id} style={{ opacity: isOpenJob(j) ? 1 : 0.75 }}>
                         <td style={td}>
-                          <button type="button" onClick={() => openJob(j)} style={linkBtn}
+                          <button type="button" onClick={() => openJob(j)} style={touchTable ? { ...linkBtn, display: 'block' } : linkBtn}
                             aria-label={`${j.title || 'Job'} at ${j.property.name}: open the property's maintenance`}>{j.title || 'Untitled job'}</button>
-                          {j.reported_by_tenant && <span style={{ fontFamily: MONO, fontSize: FS.xs, color: T.muted, marginLeft: 8 }}>Tenant reported</span>}
+                          {j.reported_by_tenant && <span style={{ fontFamily: MONO, fontSize: FS.xs, color: T.muted, marginLeft: touchTable ? 0 : 8, display: touchTable ? 'block' : undefined }}>Tenant reported</span>}
                           {j.category && <div style={{ fontFamily: SANS, fontSize: FS.xs, color: T.muted, textTransform: 'capitalize', marginTop: 2 }}>{j.category}</div>}
                         </td>
                         {!grouped && <td style={td}>

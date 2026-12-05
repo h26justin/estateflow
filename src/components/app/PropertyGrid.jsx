@@ -6,6 +6,7 @@ import { propTypeMeta } from '../../lib/propertyCalcs'
 import { pressable } from '../../lib/pressable'
 import { fmtYield, hasYield } from '../../lib/format'
 import { Badge, CompanyPill } from './Badges'
+import { CardTick } from './DraggablePropertyList'
 
 // (ComplianceMatrix moved to components/CompliancePage.jsx — the matrix is
 // now a sub-view of the top-level Compliance page.)
@@ -14,9 +15,10 @@ import { Badge, CompanyPill } from './Badges'
 // Redesign card grid (design/redesign-2026). An optional browse layout alongside
 // the dense list — a light card with a company-accent left edge + accent-tinted
 // type-icon tile, then name / company+status pills / rent · yield · compliance.
+// `selection` + `selecting` (optional): in select mode each card shows a tick
+// and a tap ticks it instead of opening the property.
 
-
-export function PropertyGrid({ filtered, fmt, openDetail, calcGrossYield, yieldBasis }) {
+export function PropertyGrid({ filtered, fmt, openDetail, calcGrossYield, yieldBasis, selection, selecting }) {
   const { T } = useTheme()
   if (!filtered.length) return <div style={{fontFamily:SANS,color:T.muted,fontSize:FS.base,padding:32,textAlign:'center'}}>No properties match your filters.</div>
   // Compliance footer chip — one consistent pill shape for every state.
@@ -31,11 +33,15 @@ export function PropertyGrid({ filtered, fmt, openDetail, calcGrossYield, yieldB
         const tm = propTypeMeta(p.prop_type)
         const cfg = complianceBadge(complianceStatusFor(p), T)
         const gy = calcGrossYield(p, yieldBasis)
+        const pick = !!(selection && selecting)
+        const ticked = pick && selection.selected.includes(p.id)
+        const cardProps = pick ? { onClick: () => { if (selection.canSelect(p)) selection.onToggle(p.id) } } : pressable(()=>openDetail(p))
         return (
-          <div key={p.id} className="card pcard" {...pressable(()=>openDetail(p))}
-            style={{cursor:'pointer',display:'flex',flexDirection:'column',gap:9,padding:'14px 15px',borderLeft:`3px solid ${accent}`}}>
+          <div key={p.id} className="card pcard" {...cardProps}
+            style={{cursor:'pointer',display:'flex',flexDirection:'column',gap:9,padding:'14px 15px',borderLeft:`3px solid ${accent}`,boxShadow:ticked?`inset 0 0 0 1.5px ${T.gold}`:'none'}}>
             {/* Top: accent-tinted type-icon tile + name / pills / address */}
             <div style={{display:'flex',alignItems:'flex-start',gap:11,minWidth:0}}>
+              {pick&&<CardTick p={p} selection={selection} T={T}/>}
               <div title={p.prop_type || 'Property'} style={{position:'relative',width:38,height:38,borderRadius:6,background:accent+'1A',border:`1px solid ${accent}33`,display:'flex',alignItems:'center',justifyContent:'center',flexShrink:0}}>
                 <Icon name={tm.icon} size={19} color={accent}/>
                 {(tm.beds != null || tm.studio) && (

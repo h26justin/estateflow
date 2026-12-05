@@ -146,3 +146,100 @@ describe('read-only flag (impersonation)', () => {
     expect(base.__readOnly).toBeUndefined()   // withReadOnly does not mutate
   })
 })
+
+import {
+  rolePreviewPermissions, rolePreviewPermissionsMap, previewedRole, readRolePreview, writeRolePreview,
+  ROLE_PREVIEW_OPTIONS, ROLE_PREVIEW_STORAGE_KEY, companyRole,
+} from '../permissions'
+import { ROLE_DEFAULTS } from '../api/roles'
+
+describe('role preview', () => {
+  const real = {
+    __owner: { owned: true },
+    owned: { ...ROLE_DEFAULTS.owner, _role: 'owner' },
+    viewerCo: { ...ROLE_DEFAULTS.viewer, _role: 'viewer' },
+    editorCo: { ...ROLE_DEFAULTS.editor, _role: 'editor' },
+  }
+  it('offers the four roles', () => {
+    expect(ROLE_PREVIEW_OPTIONS.map(o => o.value)).toEqual(['admin', 'editor', 'viewer', 'rent_editor'])
+  })
+  it('maps a role to its default permissions', () => {
+    expect(rolePreviewPermissions('viewer')).toEqual({ ...ROLE_DEFAULTS.viewer, _role: 'viewer' })
+    expect(rolePreviewPermissions('admin')).toEqual({ ...ROLE_DEFAULTS.admin, _role: 'admin' })
+    const rent = rolePreviewPermissions('rent_editor')
+    expect(rent._role).toBe('viewer')
+    expect(rent.edit_rent).toBe(true)
+    expect(rent.edit_properties).toBe(false)
+    expect(() => rolePreviewPermissions('owner')).toThrow()
+    expect(() => rolePreviewPermissions('developer')).toThrow()
+  })
+  it('replaces the map for every company and drops the owner shortcut', () => {
+    const m = rolePreviewPermissionsMap('viewer', real)
+    expect(previewedRole(m)).toBe('viewer')
+    expect(previewedRole(real)).toBeNull()
+    expect(m.__owner).toEqual({})
+    for (const id of ['owned', 'viewerCo', 'editorCo']) {
+      expect(canDo(m, id, 'view_rent')).toBe(true)
+      expect(canDo(m, id, 'edit_rent')).toBe(false)
+      expect(canDo(m, id, 'view_financial')).toBe(false)
+      expect(canWriteCompany(m, id)).toBe(false)
+      expect(canAdminCompany(m, id)).toBe(false)
+    }
+    expect(companyRole(m, 'owned')).toBe('viewer')
+    expect(canDo(m, 'unknown', 'view_rent')).toBe(false)
+  })
+  it('previews editor, admin and rent tracker editor on an owned company', () => {
+    const e = rolePreviewPermissionsMap('editor', real)
+    expect(canDo(e, 'owned', 'edit_properties')).toBe(true)
+    expect(canDo(e, 'owned', 'view_financial')).toBe(false)
+    expect(canDo(e, 'owned', 'manage_users')).toBe(false)
+    expect(canWriteCompany(e, 'owned')).toBe(true)
+    expect(canAdminCompany(e, 'owned')).toBe(false)
+    const a = rolePreviewPermissionsMap('admin', real)
+    expect(canDo(a, 'owned', 'manage_users')).toBe(true)
+    expect(canDo(a, 'owned', 'access_billing')).toBe(false)
+    expect(canDo(a, 'owned', 'delete_company')).toBe(false)
+    expect(canAdminCompany(a, 'owned')).toBe(true)
+    const r = rolePreviewPermissionsMap('rent_editor', real)
+    expect(canDo(r, 'owned', 'edit_rent')).toBe(true)
+    expect(canDo(r, 'owned', 'edit_tenancies')).toBe(false)
+    expect(canWriteCompany(r, 'owned')).toBe(false)
+  })
+  it('never adds to what the real map allows', () => {
+    for (const { value } of ROLE_PREVIEW_OPTIONS) {
+      const m = rolePreviewPermissionsMap(value, real)
+      for (const id of ['owned', 'viewerCo', 'editorCo', 'unknown']) {
+        for (const key of Object.keys(ROLE_DEFAULTS.owner)) {
+          if (canDo(m, id, key)) expect(canDo(real, id, key)).toBe(true)
+        }
+        if (canWriteCompany(m, id)) expect(canWriteCompany(real, id)).toBe(true)
+        if (canAdminCompany(m, id)) expect(canAdminCompany(real, id)).toBe(true)
+      }
+    }
+    // Admin preview on a company where the account is only a viewer stays a viewer.
+    const a = rolePreviewPermissionsMap('admin', real)
+    expect(canDo(a, 'viewerCo', 'edit_properties')).toBe(false)
+    expect(companyRole(a, 'viewerCo')).toBe('viewer')
+    expect(companyRole(a, 'editorCo')).toBe('editor')
+  })
+  it('keeps a read-only session read-only and copes with an empty map', () => {
+    const m = rolePreviewPermissionsMap('admin', withReadOnly(real))
+    expect(canDo(m, 'owned', 'edit_rent')).toBe(false)
+    expect(canWriteCompany(m, 'owned')).toBe(false)
+    expect(rolePreviewPermissionsMap('viewer', null).__owner).toEqual({})
+    expect(() => rolePreviewPermissionsMap('owner', real)).toThrow()
+  })
+  it('stores only a known role', () => {
+    const data = {}
+    const st = { getItem: k => data[k] ?? null, setItem: (k, v) => { data[k] = v }, removeItem: k => { delete data[k] } }
+    expect(readRolePreview(st)).toBeNull()
+    writeRolePreview('editor', st)
+    expect(data[ROLE_PREVIEW_STORAGE_KEY]).toBe('editor')
+    expect(readRolePreview(st)).toBe('editor')
+    data[ROLE_PREVIEW_STORAGE_KEY] = 'owner'
+    expect(readRolePreview(st)).toBeNull()
+    writeRolePreview(null, st)
+    expect(ROLE_PREVIEW_STORAGE_KEY in data).toBe(false)
+    expect(readRolePreview({ getItem: () => { throw new Error('blocked') } })).toBeNull()
+  })
+})

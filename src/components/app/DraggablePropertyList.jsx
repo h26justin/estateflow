@@ -30,19 +30,48 @@ function BuildingToggle({ label, units, closed, onToggle, T }) {
 }
 
 // Tick-box that can show the "some selected" dash.
-function TickBox({ state, ...rest }) {
+export function TickBox({ state, ...rest }) {
   return <input type="checkbox" checked={state==='all'} ref={el=>{ if (el) el.indeterminate = state==='some' }}
     style={{width:16,height:16,margin:0,cursor:rest.disabled?'default':'pointer',accentColor:'currentColor'}} {...rest}/>
 }
 
 // Company heading when sorted by company: a button that folds that company's
 // properties away. The choice is remembered on this device.
-function CompanyHeader({ co, count, closed, onToggle, T, allIds, setAllClosed, anyOpen, showAll, style, totals, fmt }) {
+function CompanyHeader({ co, count, closed, onToggle, T, allIds, setAllClosed, anyOpen, showAll, style, totals, fmt, narrow }) {
+  const foldAll = showAll && allIds.length > 1 && (
+    <button type="button" onClick={()=>setAllClosed(anyOpen ? allIds : [])}
+      style={{background:'none',border:'none',cursor:'pointer',fontFamily:SANS,fontSize:FS.sm,fontWeight:600,color:T.goldText,padding:'4px 0',flexShrink:0,whiteSpace:'nowrap'}}>
+      {anyOpen ? 'Collapse all' : 'Expand all'}
+    </button>
+  )
+  const chevron = <span aria-hidden="true" style={{display:'flex',flexShrink:0,color:T.muted,transform:closed?'rotate(-90deg)':'none',transition:'transform 160ms ease'}}><Icon name="chevron-down" size={15}/></span>
+  // Phone: the name gets the first line (beside Collapse all); the count and
+  // subtotal sit on a second line under it instead of squeezing in beside.
+  if (narrow) return (
+    <div style={{display:'flex',alignItems:'center',gap:10,marginBottom:closed?0:8,...style}}>
+      <button type="button" onClick={onToggle} aria-expanded={!closed}
+        style={{display:'flex',alignItems:'center',gap:10,flex:1,minWidth:0,background:'none',border:'none',padding:'4px 0',cursor:'pointer',textAlign:'left'}}>
+        {chevron}
+        <span style={{width:3,alignSelf:'stretch',minHeight:18,background:co.color||T.gold,borderRadius:2,flexShrink:0}}/>
+        <span style={{minWidth:0}}>
+          <span style={{display:'block',lineHeight:1.3}}>
+            <span style={{fontFamily:MONO,fontSize:11,fontWeight:700,color:co.color||T.goldText,marginRight:8}}>{co.abbr}</span>
+            <span style={{fontSize:13,fontWeight:600,color:T.text}}>{co.name}</span>
+          </span>
+          <span style={{display:'block',marginTop:2,fontFamily:MONO,fontSize:FS.xs,color:T.muted,fontVariantNumeric:'tabular-nums',lineHeight:1.4}}>
+            {plural(count,'property','properties')}
+            {totals&&fmt&&<><span aria-hidden="true"> · </span><span style={SR_ONLY}>, total rent </span><span style={{whiteSpace:'nowrap'}}>{fmt(totals.rent)}/mo</span><span aria-hidden="true"> · </span><span style={SR_ONLY}>, </span><span style={{whiteSpace:'nowrap'}}>{fmt(totals.value)} value</span></>}
+          </span>
+        </span>
+      </button>
+      {foldAll}
+    </div>
+  )
   return (
     <div style={{display:'flex',alignItems:'center',flexWrap:'wrap',columnGap:10,marginBottom:closed?0:8,...style}}>
       <button type="button" onClick={onToggle} aria-expanded={!closed}
         style={{display:'flex',alignItems:'center',gap:10,flex:'1 1 220px',minWidth:0,background:'none',border:'none',padding:'4px 0',cursor:'pointer',textAlign:'left'}}>
-        <span aria-hidden="true" style={{display:'flex',color:T.muted,transform:closed?'rotate(-90deg)':'none',transition:'transform 160ms ease'}}><Icon name="chevron-down" size={15}/></span>
+        {chevron}
         <span style={{width:3,height:18,background:co.color||T.gold,borderRadius:2,flexShrink:0}}/>
         <span style={{fontFamily:MONO,fontSize:11,fontWeight:700,color:co.color||T.goldText}}>{co.abbr}</span>
         <span style={{fontSize:13,fontWeight:600,color:T.text}}>{co.name}</span>
@@ -55,20 +84,31 @@ function CompanyHeader({ co, count, closed, onToggle, T, allIds, setAllClosed, a
           <span style={SR_ONLY}>{co.name} total: </span>{fmt(totals.rent)}/mo<span aria-hidden="true"> · </span><span style={SR_ONLY}> rent, </span>{fmt(totals.value)} value
         </span>
       )}
-      {showAll && allIds.length > 1 && (
-        <button type="button" onClick={()=>setAllClosed(anyOpen ? allIds : [])}
-          style={{background:'none',border:'none',cursor:'pointer',fontFamily:SANS,fontSize:FS.sm,fontWeight:600,color:T.goldText,padding:'4px 0',flexShrink:0}}>
-          {anyOpen ? 'Collapse all' : 'Expand all'}
-        </button>
-      )}
+      {foldAll}
     </div>
   )
 }
 
+// The tick on a stacked card: a 44px label around the box, so the whole
+// square is the touch target. Clicks stop here and never open the property.
+export function CardTick({ p, selection, T }) {
+  const allowed = selection.canSelect(p)
+  return (
+    <label data-tick="" onClick={e=>e.stopPropagation()}
+      title={allowed ? undefined : 'You don\'t have permission to edit this property'}
+      style={{display:'flex',alignItems:'center',justifyContent:'center',width:44,minHeight:44,margin:'-6px 0 -6px -10px',flexShrink:0,alignSelf:'stretch',cursor:allowed?'pointer':'default',color:T.goldText}}>
+      <TickBox state={selection.selected.includes(p.id)?'all':'none'} disabled={!allowed}
+        aria-label={`Select ${p.name}`} onChange={()=>selection.onToggle(p.id)}/>
+    </label>
+  )
+}
+
 // ─── DRAGGABLE PROPERTY LIST ─────────────────────────────────────────────────
-// `selection` (optional, desktop table only): { selected: id[], onToggle(id),
-// onToggleMany(ids, on), canSelect(p) } adds a tick-box column for bulk actions.
-export function DraggablePropertyList({filtered, fmt, openDetail, calcGrossYield, setProperties, properties, sortBy, yieldBasis, selection}) {
+// `selection` (optional): { selected: id[], onToggle(id), onToggleMany(ids, on),
+// canSelect(p) } adds a tick-box column to the desktop table for bulk actions.
+// The stacked cards only show their tick while `selecting` is on (the
+// toolbar's Select toggle), so a phone list stays clean the rest of the time.
+export function DraggablePropertyList({filtered, fmt, openDetail, calcGrossYield, setProperties, properties, sortBy, yieldBasis, selection, selecting}) {
   const [closedCos, toggleCo, setClosedCos] = useClosedGroups('properly.portfolio.closedCompanies')
   const [closedBuildings, toggleBuilding] = useClosedGroups('properly.portfolio.closedBuildings')
   const { T } = useTheme()
@@ -77,6 +117,8 @@ export function DraggablePropertyList({filtered, fmt, openDetail, calcGrossYield
   // Property column keeps a readable width beside the sidebar.
   const isStacked = useIsMobile(1100)
   const isTight = useIsMobile(1360)
+  // Phone-width cards: figures and status go under the name, not beside it.
+  const isNarrow = useIsMobile(600)
   // We deliberately do NOT keep a local `items` copy. Holding a duplicated
   // list created subtle bugs where the local copy lagged behind the parent's
   // `filtered` after deletes/edits — for example after soft-deleting a
@@ -416,17 +458,29 @@ export function DraggablePropertyList({filtered, fmt, openDetail, calcGrossYield
         // Inside a multi-unit building, drop the redundant suffix from the
         // displayed name (so "Room 1, Watts Moses House" → "Room 1").
         const displayName = inBuilding ? (String(p.name||'').split(',')[0].trim() || p.name) : p.name
+        // Select mode: the tick appears, and tapping the card ticks it
+        // rather than leaving the list for the property's page.
+        const tick = selection&&selecting ? <CardTick p={p} selection={selection} T={T}/> : null
+        const ticked = !!tick && selection.selected.includes(p.id)
+        const tapBody = () => { if (selection.canSelect(p)) selection.onToggle(p.id) }
+        const bodyProps = tick ? { onClick: tapBody } : pressable(()=>openDetail(p))
+
+        // A row folded away under its company or building renders nothing at
+        // all: an empty wrapper would still take a grid gap, and a folded
+        // company of 12 left a 90px hole under its heading.
+        const coFolded = isByCompany && co && coClosed(co.id)
+        if ((coFolded && !showCompanyHeader) || (bClosed && !showBuildingHeader && !showCompanyHeader)) return null
 
         return (
         <div key={p.id}>
           {showCompanyHeader&&co&&(
             <CompanyHeader co={co} T={T} count={renderItems.filter(x=>x.company_id===co.id).length}
-              closed={coClosed(co.id)} onToggle={()=>toggleCo(co.id)} style={{marginTop:idx>0?16:0}} totals={coTotals.get(co.id)} fmt={fmt}
+              closed={coClosed(co.id)} onToggle={()=>toggleCo(co.id)} style={{marginTop:idx>0?16:0}} totals={coTotals.get(co.id)} fmt={fmt} narrow={isNarrow}
               allIds={companyIds} setAllClosed={setClosedCos} anyOpen={anyCoOpen} showAll={idx===0}/>
           )}
           {!(isByCompany && co && coClosed(co.id)) && (<>
           {showBuildingHeader&&(
-            <div style={{display:'flex',alignItems:'center',gap:8,marginTop:showCompanyHeader?6:10,marginBottom:6,paddingLeft:8}}>
+            <div style={{display:'flex',alignItems:'center',gap:8,marginTop:showCompanyHeader?6:10,marginBottom:6,paddingLeft:isNarrow?0:8}}>
               <BuildingToggle label={buildingTailFromName(p.name)} units={buildingSize} closed={bClosed} onToggle={()=>toggleBuilding(bId)} T={T}/>
             </div>
           )}
@@ -441,14 +495,16 @@ export function DraggablePropertyList({filtered, fmt, openDetail, calcGrossYield
             transform: dragOver===idx && dragging!==idx ? 'translateY(-2px)' : 'none',
             transition: 'opacity 0.15s, transform 0.15s',
           }}>
-          <div className="card" style={{padding:'16px 20px',display:'flex',alignItems:'center',gap:12,
+          <div className="card" style={{padding:isNarrow?'12px 14px':'16px 20px',display:'flex',alignItems:'center',gap:isNarrow?10:12,
             borderColor: dragOver===idx && dragging!==idx ? T.gold : T.border,
             cursor:isCustomSort?'grab':'default',
-            marginLeft: inBuilding ? 22 : 0,
+            marginLeft: inBuilding ? (isNarrow ? 12 : 22) : 0,
             borderLeft: inBuilding ? `2px solid ${T.gold}33` : `1px solid ${dragOver===idx && dragging!==idx ? T.gold : T.border}`,
+            boxShadow: ticked ? `inset 0 0 0 1.5px ${T.gold}` : 'none',
           }}>
+            {tick}
             {/* Drag handle - only show in custom sort mode */}
-            {isCustomSort&&<div style={{color:T.faint,fontSize:14,cursor:'grab',padding:'0 4px',flexShrink:0,userSelect:'none'}} title="Drag to reorder" aria-hidden="true">&#x283F;</div>}
+            {isCustomSort&&!isNarrow&&<div style={{color:T.faint,fontSize:14,cursor:'grab',padding:'0 4px',flexShrink:0,userSelect:'none'}} title="Drag to reorder" aria-hidden="true">&#x283F;</div>}
             {/* Move up / down — the non-drag way to reorder */}
             {isCustomSort&&items.length>1&&(
               <div style={{display:'flex',flexDirection:'column',gap:2,flexShrink:0}}>
@@ -462,9 +518,45 @@ export function DraggablePropertyList({filtered, fmt, openDetail, calcGrossYield
                 })}
               </div>
             )}
-            {!isCustomSort&&<div style={{width:4,flexShrink:0}}/>}
+            {!isCustomSort&&!tick&&!isNarrow&&<div style={{width:4,flexShrink:0}}/>}
+            {isNarrow ? (
+            /* Phone card: name + status on the first line, the address under
+               it, then one line of figures. Nothing sits beside the address,
+               so a long one no longer squeezes the status into two lines. */
+            <div style={{flex:1,minWidth:0,cursor:'pointer'}} {...bodyProps}>
+              <div style={{display:'flex',alignItems:'flex-start',justifyContent:'space-between',gap:8}}>
+                <div style={{display:'flex',alignItems:'center',gap:'4px 8px',flexWrap:'wrap',minWidth:0}}>
+                  <span style={{fontSize:15,fontWeight:700,lineHeight:1.3,overflowWrap:'anywhere'}}>{displayName}</span>
+                  {/* Under a company heading the chip would only repeat it. */}
+                  {!(isByCompany&&co)&&<CompanyPill company={p.company}/>}
+                </div>
+                <span style={{flexShrink:0,whiteSpace:'nowrap',display:'inline-flex'}}><Badge status={p.status}/></span>
+              </div>
+              <div style={{fontFamily:SANS,fontSize:FS.sm,color:T.muted,marginTop:3,lineHeight:1.45}}>
+                {[p.prop_type, p.address].filter(Boolean).join(' · ')}
+                {p.managed_by&&<span style={{marginLeft:8,color:T.faint,display:'inline-flex',alignItems:'center',gap:4,verticalAlign:'middle'}}><Icon name="building" size={11}/> {p.managed_by}</span>}
+              </div>
+              <div style={{display:'flex',alignItems:'center',flexWrap:'wrap',gap:'6px 10px',marginTop:8}}>
+                <span style={{fontFamily:MONO,fontSize:FS.base,fontWeight:700,color:p.rent_pcm>0?T.text:T.muted,whiteSpace:'nowrap'}}>{fmt(p.rent_pcm)}<span style={{fontSize:FS.xs,fontWeight:400,color:T.muted}}>/mo</span></span>
+                {(()=>{ const gy = calcGrossYield(p, yieldBasis); return hasYield(gy)
+                  ? <span style={{fontFamily:MONO,fontSize:FS.base,fontWeight:700,color:T.goldText,whiteSpace:'nowrap'}}>{fmtYield(gy)} <span style={{fontSize:FS.xs,fontWeight:400,color:T.muted}}>yield</span></span>
+                  : <span title="No yield — no rent or no cost/value recorded" style={{fontFamily:MONO,fontSize:FS.xs,color:T.muted,whiteSpace:'nowrap'}}>No yield</span> })()}
+                {p.arrears>0&&<span style={{display:'inline-flex',alignItems:'center',gap:4,fontFamily:MONO,fontSize:FS.sm,color:T.red,fontWeight:700,whiteSpace:'nowrap'}}><Icon name="alert-triangle" size={13}/><span style={SR_ONLY}>Arrears </span>{fmt(p.arrears)}</span>}
+                {(() => {
+                  const cfg = complianceBadge(complianceStatusFor(p), T)
+                  if (!cfg) return null
+                  return (
+                    <span style={{marginLeft:'auto',display:'inline-flex',alignItems:'center',gap:5,padding:'3px 9px',borderRadius:999,
+                      background:cfg.bg,color:cfg.color,fontFamily:SANS,fontSize:FS.sm,fontWeight:700,whiteSpace:'nowrap'}}>
+                      <Icon name={cfg.iconName} size={12}/><span>{cfg.label}</span>
+                    </span>
+                  )
+                })()}
+              </div>
+            </div>
+            ) : (<>
             {/* Content */}
-            <div style={{flex:1,minWidth:180,cursor:'pointer'}} {...pressable(()=>openDetail(p))}>
+            <div style={{flex:1,minWidth:180,cursor:'pointer'}} {...bodyProps}>
               <div style={{display:'flex',alignItems:'center',gap:8,marginBottom:3,flexWrap:'wrap'}}>
                 <span style={{fontSize:15,fontWeight:700}}>{displayName}</span>
                 <CompanyPill company={p.company}/>
@@ -479,7 +571,7 @@ export function DraggablePropertyList({filtered, fmt, openDetail, calcGrossYield
                 tab order (tabIndex -1): the name block above is already the
                 row's focusable "open property" control, and two tab stops per
                 row doubled the keyboard path through a long portfolio. */}
-            <div style={{display:'flex',gap:14,alignItems:'center',flexWrap:'wrap',cursor:'pointer'}} {...pressable(()=>openDetail(p), { tabIndex: -1 })}>
+            <div style={{display:'flex',gap:14,alignItems:'center',flexWrap:'wrap',cursor:'pointer'}} {...(tick ? { onClick: tapBody } : pressable(()=>openDetail(p), { tabIndex: -1 }))}>
               {/* Compliance status pill — only renders for properties
                   that have something expired/expiring/missing. Silently
                   absent for fully-compliant or unoccupied properties so
@@ -507,6 +599,7 @@ export function DraggablePropertyList({filtered, fmt, openDetail, calcGrossYield
               </div>
               <Badge status={p.status}/>
             </div>
+            </>)}
           </div>
         </div>}
           </>)}
@@ -516,7 +609,9 @@ export function DraggablePropertyList({filtered, fmt, openDetail, calcGrossYield
       <div role="group" aria-label="Total for the properties shown"
         style={{display:'flex',flexWrap:'wrap',alignItems:'baseline',justifyContent:'space-between',gap:'4px 14px',marginTop:6,padding:'10px 14px',border:`1px solid ${T.border}`,borderRadius:R.lg,background:T.bg}}>
         <span style={{fontFamily:SANS,fontSize:FS.sm,fontWeight:700,color:T.text}}>Total <span style={{fontFamily:MONO,fontSize:FS.xs,fontWeight:400,color:T.muted}}>· {plural(grand.count,'property','properties')}</span></span>
-        <span style={{fontFamily:MONO,fontSize:FS.sm,fontWeight:700,color:T.text,fontVariantNumeric:'tabular-nums'}}>{fmt(grand.rent)}<span style={{fontSize:FS.xs,fontWeight:400,color:T.muted}}>/mo</span> · {fmt(grand.value)} <span style={{fontSize:FS.xs,fontWeight:400,color:T.muted}}>value</span></span>
+        <span style={{fontFamily:MONO,fontSize:FS.sm,fontWeight:700,color:T.text,fontVariantNumeric:'tabular-nums',display:'inline-flex',flexWrap:'wrap',gap:'2px 6px',marginLeft:'auto',justifyContent:'flex-end'}}>
+          <span style={{whiteSpace:'nowrap'}}>{fmt(grand.rent)}<span style={{fontSize:FS.xs,fontWeight:400,color:T.muted}}>/mo</span></span><span aria-hidden="true" style={{color:T.muted,fontWeight:400}}>·</span><span style={{whiteSpace:'nowrap'}}>{fmt(grand.value)} <span style={{fontSize:FS.xs,fontWeight:400,color:T.muted}}>value</span></span>
+        </span>
       </div>
     </div>
   )

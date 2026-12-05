@@ -13,6 +13,7 @@
 // (b) the property's applicability flags (gas supply, heating type, HMO,
 // licensing scheme). Sub-view is addressable: #/compliance/<sub>.
 
+import CompanyFilter from './app/CompanyFilter'
 import { useState, useEffect, useMemo } from 'react'
 import { useTheme } from '../lib/ThemeContext'
 import { Icon } from '../lib/icons'
@@ -494,20 +495,7 @@ export default function CompliancePage({ user, companies = [], properties = [], 
         <InsurancePage embedded user={user} companies={companies} properties={properties} showToast={showToast} openDetail={openDetail} />
       ) : (
         <>
-          {companies.length > 1 && (
-            <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginBottom: 14, alignItems: 'center' }}>
-              <span style={{ fontFamily: mono, fontSize: FS.xs, color: T.muted, textTransform: 'uppercase', letterSpacing: '0.1em', marginRight: 4 }}>Filter:</span>
-              {[{ id: 'all', abbr: 'All', color: T.goldText }, ...companies].map(c => (
-                <button key={c.id} type="button" onClick={() => setCoFilter(c.id)} aria-pressed={coFilter === c.id}
-                  style={{
-                    fontFamily: SANS, fontSize: FS.sm, padding: '5px 12px', borderRadius: 4, cursor: 'pointer',
-                    border: `1px solid ${coFilter === c.id ? (c.color || T.gold) : T.border}`,
-                    background: coFilter === c.id ? (c.color || T.gold) + '22' : 'transparent',
-                    color: coFilter === c.id ? (c.color || T.goldText) : T.muted, transition: 'all 0.18s',
-                  }}>{c.abbr || c.name}</button>
-              ))}
-            </div>
-          )}
+          <CompanyFilter companies={companies} value={coFilter} onChange={setCoFilter} T={T} style={{ marginBottom: 14 }} />
 
           <div style={{ position: 'relative', maxWidth: 360, marginBottom: 14 }}>
             <span aria-hidden="true" style={{ position: 'absolute', left: 10, top: '50%', transform: 'translateY(-50%)', display: 'flex', color: T.muted, pointerEvents: 'none' }}><Icon name="search" size={14} /></span>

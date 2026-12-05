@@ -1,3 +1,4 @@
+import CompanyFilter from './app/CompanyFilter'
 import { useState, useEffect } from 'react'
 import { MONO, FS, SANS } from '../lib/styles'
 import { useTheme } from '../lib/ThemeContext'
@@ -14,9 +15,11 @@ import { loadJsPDF } from '../lib/pdfLibs'
 import { createPdfWriter, loadPdfImage, hexToRgb, PALETTE } from '../lib/reportPdfKit'
 import { pressable } from '../lib/pressable'
 import { plural } from '../lib/format'
+import { contractorSpendHash } from '../lib/reportBuilders'
 import { Button, EmptyState, Modal } from './ui'
 import { SkeletonRows } from '../lib/Skeleton'
 import { usePersistedState } from '../lib/usePersistedState'
+import { useIsMobile } from '../lib/useWindowSize'
 import { HIDDEN_ALERTS_KEY, SNOOZE_DAYS, alertId, isValidHidden, dismissAlert, snoozeAlert, pruneHidden, unhideAlerts, splitAlerts } from '../lib/alertHides'
 
 
@@ -65,6 +68,7 @@ export function complianceAttentionRows(rows) {
 // ── SMART ALERTS DASHBOARD PANEL ─────────────────────────────────────────────
 export function SmartAlerts({properties, companies, fmt, openDetail}) {
   const { T } = useTheme()
+  const phone = useIsMobile(641)
   const [compliance, setCompliance] = useState([])
   const [tenancies, setTenancies] = useState([])
   const [maintenance, setMaintenance] = useState([])
@@ -206,14 +210,16 @@ export function SmartAlerts({properties, companies, fmt, openDetail}) {
       </div>
       <div style={{display:'grid',gap:8,maxHeight:520,overflowY:'auto',paddingRight:4}}>
         {visible.map(alert=>(
-          <div key={alert.id} className="card pcard" style={{padding:'12px 18px',display:'flex',alignItems:'center',gap:12,flexWrap:'wrap',borderLeft:`3px solid ${alert.color}`}}
+          <div key={alert.id} className="card pcard" style={{padding:'12px 18px',display:'flex',alignItems:'center',gap:phone?'6px 12px':12,flexWrap:'wrap',borderLeft:`3px solid ${alert.color}`}}
             {...pressable(()=>alert.property&&openDetail(alert.property))}>
             <span style={{flexShrink:0,display:'flex',color:alert.color}}>{ICON_NAMES.includes(alert.icon)?<Icon name={alert.icon} size={17}/>:<span style={{fontSize:16}}>{alert.icon}</span>}</span>
-            <div style={{flex:1,minWidth:0}}>
-              <div style={{fontSize:13,fontWeight:600,marginBottom:1,overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap'}}>{alert.title}</div>
+            {/* Phones: the text takes the first line in full (no ellipsis) and
+                the badge and Snooze / Dismiss wrap onto a second line. */}
+            <div style={phone?{flex:'1 1 calc(100% - 40px)',minWidth:0}:{flex:1,minWidth:0}}>
+              <div style={phone?{fontSize:14,fontWeight:600,marginBottom:1,overflowWrap:'anywhere'}:{fontSize:13,fontWeight:600,marginBottom:1,overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap'}}>{alert.title}</div>
               <div style={{fontFamily:SANS,fontSize:FS.sm,color:T.muted}}>{alert.detail}</div>
             </div>
-            <span style={{fontFamily:MONO,fontSize:FS.xs,fontWeight:700,color:badgeColor(alert.badge),background:badgeColor(alert.badge)+'22',padding:'2px 6px',borderRadius:4,flexShrink:0}}>{alert.badge}</span>
+            <span style={{fontFamily:MONO,fontSize:FS.xs,fontWeight:700,color:badgeColor(alert.badge),background:badgeColor(alert.badge)+'22',padding:'2px 6px',borderRadius:4,flexShrink:0,marginLeft:phone?29:0,marginRight:phone?'auto':0}}>{alert.badge}</span>
             <button type="button" style={hideBtn} onClick={e=>hide(e, h=>snoozeAlert(h, alert.id, Date.now()))}
               aria-label={`Snooze ${SNOOZE_DAYS} days: ${alert.title}, ${alert.detail}`} title={`Snooze ${SNOOZE_DAYS} days`}>
               <Icon name="clock" size={14}/>
@@ -373,13 +379,13 @@ export function ContractorsPage({companies, showToast}) {
 
       {showForm&&<div className="card" style={{padding:'18px 20px',marginBottom:20}}>
         <div style={{fontFamily:MONO,fontSize:FS.xs,color:T.muted,textTransform:'uppercase',letterSpacing:'0.1em',marginBottom:12}}>{editId?'Edit contractor':'New contractor'}</div>
-        <div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:12,marginBottom:12}}>
+        <div className="g2" style={{marginBottom:12}}>
           <div><label>Name *</label><input aria-label="Name" value={form.name} onChange={e=>s('name',e.target.value)} placeholder="e.g. Bob Smith"/></div>
           <div><label>Trade *</label><select aria-label="Trade" value={form.trade} onChange={e=>s('trade',e.target.value)}><option value="">Select trade…</option>{tradeOptions.map(t=><option key={t}>{t}</option>)}</select></div>
         </div>
-        <div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:12,marginBottom:12}}>
-          <div><label>Phone</label><input aria-label="Phone" value={form.phone} onChange={e=>s('phone',e.target.value)} placeholder="07xxx xxxxxx"/></div>
-          <div><label>Email</label><input aria-label="Email" value={form.email} onChange={e=>s('email',e.target.value)} placeholder="contractor@email.com"/></div>
+        <div className="g2" style={{marginBottom:12}}>
+          <div><label>Phone</label><input aria-label="Phone" type="tel" inputMode="tel" autoComplete="tel" value={form.phone} onChange={e=>s('phone',e.target.value)} placeholder="07xxx xxxxxx"/></div>
+          <div><label>Email</label><input aria-label="Email" inputMode="email" autoComplete="email" autoCapitalize="none" value={form.email} onChange={e=>s('email',e.target.value)} placeholder="contractor@email.com"/></div>
         </div>
         <div style={{marginBottom:12}}>
           <label>Linked companies</label>
@@ -411,12 +417,9 @@ export function ContractorsPage({companies, showToast}) {
 
       {contractors.length>0&&<div style={{display:'flex',alignItems:'center',gap:10,flexWrap:'wrap',marginBottom:18}}>
         <input type="search" value={q} onChange={e=>setQ(e.target.value)} placeholder="Search name, trade, phone…" aria-label="Search contractors" style={{...control,flex:'1 1 200px',maxWidth:320}}/>
-        {companies.length>1&&<select value={coFilter} onChange={e=>setCoFilter(e.target.value)} aria-label="Company" style={control}>
-          <option value="all">All companies</option>
-          {companies.map(co=><option key={co.id} value={co.id}>{co.name}</option>)}
-        </select>}
+        <CompanyFilter companies={companies} value={coFilter} onChange={setCoFilter} T={T}/>
         {filtering&&<span style={{fontFamily:MONO,fontSize:FS.xs,color:T.muted}}>{shown.length} of {contractors.length}</span>}
-        <a href="#/reports/contractor_spend" style={{fontFamily:SANS,fontSize:FS.sm,color:T.goldText,marginLeft:'auto'}}>Contractor spend report →</a>
+        <a href="#/reports/contractor_spend" style={{display:'inline-flex',alignItems:'center',minHeight:'var(--tap-min, 0px)',fontFamily:SANS,fontSize:FS.sm,color:T.goldText,marginLeft:'auto'}}>Contractor spend report →</a>
       </div>}
 
       {loading
@@ -443,8 +446,8 @@ export function ContractorsPage({companies, showToast}) {
                         <Button variant="secondary" size="sm" destructive onClick={()=>handleDelete(c)} aria-label={`Remove ${c.name||'contractor'}`}>Remove</Button>
                       </div>
                     </div>
-                    {c.phone&&<a href={`tel:${c.phone}`} style={{display:'block',fontFamily:MONO,fontSize:12,color:T.text,marginBottom:2,textDecoration:'none'}}><Icon name="phone" size={12} style={{verticalAlign:'-2px',marginRight:4}}/>{c.phone}</a>}
-                    {c.email&&<a href={`mailto:${c.email}`} style={{display:'block',fontFamily:MONO,fontSize:11,color:T.muted,marginBottom:4,textDecoration:'none'}}><Icon name="mail" size={12} style={{verticalAlign:'-2px',marginRight:4}}/>{c.email}</a>}
+                    {c.phone&&<a href={`tel:${c.phone}`} style={{display:'flex',alignItems:'center',gap:6,minHeight:'var(--tap-min, 0px)',fontFamily:MONO,fontSize:12,color:T.text,marginBottom:2,textDecoration:'none'}}><Icon name="phone" size={12}/>{c.phone}</a>}
+                    {c.email&&<a href={`mailto:${c.email}`} style={{display:'flex',alignItems:'center',gap:6,minHeight:'var(--tap-min, 0px)',fontFamily:MONO,fontSize:11,color:T.muted,marginBottom:4,textDecoration:'none',overflowWrap:'anywhere'}}><Icon name="mail" size={12}/>{c.email}</a>}
                     {c.notes&&<div style={{fontFamily:SANS,fontSize:FS.sm,color:T.muted,marginTop:4,lineHeight:1.6}}>{c.notes}</div>}
                     {(()=>{
                       const ids = contractorCompanyIds(c)
@@ -457,7 +460,7 @@ export function ContractorsPage({companies, showToast}) {
                         </div>
                       )
                     })()}
-                    <a href="#/reports/contractor_spend" aria-label={`Spend report for ${c.name||'contractor'}`} style={{display:'inline-block',fontFamily:SANS,fontSize:FS.sm,color:T.goldText,marginTop:8}}>Spend report →</a>
+                    <a href={contractorSpendHash(c.name)} aria-label={`Spend report for ${c.name||'contractor'}`} style={{display:'inline-flex',alignItems:'center',minHeight:'var(--tap-min, 0px)',fontFamily:SANS,fontSize:FS.sm,color:T.goldText,marginTop:8}}>Spend report →</a>
                   </div>
                 ))}
               </div>
@@ -733,8 +736,8 @@ export function RentReviewModal({ properties, companies, fmt, yieldBasis, onClos
             No properties with rent in this scope.
           </div>
         ) : (
-          <div style={{ background:T.card, border:`1px solid ${T.border}`, borderRadius:8, overflow:'hidden' }}>
-            <div style={{ display:'grid', gridTemplateColumns: showOverrides ? '1fr 70px 90px 90px 90px 110px 180px' : '1fr 70px 90px 90px 90px 140px',
+          <div style={{ background:T.card, border:`1px solid ${T.border}`, borderRadius:8, overflowX:'auto' }}>
+            <div style={{ display:'grid', minWidth: showOverrides ? 860 : 680, gridTemplateColumns: showOverrides ? 'minmax(140px,1fr) 70px 90px 90px 90px 110px 180px' : 'minmax(140px,1fr) 70px 90px 90px 90px 140px',
               gap:10, padding:'12px 18px', background:T.bg, fontFamily:mono, fontSize:FS.xs, color:T.muted, textTransform:'uppercase', letterSpacing:'0.08em', fontWeight:700 }}>
               <div>Property</div>
               <div>Co.</div>
@@ -745,7 +748,7 @@ export function RentReviewModal({ properties, companies, fmt, yieldBasis, onClos
               {showOverrides && <div style={{ textAlign:'right' }}>Override</div>}
             </div>
             {rows.map(r => (
-              <div key={r.p.id} style={{ display:'grid', gridTemplateColumns: showOverrides ? '1fr 70px 90px 90px 90px 110px 180px' : '1fr 70px 90px 90px 90px 140px',
+              <div key={r.p.id} style={{ display:'grid', minWidth: showOverrides ? 860 : 680, gridTemplateColumns: showOverrides ? 'minmax(140px,1fr) 70px 90px 90px 90px 110px 180px' : 'minmax(140px,1fr) 70px 90px 90px 90px 140px',
                 gap:10, padding:'12px 18px', borderTop:`1px solid ${T.border}`, alignItems:'center' }}>
                 <div style={{ fontFamily:SANS, fontSize:FS.sm, color:T.text, overflow:'hidden', textOverflow:'ellipsis', whiteSpace:'nowrap' }}>
                   {r.p.name}

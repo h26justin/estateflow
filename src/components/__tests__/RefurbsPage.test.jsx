@@ -147,7 +147,7 @@ describe('RefurbsPage', () => {
     window.location.hash = '#/refurbs/list'
     const { unmount } = renderPage()
     fireEvent.change(screen.getByLabelText('Status'), { target: { value: 'all' } })
-    const exh = screen.getByRole('button', { name: /ExH Property Group/ })
+    const exh = screen.getAllByRole('button', { name: /ExH Property Group/ }).find(b => b.hasAttribute('aria-expanded'))
     expect(exh).toHaveAttribute('aria-expanded', 'true')
     expect(exh).toHaveTextContent('Agreed £31,800 · Paid £21,000 · Left to pay £10,800')
     expect(screen.getByRole('button', { name: 'Export CSV' })).toBeInTheDocument()
@@ -157,7 +157,7 @@ describe('RefurbsPage', () => {
     unmount()
     window.location.hash = '#/refurbs/list'
     renderPage()
-    expect(screen.getByRole('button', { name: /ExH Property Group/ })).toHaveAttribute('aria-expanded', 'false')
+    expect(screen.getAllByRole('button', { name: /ExH Property Group/ }).find(b => b.hasAttribute('aria-expanded'))).toHaveAttribute('aria-expanded', 'false')
     fireEvent.click(screen.getByRole('button', { name: 'Group by company' }))
     expect(screen.getByRole('button', { name: 'Group by company' })).toHaveAttribute('aria-pressed', 'false')
     expect(screen.getByText('Flat 3 Douro Terrace')).toBeInTheDocument()

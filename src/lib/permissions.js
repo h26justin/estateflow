@@ -7,6 +7,8 @@
 // permissions map and how to describe a member's row as one of the four
 // role presets shown in the Team & Access tab.
 
+import { ROLE_DEFAULTS } from './api/roles'
+
 // Read-only session (a platform admin impersonating a customer): the map
 // carries `__readOnly: true` and every write action is denied whatever the
 // per-company permissions say; only view_* keys are answered from the map.
@@ -118,4 +120,82 @@ export function canAdminCompany(permissionsMap, companyId, devModeActive = false
   if (isReadOnlyMap(permissionsMap)) return false
   const r = companyRole(permissionsMap, companyId, devModeActive)
   return r === 'developer' || r === 'owner' || r === 'admin'
+}
+
+// ── Role preview (platform admins, "Viewing as" menu) ───────────────────────
+// A platform admin can look at their OWN account as a member with a given
+// role would. It is a client-side override of the loaded permissions map and
+// nothing else: the database's row-level security is untouched and remains
+// the real enforcement. The override can only take away: each key is the
+// role's default AND what the admin's real map already allows, so a preview
+// never offers something the account could not do anyway.
+export const ROLE_PREVIEW_STORAGE_KEY = 'ownproperly_role_preview'
+export const ROLE_PREVIEW_KEY = '__rolePreview'
+export const ROLE_PREVIEW_OPTIONS = Object.freeze([
+  { value: 'admin',       label: 'Admin',               desc: 'Full access, can manage the team' },
+  { value: 'editor',      label: 'Editor',              desc: 'Adds and edits records; no financials or team' },
+  { value: 'viewer',      label: 'Viewer',              desc: 'Read-only across the company' },
+  { value: 'rent_editor', label: 'Rent tracker editor', desc: 'Read-only, plus can log and edit rent' },
+])
+export function isRolePreviewOption(v) { return ROLE_PREVIEW_OPTIONS.some(o => o.value === v) }
+export function rolePreviewLabel(v) { return ROLE_PREVIEW_OPTIONS.find(o => o.value === v)?.label || null }
+
+// The stored preview, or null. Anything that is not one of the four options
+// (a hand-edited value, an old key) reads as "no preview".
+export function readRolePreview(storage) {
+  try {
+    const st = storage || (typeof sessionStorage !== 'undefined' ? sessionStorage : null)
+    const v = st?.getItem(ROLE_PREVIEW_STORAGE_KEY)
+    return isRolePreviewOption(v) ? v : null
+  } catch (e) { return null }
+}
+export function writeRolePreview(v, storage) {
+  try {
+    const st = storage || (typeof sessionStorage !== 'undefined' ? sessionStorage : null)
+    if (isRolePreviewOption(v)) st?.setItem(ROLE_PREVIEW_STORAGE_KEY, v)
+    else st?.removeItem(ROLE_PREVIEW_STORAGE_KEY)
+  } catch (e) { /* non-fatal */ }
+}
+
+// One company's permissions for a previewed role: the role's defaults (the
+// Rent tracker editor is a viewer plus the rent pair, as it is stored).
+export function rolePreviewPermissions(option) {
+  if (!isRolePreviewOption(option)) throw new Error('Unknown role preview: ' + option)
+  const { role, overrides } = roleUpdateFor(option)
+  return { ...ROLE_DEFAULTS[role], ...overrides, _role: role }
+}
+
+const ROLE_RANK = { viewer: 0, editor: 1, admin: 2, owner: 3, developer: 3 }
+
+// The permissions map in force while previewing: every company in the real
+// map gets the role's defaults, capped by what the real map allows. There is
+// no owner map (so no owner shortcut), and the map is flagged so the few
+// checks that do not go through it can tell a preview is on.
+export function rolePreviewPermissionsMap(option, realMap) {
+  const preset = rolePreviewPermissions(option)
+  const real = realMap || {}
+  const ids = new Set([
+    ...Object.keys(real).filter(k => !k.startsWith('__')),
+    ...Object.keys(real.__owner || {}).filter(id => real.__owner[id]),
+  ])
+  const out = { __owner: {}, [ROLE_PREVIEW_KEY]: option }
+  if (isReadOnlyMap(real)) out[READ_ONLY_KEY] = true
+  for (const id of ids) {
+    const realRole = companyRole(real, id)
+    if (!realRole) continue
+    const perms = {}
+    for (const [key, allowed] of Object.entries(preset)) {
+      if (key === '_role') continue
+      perms[key] = allowed === true && canDo(real, id, key)
+    }
+    perms._role = (ROLE_RANK[realRole] ?? 0) < ROLE_RANK[preset._role] ? realRole : preset._role
+    out[id] = perms
+  }
+  return out
+}
+
+// The role being previewed, read off a permissions map (null when none).
+export function previewedRole(permissionsMap) {
+  const v = permissionsMap?.[ROLE_PREVIEW_KEY]
+  return isRolePreviewOption(v) ? v : null
 }

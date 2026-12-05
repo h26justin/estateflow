@@ -5,6 +5,7 @@ import { Icon } from '../lib/icons'
 import * as api from '../lib/api'
 import { groupNotifications } from '../lib/notificationsGroup'
 import { Skeleton } from '../lib/Skeleton'
+import { useIsMobile } from '../lib/useWindowSize'
 
 const POLL_INTERVAL_MS = 60_000  // poll every minute while open; light-touch
 const TYPE_ICON = {
@@ -30,6 +31,7 @@ function timeAgo(iso) {
 
 export default function NotificationCentre() {
   const { T } = useTheme()
+  const phone = useIsMobile(641)
   const mono = MONO
   const [open, setOpen]   = useState(false)
   const [items, setItems] = useState([])
@@ -148,7 +150,7 @@ export default function NotificationCentre() {
           fontSize: 15,
           position: 'relative',
           display: 'flex', alignItems: 'center', justifyContent: 'center',
-          height: 32, minWidth: 36,
+          height: 32, minWidth: 'max(36px, var(--tap-min, 0px))',
           transition: 'border-color 0.15s, background 0.15s',
         }}>
         <span aria-hidden="true" style={{display:'flex',color:T.text}}><Icon name="bell" size={17}/></span>
@@ -171,12 +173,18 @@ export default function NotificationCentre() {
           <div style={{ position: 'fixed', inset: 0, zIndex: 199 }} onClick={() => setOpen(false)}/>
           {/* Panel */}
           <div role="dialog" aria-label="Notifications" style={{
-            position: 'absolute', right: 0, top: 'calc(100% + 6px)', zIndex: 200,
+            // Phones: the bell is not at the screen edge (search and menu sit
+            // to its right), so a right-anchored panel ran off the left side.
+            // Pin it to the viewport under the header instead.
+            ...(phone
+              ? { position: 'fixed', left: 8, right: 8, top: 'calc(env(safe-area-inset-top, 0px) + 58px)', zIndex: 200 }
+              : { position: 'absolute', right: 0, top: 'calc(100% + 6px)', zIndex: 200 }),
             background: T.surface, border: `1px solid ${T.border}`, borderRadius: 8,
             // min() keeps the right-anchored panel on-screen on 360px phones —
             // a fixed 360px width would push its left edge past the viewport
             // and get clipped by the global overflow-x:hidden.
-            width: 'min(360px, calc(100vw - 24px))', maxHeight: 480,
+            width: phone ? 'auto' : 'min(360px, calc(100vw - 24px))',
+            maxHeight: phone ? 'min(480px, calc(100dvh - 150px))' : 480,
             display: 'flex', flexDirection: 'column',
             boxShadow: '0 8px 32px rgba(0,0,0,0.18)',
           }}>

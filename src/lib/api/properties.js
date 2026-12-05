@@ -5,6 +5,7 @@ import { loadJsPDF } from '../pdfLibs'
 import { sortPropertiesCanonically } from '../addressUtils'
 import { uid } from './_shared'
 import { geocodeProperty } from './geocoding'
+import { toMoveError, isAlreadyInCompanyError } from '../propertyMove'
 
 export async function fetchProperties() {
   // compliance_items joined so the portfolio list cards can show an
@@ -75,6 +76,64 @@ export async function updateProperty(id, updates) {
   // If the address changed, re-geocode (fire-and-forget). Skips manually-pinned rows.
   if (updates.address && data?.address) {
     geocodeProperty(data.id, data.address).catch(() => {})
+  }
+  return data
+}
+
+/**
+ * Move a property to another company through the database function
+ * move_property_to_company, which moves every dependent row with it in one
+ * transaction and refuses when records tie the property to its current
+ * company. Throws an Error from toMoveError(): `unavailable` when the
+ * function is not in the database yet, `refused` with the reason otherwise.
+ * Returns the function's summary { property_id, from_company_id,
+ * to_company_id, rows_moved, no_op }. A property already in that company is
+ * a success with no_op: true, so a retry is safe.
+ */
+export async function movePropertyToCompany(propertyId, companyId) {
+  const { data, error } = await supabase.rpc('move_property_to_company', {
+    p_property_id: propertyId, p_target_company_id: companyId,
+  })
+  if (error) {
+    if (isAlreadyInCompanyError(error)) {
+      return { property_id: propertyId, from_company_id: companyId, to_company_id: companyId, rows_moved: {}, no_op: true }
+    }
+    throw toMoveError(error)
+  }
+  return data
+}
+
+/**
+ * updateProperty for the Edit property form. company_id never goes through a
+ * plain UPDATE (that left tenancies, receipts and the rest on the old
+ * company). When the company changed:
+ *   1. the other fields are saved first. If that fails nothing has changed
+ *      and the error is thrown as it is;
+ *   2. then the property is moved. If the move is refused or not available
+ *      the error is thrown with `fieldsSaved: true` and `property` (the row
+ *      as saved, still in its old company), so the caller can show the
+ *      saved fields and say the move did not happen.
+ * This order means a failure can never leave a moved property with unsaved
+ * edits, and saving again simply repeats two safe steps.
+ */
+export async function updatePropertyAndCompany(id, updates, currentCompanyId) {
+  const { company_id: nextCompanyId, ...rest } = updates || {}
+  const moving = nextCompanyId !== undefined && (nextCompanyId || null) !== (currentCompanyId || null)
+  if (!moving) return updateProperty(id, rest)
+  if (!nextCompanyId) throw new Error('Choose a company for this property')
+  const saved = await updateProperty(id, rest)
+  try {
+    await movePropertyToCompany(id, nextCompanyId)
+  } catch (e) {
+    throw Object.assign(e, { fieldsSaved: true, property: saved })
+  }
+  // Read the row back for its new company. If only this read fails the move
+  // still happened: return what is known rather than report a failure.
+  const { data, error } = await supabase
+    .from('properties').select('*, company:companies(id,name,abbr,color)').eq('id', id).single()
+  if (error || !data) {
+    const { company: _stale, ...fields } = saved || {}
+    return { ...fields, company_id: nextCompanyId }
   }
   return data
 }

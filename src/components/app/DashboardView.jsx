@@ -1,3 +1,4 @@
+import CompanyFilter from './CompanyFilter'
 import { useMemo, useState, useEffect } from 'react'
 import { monthRate } from '../../lib/rentForecast'
 import { propertyArrears } from '../../lib/rentEngine'
@@ -153,46 +154,9 @@ export function DashboardView({
           })()}
         </div>
         {/* Company filter pills */}
-        {companies.length > 1 && (
-          <div style={{display:'flex',flexWrap:'wrap',gap:8,alignItems:'center'}}>
-            <span style={{fontFamily:MONO,fontSize:FS.xs,color:T.muted,textTransform:'uppercase',letterSpacing:'0.1em',marginRight:4}}>Filter:</span>
-            <button
-              onClick={()=>setDashCoFilter([])}
-              style={{fontFamily:SANS,fontSize:FS.sm,padding:'5px 14px',borderRadius:4,cursor:'pointer',transition:'all 0.18s',
-                border:`1px solid ${dashCoFilter.length===0?T.gold:T.border}`,
-                background:dashCoFilter.length===0?T.gold:'transparent',
-                color:dashCoFilter.length===0?CV.onGold:T.muted,fontWeight:dashCoFilter.length===0?700:400}}>
-              All companies
-            </button>
-            {companies.map(c=>{
-              const sel = dashCoFilter.includes(c.id)
-              return (
-                <button key={c.id}
-                  onClick={()=>setDashCoFilter(prev=>{
-                    if(prev.length===0) {
-                      // Was 'all' — switch to just this one
-                      return [c.id]
-                    }
-                    if(prev.includes(c.id)) {
-                      // Already selected — deselect. If empty after, go back to 'all'
-                      const next = prev.filter(id=>id!==c.id)
-                      return next
-                    }
-                    // Add to selection
-                    const next = [...prev, c.id]
-                    // If all companies selected, snap back to 'all'
-                    return next.length===companies.length ? [] : next
-                  })}
-                  style={{fontFamily:SANS,fontSize:FS.sm,padding:'5px 14px',borderRadius:4,cursor:'pointer',transition:'all 0.18s',
-                    border:`1px solid ${sel?(c.color||T.gold):T.border}`,
-                    background:sel?(c.color||T.gold)+'22':'transparent',
-                    color:sel?(c.color||T.goldText):T.muted}}>
-                  {sel?'✓ ':''}{c.name}
-                </button>
-              )
-            })}
-          </div>
-        )}
+        <CompanyFilter companies={companies} T={T}
+          value={dashCoFilter.length===1?dashCoFilter[0]:'all'}
+          onChange={id=>setDashCoFilter(id==='all'?[]:[id])}/>
       </div>
       {(() => {
         // First-run: the welcome hero above is the whole dashboard.

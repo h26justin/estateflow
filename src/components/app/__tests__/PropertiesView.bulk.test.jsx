@@ -7,6 +7,7 @@ vi.mock('../../../lib/api', () => ({
   updatePropertySortOrder: vi.fn(() => Promise.resolve()),
   archiveProperty: vi.fn(),
   updateProperty: vi.fn(),
+  movePropertyToCompany: vi.fn(),
 }))
 vi.mock('../../../lib/useWindowSize', () => ({ useIsMobile: () => false }))
 vi.mock('../../../lib/ConfirmContext', () => ({ useConfirm: () => globalThis.__confirm }))
@@ -27,19 +28,19 @@ const seed = [
 ]
 const showToast = vi.fn()
 
-function Harness() {
+function Harness({ permissionsMap = { __owner: { c1: true }, c2: {} }, companies = [co1, co2] }) {
   const { T } = useTheme()
   const [properties, setProperties] = useState(seed)
   const noop = () => {}
   return <PropertiesView isMobile={false} T={T} filtered={properties.filter(p => !p.archived_at)} properties={properties}
-    setPortfolioTab={noop} portfolioTab="properties" companies={[co1, co2]} showToast={showToast}
+    setPortfolioTab={noop} portfolioTab="properties" companies={companies} showToast={showToast}
     setCoFilter={noop} coFilter="all" setProperties={setProperties}
-    permissionsMap={{ __owner: { c1: true }, c2: {} }} activeCoTab={null} devModeActive={false}
+    permissionsMap={permissionsMap} activeCoTab={null} devModeActive={false}
     searchQ="" setSearchQ={noop} setStatusFilter={noop} statusFilter="all" archivedCount={0}
     setShowArchived={noop} showArchived={false} setSortBy={noop} sortBy="name" propLayout="list" setPropLayout={noop}
     openDetail={noop} yieldBasis="cost"/>
 }
-const show = () => render(<ThemeProvider><Harness/></ThemeProvider>)
+const show = (props) => render(<ThemeProvider><Harness {...props}/></ThemeProvider>)
 
 describe('Portfolio bulk actions and export', () => {
   beforeEach(() => { window.localStorage.clear(); vi.clearAllMocks(); globalThis.__confirm = vi.fn(() => Promise.resolve(true)) })
@@ -87,5 +88,74 @@ describe('Portfolio bulk actions and export', () => {
     await waitFor(() => expect(showToast).toHaveBeenCalledWith('1 set to Vacant', 'success'))
     expect(api.updateProperty).toHaveBeenCalledWith('1', { status: 'vacant' })
     expect(screen.queryByRole('region', { name: 'Bulk actions' })).toBeNull()
+  })
+
+  describe('Move to company', () => {
+    const co3 = { id: 'c3', name: 'Gamma Holdings', company_type: 'holding' }
+    const ownsBoth = { permissionsMap: { __owner: { c1: true, c2: true, c3: true } }, companies: [co1, co2, co3] }
+    const moveSelect = () => screen.getByRole('combobox', { name: 'Move the selected properties to another company' })
+
+    it('offers only companies the user administers, and never a holding company', () => {
+      show(ownsBoth)
+      fireEvent.click(screen.getByRole('checkbox', { name: 'Select Oak House' }))
+      expect([...moveSelect().options].map(o => o.textContent)).toEqual(['Move to company…', 'Alpha Ltd', 'Beta Ltd'])
+    })
+
+    it('lists only the one company when the user administers one', () => {
+      show()
+      fireEvent.click(screen.getByRole('checkbox', { name: 'Select Oak House' }))
+      expect([...moveSelect().options].map(o => o.textContent)).toEqual(['Move to company…', 'Alpha Ltd'])
+    })
+
+    it('confirms with what moves and what blocks, then does nothing on cancel', async () => {
+      globalThis.__confirm = vi.fn(() => Promise.resolve(false))
+      show(ownsBoth)
+      fireEvent.click(screen.getByRole('checkbox', { name: 'Select Oak House' }))
+      fireEvent.change(moveSelect(), { target: { value: 'c2' } })
+      await waitFor(() => expect(globalThis.__confirm).toHaveBeenCalled())
+      const opts = globalThis.__confirm.mock.calls[0][0]
+      expect(opts.title).toBe('Move 1 property to Beta Ltd?')
+      expect(opts.body).toMatch(/Moves with the property/)
+      expect(opts.body).toMatch(/left where it is/)
+      expect(api.movePropertyToCompany).not.toHaveBeenCalled()
+    })
+
+    it('moves each property in turn, reports refusals with the reason and keeps them ticked', async () => {
+      api.movePropertyToCompany.mockImplementation(id => id === '2'
+        ? Promise.reject(Object.assign(new Error('Cannot move this property: it has an active or pending rent collection mandate'), { refused: true }))
+        : Promise.resolve({ property_id: id }))
+      show(ownsBoth)
+      fireEvent.click(screen.getByRole('checkbox', { name: 'Select all properties shown' }))
+      expect(screen.getByText('3 selected')).toBeTruthy()
+      fireEvent.change(moveSelect(), { target: { value: 'c2' } })
+      await waitFor(() => expect(showToast).toHaveBeenCalled())
+      // Rose Cottage is already in Beta Ltd, so it is never sent.
+      expect(api.movePropertyToCompany.mock.calls).toEqual([['1', 'c2'], ['2', 'c2']])
+      expect(showToast).toHaveBeenCalledWith(
+        '1 moved to Beta Ltd, 1 skipped, 1 refused. Elm House: it has an active or pending rent collection mandate', 'error')
+      expect(screen.getByText('1 selected')).toBeTruthy()
+    })
+
+    it('says so when everything chosen is already in that company', async () => {
+      show(ownsBoth)
+      fireEvent.click(screen.getByRole('checkbox', { name: 'Select Rose Cottage' }))
+      fireEvent.change(moveSelect(), { target: { value: 'c2' } })
+      await waitFor(() => expect(showToast).toHaveBeenCalledWith('Nothing to move. 1 property is already in that company.', 'error'))
+      expect(globalThis.__confirm).not.toHaveBeenCalled()
+      expect(api.movePropertyToCompany).not.toHaveBeenCalled()
+    })
+
+    it('stops with a clear message when the database function is not there yet', async () => {
+      api.movePropertyToCompany.mockRejectedValue(Object.assign(new Error('not available'), { unavailable: true }))
+      show(ownsBoth)
+      fireEvent.click(screen.getByRole('checkbox', { name: 'Select Oak House' }))
+      fireEvent.click(screen.getByRole('checkbox', { name: 'Select Elm House' }))
+      fireEvent.change(moveSelect(), { target: { value: 'c2' } })
+      await waitFor(() => expect(showToast).toHaveBeenCalledWith(
+        'Moving a property to another company is not available yet. Nothing was changed.', 'error'))
+      // One attempt only, and the selection is kept for later.
+      expect(api.movePropertyToCompany).toHaveBeenCalledTimes(1)
+      expect(screen.getByText('2 selected')).toBeTruthy()
+    })
   })
 })

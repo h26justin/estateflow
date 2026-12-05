@@ -47,6 +47,7 @@ export default function CalcExplain({ title, formula, inputs = [], result, note 
         type="button"
         onClick={(e) => { e.stopPropagation(); setOpen(o => !o) }}
         aria-label={`How is ${title} calculated?`}
+        data-tap="pad"
         style={{
           width: 14, height: 14, borderRadius: '50%',
           border: `1px solid ${T.border}`, background: T.bg,

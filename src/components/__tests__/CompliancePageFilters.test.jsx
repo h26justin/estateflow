@@ -72,7 +72,7 @@ describe('Compliance page filters', () => {
   it('folds company sections and remembers them, with collapse all', async () => {
     const { unmount } = renderPage()
     await screen.findByText('Missing (legal)')
-    const alpha = screen.getByRole('button', { name: /Alpha Lets Ltd/ })
+    const alpha = screen.getAllByRole('button', { name: /Alpha Lets Ltd/ }).find(b => b.hasAttribute('aria-expanded'))
     expect(alpha).toHaveAttribute('aria-expanded', 'true')
     fireEvent.click(alpha)
     expect(alpha).toHaveAttribute('aria-expanded', 'false')
@@ -90,8 +90,8 @@ describe('Compliance page filters', () => {
   it('remembers the company filter, marks it pressed, and drops an id that no longer exists', async () => {
     const { unmount } = renderPage()
     await screen.findByText('Missing (legal)')
-    fireEvent.click(screen.getByRole('button', { name: 'BETA' }))
-    expect(screen.getByRole('button', { name: 'BETA' })).toHaveAttribute('aria-pressed', 'true')
+    fireEvent.click(screen.getByRole('button', { name: 'Beta Homes Ltd' }))
+    expect(screen.getByRole('button', { name: 'Beta Homes Ltd' })).toHaveAttribute('aria-pressed', 'true')
     expect(screen.queryByText('Alpha Flat')).toBeNull()
     unmount()
     const second = renderPage()
@@ -102,7 +102,7 @@ describe('Compliance page filters', () => {
     renderPage()
     await screen.findByText('Missing (legal)')
     expect(screen.getByText('Alpha Flat')).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'All' })).toHaveAttribute('aria-pressed', 'true')
+    expect(screen.getByRole('button', { name: 'All companies' })).toHaveAttribute('aria-pressed', 'true')
   })
 
   it('matrix links to the Compliance report and exports the grid as CSV', async () => {
@@ -133,7 +133,7 @@ describe('Insurance sub-view', () => {
     // 1200 (monthly-paid, still 1200 a year) + 300; last year's 1100 is expired.
     expect(total).toHaveTextContent('£1,500/yr')
     expect(screen.getByText(/2 policies in force today/)).toBeInTheDocument()
-    fireEvent.click(screen.getByRole('button', { name: 'BETA' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Beta Homes Ltd' }))
     expect(screen.getByTestId('premium-total')).toHaveTextContent('£300/yr')
   })
 
@@ -141,7 +141,7 @@ describe('Insurance sub-view', () => {
     await openInsurance()
     fireEvent.click(screen.getByRole('button', { name: 'Open property page for Beta House' }))
     expect(openDetail).toHaveBeenLastCalledWith(expect.objectContaining({ id: 'p2' }))
-    fireEvent.click(screen.getAllByRole('button', { name: 'All' })[1])   // the view tab, after the company filter's All
+    fireEvent.click(screen.getByRole('button', { name: 'All' }))   // the view tab (the company filter's is "All companies")
     const row = screen.getByText('Alpha block policy').closest('div').parentElement
     fireEvent.click(within(row).getByRole('button', { name: 'Alpha Flat' }))
     expect(openDetail).toHaveBeenLastCalledWith(expect.objectContaining({ id: 'p1', address: '1 Mill Lane' }))
@@ -150,7 +150,7 @@ describe('Insurance sub-view', () => {
   it('searches and exports the policies shown', async () => {
     const spy = vi.spyOn(csv, 'downloadCsv').mockImplementation(() => {})
     await openInsurance()
-    fireEvent.click(screen.getAllByRole('button', { name: 'All' })[1])   // the view tab, after the company filter's All
+    fireEvent.click(screen.getByRole('button', { name: 'All' }))   // the view tab (the company filter's is "All companies")
     fireEvent.change(screen.getByRole('searchbox', { name: /Search policies/ }), { target: { value: 'zed' } })
     expect(screen.queryByText('Alpha block policy')).toBeNull()
     expect(screen.getByText('Beta cover')).toBeInTheDocument()

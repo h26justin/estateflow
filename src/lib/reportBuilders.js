@@ -611,3 +611,108 @@ export function externalLoansExports(model, { fmt, fmtPct }) {
   ]
   return { pdf, csv }
 }
+
+// ── Contractor spend (all contractors, or one) ──────────────────────────────
+// maintenance_jobs.contractor is a free-text name, so one contractor is
+// matched by name: trimmed, case-insensitive, runs of spaces collapsed.
+export const ALL_CONTRACTORS = 'all'
+export const contractorKey = name => String(name ?? '').trim().replace(/\s+/g, ' ').toLowerCase()
+const isAllContractors = c => !contractorKey(c) || contractorKey(c) === ALL_CONTRACTORS
+
+// Jobs for one contractor ('all' / blank = every job, untouched).
+export function filterJobsByContractor(jobs = [], contractor = ALL_CONTRACTORS) {
+  if (isAllContractors(contractor)) return jobs || []
+  const key = contractorKey(contractor)
+  return (jobs || []).filter(m => contractorKey(m?.contractor) === key)
+}
+
+// Contractor names with a cost recorded (the ones the report lists), one per
+// spelling-insensitive name, A to Z.
+export function contractorNamesWithSpend(jobs = []) {
+  const seen = new Map()
+  for (const m of (jobs || [])) {
+    const key = contractorKey(m?.contractor)
+    if (key && maintenanceCost(m) > 0 && !seen.has(key)) seen.set(key, String(m.contractor).trim().replace(/\s+/g, ' '))
+  }
+  return [...seen.values()].sort((a, b) => a.localeCompare(b, 'en', { sensitivity: 'base' }))
+}
+
+// The report model. `contractor` is null for all contractors, else the name
+// shown (the data's own spelling when the contractor has costed jobs).
+// rows: one per contractor, highest spend first. jobs: the costed jobs behind
+// them, newest first (listed on screen and in exports for one contractor).
+export function buildContractorSpend(jobs = [], contractor = ALL_CONTRACTORS) {
+  const single = !isAllContractors(contractor)
+  const costed = filterJobsByContractor(jobs, contractor).filter(m => contractorKey(m?.contractor) && maintenanceCost(m) > 0)
+  const by = new Map()
+  for (const m of costed) {
+    const key = contractorKey(m.contractor)
+    if (!by.has(key)) by.set(key, { name: String(m.contractor).trim().replace(/\s+/g, ' '), total: 0, jobs: 0 })
+    const r = by.get(key)
+    r.total += maintenanceCost(m); r.jobs++
+  }
+  const rows = [...by.values()].sort((a, b) => b.total - a.total)
+  const jobRows = costed.map(m => ({
+    id: m.id, date: String(m.created_at || '').slice(0, 10), property: m.property?.name || 'Unknown',
+    job: m.title || m.description || '', contractor: String(m.contractor).trim().replace(/\s+/g, ' '), cost: maintenanceCost(m),
+  })).sort((a, b) => b.date.localeCompare(a.date))
+  return {
+    contractor: single ? (rows[0]?.name || String(contractor).trim().replace(/\s+/g, ' ')) : null,
+    rows, jobs: jobRows,
+    total: rows.reduce((s, r) => s + r.total, 0),
+    jobCount: jobRows.length,
+  }
+}
+
+export const contractorSpendLabel = model => model?.contractor ? `Contractor: ${model.contractor}` : 'All contractors'
+
+export function contractorSpendExports(model, { fmt }) {
+  const { rows, jobs, total, jobCount, contractor } = model
+  const avg = jobCount ? Math.round(total / jobCount) : 0
+  if (contractor) {
+    const pdf = {
+      title: `Contractor Spend Report: ${contractor}`, reportName: `Contractor spend: ${contractor}`,
+      note: `Showing one contractor only: ${contractor}.`,
+      kpis: [['Contractor', contractor], ['Total paid', fmt(total)], ['Jobs', String(jobCount)], ['Avg per job', jobCount ? fmt(avg) : '—']],
+      headers: ['Date', 'Property', 'Job', 'Cost'],
+      rows: jobs.length ? jobs.map(j => [j.date || '—', j.property, j.job || '—', fmt(j.cost)]) : [['—', `No costs recorded for ${contractor}`, '', '']],
+      totals: jobs.length ? ['Total', '', '', fmt(total)] : undefined,
+    }
+    const csv = [
+      ['Contractor', contractor],
+      [''],
+      ['Date', 'Property', 'Job', 'Cost'],
+      ...jobs.map(j => [j.date, j.property, j.job, j.cost]),
+      ['Total', '', '', total],
+    ]
+    return { pdf, csv }
+  }
+  const pdf = {
+    title: 'Contractor Spend Report', note: 'Showing all contractors.',
+    kpis: [['Total spend', fmt(total)], ['Contractors', String(rows.length)], ['Top contractor', rows[0]?.name || '—']],
+    headers: ['Contractor', 'Total Paid', 'Jobs', 'Avg per Job'],
+    rows: rows.length ? rows.map(r => [r.name, fmt(r.total), String(r.jobs), fmt(Math.round(r.total / r.jobs))]) : [['None', 'No contractor costs recorded', '', '']],
+    totals: rows.length ? ['Total', fmt(total), String(jobCount), ''] : undefined,
+  }
+  const csv = [
+    ['Contractor', 'All contractors'],
+    [''],
+    ['Contractor', 'Total paid', 'Jobs', 'Avg per job'],
+    ...rows.map(r => [r.name, r.total, r.jobs, Math.round(r.total / r.jobs)]),
+    ['Total', total, jobCount, ''],
+  ]
+  return { pdf, csv }
+}
+
+// Link to the report for one contractor, and its reader. The name travels in
+// the hash query: #/reports/contractor_spend?contractor=<encoded name>.
+export function contractorSpendHash(name) {
+  const n = String(name ?? '').trim()
+  return '#/reports/contractor_spend' + (n && !isAllContractors(n) ? `?contractor=${encodeURIComponent(n)}` : '')
+}
+export function contractorFromHash(hash) {
+  const m = /^#\/?reports\/contractor_spend\?(.*)$/.exec(String(hash || ''))
+  if (!m) return ALL_CONTRACTORS
+  const v = (new URLSearchParams(m[1]).get('contractor') || '').trim()
+  return v && !isAllContractors(v) ? v : ALL_CONTRACTORS
+}

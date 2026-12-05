@@ -69,4 +69,30 @@ describe('DraggablePropertyList', () => {
     show()
     expect(screen.queryAllByRole('checkbox')).toHaveLength(0)
   })
+
+  it('renders nothing for rows folded under a company in the stacked layout', () => {
+    globalThis.__stacked = true
+    const { container } = show()
+    const grid = container.querySelector('[role="group"][aria-label="Total for the properties shown"]').parentElement
+    const before = grid.children.length
+    fireEvent.click(screen.getByRole('button', { name: /Alpha Ltd/ }))
+    // Flat 2 (not the heading row) is gone entirely, not left as an empty box.
+    expect(grid.children.length).toBe(before - 1)
+    expect(screen.getByRole('button', { name: /Alpha Ltd/ }).textContent).toContain('£1,100/mo')
+  })
+
+  it('shows card ticks only while selecting, and a tick never opens the property', () => {
+    globalThis.__stacked = true
+    const openDetail = vi.fn(), onToggle = vi.fn()
+    const selection = { selected: ['3'], canSelect: p => p.id !== '2', onToggle, onToggleMany: vi.fn() }
+    const { unmount } = show({ selection, openDetail })
+    expect(screen.queryByRole('checkbox')).toBeNull()
+    unmount()
+    show({ selection, selecting: true, openDetail })
+    expect(screen.getByRole('checkbox', { name: 'Select Rose Cottage' }).checked).toBe(true)
+    expect(screen.getByRole('checkbox', { name: 'Select Flat 2, 1 Park Place West' }).disabled).toBe(true)
+    fireEvent.click(screen.getByRole('checkbox', { name: 'Select Flat 1, 1 Park Place West' }))
+    expect(onToggle).toHaveBeenCalledWith('1')
+    expect(openDetail).not.toHaveBeenCalled()
+  })
 })

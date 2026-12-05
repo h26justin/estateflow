@@ -9,6 +9,7 @@ import { showAppToast } from '../../lib/toast'
 import { isoToday } from '../../lib/rentEngine'
 import { fetchEstateAgents } from '../../lib/api/ownership'
 import { MONO, FS, SANS } from '../../lib/styles'
+import { MOVE_WHAT_MOVES, MOVE_WHAT_BLOCKS, MOVE_IF_BLOCKED, moveNoteFor } from '../../lib/propertyMove'
 import { Button, Modal } from '../ui'
 
 // Light section header used to break the long form into scannable groups.
@@ -97,6 +98,13 @@ export default function PropertyModal({ prop, companies, onClose, onSave }) {
   useEffect(() => { fetchEstateAgents().then(setAgents).catch(() => {}) }, [])
   const [snapshot] = useState(initialForm)
   const isDirty = isFormDirty(snapshot, form)
+  // Editing an existing property and picking a different company: the save
+  // becomes a move (api.updatePropertyAndCompany), so say so before it runs.
+  // A property with no company yet is put into its first company the same
+  // way, so the note shows for that too (worded for it).
+  const originalCompanyId = prop?.id ? (prop.company_id || prop.company?.id || '') : ''
+  const moveNote = moveNoteFor({ isEdit: !!prop?.id, originalCompanyId, nextCompanyId: form.company_id })
+  const companyChanged = !!moveNote
   const s = (k, v) => setForm(f => ({ ...f, [k]: v }))
 
   // Cash-purchase toggle. No is_cash column on properties, so this is UI
@@ -238,8 +246,14 @@ export default function PropertyModal({ prop, companies, onClose, onSave }) {
             <input id="pm-name" value={form.name} onChange={e=>s('name',e.target.value)} placeholder="e.g. Flat 1, Station Road" style={triedSave && !form.name ? {borderColor:T.red} : undefined} aria-invalid={triedSave && !form.name ? 'true' : undefined} aria-describedby={triedSave && !form.name ? 'pm-name-err' : undefined}/>
             {triedSave && !form.name && <span id="pm-name-err" style={{fontFamily:MONO,fontSize:FS.xs,color:T.red,display:'block',marginTop:4}}>Required</span>}
           </div>
-          <div><label htmlFor="pm-company">Company *</label><select id="pm-company" value={form.company_id} onChange={e=>s('company_id',e.target.value)}>{companies.map(c=><option key={c.id} value={c.id}>{c.name}</option>)}</select></div>
+          <div><label htmlFor="pm-company">Company *</label><select id="pm-company" value={form.company_id} onChange={e=>s('company_id',e.target.value)} aria-describedby={companyChanged ? 'pm-company-move' : undefined}>{/* An existing property with no company: show that honestly rather than the first company in the list, which is not saved unless chosen. */}{!!prop?.id && !originalCompanyId && <option value="">No company</option>}{companies.map(c=><option key={c.id} value={c.id}>{c.name}</option>)}</select></div>
         </div>
+        {companyChanged && (
+          <div id="pm-company-move" role="note" style={{background:T.bg,border:`1px solid ${T.border}`,borderRadius:6,padding:'10px 12px',fontFamily:SANS,fontSize:FS.sm,color:T.text,lineHeight:1.5}}>
+            <strong>{moveNote.heading}</strong> {moveNote.who} {MOVE_WHAT_MOVES}
+            <span style={{display:'block',marginTop:6,color:T.muted}}>{MOVE_WHAT_BLOCKS} {MOVE_IF_BLOCKED}</span>
+          </div>
+        )}
         <div>
           <label htmlFor="pm-address">Full address *</label>
           <input id="pm-address" value={form.address} onChange={e=>s('address',e.target.value)} style={triedSave && !form.address ? {borderColor:T.red} : undefined} aria-invalid={triedSave && !form.address ? 'true' : undefined} aria-describedby={triedSave && !form.address ? 'pm-address-err' : undefined}/>
