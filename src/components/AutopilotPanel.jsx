@@ -1,3 +1,4 @@
+import CompanyFilter from './app/CompanyFilter'
 import { useState, useEffect, useCallback } from 'react'
 import { MONO, FS, SANS, R } from '../lib/styles'
 import { useTheme } from '../lib/ThemeContext'
@@ -205,7 +206,6 @@ export function AutopilotPage({ companyId = null, companies = [] }) {
     }
   }
 
-  const showCoFilter = companies.length > 1
   const companyFiltered = coFilter !== 'all'
     ? actions.filter(a => a.company_id === coFilter)
     : actions
@@ -251,26 +251,8 @@ export function AutopilotPage({ companyId = null, companies = [] }) {
         Daily AI-drafted action list. Every item is a suggestion for you to review — approving an item never sends or books anything automatically.
       </p>
 
-      {showCoFilter && (
-        <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginBottom: 20, alignItems: 'center' }}>
-          <span style={{ fontFamily: MONO, fontSize: FS.xs, color: T.muted, textTransform: 'uppercase', letterSpacing: '0.1em', marginRight: 4 }}>Company:</span>
-          {[{ id: 'all', abbr: 'All', color: T.goldText }, ...companies].map(c => {
-            const n = c.id === 'all' ? actions.length : actions.filter(a => a.company_id === c.id).length
-            return (
-              <button key={c.id} onClick={() => setCoFilter(c.id)}
-                style={{
-                  fontFamily: SANS, fontSize: FS.sm, padding: '5px 12px', borderRadius: 4, cursor: 'pointer',
-                  border: `1px solid ${coFilter === c.id ? (c.color || T.gold) : T.border}`,
-                  background: coFilter === c.id ? (c.color || T.gold) + '22' : 'transparent',
-                  color: coFilter === c.id ? (c.color || T.goldText) : T.muted,
-                  transition: 'all 0.18s',
-                }}>
-                {c.abbr || c.name}{n > 0 ? ` (${n})` : ''}
-              </button>
-            )
-          })}
-        </div>
-      )}
+      <CompanyFilter companies={companies} value={coFilter} onChange={setCoFilter} T={T} style={{ marginBottom: 20 }}
+        counts={Object.fromEntries([['all', actions.length], ...companies.map(c => [c.id, actions.filter(a => a.company_id === c.id).length])])} />
 
       {/* Task-type filter — pick one job (e.g. missing gas certificates) and
           work through the whole list, then move to the next type. */}

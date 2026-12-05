@@ -8,6 +8,7 @@
 // lib/externalLoans.js (pure, tested); this file is layout and forms.
 //
 // URL: #/loans | #/loans/new | #/loans/<id>
+import CompanyFilter from './app/CompanyFilter'
 import { useState, useEffect, useMemo, useCallback } from 'react'
 import { MONO, SANS, card as cardStyle, inp, monoLabel, fieldLabel, helpText, statusPill, FS } from '../lib/styles'
 import { Icon } from '../lib/icons'
@@ -539,15 +540,7 @@ export default function ExternalLoansPage({ companies = [], companySettings = {}
   return <div className="fade">
     {pageHead}
 
-    {companies.length > 1 && <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginBottom: 14, alignItems: 'center' }}>
-      <span style={{ fontFamily: mono, fontSize: FS.xs, color: T.muted, textTransform: 'uppercase', letterSpacing: '0.1em', marginRight: 4 }}>Filter:</span>
-      {[{ id: 'all', abbr: 'All', color: T.goldText }, ...companies].map(c => (
-        <button key={c.id} type="button" onClick={() => setCoFilter(c.id)} aria-pressed={coFilter === c.id}
-          style={{ fontFamily: SANS, fontSize: FS.sm, padding: '5px 12px', borderRadius: 4, cursor: 'pointer', border: `1px solid ${coFilter === c.id ? (c.color || T.gold) : T.border}`, background: coFilter === c.id ? (c.color || T.gold) + '22' : 'transparent', color: coFilter === c.id ? (c.color || T.goldText) : T.muted }}>
-          {c.abbr || c.name}
-        </button>
-      ))}
-    </div>}
+    <CompanyFilter companies={companies} value={coFilter} onChange={setCoFilter} T={T} style={{ marginBottom: 14 }} />
 
     <div style={{ display: 'grid', gridTemplateColumns: isMobile ? 'repeat(2, 1fr)' : 'repeat(5, 1fr)', gap: 10, marginBottom: 16 }}>
       <Stat T={T} isMobile={isMobile} label="Loans running" value={summary.active} sub={`${fmt(summary.borrowed)} borrowed`} />

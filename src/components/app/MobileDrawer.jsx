@@ -22,7 +22,7 @@ export function MobileDrawer({
       {/* Backdrop */}
       <div style={{flex:1,background:'var(--scrim)'}} onClick={()=>setShowDrawer(false)}/>
       {/* Drawer panel */}
-      <div role="dialog" aria-modal="true" aria-label="Navigation menu" style={{width:260,background:T.surface,height:'100%',display:'flex',flexDirection:'column',borderLeft:`1px solid ${T.border}`}}>
+      <div role="dialog" aria-modal="true" aria-label="Navigation menu" style={{width:260,maxWidth:'86vw',background:T.surface,height:'100%',display:'flex',flexDirection:'column',borderLeft:`1px solid ${T.border}`,paddingTop:'env(safe-area-inset-top, 0px)'}}>
         {/* Drawer header */}
         <div style={{display:'flex',alignItems:'center',justifyContent:'space-between',padding:'16px 20px',borderBottom:`1px solid ${T.border}`}}>
           <div style={{display:'flex',alignItems:'center'}}>
@@ -39,9 +39,14 @@ export function MobileDrawer({
           <Icon name="search" size={16} color={T.muted}/>
           <span style={{fontFamily:SANS,fontSize:FS.base,color:T.muted}}>Search & jump…</span>
         </button>
+        {/* Everything below the search row scrolls as one column. The nav
+            used to be the only scrolling part, and on a short phone (iPhone
+            SE, 667px) the quick actions below squeezed it to nothing. On a
+            tall phone the nav still grows, keeping the actions at the foot. */}
+        <div data-drawer-scroll style={{flex:1,minHeight:0,overflowY:'auto',overscrollBehavior:'contain',WebkitOverflowScrolling:'touch',display:'flex',flexDirection:'column'}}>
         {/* Nav items — grouped with the same section headers as the
             desktop rail */}
-        <nav aria-label="Primary" style={{flex:1,overflowY:'auto',padding:'12px 0'}}>
+        <nav aria-label="Primary" style={{flex:'1 0 auto',padding:'12px 0'}}>
           {navItems.map((n,i)=>{
             const active = view===n.key||(view==='detail'&&n.key==='properties')
             const newGroup = i>0 && n.group !== navItems[i-1].group
@@ -74,7 +79,7 @@ export function MobileDrawer({
         </nav>
         {viewAs}
         {/* Drawer footer */}
-        <div style={{padding:'16px 20px',borderTop:`1px solid ${T.border}`,display:'flex',flexDirection:'column',gap:6}}>
+        <div style={{padding:'16px 20px calc(16px + env(safe-area-inset-bottom, 0px))',borderTop:`1px solid ${T.border}`,display:'flex',flexDirection:'column',gap:6,flexShrink:0}}>
           {[
             {icon:'home',label:'Add property',    action:()=>{setEditProp(null);setShowAddProp(true);setShowDrawer(false)}},
             {icon:'building',label:'Add block of flats', action:()=>{openWorkflow('bulk-add');setShowDrawer(false)}},
@@ -110,6 +115,7 @@ export function MobileDrawer({
           <Button variant="secondary" size="sm" onClick={()=>supabase.auth.signOut()} style={{width:'100%'}}>
             Sign out
           </Button>
+        </div>
         </div>
       </div>
     </FocusTrap>

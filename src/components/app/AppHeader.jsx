@@ -64,7 +64,7 @@ export function AppHeader({
   const newBtnRef = useRef(null)
   const moreBtnRef = useRef(null)
   return (
-    <header role='banner' style={{background:T.surface,borderBottom:`1px solid ${T.border}`,padding:'0 16px',position:'sticky',top:0,zIndex:100,width:'100%'}}>
+    <header role='banner' style={{background:T.surface,borderBottom:`1px solid ${T.border}`,padding:'env(safe-area-inset-top, 0px) max(16px, env(safe-area-inset-right, 0px)) 0 max(16px, env(safe-area-inset-left, 0px))',position:'sticky',top:0,zIndex:100,width:'100%'}}>
       <div style={{maxWidth:contentMaxWidth(view),margin:'0 auto',height:52,display:'flex',alignItems:'center',justifyContent:'space-between',gap:8}}>
         {/* Left: logo on mobile, breadcrumb on desktop (nav lives in the rail) */}
         <div style={{display:'flex',alignItems:'center',flexShrink:0,minWidth:0}}>

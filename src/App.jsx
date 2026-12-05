@@ -5,7 +5,7 @@ import { useIsMobile } from './lib/useWindowSize'
 import { getSubdomain } from './lib/subdomain'
 import { ALL_NAV, DEFAULT_NAV_KEYS, VIEW_LABELS, SETTINGS_TABS, AUTO_ENABLE_NAV_KEYS, navSeenMarker } from './lib/nav'
 import { REPORT_CATALOGUE } from './lib/reportCatalogue'
-import { canDo, withReadOnly } from './lib/permissions'
+import { canDo, withReadOnly, readRolePreview, writeRolePreview, rolePreviewPermissionsMap, rolePreviewLabel, previewedRole } from './lib/permissions'
 import { rentMonthSnapshot } from './lib/rentForecast'
 import { propertyArrears } from './lib/rentEngine'
 import { MarketingSite } from './lib/lazyPages'
@@ -17,7 +17,7 @@ import { ErrorBoundary } from './components/ErrorBoundary'
 import { isPropertyEarningRent, isPropertyOccupied, occupancySummary, planOnMarketPeriods } from './lib/propertyStatus'
 import { propValue } from './lib/propertyValue'
 import { usePersistedState } from './lib/usePersistedState'
-import { keepKnownIds } from './lib/savedFilters'
+import { keepKnownIds, singleSelection } from './lib/savedFilters'
 import { isCoFilterShape, isPortfolioStatusFilter, isPortfolioSort, resolveCoFilter } from './lib/portfolioList'
 import { isHoldingCompany } from './lib/companyPnl'
 import { groupKeyForAddress, flatKeyWithinBuilding, groupPropertiesByBuilding } from './lib/addressUtils'
@@ -170,7 +170,7 @@ function CompaniesPanel({ companies, setCompanies, user, showToast, T }) {
         // companies_update RLS lets only the owner (or a developer) write the
         // company row: an admin collaborator's rename updated zero rows and
         // still toasted success, so Rename is offered to the owner only.
-        const canWriteCoRow=c.owner_id===user?.id || devModeActive
+        const canWriteCoRow=(c.owner_id===user?.id && !previewedRole(permissionsMap)) || devModeActive
         // Convert between operating and holding. Operating → holding only
         // while the company has no properties (they'd vanish from its view).
         async function convertType() {
@@ -208,7 +208,7 @@ function CompaniesPanel({ companies, setCompanies, user, showToast, T }) {
                     Rename
                   </button>
                 )}
-                {(c.owner_id === user?.id || devModeActive) && (
+                {((c.owner_id === user?.id && !previewedRole(permissionsMap)) || devModeActive) && (
                   <button onClick={()=>setDeleteCoTarget(c)}
                     style={{fontFamily:SANS,fontSize:FS.sm,padding:'5px 12px',borderRadius:6,border:`1px solid ${T.red}33`,background:'transparent',color:T.red,cursor:'pointer'}}>
                     Delete
@@ -332,7 +332,7 @@ export default function App({ initialLoginMode = null } = {}) {
   // Dashboard company filter, remembered between visits. [] = all companies.
   // Ids of companies that no longer exist are dropped once companies load.
   const [dashCoFilterSaved, setDashCoFilterSaved] = usePersistedState('properly.dashboard.coFilter', [], Array.isArray)
-  const dashCoFilter = useMemo(() => companies.length ? keepKnownIds(dashCoFilterSaved, companies) : dashCoFilterSaved, [dashCoFilterSaved, companies])
+  const dashCoFilter = useMemo(() => singleSelection(companies.length ? keepKnownIds(dashCoFilterSaved, companies) : dashCoFilterSaved), [dashCoFilterSaved, companies])
   const setDashCoFilter = next => setDashCoFilterSaved(typeof next === 'function' ? next(dashCoFilter) : next)
   // One-shot hand-over to the Rent tracker (dashboard arrears card): cleared
   // by the tracker as soon as it has read it.
@@ -371,7 +371,7 @@ export default function App({ initialLoginMode = null } = {}) {
   const [showDeleteConfirm,  setShowDeleteConfirm]  = useState(null)
   const [showSellModal,      setShowSellModal]      = useState(null) // property id
   const [propertyActionBusy, setPropertyActionBusy] = useState(false)
-  const [isAdmin,     setIsAdmin]     = useState(false)
+  const [accountIsAdmin, setIsAdmin]  = useState(false)
   const [isTenant, setIsTenant] = useState(false)
   // /privacy and /terms render their own static pages, even when the
   // user isn't logged in. Detect from the URL on mount so HMRC reviewers
@@ -487,14 +487,30 @@ export default function App({ initialLoginMode = null } = {}) {
   }
   // Backwards-compat aliases for any code still using the old names —
   // these export the inverted semantics so callers don't need updating.
-  const devModeDisabled = !devModeEnabled
+  // Role preview ("Viewing as" → Preview a role): the platform admin's own
+  // account, shown as a member with that role would see it. Stored in
+  // sessionStorage and honoured for a platform admin only; viewing as a
+  // specific user takes precedence. It switches developer mode off and swaps
+  // the permissions map for the role's defaults (see permissionsMap below),
+  // so it can only take away. Row-level security is unchanged.
+  const [storedRolePreview, setStoredRolePreview] = useState(() => readRolePreview())
+  const rolePreview = isPlatformAdmin && !impersonatingUser ? storedRolePreview : null
+  const devModeDisabled = !devModeEnabled || !!storedRolePreview
   // Effective "see everything" flag — true ONLY when platform admin has
   // explicitly opted into dev mode for this session.
   // Impersonation is read-only, so it also switches the dev-mode bypass off
   // (every `canDo(...) || devModeActive` call site would otherwise allow writes).
-  const devModeActive = isPlatformAdmin && devModeEnabled && !impersonatingUser
+  const devModeActive = isPlatformAdmin && devModeEnabled && !impersonatingUser && !storedRolePreview
   // Per-company permission map: { [companyId]: { view_rent: true, edit_financial: false, ... } }
-  const [permissionsMap, setPermissionsMap] = useState({})
+  const [loadedPermissionsMap, setPermissionsMap] = useState({})
+  const permissionsMap = useMemo(
+    () => rolePreview ? rolePreviewPermissionsMap(rolePreview, loadedPermissionsMap) : loadedPermissionsMap,
+    [rolePreview, loadedPermissionsMap])
+  // The two shortcuts that do not read permissionsMap follow the preview too:
+  // "isAdmin" (notes, documents) is kept only for the Admin role, and the
+  // platform-admin extras handed to pages are switched off.
+  const isAdmin = rolePreview ? (accountIsAdmin && rolePreview === 'admin') : accountIsAdmin
+  const platformAdminView = isPlatformAdmin && !rolePreview
   // Active feature flags for current user
   const [activeFlags, setActiveFlags] = useState(new Set())
   const [userNavPrefs, setUserNavPrefs] = useState(DEFAULT_NAV_KEYS)
@@ -617,7 +633,9 @@ export default function App({ initialLoginMode = null } = {}) {
       // /reports                — catalogue
       // /reports/<reportId>     — drilled into a specific report
       if (parts[0] === 'reports' && parts[1]) {
-        return { view: 'reports', selectedReportId: parts[1] }
+        // A report may carry its own query (#/reports/contractor_spend?contractor=…),
+        // which the report reads itself; the id is the part before it.
+        return { view: 'reports', selectedReportId: parts[1].split('?')[0] }
       }
       // Unknown hashes (e.g. a stray #pricing from a marketing/blog link
       // opened while signed in) must not become a view — an unmatched view
@@ -725,7 +743,9 @@ export default function App({ initialLoginMode = null } = {}) {
     if (view === 'refurbs' && /^#\/refurbs(\/|$)/.test(window.location.hash)) return
     // ExternalLoansPage owns #/loans/new and #/loans/<id>.
     if (view === 'loans' && /^#\/loans(\/|$)/.test(window.location.hash)) return
-    if (window.location.hash !== target) {
+    // A report's own query (?contractor=…) stays on the hash.
+    const reportQuery = view === 'reports' && selectedReportId && window.location.hash.startsWith(target + '?')
+    if (window.location.hash !== target && !reportQuery) {
       // Push a history entry only when the *place* changes (view, property,
       // report). Intra-page tab flips (detailTab, portfolioTab) REPLACE the
       // current entry — otherwise browsing a property's 9 tabs means
@@ -1991,10 +2011,19 @@ export default function App({ initialLoginMode = null } = {}) {
 
   // "Viewing as" switcher at the foot of the side menu (platform admins only).
   // Switching mode reloads, exactly as the old top banner did.
+  const stopRolePreview = () => { writeRolePreview(null); setStoredRolePreview(null); window.location.reload() }
   const viewAsSwitcher = (compact) => isPlatformAdmin ? (
-    <ViewAsSwitcher T={T} compact={compact} devModeActive={devModeActive} impersonatingUser={impersonatingUser}
+    <ViewAsSwitcher T={T} compact={compact} devModeActive={devModeActive} impersonatingUser={impersonatingUser} rolePreview={rolePreview}
+      onPreviewRole={(role) => {
+        try { sessionStorage.removeItem('ownproperly_impersonate') } catch(e) { /* non-fatal */ }
+        writeRolePreview(role)
+        setDevModeEnabled(false)
+        window.location.reload()
+      }}
+      onStopPreview={stopRolePreview}
       onSelectMode={(mode) => {
         try { sessionStorage.removeItem('ownproperly_impersonate') } catch(e) { /* non-fatal */ }
+        writeRolePreview(null)
         setDevModeEnabled(mode === 'developer')
         window.location.reload()
       }}
@@ -2017,6 +2046,13 @@ export default function App({ initialLoginMode = null } = {}) {
           setView={setView} setSelectedId={setSelectedId} setRailCollapsed={setRailCollapsed}
           viewAs={viewAsSwitcher(railCollapsed)}
         />
+      )}
+      {/* ── ROLE PREVIEW STRIP ── slim, always on screen while previewing */}
+      {rolePreview && (
+        <div role="status" style={{background:T.card,color:T.goldText,borderBottom:`2px solid ${T.goldText}`,padding:'5px 16px',textAlign:'center',fontFamily:SANS,fontSize:FS.sm,fontWeight:600,position:'sticky',top:0,zIndex:999,display:'flex',alignItems:'center',justifyContent:'center',gap:12,flexWrap:'wrap'}}>
+          <span>Previewing your account as: {rolePreviewLabel(rolePreview)}. The app only hides what this role could not do; nothing extra is granted.</span>
+          <button type="button" onClick={stopRolePreview} style={{background:'none',color:T.goldText,border:`1px solid ${T.goldText}`,padding:'2px 10px',borderRadius:4,fontFamily:'inherit',fontSize:FS.sm,fontWeight:700,cursor:'pointer'}}>Stop previewing</button>
+        </div>
       )}
       {/* ── IMPERSONATION BANNER ── */}
       {impersonatingUser && (
@@ -2043,7 +2079,7 @@ export default function App({ initialLoginMode = null } = {}) {
         activeProperties={activeProperties} openDetail={openDetail} setShowNewMenu={setShowNewMenu}
         showNewMenu={showNewMenu} setEditProp={setEditProp} setShowAddProp={setShowAddProp}
         openWorkflow={openWorkflow} setShowAddCo={setShowAddCo} setShowReceiptScan={setShowReceiptScan}
-        setDetailTab={setDetailTab} showToast={showToast} isPlatformAdmin={isPlatformAdmin}
+        setDetailTab={setDetailTab} showToast={showToast} isPlatformAdmin={platformAdminView}
         setShowAdmin={setShowAdmin} setShowMoreMenu={setShowMoreMenu} showMoreMenu={showMoreMenu}
         setShowPalette={setShowPalette} openSettingsTab={openSettingsTab} setShowDrawer={setShowDrawer}
       />
@@ -2101,7 +2137,7 @@ export default function App({ initialLoginMode = null } = {}) {
             dashProps={dashProps} tenanciesByProp={tenanciesByProp} setDashCoFilter={setDashCoFilter}
             rentSnapshot={rentSnapshot} companyStats={companyStats} setView={setView} dashCos={dashCos}
             activeFlags={activeFlags} showToast={showToast} companySettings={companySettings}
-            companySubs={companySubs} isPlatformAdmin={isPlatformAdmin} setProperties={setProperties}
+            companySubs={companySubs} isPlatformAdmin={platformAdminView} setProperties={setProperties}
             setSelectedId={setSelectedId} setDetailTab={setDetailTab} setPortfolioTab={setPortfolioTab}
             activeCoTab={activeCoTab} isAdmin={isAdmin} sectionPrefs={sectionPrefs}
             SECTION_DEFAULT_ORDER={SECTION_DEFAULT_ORDER} SECTION_DEFAULT_ENABLED={SECTION_DEFAULT_ENABLED}
@@ -2115,7 +2151,7 @@ export default function App({ initialLoginMode = null } = {}) {
 
           {view==='deals'&&<DealsView
             user={user} companies={companies} properties={properties} showToast={showToast}
-            activeFlags={activeFlags} companySubs={companySubs} isPlatformAdmin={isPlatformAdmin}
+            activeFlags={activeFlags} companySubs={companySubs} isPlatformAdmin={platformAdminView}
             setDashboardDeals={setDashboardDeals} convertRefreshKey={convertRefreshKey}
             setEditProp={setEditProp} setConvertSourceDealId={setConvertSourceDealId}
             setConvertSourceDeal={setConvertSourceDeal} setShowAddProp={setShowAddProp}
@@ -2148,7 +2184,7 @@ export default function App({ initialLoginMode = null } = {}) {
           {view==='loans'&&<ExternalLoansPage companies={companies} companySettings={companySettings} properties={activeProperties} permissionsMap={permissionsMap} devModeActive={devModeActive} showToast={showToast} openDetail={openDetail}/>}
           {view==='daytracker'&&<DayTrackerPage companies={companies} properties={activeProperties} setProperties={setProperties} showToast={showToast} onBack={()=>setView('rent')}
             canEdit={companyId => canDo(permissionsMap, companyId, 'edit_rent') || devModeActive}/>}
-          {view==='settings'&&<SettingsPage companies={companies} setCompanies={setCompanies} companySettings={companySettings} setCompanySettings={setCompanySettings} user={user} showToast={showToast} isAdmin={isAdmin} isPlatformAdmin={isPlatformAdmin} darkMode={darkMode} setDarkMode={setDarkMode} userNavPrefs={userNavPrefs} setUserNavPrefs={setUserNavPrefs} yieldBasis={yieldBasis} setYieldBasis={setYieldBasis} accountType={accountType} setAccountType={setAccountType} properties={activeProperties} activeFlags={activeFlags} companySubs={companySubs} activeCompanyId={activeCoTab||null} permissionsMap={permissionsMap} devModeActive={devModeActive}/>}
+          {view==='settings'&&<SettingsPage companies={companies} setCompanies={setCompanies} companySettings={companySettings} setCompanySettings={setCompanySettings} user={user} showToast={showToast} isAdmin={isAdmin} isPlatformAdmin={platformAdminView} darkMode={darkMode} setDarkMode={setDarkMode} userNavPrefs={userNavPrefs} setUserNavPrefs={setUserNavPrefs} yieldBasis={yieldBasis} setYieldBasis={setYieldBasis} accountType={accountType} setAccountType={setAccountType} properties={activeProperties} activeFlags={activeFlags} companySubs={companySubs} activeCompanyId={activeCoTab||null} permissionsMap={permissionsMap} devModeActive={devModeActive}/>}
           {view==='reports'&&<div className="fade"><ReportsPage properties={properties} companies={companies} companySettings={companySettings} user={user} activeFlags={activeFlags} selectedReportId={selectedReportId} onSelectReport={setSelectedReportId}/></div>}
           {view==='mtd'&&<div className="fade"><MtdItsaPage properties={activeProperties} accountType={accountType}/></div>}
           {view==='compliance'&&<div className="fade"><CompliancePage user={user} companies={companies} properties={activeProperties} companySettings={companySettings} showToast={showToast} openDetail={(p)=>openDetail(p,'compliance')} openReport={(id)=>{setSelectedId(null);setSelectedReportId(id);setView('reports')}}/></div>}

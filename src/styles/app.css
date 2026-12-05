@@ -183,7 +183,9 @@ html:where(.ef-app), :where(.ef-app) body, :where(.ef-app) #root { width: 100%; 
   :where(.ef-app) h1 { font-size: 20px !important; }
   :where(.ef-app) h2 { font-size: 16px !important; }
   :where(.ef-app) .pcard { padding: 12px 14px !important; }
-  :where(.ef-app) main { padding: 16px 12px 90px !important; }
+  /* Bottom padding clears the fixed tab bar, which grows by the home-indicator
+     inset on a notched iPhone. */
+  :where(.ef-app) main { padding: 16px 12px 90px !important; padding: 16px max(12px, env(safe-area-inset-right)) calc(90px + env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left)) !important; }
   .tab { padding: 6px 10px !important; font-size: 12px !important; }
   .card { border-radius: 6px !important; }
   :where(.ef-app) input:where(:not([type="checkbox"], [type="radio"], [type="range"], [type="color"])), :where(.ef-app) select, :where(.ef-app) textarea { font-size: 16px !important; }
@@ -258,6 +260,9 @@ html:where(.ef-app), :where(.ef-app) body, :where(.ef-app) #root { width: 100%; 
 .ui-btn:disabled, .btn:disabled { cursor: not-allowed; opacity: 0.55; }
 .ui-btn.is-loading { cursor: progress; opacity: 0.8; }
 .ui-btn:focus-visible, .btn:focus-visible { outline: 2px solid var(--gold-text); outline-offset: 2px; }
+/* An <Icon> passed as a child (rather than the icon prop) is a block-level
+   svg: keep it on the label's line instead of stacked above the text. */
+.ui-btn__label { display: inline-flex; align-items: center; gap: 6px; }
 .ui-btn--sm { font-size: var(--fs-sm); padding: 6px 12px; min-height: 32px; border-radius: var(--r-sm); }
 .ui-btn--md, .btn { font-size: var(--fs-base); padding: 10px 18px; min-height: 40px; }
 /* Legacy .btn call sites that set their own padding are compact on purpose
@@ -320,7 +325,56 @@ html:where(.ef-app), :where(.ef-app) body, :where(.ef-app) #root { width: 100%; 
 
 /* Phones: footer actions share the row full-width (primary still last). */
 @media (max-width: 480px) {
+  /* Two-up form grids (inline gridTemplateColumns: '1fr 1fr') go single
+     column: with the 16px input font that stops iOS zooming, two fields side
+     by side clip their own values and placeholders at 375px. Only grids that
+     hold text fields, so pairs of figures stay side by side. */
+  :where(.ef-app) [style*="grid-template-columns: 1fr 1fr"]:has(> * :is(input:not([type="checkbox"], [type="radio"]), select, textarea), > :is(input:not([type="checkbox"], [type="radio"]), select, textarea)) { grid-template-columns: minmax(0, 1fr) !important; }
+  /* A button label that is dropped on a phone, leaving its icon (the button
+     keeps its aria-label). */
+  .hide-phone { display: none !important; }
   .ui-modal__footer > * { flex: 1 1 0; }
+}
+
+/* ── Touch targets on phones (≤768px, incl. an opened folding phone) ──────
+   Apple's guideline is 44pt. Most chips, tabs and buttons are styled inline
+   (25–30px tall on desktop), so this is a blanket floor rather than a class:
+   every button, tab and select in the signed-in app (page, header, drawer,
+   dialogs) is at least 44px high (and wide, for icon buttons). !important is what beats the
+   inline minHeight / height those call sites set. Desktop is untouched.
+
+   Opt out with data-tap="inline" — for a text link inside a sentence, where
+   a 44px box would push the lines apart (WCAG 2.5.8 exempts inline targets) —
+   or data-tap="pad" (below). */
+@media (max-width: 768px) {
+  /* For inline styles that need the floor themselves: minWidth: 'max(36px, var(--tap-min, 0px))'. */
+  :root { --tap-min: 44px; }
+  :where(.ef-app) :is(button, [role="button"], [role="tab"], select, a.ui-btn, a.btn):not([data-tap], [role="switch"]) { min-height: 44px !important; min-width: 44px; }
+  /* data-tap="pad": a small glyph button (an "i" beside a figure) keeps its
+     size and gets an invisible 44px hit area instead. */
+  :where(.ef-app) [data-tap="pad"] { position: relative; }
+  :where(.ef-app) [data-tap="pad"]::after { content: ''; position: absolute; inset: calc(50% - 22px); }
+  /* Toggle switches keep their 44×24 track; the hit area grows above and below. */
+  :where(.ef-app) [role="switch"] { position: relative; }
+  :where(.ef-app) [role="switch"]::after { content: ''; position: absolute; inset: calc(50% - 22px) 0; }
+  :where(.ef-app) input:where(:not([type="checkbox"], [type="radio"], [type="range"], [type="color"], [type="file"], [type="hidden"])) { min-height: 44px; }
+  /* Names and titles that desktop clips to one line with an ellipsis wrap
+     onto a second line on a phone instead: there is no hover tooltip to read
+     the rest, and a property called "Room 1, The Quay…" is no use. Page
+     content only, so the top bar and menus keep their single line. Opt out
+     with data-truncate (e.g. a file name in a fixed-height row). */
+  :where(.ef-app) main [style*="text-overflow: ellipsis"]:not([data-truncate], input, select) { white-space: normal !important; overflow-wrap: anywhere; }
+
+  /* Sideways-scrolling regions (wide tables, chip rows): fade the edge that
+     has more behind it, since iOS shows no scrollbar. The attribute is set by
+     src/lib/scrollHints.js only while the region really overflows. */
+  [data-scroll-x] { -webkit-overflow-scrolling: touch; overscroll-behavior-x: contain; }
+  [data-scroll-x="start"] { -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 36px), transparent); mask-image: linear-gradient(to right, #000 calc(100% - 36px), transparent); }
+  [data-scroll-x="end"] { -webkit-mask-image: linear-gradient(to left, #000 calc(100% - 36px), transparent); mask-image: linear-gradient(to left, #000 calc(100% - 36px), transparent); }
+  [data-scroll-x="middle"] { -webkit-mask-image: linear-gradient(to right, transparent, #000 36px, #000 calc(100% - 36px), transparent); mask-image: linear-gradient(to right, transparent, #000 36px, #000 calc(100% - 36px), transparent); }
+  /* Native boxes: 13px is too small to hit. The wrapping <label> carries the
+     rest of the target. */
+  :where(.ef-app) input:is([type="checkbox"], [type="radio"]) { width: 22px !important; height: 22px !important; min-width: 22px; flex-shrink: 0; }
 }
 
 /* ── Reduced motion ───────────────────────────────────────────────────── */

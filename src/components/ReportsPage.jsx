@@ -1,3 +1,4 @@
+import CompanyFilter from './app/CompanyFilter'
 import { useState, useEffect, useMemo, Fragment, useCallback, useRef } from 'react'
 import { MONO, FS, SANS } from '../lib/styles'
 import { REPORT_CATALOGUE, searchReports, cleanPinnedReports, togglePinnedReport } from '../lib/reportCatalogue'
@@ -23,7 +24,7 @@ import { currentNotes } from '../lib/arrearsNotes'
 import { downloadAgentReportPdf } from '../lib/agentReportPdf'
 import { pressable } from '../lib/pressable'
 import { plural } from '../lib/format'
-import { yearPeriod, yearBasis, yearMonths, TAX_MONTH_NOTE, indexRentReceiptDates, rentRowDate, rentRowColumn, expenseColumn, currentTaxYear, reportYearOptions, rentRowMonth, buildPnlReport, buildIncomeSchedule, buildCashFlow, buildMortgagePortfolio, buildArrearsReport, buildComplianceReport, buildTenancySchedule, maintenanceCost, maintenancePriorityRank, pnlExports, incomeScheduleExports, cashFlowExports, mortgagePortfolioExports, complianceExports, arrearsExports, buildInsurancePremiums, insurancePremiumsExports, INSURANCE_PREMIUMS_NOTE, INSURANCE_SOON_DAYS, buildExternalLoansReport, externalLoansExports, EXTERNAL_LOANS_NOTE } from '../lib/reportBuilders'
+import { yearPeriod, yearBasis, yearMonths, TAX_MONTH_NOTE, indexRentReceiptDates, rentRowDate, rentRowColumn, expenseColumn, currentTaxYear, reportYearOptions, rentRowMonth, buildPnlReport, buildIncomeSchedule, buildCashFlow, buildMortgagePortfolio, buildArrearsReport, buildComplianceReport, buildTenancySchedule, maintenanceCost, maintenancePriorityRank, pnlExports, incomeScheduleExports, cashFlowExports, mortgagePortfolioExports, complianceExports, arrearsExports, buildInsurancePremiums, insurancePremiumsExports, INSURANCE_PREMIUMS_NOTE, INSURANCE_SOON_DAYS, buildExternalLoansReport, externalLoansExports, EXTERNAL_LOANS_NOTE, ALL_CONTRACTORS, contractorKey, contractorNamesWithSpend, buildContractorSpend, contractorSpendExports, contractorSpendLabel, contractorSpendHash, contractorFromHash } from '../lib/reportBuilders'
 import { EmptyState, Button } from './ui'
 import ReportSnapshots from './ReportSnapshots'
 
@@ -191,6 +192,20 @@ export default function ReportsPage({ properties, companies, companySettings, us
   // Agent weekly report: which letting agent it is for (null = the agent
   // managing the most properties).
   const [reportAgentId, setReportAgentId] = useState(null)
+  // Contractor spend: one contractor, or all. The link from the Contractors
+  // page pre-selects one through the hash (?contractor=<name>); a pick here
+  // is written back to it so the address can be shared or reloaded.
+  const [reportContractor, setReportContractorState] = useState(() => contractorFromHash(window.location.hash))
+  useEffect(() => {
+    const read = () => { if (/^#\/?reports\/contractor_spend/.test(window.location.hash)) setReportContractorState(contractorFromHash(window.location.hash)) }
+    window.addEventListener('hashchange', read)
+    window.addEventListener('popstate', read)
+    return () => { window.removeEventListener('hashchange', read); window.removeEventListener('popstate', read) }
+  }, [])
+  const setReportContractor = name => {
+    setReportContractorState(name || ALL_CONTRACTORS)
+    if (/^#\/?reports\/contractor_spend/.test(window.location.hash)) window.history.replaceState(window.history.state, '', contractorSpendHash(name))
+  }
   // Short-term-let bookings for the agent report, loaded only when it opens.
   const [agentStl, setAgentStl] = useState(null)
   useEffect(() => {
@@ -372,6 +387,7 @@ export default function ReportsPage({ properties, companies, companySettings, us
     else setLocalActiveReport(report)
   }
   function backToCatalogue() {
+    setReportContractorState(ALL_CONTRACTORS)
     if (onSelectReport) onSelectReport(null)
     else setLocalActiveReport(null)
   }
@@ -432,13 +448,7 @@ export default function ReportsPage({ properties, companies, companySettings, us
             <p style={{fontFamily:SANS,color:T.muted,fontSize:FS.base}}>{REPORT_CATALOGUE.length} reports available · click any report to open full screen</p>
           </div>
           <div style={{display:'flex',gap:10,flexWrap:'wrap',alignItems:'center'}}>
-            {companies.length > 1 && (
-              <select value={selectedCompany} onChange={e=>setSelectedCompany(e.target.value)} aria-label="Company"
-                style={{fontFamily:SANS,fontSize:FS.sm,background:T.surface,border:`1px solid ${T.border}`,color:T.text,borderRadius:6,padding:'7px 12px'}}>
-                <option value="all">All companies</option>
-                {companies.map(c=><option key={c.id} value={c.id}>{c.name}</option>)}
-              </select>
-            )}
+            <CompanyFilter companies={companies} value={selectedCompany} onChange={setSelectedCompany} T={T}/>
             <select value={year} onChange={e=>setYear(Number(e.target.value))}
               aria-label="Year for the Year-End Pack" title="Year (and basis) applied to the Year-End Pack"
               style={{fontFamily:SANS,fontSize:FS.sm,background:T.surface,border:`1px solid ${T.border}`,color:T.text,borderRadius:6,padding:'7px 12px'}}>
@@ -512,18 +522,18 @@ export default function ReportsPage({ properties, companies, companySettings, us
           <h1 style={{fontSize:22,fontWeight:700,letterSpacing:'-0.02em',margin:0,display:'flex',alignItems:'center',gap:10}}>{activeReport&&<Icon name={activeReport.icon} size={22} color={accent}/>} {activeReport?.name}</h1>
         </div>
         <div style={{display:'flex',gap:8,flexWrap:'wrap',alignItems:'center'}}>
-          {companies.length > 1 && (
-            <select value={selectedCompany} onChange={e=>setSelectedCompany(e.target.value)} aria-label="Company"
-              style={{fontFamily:SANS,fontSize:FS.sm,background:T.surface,border:`1px solid ${T.border}`,color:T.text,borderRadius:6,padding:'7px 12px'}}>
-              <option value="all">All companies</option>
-              {companies.map(c=><option key={c.id} value={c.id}>{c.name}</option>)}
-            </select>
-          )}
+          <CompanyFilter companies={companies} value={selectedCompany} onChange={setSelectedCompany} T={T}/>
           {/* Year type toggle */}
-          <div style={{display:'flex',background:T.surface,border:`1px solid ${T.border}`,borderRadius:6,overflow:'hidden'}}>
-            {YEAR_TYPE_OPTIONS.map(([k,l])=>(
-              <button key={k} onClick={()=>saveYearType(k)} aria-pressed={yearType===k} style={{fontFamily:SANS,fontSize:FS.sm,padding:'7px 14px',border:'none',cursor:'pointer',background:yearType===k?accent+'22':'transparent',color:yearType===k?accent:T.muted,fontWeight:yearType===k?700:400}}>{l}</button>
-            ))}
+          {/* Phones (≤480px) drop the dates in brackets so all four fit; if
+              they still do not, the strip scrolls rather than clipping. */}
+          <div style={{display:'flex',background:T.surface,border:`1px solid ${T.border}`,borderRadius:6,overflowX:'auto',maxWidth:'100%'}}>
+            {YEAR_TYPE_OPTIONS.map(([k,l])=>{
+              const cut = l.indexOf(' (')
+              return (
+              <button key={k} onClick={()=>saveYearType(k)} aria-pressed={yearType===k} aria-label={l} style={{fontFamily:SANS,fontSize:FS.sm,padding:'7px 14px',border:'none',cursor:'pointer',whiteSpace:'nowrap',flex:'1 0 auto',background:yearType===k?accent+'22':'transparent',color:yearType===k?accent:T.muted,fontWeight:yearType===k?700:400}}>
+                {cut < 0 ? l : <>{l.slice(0, cut)}<span className="hide-phone">{l.slice(cut)}</span></>}
+              </button>
+            )})}
           </div>
           {yearType==='custom' ? (
             <div style={{display:'flex',gap:6,alignItems:'center'}}>
@@ -550,13 +560,13 @@ export default function ReportsPage({ properties, companies, companySettings, us
             </select>
           )}
           <ExportButtons reportId={activeReport?.id} filtProps={filtProps} filtExp={filtExp} filtRent={filtRent} filtComp={filtComp} filtMaint={filtMaint} filtTen={filtTen} range={range} companies={companies} co={co} cs={cs} T={T} accent={accent} reportName={activeReport?.name}
-            extras={{ shareholders, agents, companies, selectedCompany, user, year, yearType, pnlMonthly, pnlForecast, pnlMyShare, pnlInc, epcCerts: filtEpc, reportAgentId, companySettings, agentStl, agentNotes, ...lendingExtras }}/>
+            extras={{ shareholders, agents, companies, selectedCompany, user, year, yearType, pnlMonthly, pnlForecast, pnlMyShare, pnlInc, epcCerts: filtEpc, reportAgentId, reportContractor, companySettings, agentStl, agentNotes, ...lendingExtras }}/>
         </div>
       </div>
 
       {/* Range label */}
       <div style={{fontFamily:mono,fontSize:11,color:T.muted,marginBottom:20}}>
-        {range.label} · {filtProps.length} {filtProps.length===1?'property':'properties'}{selectedCompany!=='all'?` · ${co?.name}`:''}
+        {range.label} · {filtProps.length} {filtProps.length===1?'property':'properties'}{selectedCompany!=='all'?` · ${co?.name}`:''}{activeReport?.id==='contractor_spend'&&contractorKey(reportContractor)!==ALL_CONTRACTORS?` · Contractor: ${reportContractor}`:''}
         {selectedCompany!=='all' && (
           <button onClick={()=>saveYearType(yearType)} style={{fontFamily:SANS,fontSize:FS.sm,color:accent,background:'none',border:`1px solid ${accent}44`,borderRadius:4,padding:'1px 8px',marginLeft:10,cursor:'pointer'}}>Save year type for {co?.name}</button>
         )}
@@ -567,14 +577,14 @@ export default function ReportsPage({ properties, companies, companySettings, us
       {!loading && <ReportBody id={activeReport?.id} filtProps={filtProps} filtExp={filtExp} filtRent={filtRent} filtComp={filtComp} filtMaint={filtMaint} filtTen={filtTen} filtEpc={filtEpc} range={range} year={year} yearType={yearType} T={T} accent={accent} fmt={fmt} fmtPct={fmtPct}
         shareholders={shareholders} agents={agents} companies={companies} selectedCompany={selectedCompany} user={user}
         pnlMonthly={pnlMonthly} setPnlMonthly={setPnlMonthly} pnlForecast={pnlForecast} setPnlForecast={setPnlForecast} pnlMyShare={pnlMyShare} setPnlMyShare={setPnlMyShare} pnlInc={pnlInc} setPnlInc={setPnlInc}
-        reportAgentId={reportAgentId} setReportAgentId={setReportAgentId} companySettings={companySettings} agentStl={agentStl} agentNotes={agentNotes} lending={lendingExtras}/>}
+        reportAgentId={reportAgentId} setReportAgentId={setReportAgentId} reportContractor={reportContractor} setReportContractor={setReportContractor} companySettings={companySettings} agentStl={agentStl} agentNotes={agentNotes} lending={lendingExtras}/>}
     </div>
   )
 }
 
 // ── REPORT BODY ROUTER ────────────────────────────────────────────────────────
-function ReportBody({ id, filtProps, filtExp, filtRent, filtComp, filtMaint, filtTen, filtEpc, range, year, yearType, T, accent, fmt, fmtPct, shareholders, agents, companies, selectedCompany, user, pnlMonthly, setPnlMonthly, pnlForecast, setPnlForecast, pnlMyShare, setPnlMyShare, pnlInc, setPnlInc, reportAgentId, setReportAgentId, companySettings, agentStl, agentNotes, lending }) {
-  const props = { filtProps, filtExp, filtRent, filtComp, filtMaint, filtTen, filtEpc, range, year, yearType, T, accent, fmt, fmtPct, shareholders, agents, companies, selectedCompany, user, pnlMonthly, setPnlMonthly, pnlForecast, setPnlForecast, pnlMyShare, setPnlMyShare, pnlInc, setPnlInc, reportAgentId, setReportAgentId, companySettings, agentStl, agentNotes, lending }
+function ReportBody({ id, filtProps, filtExp, filtRent, filtComp, filtMaint, filtTen, filtEpc, range, year, yearType, T, accent, fmt, fmtPct, shareholders, agents, companies, selectedCompany, user, pnlMonthly, setPnlMonthly, pnlForecast, setPnlForecast, pnlMyShare, setPnlMyShare, pnlInc, setPnlInc, reportAgentId, setReportAgentId, reportContractor, setReportContractor, companySettings, agentStl, agentNotes, lending }) {
+  const props = { filtProps, filtExp, filtRent, filtComp, filtMaint, filtTen, filtEpc, range, year, yearType, T, accent, fmt, fmtPct, shareholders, agents, companies, selectedCompany, user, pnlMonthly, setPnlMonthly, pnlForecast, setPnlForecast, pnlMyShare, setPnlMyShare, pnlInc, setPnlInc, reportAgentId, setReportAgentId, reportContractor, setReportContractor, companySettings, agentStl, agentNotes, lending }
   const map = {
     pnl: <ReportPnL {...props}/>,
     company_pnl: <ReportCompanyPnL {...props}/>,
@@ -726,7 +736,7 @@ function ExportButtons({ reportId, filtProps, filtExp, filtRent, filtComp, filtM
     const csv = rows.map(r=>r.map(v=>`"${csvSafe(v??'').replace(/"/g,'""')}"`).join(',')).join('\n')
     const blob = new Blob([csv],{type:'text/csv'})
     const url = URL.createObjectURL(blob)
-    const a = document.createElement('a'); a.href=url; a.download=`${reportId}-${range.label}.csv`; a.click()
+    const a = document.createElement('a'); a.href=url; a.download=`${reportId}${reportId==='contractor_spend'&&contractorKey(extras?.reportContractor)!==ALL_CONTRACTORS?'-'+contractorKey(extras.reportContractor).replace(/[^a-z0-9]+/g,'-'):''}-${range.label}.csv`; a.click()
     URL.revokeObjectURL(url)
   }
   async function exportPDF() {
@@ -744,7 +754,7 @@ function ExportButtons({ reportId, filtProps, filtExp, filtRent, filtComp, filtM
       const data = buildReportData(reportId, filtProps, filtExp, filtRent, filtComp, filtMaint, filtTen, range, extras)
       await renderReportPDF({
         ...data,
-        reportName: reportName || data.title,
+        reportName: data.reportName || reportName || data.title,
         company: co?.name || 'All companies',
         period: range.label,
         // Use the company's brand colour if set; otherwise fall back to the
@@ -1333,12 +1343,7 @@ function buildReportData(id, filtProps, filtExp, filtRent, filtComp, filtMaint, 
       const total=rows.reduce((s,r)=>s+r.total,0)
       return { title:'Maintenance Cost Report', kpis:[['Total spend',fmt(total)],['Jobs',filtMaint.length.toString()],['Avg cost',filtMaint.length?fmt(Math.round(total/filtMaint.length)):'—']], headers:['Property','Total Spend','Jobs','Avg per Job'], rows:rows.map(r=>[r.name,fmt(r.total),r.jobs.toString(),fmt(Math.round(r.total/r.jobs))]), totals:['Total',fmt(total),filtMaint.length.toString(),''] }
     }
-    case 'contractor_spend': {
-      const byC=filtMaint.filter(m=>m.contractor&&maintenanceCost(m)>0).reduce((a,m)=>{if(!a[m.contractor])a[m.contractor]={name:m.contractor,total:0,jobs:0};a[m.contractor].total+=maintenanceCost(m);a[m.contractor].jobs++;return a},{})
-      const rows=Object.values(byC).sort((a,b)=>b.total-a.total)
-      const total=rows.reduce((s,r)=>s+r.total,0)
-      return { title:'Contractor Spend Report', kpis:[['Total spend',fmt(total)],['Contractors',rows.length.toString()],['Top contractor',rows[0]?.name||'—']], headers:['Contractor','Total Paid','Jobs','Avg per Job'], rows:rows.length?rows.map(r=>[r.name,fmt(r.total),r.jobs.toString(),fmt(Math.round(r.total/r.jobs))]):[['None','No contractor costs recorded','','']], totals:rows.length?['Total',fmt(total),rows.reduce((s,r)=>s+r.jobs,0).toString(),'']:undefined }
-    }
+    case 'contractor_spend': return contractorSpendExports(buildContractorSpend(filtMaint, extras?.reportContractor), { fmt }).pdf
     default: return { title:id, kpis:[], headers:['Report'], rows:[[id]] }
   }
 }
@@ -1422,6 +1427,7 @@ function buildCSVRows(id, filtProps, filtExp, filtRent, filtComp, filtMaint, fil
       ])
     ]
     case 'mortgage_port': return mortgagePortfolioExports(buildMortgagePortfolio(filtProps), { fmt, fmtPct }).csv
+    case 'contractor_spend': return contractorSpendExports(buildContractorSpend(filtMaint, extras?.reportContractor), { fmt }).csv
     default: {
       // Generic path — use buildReportData's headers+rows shape, strip
       // currency formatting on data cells (objects use .v, strings stay).
@@ -3275,30 +3281,62 @@ function ReportMaintenance({ filtMaint, T, accent, fmt }) {
   )
 }
 
-function ReportContractorSpend({ filtMaint, T, accent, fmt }) {
-  const byContractor = filtMaint.filter(m=>m.contractor&&maintenanceCost(m)>0).reduce((acc,m)=>{
-    const k=m.contractor; if(!acc[k]) acc[k]={name:k,jobs:0,total:0}
-    acc[k].jobs++; acc[k].total+=maintenanceCost(m); return acc
-  },{})
-  const rows = Object.values(byContractor).sort((a,b)=>b.total-a.total)
-  const total = rows.reduce((s,r)=>s+r.total,0)
+function ReportContractorSpend({ filtMaint, T, accent, fmt, reportContractor = ALL_CONTRACTORS, setReportContractor }) {
+  const model = buildContractorSpend(filtMaint, reportContractor)
+  const { rows, jobs, total, jobCount, contractor } = model
+  // Every contractor with costs, plus the one asked for (a link can name a
+  // contractor with nothing recorded yet: it stays selected and says so).
+  const names = contractorNamesWithSpend(filtMaint)
+  const options = contractor && !names.some(n => contractorKey(n) === contractorKey(contractor)) ? [contractor, ...names] : names
+  const value = contractor ? (options.find(n => contractorKey(n) === contractorKey(contractor)) || contractor) : ALL_CONTRACTORS
   return (
     <>
-      <StatCards T={T} items={[
-        {label:'Total contractor spend',value:fmt(total),color:T.amber},
-        {label:'Contractors used',value:rows.length,color:T.text},
-        {label:'Top contractor',value:rows[0]?.name||'—',color:accent},
-      ]}/>
-      <ReportTable T={T} accent={accent}
-        headers={[{label:'Contractor'},{label:'Total paid',right:true,width:'150px'},{label:'Jobs',right:true,width:'80px'},{label:'Avg per job',right:true,width:'120px'}]}
-        rows={rows.map(r=>[
-          r.name,
-          {v:fmt(r.total),color:T.amber,bold:true,right:true},
-          {v:r.jobs,right:true},
-          {v:fmt(Math.round(r.total/r.jobs)),right:true},
-        ])}
-      />
-      {rows.length===0&&<div style={{fontFamily:SANS,fontSize:FS.base,color:T.muted,padding:'20px 0'}}>No contractor costs recorded. Add costs and contractor names in the Maintenance tab.</div>}
+      <div style={{display:'flex',alignItems:'center',gap:10,flexWrap:'wrap',marginBottom:16}}>
+        <select value={value} onChange={e=>setReportContractor?.(e.target.value)} aria-label="Contractor"
+          style={{fontFamily:SANS,fontSize:FS.sm,background:T.surface,border:`1px solid ${T.border}`,color:T.text,borderRadius:6,padding:'7px 12px',maxWidth:'100%'}}>
+          <option value={ALL_CONTRACTORS}>All contractors</option>
+          {options.map(n=><option key={n} value={n}>{n}</option>)}
+        </select>
+        <span role="status" style={{fontFamily:SANS,fontSize:FS.sm,color:contractor?accent:T.muted,fontWeight:contractor?700:400}}>Showing: {contractorSpendLabel(model)}</span>
+        {contractor&&<button type="button" onClick={()=>setReportContractor?.(ALL_CONTRACTORS)} style={{fontFamily:SANS,fontSize:FS.sm,color:T.muted,background:'none',border:`1px solid ${T.border}`,borderRadius:6,padding:'6px 12px',cursor:'pointer'}}>Show all contractors</button>}
+      </div>
+      {contractor ? (
+        <>
+          <StatCards T={T} items={[
+            {label:`Total paid to ${contractor}`,value:fmt(total),color:T.amber},
+            {label:'Jobs with costs',value:jobCount,color:T.text},
+            {label:'Average per job',value:jobCount?fmt(Math.round(total/jobCount)):'—',color:accent},
+          ]}/>
+          <ReportTable T={T} accent={accent}
+            headers={[{label:'Date',width:'110px'},{label:'Property'},{label:'Job'},{label:'Cost',right:true,width:'130px'}]}
+            rows={jobs.map(j=>[
+              {v:j.date?new Date(j.date).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'}):'—',color:T.muted},
+              j.property,
+              j.job||'—',
+              {v:fmt(j.cost),color:T.amber,bold:true,right:true},
+            ])}
+          />
+          {jobs.length===0&&<div style={{fontFamily:SANS,fontSize:FS.base,color:T.muted,padding:'20px 0'}}>No costs recorded for {contractor}. Costs appear here once a maintenance job names this contractor and has a quote or actual cost.</div>}
+        </>
+      ) : (
+        <>
+          <StatCards T={T} items={[
+            {label:'Total contractor spend',value:fmt(total),color:T.amber},
+            {label:'Contractors used',value:rows.length,color:T.text},
+            {label:'Top contractor',value:rows[0]?.name||'—',color:accent},
+          ]}/>
+          <ReportTable T={T} accent={accent}
+            headers={[{label:'Contractor'},{label:'Total paid',right:true,width:'150px'},{label:'Jobs',right:true,width:'80px'},{label:'Avg per job',right:true,width:'120px'}]}
+            rows={rows.map(r=>[
+              r.name,
+              {v:fmt(r.total),color:T.amber,bold:true,right:true},
+              {v:r.jobs,right:true},
+              {v:fmt(Math.round(r.total/r.jobs)),right:true},
+            ])}
+          />
+          {rows.length===0&&<div style={{fontFamily:SANS,fontSize:FS.base,color:T.muted,padding:'20px 0'}}>No contractor costs recorded. Add costs and contractor names in the Maintenance tab.</div>}
+        </>
+      )}
     </>
   )
 }

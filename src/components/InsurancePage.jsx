@@ -1,3 +1,4 @@
+import CompanyFilter from './app/CompanyFilter'
 import { MONO, FS, SANS } from '../lib/styles'
 // ── INSURANCE PAGE ────────────────────────────────────────────────────────
 // Top-level page for managing insurance policies. Three views:
@@ -254,23 +255,7 @@ export default function InsurancePage({ user, companies = [], properties = [], s
       </div>
 
       {/* Company filter pills */}
-      {companies.length > 1 && (
-        <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginBottom: 14, alignItems: 'center' }}>
-          <span style={{ fontFamily: mono, fontSize: FS.xs, color: T.muted, textTransform: 'uppercase', letterSpacing: '0.1em', marginRight: 4 }}>Filter:</span>
-          {[{ id: 'all', abbr: 'All', color: T.goldText }, ...companies].map(c => (
-            <button key={c.id} type="button" onClick={() => setCoFilter(c.id)} aria-pressed={coFilter === c.id}
-              style={{
-                fontFamily: SANS, fontSize: FS.sm, padding: '5px 12px', borderRadius: 4, cursor: 'pointer',
-                border: `1px solid ${coFilter === c.id ? (c.color || T.gold) : T.border}`,
-                background: coFilter === c.id ? (c.color || T.gold) + '22' : 'transparent',
-                color: coFilter === c.id ? (c.color || T.goldText) : T.muted,
-                transition: 'all 0.18s',
-              }}>
-              {c.abbr || c.name}
-            </button>
-          ))}
-        </div>
-      )}
+      <CompanyFilter companies={companies} value={coFilter} onChange={setCoFilter} T={T} style={{ marginBottom: 14 }} />
 
       {/* Annual premium: portfolio total, then one line per company */}
       {!loading && !loadError && premiums.count > 0 && (
@@ -692,7 +677,7 @@ function ByPropertyView({ properties, companies, policies, coFilter, query = '',
     <div style={{ display: 'grid', gap: 14 }}>
       {/* Summary strip */}
       <div style={card}>
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(160px, 1fr))', gap: 12 }}>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(140px, 45%), 1fr))', gap: 12 }}>
           {[
             { l: 'Insured',     v: insuredCount,    c: T.green,  i: 'check-circle' },
             { l: 'Renewing',    v: renewingCount,   c: T.amber,  i: 'alert-triangle' },
@@ -787,7 +772,7 @@ function ByPropertyView({ properties, companies, policies, coFilter, query = '',
                   <button type="button" onClick={() => onOpenProperty(prop)}
                     aria-label={`Open property page for ${prop.name || prop.address || 'this property'}`} title="Open this property's page"
                     style={{ display: 'flex', alignItems: 'center', gap: 6, padding: '0 12px', borderRadius: 6, cursor: 'pointer', background: 'transparent', border: `1px solid ${T.border}`, color: T.goldText, fontFamily: SANS, fontSize: FS.sm, fontWeight: 600, whiteSpace: 'nowrap' }}>
-                    <Icon name="home" size={13} /> Property
+                    <Icon name="home" size={13} /> <span className="hide-phone">Property</span>
                   </button>
                 )}
                 </div>

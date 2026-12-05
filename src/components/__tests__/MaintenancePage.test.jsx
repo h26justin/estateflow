@@ -1,5 +1,5 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest'
-import { render, screen, fireEvent } from '@testing-library/react'
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
+import { render, screen, fireEvent, within } from '@testing-library/react'
 import { ThemeProvider } from '../../lib/ThemeContext'
 import * as api from '../../lib/api'
 import MaintenancePage from '../maintenance/MaintenancePage'
@@ -49,7 +49,7 @@ describe('MaintenancePage', () => {
     fireEvent.click(screen.getByRole('button', { name: /^Urgent/ }))
     expect(screen.queryByText('Leaking tap')).not.toBeInTheDocument()
     expect(screen.getByText('No heating')).toBeInTheDocument()
-    fireEvent.click(screen.getByRole('button', { name: /^All/ }))
+    fireEvent.click(within(screen.getByRole('group', { name: 'Show jobs' })).getByRole('button', { name: /^All/ }))
     expect(screen.getByText('Roof tile')).toBeInTheDocument()
     fireEvent.change(screen.getByLabelText('Search maintenance jobs'), { target: { value: 'bob' } })
     expect(screen.queryByText('Roof tile')).not.toBeInTheDocument()
@@ -61,6 +61,44 @@ describe('MaintenancePage', () => {
     renderPage({ companySettings: { c2: { feature_maintenance: false } } })
     expect(await screen.findByText('No maintenance jobs logged yet')).toBeInTheDocument()
     expect(api.fetchAllMaintenanceJobs).toHaveBeenCalledWith('u1', { propertyIds: ['p1', 'p2'] })
+  })
+
+  describe('on a phone', () => {
+    const realMatchMedia = window.matchMedia
+    const realWidth = window.innerWidth
+    beforeEach(() => {
+      window.innerWidth = 375
+      window.matchMedia = q => {
+        const max = Number(/max-width:\s*(\d+)px/.exec(q)?.[1])
+        return { matches: 375 <= max, media: q, addEventListener() {}, removeEventListener() {} }
+      }
+    })
+    afterEach(() => { window.matchMedia = realMatchMedia; window.innerWidth = realWidth })
+
+    it('shows one card per job instead of the table, with the same details and link', async () => {
+      api.fetchAllMaintenanceJobs.mockResolvedValueOnce(jobs)
+      const openDetail = renderPage()
+      expect(await screen.findByText('Leaking tap')).toBeInTheDocument()
+      expect(screen.queryByRole('table')).not.toBeInTheDocument()
+      const card = screen.getByText('Leaking tap').closest('li')
+      expect(within(card).getByText('medium')).toBeInTheDocument()
+      expect(within(card).getByText('Open')).toBeInTheDocument()
+      expect(within(card).getByText('Bob Smith')).toBeInTheDocument()
+      expect(within(card).getByText('Contractor')).toBeInTheDocument()
+      expect(within(card).getByText('Cost')).toBeInTheDocument()
+      fireEvent.click(screen.getByText('No heating'))
+      expect(openDetail).toHaveBeenCalledWith(properties[2], 'maintenance')
+      // Grouped by property: the group heading opens the property too.
+      fireEvent.click(screen.getByRole('button', { name: 'Open maintenance for Flat 1, Elm House' }))
+      expect(openDetail).toHaveBeenCalledWith(properties[0], 'maintenance')
+    })
+  })
+
+  it('keeps the table on a wide screen', async () => {
+    api.fetchAllMaintenanceJobs.mockResolvedValueOnce(jobs)
+    renderPage()
+    await screen.findByText('Leaking tap')
+    expect(screen.getByRole('table')).toBeInTheDocument()
   })
 })
 

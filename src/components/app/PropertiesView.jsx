@@ -1,3 +1,4 @@
+import CompanyFilter from './CompanyFilter'
 import { useState, useRef, useId, useMemo } from 'react'
 import useSlashFocus from '../../lib/useSlashFocus'
 import { canDo } from '../../lib/permissions'
@@ -171,12 +172,7 @@ export function PropertiesView({
           are mapped across in parseHash. */}
       {portfolioTab==='contractors'&&<ContractorsPage user={user} companies={companies} showToast={showToast}/>}
       {portfolioTab==='map'&&<>
-        <div style={{display:'flex',gap:6,flexWrap:'wrap',marginBottom:18,alignItems:'center'}}>
-          <span style={{fontFamily:MONO,fontSize:FS.xs,color:T.muted,textTransform:'uppercase',letterSpacing:'0.1em',marginRight:4}}>Filter:</span>
-          {[{id:'all',abbr:'All',color:T.goldText},...companies].map(c=>(
-            <button key={c.id} onClick={()=>setCoFilter(c.id)} aria-pressed={coFilter===c.id} style={{fontFamily:SANS,fontSize:FS.sm,padding:'5px 12px',borderRadius:4,cursor:'pointer',border:`1px solid ${coFilter===c.id?(c.color||T.gold):T.border}`,background:coFilter===c.id?(c.color||T.gold)+'22':'transparent',color:coFilter===c.id?(c.color||T.goldText):T.muted,transition:'all 0.18s'}}>{c.abbr||c.name}</button>
-          ))}
-        </div>
+        <CompanyFilter companies={companies} value={coFilter} onChange={setCoFilter} T={T} style={{marginBottom:18}}/>
         <PropertyMap
           properties={filtered}
           setProperties={setProperties}
@@ -226,12 +222,7 @@ export function PropertiesView({
       </div>
       {filtersOpen&&(
         <div id={filtersId} className="card" style={{padding:'12px 14px',marginBottom:12,display:'grid',gap:10}}>
-          <div role="group" aria-label="Company" style={{display:'flex',gap:6,flexWrap:'wrap',alignItems:'center'}}>
-            <span aria-hidden="true" style={groupLbl}>Company</span>
-            {[{id:'all',abbr:'All',color:T.goldText},...companies].map(c=>(
-              <button key={c.id} type="button" onClick={()=>setCoFilter(c.id)} aria-pressed={coFilter===c.id} style={{...chip,border:`1px solid ${coFilter===c.id?(c.color||T.gold):T.border}`,background:coFilter===c.id?(c.color||T.gold)+'22':'transparent',color:coFilter===c.id?(c.color||T.goldText):T.muted}}>{c.abbr||c.name}</button>
-            ))}
-          </div>
+          <CompanyFilter companies={companies} value={coFilter} onChange={setCoFilter} T={T}/>
           <div role="group" aria-label="Status" style={{display:'flex',gap:6,flexWrap:'wrap',alignItems:'center'}}>
             <span aria-hidden="true" style={groupLbl}>Status</span>
             {['all', ...PROPERTY_STATUSES].map(f=>(

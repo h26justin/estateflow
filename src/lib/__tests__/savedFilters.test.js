@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { keepKnownIds, sameIds } from '../savedFilters'
+import { keepKnownIds, sameIds, singleSelection } from '../savedFilters'
 
 describe('keepKnownIds', () => {
   const cos = [{ id: 'a' }, { id: 'b' }, { id: 'c' }]
@@ -18,5 +18,10 @@ describe('keepKnownIds', () => {
   it('sameIds compares in order', () => {
     expect(sameIds(['a'], ['a'])).toBe(true)
     expect(sameIds(['a'], ['a', 'b'])).toBe(false)
+  })
+  it('singleSelection reads a saved multi-company choice as all', () => {
+    expect(singleSelection([])).toEqual([])
+    expect(singleSelection(['a'])).toEqual(['a'])
+    expect(singleSelection(['a', 'b'])).toEqual([])
   })
 })

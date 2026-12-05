@@ -8,6 +8,7 @@
 //
 // All arithmetic is in lib/stlIncome (pure, tested). This file is layout,
 // filters and the adjustment form only.
+import CompanyFilter from './app/CompanyFilter'
 import { usePersistedState } from '../lib/usePersistedState'
 import { useState, useEffect, useMemo, useRef, Fragment } from 'react'
 import { MONO, monoLabel, fieldLabel, inp, card, FS, SANS } from '../lib/styles'
@@ -474,18 +475,8 @@ export default function ShortTermLetIncomePage({ companies = [], properties = []
         <>
           {/* Filters */}
           <div style={{ display: 'flex', flexDirection: 'column', gap: 10, marginBottom: 16 }}>
-            {stlCompanies.length > 1 && (
-              <div style={{ display: 'flex', gap: 6, alignItems: 'center', flexWrap: 'wrap' }}>
-                <span style={{ fontFamily: MONO, fontSize: FS.xs, color: T.muted, marginRight: 4 }}>COMPANY:</span>
-                <button onClick={() => { setCoFilter([]); setPropFilter('all') }} style={pillBtn(coFilter.length === 0)}>All</button>
-                {stlCompanies.map(c => (
-                  <button key={c.id} onClick={() => { setCoFilter(f => f.includes(c.id) ? f.filter(x => x !== c.id) : [...f, c.id]); setPropFilter('all') }}
-                    style={pillBtn(coFilter.includes(c.id), c.color || T.gold)}>
-                    {c.abbr || c.name}
-                  </button>
-                ))}
-              </div>
-            )}
+            <CompanyFilter companies={stlCompanies} value={coFilter.length === 1 ? coFilter[0] : 'all'} T={T}
+              onChange={id => { setCoFilter(id === 'all' ? [] : [id]); setPropFilter('all') }} />
             <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
               <span style={{ fontFamily: MONO, fontSize: FS.xs, color: T.muted, marginRight: 4 }}>PERIOD:</span>
               {PERIODS.map(p => <button key={p.v} type="button" aria-pressed={period === p.v} onClick={() => setPeriod(p.v)} style={pillBtn(period === p.v)}>{p.l}</button>)}
@@ -799,9 +790,9 @@ export default function ShortTermLetIncomePage({ companies = [], properties = []
               </div>
 
               {/* Property managers and payouts */}
-              <div style={{ display: 'grid', gridTemplateColumns: isMobile ? '1fr' : '1fr 1.4fr', gap: 16, marginBottom: 20 }}>
-                <div style={card(T)}>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8, marginBottom: 10 }}>
+              <div style={{ display: 'grid', gridTemplateColumns: isMobile ? 'minmax(0, 1fr)' : '1fr 1.4fr', gap: 16, marginBottom: 20 }}>
+                <div style={{ ...card(T), minWidth: 0 }}>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 8, marginBottom: 10 }}>
                     <div style={{ ...monoLabel(T), marginBottom: 0 }}>Property managers</div>
                     {canAdd && !mgrForm && <Button variant="primary" size="sm" onClick={() => setMgrForm({ company_id: editableProps.length ? editableProps[0].company_id : (stlCompanies[0]?.id || ''), name: '', percentage: '', basis: 'net_after_platform_fees', payout_frequency: 'fortnightly', notes: '' })}>+ Add manager</Button>}
                   </div>
@@ -843,11 +834,11 @@ export default function ShortTermLetIncomePage({ companies = [], properties = []
                   {managers.length > 0 && (
                     <div style={{ marginTop: 12 }}>
                       <div style={{ ...monoLabel(T), marginBottom: 6 }}>Who manages each unit</div>
-                      <div style={{ maxHeight: 260, overflowY: 'auto' }}>
+                      <div style={{ maxHeight: isMobile ? 'none' : 260, overflowY: 'auto' }}>
                         {selectedProps.map(p => (
-                          <div key={p.id} style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '5px 0', borderBottom: `1px solid ${T.border}` }}>
+                          <div key={p.id} style={{ display: 'flex', flexDirection: isMobile ? 'column' : 'row', alignItems: isMobile ? 'stretch' : 'center', gap: isMobile ? 4 : 8, padding: isMobile ? '8px 0' : '5px 0', borderBottom: `1px solid ${T.border}` }}>
                             <span style={{ flex: 1, fontFamily: SANS, fontSize: FS.sm, color: T.text, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{p.name || p.address}</span>
-                            <select value={p.stl_manager_id || ''} onChange={e => assignManager(p, e.target.value)} disabled={!canEditCompany(p.company_id)} style={{ ...inp(T), width: 'auto', padding: '3px 6px', fontSize: 11 }}>
+                            <select aria-label={`Manager for ${p.name || p.address}`} value={p.stl_manager_id || ''} onChange={e => assignManager(p, e.target.value)} disabled={!canEditCompany(p.company_id)} style={{ ...inp(T), width: isMobile ? '100%' : 'auto', padding: '3px 6px', fontSize: 11 }}>
                               <option value="">No manager</option>
                               {managers.filter(m => m.company_id === p.company_id).map(m => <option key={m.id} value={m.id}>{m.name} · {m.percentage}%</option>)}
                             </select>

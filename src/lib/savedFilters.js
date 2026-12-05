@@ -12,3 +12,10 @@ export function keepKnownIds(ids, known) {
 export function sameIds(a, b) {
   return a.length === b.length && a.every((x, i) => x === b[i])
 }
+
+// Company filters are single-select now, but Dashboard and Rent tracker still
+// store an array (0 or 1 ids). A selection of several companies saved before
+// the change reads as "all" rather than silently picking one of them.
+export function singleSelection(ids) {
+  return Array.isArray(ids) && ids.length > 1 ? [] : ids
+}

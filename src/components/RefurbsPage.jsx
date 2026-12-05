@@ -15,6 +15,7 @@
 // URL: #/refurbs (cards) | #/refurbs/list | #/refurbs/board | #/refurbs/payments |
 //      #/refurbs/invoices | #/refurbs/invoices/import | #/refurbs/invoice/<id> |
 //      #/refurbs/project/<id>/<section>[/<stageId>]  (the workspace, refurbs/RefurbWorkspace.jsx)
+import CompanyFilter from './app/CompanyFilter'
 import { useState, useEffect, useMemo, useRef, useCallback } from 'react'
 import { MONO, FS, CV, SANS } from '../lib/styles'
 import * as api from '../lib/api'
@@ -1012,9 +1013,7 @@ export default function RefurbsPage({ user, companies = [], properties = [], per
     {/* Search and filters */}
     <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center', marginBottom: 14 }}>
       <input value={filters.q} onChange={e => setFilter('q', e.target.value)} placeholder="Search address, contractor, PM…" aria-label="Search refurbs" style={{ ...inputStyle(T), width: isMobile ? '100%' : 240 }} />
-      {companies.length > 1 && <select value={filters.companyId} onChange={e => setFilter('companyId', e.target.value)} style={fsel} aria-label="Company">
-        <option value="all">All companies</option>{companies.map(c => <option key={c.id} value={c.id}>{c.abbr || c.name}</option>)}
-      </select>}
+      <CompanyFilter companies={companies} value={filters.companyId} onChange={id => setFilter('companyId', id)} T={T} />
       <select value={filters.status} onChange={e => setFilter('status', e.target.value)} style={fsel} aria-label="Status">
         <option value="active">Active</option><option value="all">All statuses</option>
         {STAGES.map(s => <option key={s} value={s}>{STAGE_CFG[s].label}</option>)}

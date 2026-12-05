@@ -1,3 +1,4 @@
+import CompanyFilter from './CompanyFilter'
 import { useState, useMemo, useId, useEffect } from 'react'
 import { useTheme } from '../../lib/ThemeContext'
 import { useIsMobile } from '../../lib/useWindowSize'
@@ -23,7 +24,7 @@ import { RentDots } from './RentDots'
 import { Button, EmptyState } from '../ui'
 import { usePersistedState } from '../../lib/usePersistedState'
 import { useClosedGroups } from '../../lib/navGroups'
-import { keepKnownIds } from '../../lib/savedFilters'
+import { keepKnownIds, singleSelection } from '../../lib/savedFilters'
 import { downloadCsv } from '../../lib/csv'
 import { rentTrackerCsvRows, rentTrackerCsvFilename } from '../../lib/rentTrackerExport'
 
@@ -94,12 +95,13 @@ export function RentTrackerOverview({companies, properties, fmt, openDetail, onD
   const [showRentReview, setShowRentReview] = useState(false)
   const [showBankConnect, setShowBankConnect] = useState(false)
   const [showBankInbox, setShowBankInbox] = useState(false)
-  // Empty array = "all companies visible". Toggle pills below the header
-  // to focus on a subset; identical UX to the dashboard's dashCoFilter.
+  // Empty array = "all companies visible"; otherwise one company id (the
+  // shared CompanyFilter is single-select; the array shape is kept for the
+  // saved value and the dashboard's hand-over preset).
   // Remembered between visits; ids of companies that no longer exist are
   // ignored (and "every company" reads as all).
   const [savedCoFilter, setSavedCoFilter] = usePersistedState('properly.rent.coFilter', [], Array.isArray)
-  const coFilter = useMemo(() => companies.length ? keepKnownIds(savedCoFilter, companies) : savedCoFilter, [savedCoFilter, companies])
+  const coFilter = useMemo(() => singleSelection(companies.length ? keepKnownIds(savedCoFilter, companies) : savedCoFilter), [savedCoFilter, companies])
   const setCoFilter = next => setSavedCoFilter(typeof next === 'function' ? next(coFilter) : next)
 
   // Search + optional filters (Rent Tracker stage 1). The text search uses
@@ -379,41 +381,10 @@ export function RentTrackerOverview({companies, properties, fmt, openDetail, onD
       {showMonthEnd && <MonthEndReviewPanel companies={visCos} properties={shownProps} canEditRent={canEditRent} showToast={showToast} openDetail={openDetail} onClose={()=>setShowMonthEnd(false)}/>}
       {showReview && <ReviewQueuePanel companies={visCos} properties={shownProps} companyIds={visCos.map(c=>c.id)} canEdit={visCos.some(c=>canEditRent?.(c.id))} showToast={showToast} onClose={()=>setShowReview(false)} onChanged={onRefresh}/>}
 
-      {/* Company filter pills (only render if there's more than one
-          company to choose from — saves vertical space for solo landlords) */}
-      {companies.length > 1 && (
-        <div style={{display:'flex',flexWrap:'wrap',gap:8,alignItems:'center',marginBottom:18}}>
-          <span style={{fontFamily:MONO,fontSize:FS.xs,color:T.muted,textTransform:'uppercase',letterSpacing:'0.1em',marginRight:4}}>Filter:</span>
-          <button onClick={()=>setCoFilter([])} aria-pressed={coFilter.length===0}
-            style={{fontFamily:SANS,fontSize:FS.sm,padding:'5px 14px',borderRadius:4,cursor:'pointer',transition:'all 0.18s',
-              border:`1px solid ${coFilter.length===0?T.gold:T.border}`,
-              background:coFilter.length===0?T.gold:'transparent',
-              color:coFilter.length===0?CV.onGold:T.muted,fontWeight:coFilter.length===0?700:400}}>
-            All companies
-          </button>
-          {companies.map(c => {
-            const sel = coFilter.includes(c.id)
-            return (
-              <button key={c.id} aria-pressed={sel}
-                onClick={()=>setCoFilter(prev => {
-                  if (prev.length === 0) return [c.id]  // was 'all' → focus this one
-                  if (prev.includes(c.id)) {
-                    const next = prev.filter(id => id !== c.id)
-                    return next  // deselecting → may end up at [] = all
-                  }
-                  const next = [...prev, c.id]
-                  return next.length === companies.length ? [] : next  // all selected → snap back to 'all'
-                })}
-                style={{fontFamily:SANS,fontSize:FS.sm,padding:'5px 14px',borderRadius:4,cursor:'pointer',transition:'all 0.18s',
-                  border:`1px solid ${sel?(c.color||T.gold):T.border}`,
-                  background:sel?(c.color||T.gold)+'22':'transparent',
-                  color:sel?(c.color||T.goldText):T.muted}}>
-                {sel?'✓ ':''}{c.name}
-              </button>
-            )
-          })}
-        </div>
-      )}
+      {/* Company filter: one company or all (hidden for solo landlords) */}
+      <CompanyFilter companies={companies} T={T} style={{marginBottom:18}}
+        value={coFilter.length===1?coFilter[0]:'all'}
+        onChange={id=>setCoFilter(id==='all'?[]:[id])}/>
 
       {/* Fold every company away, or open them all. Hidden during a search,
           which forces every match open. */}
@@ -441,12 +412,12 @@ export function RentTrackerOverview({companies, properties, fmt, openDetail, onD
           <div key={c.id} style={{marginBottom:20}}>
             {/* Company header - clickable to collapse */}
             <div {...pressable(()=>toggleCompany(c.id), { 'aria-expanded': isOpen })}
-              style={{display:'flex',alignItems:'center',gap:10,marginBottom:isOpen?12:0,cursor:'pointer',
+              style={{display:'flex',alignItems:'center',flexWrap:'wrap',gap:10,marginBottom:isOpen?12:0,cursor:'pointer',
                 background:T.card,border:`1px solid ${T.border}`,borderRadius:isOpen?'12px 12px 0 0':'12px',
-                padding:'14px 18px',transition:'border-radius 0.2s'}}>
+                padding:isMobile?'12px 14px':'14px 18px',transition:'border-radius 0.2s'}}>
               <div style={{width:3,height:20,background:c.color,borderRadius:2,flexShrink:0}}/>
-              <div style={{flex:1}}>
-                <div style={{display:'flex',alignItems:'center',gap:8}}>
+              <div style={{flex:'1 1 180px',minWidth:0}}>
+                <div style={{display:'flex',alignItems:'center',flexWrap:'wrap',gap:8}}>
                   <h2 style={{fontSize:15,fontWeight:700}}>{c.name}</h2>
                   <span style={{fontFamily:MONO,fontSize:FS.xs,color:T.muted}}>{plural(cps.length,'property','properties')}</span>
                   {(() => {
@@ -660,7 +631,7 @@ export function RentTrackerOverview({companies, properties, fmt, openDetail, onD
       ) : shownProps.length === 0 && (
         <div style={{fontFamily:SANS,color:T.muted,fontSize:FS.sm,textAlign:'center',padding:40}}>
           {hasQuery ? <>No properties match <span style={{color:T.text}}>"{searchQ.trim()}"</span></> : 'No properties match these filters'}
-          {coFilter.length > 0 ? ' in the selected companies.' : '.'}
+          {coFilter.length > 0 ? ' in the selected company.' : '.'}
           {narrowing && (
             <><br/><Button variant="secondary" size="sm" type="button" onClick={clearSearchAndFilters} style={{marginTop:12}}>Clear search &amp; filters</Button></>
           )}

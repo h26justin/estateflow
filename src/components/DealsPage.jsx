@@ -1,3 +1,4 @@
+import CompanyFilter from './app/CompanyFilter'
 import { useState, useEffect, useMemo, useRef, useCallback, lazy, Suspense, Fragment } from 'react'
 import { MONO, FS, SANS } from '../lib/styles'
 import { SkeletonTiles, SkeletonList } from '../lib/Skeleton'
@@ -329,6 +330,9 @@ function PortfolioModellerInDeals({ properties = [], T }) {
 }
 
 export default function DealsPage({ user, companies, properties = [], onConvertToProperty, onDealsChange, showToast, activeFlags = new Set(), canUseInvestor = false, convertRefreshKey = 0, onRefurbProjectCreated }) {
+  // The header stacks (title, then New deal, then full-width tabs) only on a
+  // phone; an opened folding phone (~717px) has room for the one-row layout.
+  const isPhone = useIsMobile(601)
   const { T } = useTheme()
   const confirmDialog = useConfirm()
   // ── URL SYNC ───────────────────────────────────────────────────────────────
@@ -696,27 +700,16 @@ export default function DealsPage({ user, companies, properties = [], onConvertT
   }
 
   // Company filter pills — shared by the List and Pipeline tabs.
-  const companyFilterPills = companies.length > 1 && (
-    <div style={{display:'flex',gap:6,flexWrap:'wrap',marginBottom:14,alignItems:'center'}}>
-      <span style={{fontFamily:mono,fontSize:FS.xs,color:T.muted,textTransform:'uppercase',letterSpacing:'0.1em',marginRight:4}}>Filter:</span>
-      {[{id:'all',abbr:'All',color:T.goldText},...companies,{id:'',abbr:'Unassigned',color:T.muted}].map(c=>(
-        <button key={c.id||'unassigned'} onClick={()=>setCoFilter(c.id)}
-          style={{fontFamily:SANS,fontSize:FS.sm,padding:'5px 12px',borderRadius:4,cursor:'pointer',
-            border:`1px solid ${coFilter===c.id?(c.color||T.gold):T.border}`,
-            background:coFilter===c.id?(c.color||T.gold)+'22':'transparent',
-            color:coFilter===c.id?(c.color||T.goldText):T.muted,
-            transition:'all 0.18s'}}>
-          {c.abbr || c.name}
-        </button>
-      ))}
-    </div>
+  const companyFilterPills = (
+    <CompanyFilter companies={companies} value={coFilter} onChange={setCoFilter} T={T}
+      extraOptions={[{ id: '', label: 'Unassigned' }]} style={{ marginBottom: 14 }} />
   )
 
   return (
     <div className="fade">
       {/* Header — identical layout on every tab, nothing moves */}
-      <div style={{display:'flex',justifyContent:'space-between',alignItems:'flex-start',marginBottom:24}}>
-        <div>
+      <div style={{display:'flex',justifyContent:'space-between',alignItems:'flex-start',flexWrap:'wrap',gap:isPhone?10:12,marginBottom:isPhone?14:24}}>
+        <div style={{minWidth:0,flex:isPhone?'1 1 100%':'0 1 auto'}}>
           <h1 style={{fontSize:28,fontWeight:700,letterSpacing:'-0.03em',marginBottom:4}}>Deals</h1>
           <p style={{fontFamily:mono,color:T.muted,fontSize:12}}>
             {dealView==='list'
@@ -727,17 +720,19 @@ export default function DealsPage({ user, companies, properties = [], onConvertT
           </p>
         </div>
         {/* Right side: tab switcher + action button — always same elements, never changes width */}
-        <div style={{display:'flex',gap:10,alignItems:'center',flexShrink:0}}>
+        <div style={isPhone
+          ? {display:'flex',gap:8,alignItems:'center',flexWrap:'wrap',width:'100%',minWidth:0}
+          : {display:'flex',gap:10,alignItems:'center',flexShrink:0}}>
           {selectedDeals.length >= 2 && dealView==='list' && (
             <Button variant="secondary" size="sm" onClick={()=>setShowCompare(true)} disabled={selectedDeals.length > 3}
               title={selectedDeals.length > 3 ? 'Compare works with 2 or 3 selected deals' : undefined}>
               Compare ({selectedDeals.length})
             </Button>
           )}
-          <div style={{display:'flex',background:T.surface,borderRadius:6,border:`1px solid ${T.border}`,overflow:'hidden'}}>
+          <div style={{display:'flex',background:T.surface,borderRadius:6,border:`1px solid ${T.border}`,overflow:'hidden',...(isPhone?{flex:'1 1 100%',order:2}:null)}}>
             {[['list','List'],['pipeline','Pipeline'],['lettings','Lettings'],['tools','Tools']].map(([k,l])=>(
-              <button key={k} onClick={()=>setDealView(k)}
-                style={{fontFamily:SANS,fontSize:FS.sm,padding:'7px 14px',border:'none',cursor:'pointer',
+              <button key={k} onClick={()=>setDealView(k)} aria-pressed={dealView===k}
+                style={{fontFamily:SANS,fontSize:FS.sm,padding:isPhone?'7px 6px':'7px 14px',flex:isPhone?'1 1 0':undefined,border:'none',cursor:'pointer',
                   background:dealView===k?T.gold:'transparent',
                   color:dealView===k?'white':T.muted,
                   fontWeight:dealView===k?700:400,
@@ -1216,7 +1211,7 @@ function CashflowPanel({ deals, properties, coFilter = 'all', T }) {
           {agg.propertyRefurbCount > 0 && (
             <div style={{fontFamily:SANS,fontSize:FS.sm,color:T.muted,padding:'8px 12px',fontStyle:'italic',display:'flex',gap:8,alignItems:'center',flexWrap:'wrap'}}>
               <span>Refurb figures are the agreed price less payments logged on each refurb.{agg.propertyRefurbUndated > 0 ? ` ${agg.propertyRefurbUndated} ${agg.propertyRefurbUndated===1?'has':'have'} no target finish date.` : ''}</span>
-              <a href="#/refurbs" style={{color:T.goldText,fontStyle:'normal',fontWeight:700,textDecoration:'none'}}>Open refurbs →</a>
+              <a href="#/refurbs" style={{display:'inline-flex',alignItems:'center',minHeight:'var(--tap-min, 0px)',color:T.goldText,fontStyle:'normal',fontWeight:700,textDecoration:'none'}}>Open refurbs →</a>
             </div>
           )}
         </div>

@@ -7,6 +7,7 @@ import * as api from '../lib/api'
 import { showAppToast } from '../lib/toast'
 import { SkeletonRows } from '../lib/Skeleton'
 import { EmptyState, Button } from './ui'
+import { useIsMobile } from '../lib/useWindowSize'
 
 const mono = MONO
 
@@ -49,6 +50,7 @@ function daysUntilPurge(dateStr) {
 export default function TrashPage({ user, onRestored }) {
   const { T } = useTheme()
   const confirmDialog = useConfirm()
+  const phone = useIsMobile(641)
   const [loading, setLoading] = useState(true)
   const [groups, setGroups] = useState({})
   const [filter, setFilter] = useState('all')
@@ -219,30 +221,35 @@ export default function TrashPage({ user, onRestored }) {
           {/* Items — horizontal scroll on narrow screens, same pattern as the compliance matrix */}
           <div style={{background:T.card,border:`1px solid ${T.border}`,borderRadius:8,overflow:'hidden'}}>
             <div style={{overflowX:'auto',WebkitOverflowScrolling:'touch'}}>
-            <div style={{minWidth:700}}>
-            <div style={{display:'grid',gridTemplateColumns:COLS,gap:12,padding:'12px 20px',background:T.bg,borderBottom:`1px solid ${T.border}`,alignItems:'center'}}>
-              <input type="checkbox" aria-label="Select all shown" checked={allTicked} disabled={bulkBusy}
+            {/* Phones: each item is a stacked card (tick · type · purge countdown,
+                then the full name, when it was deleted, and the two actions),
+                so nothing scrolls sideways. */}
+            <div style={{minWidth:phone?0:700}} data-trash-layout={phone?'cards':'table'}>
+            <div style={{display:'grid',gridTemplateColumns:phone?'auto 1fr':COLS,gap:12,padding:phone?'10px 14px':'12px 20px',background:T.bg,borderBottom:`1px solid ${T.border}`,alignItems:'center'}}>
+              <input type="checkbox" id="trash-select-all" aria-label="Select all shown" checked={allTicked} disabled={bulkBusy}
                 onChange={()=>setSelected(allTicked ? [] : filtered.map(keyOf))} style={{width:'auto',margin:0}}/>
-              {['Type','Item','Deleted','Auto-purge in','Actions'].map(h=><div key={h} style={{fontFamily:mono,fontSize:FS.xs,color:T.muted,textTransform:'uppercase',letterSpacing:'0.1em'}}>{h}</div>)}
+              {phone
+                ? <label htmlFor="trash-select-all" style={{margin:0,fontFamily:SANS,fontSize:FS.sm,fontWeight:400,color:T.muted}}>Select all {filtered.length} shown</label>
+                : ['Type','Item','Deleted','Auto-purge in','Actions'].map(h=><div key={h} style={{fontFamily:mono,fontSize:FS.xs,color:T.muted,textTransform:'uppercase',letterSpacing:'0.1em'}}>{h}</div>)}
             </div>
             {filtered.map(item => {
               const cfg = TYPE_CONFIG[item._type]
               const purgeDays = daysUntilPurge(item.deleted_at)
               const urgent = purgeDays <= 3
               return (
-                <div key={`${item._type}-${item.id}`} style={{display:'grid',gridTemplateColumns:COLS,gap:12,padding:'13px 20px',borderBottom:`1px solid ${T.border}`,alignItems:'center'}}>
+                <div key={`${item._type}-${item.id}`} style={{display:'grid',gridTemplateColumns:phone?'auto minmax(0,1fr) auto':COLS,gap:phone?'6px 12px':12,padding:phone?'12px 14px':'13px 20px',borderBottom:`1px solid ${T.border}`,alignItems:'center'}}>
                   <input type="checkbox" aria-label={`Select ${cfg.label} ${item._name || 'Unnamed'}`} checked={selected.includes(keyOf(item))} disabled={bulkBusy}
                     onChange={()=>toggleOne(item)} style={{width:'auto',margin:0}}/>
                   <div style={{display:'flex',alignItems:'center',gap:6}}>
                     <span style={{display:'inline-flex'}}>{ICON_NAMES.includes(cfg.icon)?<Icon name={cfg.icon} size={15}/>:cfg.icon}</span>
                     <span style={{fontFamily:SANS,fontSize:FS.sm,color:cfg.color,fontWeight:700}}>{cfg.label}</span>
                   </div>
-                  <div style={{fontSize:13,color:T.text,overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap'}}>{item._name || 'Unnamed'}</div>
-                  <div style={{fontFamily:mono,fontSize:11,color:T.muted}}>{daysAgo(item.deleted_at)}</div>
-                  <div style={{fontFamily:mono,fontSize:11,color:urgent?T.red:T.muted,fontWeight:urgent?700:400}}>
-                    {purgeDays} {purgeDays===1?'day':'days'}
+                  <div style={phone?{gridColumn:'2 / 4',gridRow:2,fontSize:14,fontWeight:600,color:T.text,overflowWrap:'anywhere'}:{fontSize:13,color:T.text,overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap'}}>{item._name || 'Unnamed'}</div>
+                  <div style={{fontFamily:mono,fontSize:11,color:T.muted,...(phone?{gridColumn:'2 / 4',gridRow:3}:null)}}>{phone?'Deleted ':''}{daysAgo(item.deleted_at)}</div>
+                  <div style={{fontFamily:mono,fontSize:11,color:urgent?T.red:T.muted,fontWeight:urgent?700:400,...(phone?{gridColumn:3,gridRow:1,textAlign:'right'}:null)}}>
+                    {phone?'Purged in ':''}{purgeDays} {purgeDays===1?'day':'days'}
                   </div>
-                  <div style={{display:'flex',gap:6}}>
+                  <div style={{display:'flex',gap:6,...(phone?{gridColumn:'2 / 4',gridRow:4,marginTop:4}:null)}}>
                     <button onClick={()=>restore(item)} disabled={working===item.id||bulkBusy}
                       style={{fontFamily:SANS,fontSize:FS.sm,padding:'5px 12px',borderRadius:4,cursor:working===item.id?'wait':'pointer',border:`1px solid ${T.green}44`,background:T.green+'11',color:T.green,fontWeight:700}}>
                       {working===item.id?'…':'↶ Restore'}
