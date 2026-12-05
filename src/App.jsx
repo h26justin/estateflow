@@ -16,6 +16,7 @@ import LoginPage from './components/LoginPage'
 import { ErrorBoundary } from './components/ErrorBoundary'
 import { isPropertyEarningRent, isPropertyOccupied, occupancySummary, planOnMarketPeriods } from './lib/propertyStatus'
 import { propValue } from './lib/propertyValue'
+import { moveAfterSaveMessage } from './lib/propertyMove'
 import { usePersistedState } from './lib/usePersistedState'
 import { keepKnownIds, singleSelection } from './lib/savedFilters'
 import { isCoFilterShape, isPortfolioStatusFilter, isPortfolioSort, resolveCoFilter } from './lib/portfolioList'
@@ -1706,14 +1707,33 @@ export default function App({ initialLoginMode = null } = {}) {
       // persisted separately into compliance_items below.
       const { _compliance = [], _statusChange = null, ...propData } = formData
       let propId
+      // Set when the other fields were saved but the company move was not
+      // made (refused, or not available yet). The rest of the save carries
+      // on; the form then stays open and says exactly what happened.
+      let moveProblem = null
       if(editProp?.id){
         // A changed company goes through the move function (it carries the
         // tenancies, receipts and other company-scoped rows across, or
-        // refuses with the reason); never a plain company_id update.
-        const updated=await api.updatePropertyAndCompany(editProp.id, propData, editProp.company_id || editProp.company?.id || null)
+        // refuses with the reason); never a plain company_id update. The
+        // other fields are saved first, then the move.
+        let updated
+        try{
+          updated=await api.updatePropertyAndCompany(editProp.id, propData, editProp.company_id || editProp.company?.id || null)
+        }catch(e){
+          if(!e?.fieldsSaved) throw e
+          moveProblem = e
+          updated = e.property || {}
+        }
+        // Keep the company badge in step with the company the row is really
+        // in (after a move the read-back can lack the joined company).
+        if(updated.company_id && updated.company?.id !== updated.company_id){
+          const co = companies.find(c=>c.id===updated.company_id)
+          if(co) updated = { ...updated, company: { id: co.id, name: co.name, abbr: co.abbr, color: co.color } }
+        }
         setProperties(prev=>prev.map(p=>p.id===editProp.id?{...p,...updated}:p))
+        if(moveProblem) setEditProp(prev=>prev?.id===editProp.id?{...prev,...updated}:prev)
         propId = editProp.id
-        showToast('Property updated')
+        if(!moveProblem) showToast('Property updated')
       }else{
         const created=await api.createProperty({...propData,user_id:user.id})
         setProperties(prev=>[...prev,created])
@@ -1838,6 +1858,11 @@ export default function App({ initialLoginMode = null } = {}) {
         }
       }
 
+      if(moveProblem){
+        // Leave the form open on the company the property is still in.
+        showToast(moveAfterSaveMessage(moveProblem),'error')
+        return
+      }
       setShowAddProp(false);setEditProp(null)
     }catch(e){showToast(e.message,'error')}
   }
