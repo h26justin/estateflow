@@ -32,7 +32,7 @@ export const mix = (c, w, t) => c.map((v, i) => Math.round(v * t + w[i] * (1 - t
 export const clean = s => String(s ?? '')
   .replace(/[–—]/g, '-').replace(/[‘’]/g, "'").replace(/[“”]/g, '"')
   .replace(/…/g, '...').replace(/[•·]/g, '-').replace(/→/g, '->')
-  .replace(/[^\u0009\u000A -~ -ÿ]/g, '').replace(/ {2,}/g, ' ').trim()
+  .replace(/[^\t\n -~ -ÿ]/g, '').replace(/ {2,}/g, ' ').trim()
 
 const longDate = d => d.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })
 

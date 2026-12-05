@@ -76,7 +76,7 @@ export const dateLong = iso => { if (!isIsoDate(iso)) return iso ? String(iso).t
 const clean = s => String(s ?? '')
   .replace(/[–—]/g, '-').replace(/[‘’]/g, "'").replace(/[“”]/g, '"')
   .replace(/…/g, '...').replace(/[•·]/g, '-')
-  .replace(/[^\u0009\u000A -~ -ÿ]/g, '').replace(/ {2,}/g, ' ').trim()
+  .replace(/[^\t\n -~ -ÿ]/g, '').replace(/ {2,}/g, ' ').trim()
 
 export function agentReportFilename(model) {
   const who = clean(model.agent?.name || 'Agent').replace(/[^A-Za-z0-9]+/g, ' ').trim()

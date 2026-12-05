@@ -1545,7 +1545,7 @@ var dateLong = (iso) => {
   const p = parts(iso);
   return `${DAYS[p.dow]} ${p.d} ${MONTHS_LONG[p.m - 1]} ${p.y}`;
 };
-var clean = (s) => String(s ?? "").replace(/[\u2013\u2014]/g, "-").replace(/[\u2018\u2019]/g, "'").replace(/[\u201c\u201d]/g, '"').replace(/\u2026/g, "...").replace(/[\u2022\u00b7]/g, "-").replace(/[^\u0009\u000A -~\u00a0-\u00ff]/g, "").replace(/ {2,}/g, " ").trim();
+var clean = (s) => String(s ?? "").replace(/[\u2013\u2014]/g, "-").replace(/[\u2018\u2019]/g, "'").replace(/[\u201c\u201d]/g, '"').replace(/\u2026/g, "...").replace(/[\u2022\u00b7]/g, "-").replace(/[^\t\n -~\u00a0-\u00ff]/g, "").replace(/ {2,}/g, " ").trim();
 function agentReportFilename(model) {
   const who = clean(model.agent?.name || "Agent").replace(/[^A-Za-z0-9]+/g, " ").trim();
   return `${who} rent report ${model.asOf}.pdf`;
