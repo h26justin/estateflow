@@ -7,13 +7,14 @@ import * as api from '../../lib/api'
 import { showAppToast } from '../../lib/toast'
 import { pressable } from '../../lib/pressable'
 import { LegalOwnerChoice } from '../CompanyLegalOwner'
+import { VatRegisteredChoice } from '../CompanyVatSetting'
 import { COMPANY_COLORS, DEFAULT_COMPANY_COLOR } from '../../lib/companyColors'
 import { Button, Modal } from '../ui'
 
 export default function CompanyModal({ onClose, onSave }) {
   const confirmDiscard = useConfirm()
   const { T } = useTheme()
-  const initialForm = { name:'', abbr:'', color:DEFAULT_COMPANY_COLOR, companyType:'operating', legalOwner:null }
+  const initialForm = { name:'', abbr:'', color:DEFAULT_COMPANY_COLOR, companyType:'operating', legalOwner:null, vatRegistered:false }
   const [form, setForm] = useState(initialForm)
   const [snapshot] = useState(initialForm)
   const isDirty = isFormDirty(snapshot, form)
@@ -117,6 +118,9 @@ export default function CompanyModal({ onClose, onSave }) {
         </div>
         {form.companyType !== 'holding' && (
           <LegalOwnerChoice T={T} value={form.legalOwner} onChange={v=>s('legalOwner',v)} idPrefix="cm-legal-owner"/>
+        )}
+        {form.companyType !== 'holding' && (
+          <VatRegisteredChoice T={T} value={form.vatRegistered} onChange={v=>s('vatRegistered',v)} idPrefix="cm-vat"/>
         )}
         {/* Presets clear WCAG AA on light surfaces (lib/companyColors). The
             selected swatch gets a two-tone ring (surface gap + ink outline)

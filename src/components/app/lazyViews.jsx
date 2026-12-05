@@ -57,6 +57,7 @@ export const BuildingMortgageModal = lazyPanel(() => import('../BuildingMortgage
 export const CompanyOwnershipSection = lazyPanel(() => import('../CompanyOwnershipSection'))
 export const HoldingGroupPanel = lazyPanel(() => import('../HoldingGroupPanel'))
 export const CompanyLegalOwnerSetting = lazyPanel(() => import('../CompanyLegalOwner'))
+export const CompanyVatSetting = lazyPanel(() => import('../CompanyVatSetting'))
 export const PropertyModal = lazyPanel(() => import('../modals/PropertyModal'))
 export const CompanyModal = lazyPanel(() => import('../modals/CompanyModal'))
 export const DeleteConfirmModal = lazyPanel(() => import('../modals/DeleteConfirmModal'))

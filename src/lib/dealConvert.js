@@ -79,7 +79,8 @@ export function propertyPrefillFromDeal(deal = {}, lines = [], { vatRecoverable 
   let notes = deal.notes || ''
   if (figures?.breakdown?.length) {
     const items = figures.breakdown.map(b => `${b.label} ${gbp(b.amount)}`).join('; ')
-    const line = `Purchase costs in legal fees (from the completion statement): ${items}.`
+    const vatNote = vatRecoverable && figures.vat ? ` VAT of ${gbp(figures.vat)} left out: the company is VAT registered and can reclaim it.` : ''
+    const line = `Purchase costs in legal fees (from the completion statement): ${items}.${vatNote}`
     notes = notes ? `${notes}\n\n${line}` : line
   }
 

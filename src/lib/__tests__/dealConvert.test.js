@@ -66,3 +66,12 @@ describe('dealConvert', () => {
     expect(completionDateOf({})).toBe('')
   })
 })
+
+describe('dealConvert: VAT-registered company', () => {
+  it('leaves the VAT out of legal fees and says so in the notes', () => {
+    const { prefill } = propertyPrefillFromDeal(DEAL, LINES, { vatRecoverable: true })
+    expect(prefill.legal_fees).toBe(1044.75)
+    expect(prefill.notes).toContain('VAT of £199 left out: the company is VAT registered and can reclaim it.')
+    expect(prefill.notes).not.toContain('VAT on legal fee')
+  })
+})
