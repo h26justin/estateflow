@@ -1707,7 +1707,10 @@ export default function App({ initialLoginMode = null } = {}) {
       const { _compliance = [], _statusChange = null, ...propData } = formData
       let propId
       if(editProp?.id){
-        const updated=await api.updateProperty(editProp.id, propData)
+        // A changed company goes through the move function (it carries the
+        // tenancies, receipts and other company-scoped rows across, or
+        // refuses with the reason); never a plain company_id update.
+        const updated=await api.updatePropertyAndCompany(editProp.id, propData, editProp.company_id || editProp.company?.id || null)
         setProperties(prev=>prev.map(p=>p.id===editProp.id?{...p,...updated}:p))
         propId = editProp.id
         showToast('Property updated')

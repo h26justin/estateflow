@@ -168,6 +168,12 @@ html:where(.ef-app), :where(.ef-app) body, :where(.ef-app) #root { width: 100%; 
 @media (max-width: 700px) { .g2 { grid-template-columns: 1fr; } }
 
 :where(.ef-app) .mobile-nav { display: none; position: fixed; bottom: 0; left: 0; right: 0; background: var(--surface); border-top: 1px solid var(--border); z-index: 100; padding: 8px 0 max(8px, env(safe-area-inset-bottom)); }
+/* A bulk action bar on a phone sits just above the tab bar. The tab bar is a
+   1px border + 8px + a 44px row + max(8px, home-indicator inset): keep the
+   53px here in step with the padding above. */
+.bulk-bar--fixed { position: fixed; z-index: 90; left: max(12px, env(safe-area-inset-left)); right: max(12px, env(safe-area-inset-right)); bottom: calc(53px + 8px + max(8px, env(safe-area-inset-bottom))); box-shadow: 0 6px 24px rgba(0, 0, 0, 0.18); }
+/* …and the page leaves room for it, so the last card can scroll clear. (Portfolio pads by the bar's measured height instead.) */
+:where(.ef-app) main:has(.bulk-bar--pad) { padding-bottom: calc(280px + env(safe-area-inset-bottom)) !important; }
 
 /* ── Mobile (≤768px) ──────────────────────────────────────────────────── */
 @media (max-width: 768px) {
@@ -246,13 +252,15 @@ html:where(.ef-app), :where(.ef-app) body, :where(.ef-app) #root { width: 100%; 
    data-label spans the full card width (use it for a title or action row).
    Desktop rendering is untouched. */
 @media (max-width: 768px) {
-  table.table-stack, .table-stack tbody, .table-stack tr, .table-stack td, .table-stack th { display: block; width: 100%; }
+  table.table-stack, .table-stack tbody, .table-stack tfoot, .table-stack tr, .table-stack td, .table-stack th { display: block; width: 100%; }
   .table-stack thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; }
   .table-stack tr { background: var(--card); border: 1px solid var(--border); border-radius: var(--r-md); padding: var(--sp-2) var(--sp-3); margin-bottom: var(--sp-2); }
   .table-stack td { display: flex; justify-content: space-between; align-items: baseline; gap: var(--sp-3); padding: 6px 0 !important; border: none !important; text-align: right !important; white-space: normal !important; }
   .table-stack td + td { border-top: 1px solid var(--border) !important; }
   .table-stack td[data-label]::before { content: attr(data-label); flex-shrink: 0; text-align: left; font-family: var(--font-mono); font-size: var(--fs-xs); letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
   .table-stack td:not([data-label]) { justify-content: flex-start; text-align: left !important; }
+  /* A totals row leaves the columns it does not total empty: drop them. */
+  .table-stack tfoot td:empty { display: none; }
 }
 
 /* ── Shared UI primitives (src/components/ui) ──────────────────────────── */

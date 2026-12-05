@@ -5,6 +5,7 @@ import { loadJsPDF } from '../pdfLibs'
 import { sortPropertiesCanonically } from '../addressUtils'
 import { uid } from './_shared'
 import { geocodeProperty } from './geocoding'
+import { toMoveError } from '../propertyMove'
 
 export async function fetchProperties() {
   // compliance_items joined so the portfolio list cards can show an
@@ -77,6 +78,38 @@ export async function updateProperty(id, updates) {
     geocodeProperty(data.id, data.address).catch(() => {})
   }
   return data
+}
+
+/**
+ * Move a property to another company through the database function
+ * move_property_to_company, which moves every dependent row with it in one
+ * transaction and refuses when records tie the property to its current
+ * company. Throws an Error from toMoveError(): `unavailable` when the
+ * function is not in the database yet, `refused` with the reason otherwise.
+ * Returns the function's summary { property_id, from_company_id,
+ * to_company_id, rows_moved }.
+ */
+export async function movePropertyToCompany(propertyId, companyId) {
+  const { data, error } = await supabase.rpc('move_property_to_company', {
+    p_property_id: propertyId, p_target_company_id: companyId,
+  })
+  if (error) throw toMoveError(error)
+  return data
+}
+
+/**
+ * updateProperty for the Edit property form. A changed company never goes
+ * through a plain UPDATE (that left tenancies, receipts and the rest on the
+ * old company): the move runs first, and only when it succeeds are the other
+ * fields saved. If the move is refused or not available, nothing is written.
+ */
+export async function updatePropertyAndCompany(id, updates, currentCompanyId) {
+  const { company_id: nextCompanyId, ...rest } = updates || {}
+  const moving = nextCompanyId !== undefined && (nextCompanyId || null) !== (currentCompanyId || null)
+  if (!moving) return updateProperty(id, updates)
+  if (!nextCompanyId) throw new Error('Choose a company for this property')
+  await movePropertyToCompany(id, nextCompanyId)
+  return updateProperty(id, rest)
 }
 
 /**

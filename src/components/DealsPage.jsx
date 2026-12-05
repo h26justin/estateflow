@@ -333,6 +333,7 @@ export default function DealsPage({ user, companies, properties = [], onConvertT
   // The header stacks (title, then New deal, then full-width tabs) only on a
   // phone; an opened folding phone (~717px) has room for the one-row layout.
   const isPhone = useIsMobile(601)
+  const hasTabBar = useIsMobile()   // ≤768px: the bottom tab bar is showing
   const { T } = useTheme()
   const confirmDialog = useConfirm()
   // ── URL SYNC ───────────────────────────────────────────────────────────────
@@ -845,9 +846,11 @@ export default function DealsPage({ user, companies, properties = [], onConvertT
       </div>
 
       {/* Bulk actions for the selected deals. Selection is the "Select"
-          toggle on each card, shared with Compare. */}
+          toggle on each card, shared with Compare. On a phone the bar is
+          fixed above the tab bar (app.css .bulk-bar--fixed), or it would sit
+          above the list, out of sight of the card just ticked. */}
       {selectedDeals.length > 0 && !loading && !loadError && (
-        <div role="region" aria-label="Bulk actions" style={{display:'flex',gap:10,alignItems:'center',flexWrap:'wrap',background:T.surface,border:`1px solid ${T.border}`,borderRadius:6,padding:'8px 12px',marginBottom:12}}>
+        <div role="region" aria-label="Bulk actions" className={hasTabBar ? 'bulk-bar--fixed bulk-bar--pad' : undefined} style={{display:'flex',gap:hasTabBar?8:10,alignItems:'center',flexWrap:'wrap',background:T.surface,border:`1px solid ${T.border}`,borderRadius:6,padding:'8px 12px',marginBottom:12}}>
           <span role="status" style={{fontFamily:SANS,fontSize:FS.sm,fontWeight:700,color:T.text}}>{selectedDeals.length} selected</span>
           <select aria-label="Move selected deals to stage" value={bulkStage} onChange={e=>setBulkStage(e.target.value)} disabled={bulkBusy} style={filterSelect}>
             <option value="">Move to stage…</option>
