@@ -5,6 +5,7 @@ import { showAppToast } from '../lib/toast'
 import * as api from '../lib/api'
 import { Button, EmptyState, Modal } from './ui'
 import { SkeletonRows } from '../lib/Skeleton'
+import BankStatementUpload from './BankStatementUpload'
 
 // Bank Inbox — review and match incoming transactions to rent payments.
 //
@@ -42,6 +43,18 @@ export default function BankInboxModal({ onClose, properties = [], onMatched }) 
   const [selPropId, setSelPropId]   = useState('')
   const [selRpId, setSelRpId]       = useState('')
   const [busy, setBusy]             = useState(false)
+  const [showUpload, setShowUpload] = useState(false)
+  // Sync only means something once a live Open Banking connection exists;
+  // until then transactions arrive by statement upload.
+  const [hasLiveFeed, setHasLiveFeed] = useState(false)
+
+  useEffect(() => {
+    let cancelled = false
+    api.fetchBankConnections()
+      .then(rows => { if (!cancelled) setHasLiveFeed(rows.some(r => r.status === 'active' && r.provider !== api.STATEMENT_PROVIDER)) })
+      .catch(() => {})
+    return () => { cancelled = true }
+  }, [])
 
   const reload = useCallback(async () => {
     setLoading(true)
@@ -125,13 +138,22 @@ export default function BankInboxModal({ onClose, properties = [], onMatched }) 
               Bank Inbox
             </h2>
             <p style={{ fontFamily: SANS, fontSize: FS.base, color: T.muted, marginTop: 4 }}>
-              Review and match incoming transactions to rent.
+              Upload a bank statement, then match incoming payments to rent.
             </p>
           </div>
-          <Button variant="secondary" size="sm" onClick={syncNow}>↻ Sync</Button>
+          <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', justifyContent: 'flex-end' }}>
+            {!showUpload && <Button variant="primary" size="sm" onClick={() => setShowUpload(true)}>Upload statement</Button>}
+            {hasLiveFeed && <Button variant="secondary" size="sm" onClick={syncNow}>↻ Sync</Button>}
+          </div>
         </div>
 
         <div style={{ padding: '14px 26px 22px' }}>
+          {showUpload && (
+            <BankStatementUpload
+              onDone={() => { setFilter('unmatched'); reload(); onMatched?.() }}
+              onCancel={() => setShowUpload(false)}
+            />
+          )}
           {/* Filter tabs */}
           <div style={{ display: 'flex', gap: 8, marginBottom: 14 }}>
             {['unmatched', 'all'].map(f => (
@@ -155,7 +177,7 @@ export default function BankInboxModal({ onClose, properties = [], onMatched }) 
             <div style={{ background: T.bg, border: `1px solid ${T.border}`, borderRadius: 6 }}>
               {filter === 'unmatched'
                 ? <EmptyState compact icon="check-circle" title="No unmatched transactions" body="Everything is accounted for."/>
-                : <EmptyState compact icon="inbox" title="No transactions yet" body="Sync a connection to pull them in."/>}
+                : <EmptyState compact icon="inbox" title="No transactions yet" body="Upload a CSV or OFX statement from your bank to bring them in."/>}
             </div>
           ) : (
             <div style={{ display: 'grid', gap: 8, maxHeight: '60vh', overflowY: 'auto', paddingRight: 4 }}>
@@ -175,7 +197,7 @@ export default function BankInboxModal({ onClose, properties = [], onMatched }) 
                             {fmtAmount(t.amount, t.currency)}
                           </span>
                           <span style={{ fontFamily: mono, fontSize: FS.xs, color: T.muted }}>
-                            {fmtDate(t.posted_at)}
+                            {fmtDate(t.posted_at)}{t.account?.display_name ? ` · ${t.account.display_name}` : ''}
                           </span>
                           {matched && (
                             <span style={{

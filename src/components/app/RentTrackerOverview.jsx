@@ -237,16 +237,14 @@ export function RentTrackerOverview({companies, properties, fmt, openDetail, onD
               <span style={{fontSize:FS.xs,fontWeight:700,letterSpacing:'0.08em',padding:'1px 5px',borderRadius:3,background:T.blue+'33',color:T.blue}}>SOON</span>
             </button>
           )}
-          {/* Bank Inbox hidden while Open Banking integration is paused —
-              we don't yet have an approved AISP partner (GoCardless paused
-              signups, TrueLayer declined). Component + edge function code
-              are preserved; flip this back on once a provider is sorted.
-              The Connect button stays visible because its modal gracefully
-              shows a "register interest" form when no creds are set, which
-              is useful for gauging demand for the feature. */}
-          {false && (
+          {/* Bank Inbox is back (Dec 2026): transactions arrive by bank
+              statement upload (CSV / OFX) until a live Open Banking provider
+              is in place, so the inbox is useful without one. */}
+          {/* Same permission as editing rent: uploading and matching bank
+              lines changes what rent is recorded as received. */}
+          {(companies || []).some(c => canEditRent?.(c.id)) && (
             <button onClick={()=>setShowBankInbox(true)}
-              title="Review bank transactions & match to rent"
+              title="Upload bank statements and match payments to rent"
               style={{fontFamily:SANS,fontSize:FS.sm,fontWeight:700,padding:'6px 14px',borderRadius:4,cursor:'pointer',
                 border:`1px solid ${T.purple}`,background:(T.purple)+'22',color:T.purple,whiteSpace:'nowrap'}}>
               {isMobile ? 'Inbox' : 'Bank inbox'}
