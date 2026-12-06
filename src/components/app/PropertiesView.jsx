@@ -1,5 +1,5 @@
 import CompanyFilter from './CompanyFilter'
-import { useState, useRef, useId, useMemo, useLayoutEffect } from 'react'
+import { useState, useRef, useId, useMemo, useLayoutEffect, useEffect } from 'react'
 import useSlashFocus from '../../lib/useSlashFocus'
 import { canDo, canAdminCompany } from '../../lib/permissions'
 import ActionMenu from '../ActionMenu'
@@ -19,6 +19,7 @@ import { Button } from '../ui'
 import * as api from '../../lib/api'
 import { useConfirm } from '../../lib/ConfirmContext'
 import { downloadCsv } from '../../lib/csv'
+import { readPhotosPref, writePhotosPref } from '../../lib/propertyPhotos'
 import {
   PORTFOLIO_SORT_OPTIONS as SORT_OPTIONS, portfolioCsvRows, toggleSelected, setManySelected,
   pruneSelected, BULK_STATUS_TARGETS, planBulkStatus, bulkResultMessage, selectionState,
@@ -50,6 +51,26 @@ export function PropertiesView({
   const searchRef = useRef(null)
   const [filtersOpen, setFiltersOpen] = useState(false)
   const confirmDialog = useConfirm()
+
+  // ── Optional property photos ────────────────────────────────────────────
+  // Off by default (the list stays dense); the choice is remembered on this
+  // device. Cover photos load once when switched on, and again when a
+  // property is added or removed.
+  const [showPhotos, setShowPhotos] = useState(readPhotosPref)
+  const [coverPhotos, setCoverPhotos] = useState(null)
+  const propCount = properties?.length || 0
+  useEffect(() => {
+    if (!showPhotos) return
+    let cancelled = false
+    api.fetchPropertyCoverPhotos()
+      .then(m => { if (!cancelled) setCoverPhotos(m) })
+      .catch(() => { if (!cancelled) setCoverPhotos({}) })
+    return () => { cancelled = true }
+  }, [showPhotos, propCount])
+  function togglePhotos() {
+    setShowPhotos(on => { writePhotosPref(!on); return !on })
+  }
+  const photos = showPhotos ? (coverPhotos || {}) : null
 
   // ── Bulk selection ──────────────────────────────────────────────────────
   // Only properties the user may edit can be ticked, and only ones still in
@@ -289,6 +310,11 @@ export function PropertiesView({
           <span style={{display:'inline-flex',alignItems:'center',gap:6,whiteSpace:'nowrap'}}><Icon name="download" size={14}/>{!isMobile&&'Export CSV'}</span>
         </Button>
         {!isMobile&&selectBtn}
+        <Button variant="secondary" size="sm" onClick={togglePhotos} aria-pressed={showPhotos}
+          aria-label={showPhotos ? 'Hide property photos' : 'Show property photos'} title={showPhotos ? 'Hide property photos' : 'Show property photos'}
+          style={showPhotos ? {borderColor:T.gold,color:T.goldText,background:T.gold+'1A'} : undefined}>
+          <span style={{display:'inline-flex',alignItems:'center',gap:6,whiteSpace:'nowrap'}}><Icon name="image" size={14}/>{!isMobile&&'Photos'}</span>
+        </Button>
         {/* List / Grid layout toggle (grid is the redesign card view) */}
         <div role="group" aria-label="Layout" style={{display:'flex',gap:2,background:T.card,border:`1px solid ${T.border}`,borderRadius:6,padding:2,marginLeft:'auto'}}>
           {[['list','list','List'],['grid','grid-2','Grid']].map(([k,ic,lbl])=>(
@@ -381,8 +407,8 @@ export function PropertiesView({
       })()}
       <div style={barHeight ? {paddingBottom:barHeight+12} : undefined}>
       {propLayout==='grid'
-        ? <PropertyGrid filtered={filtered} fmt={fmt} openDetail={openDetail} calcGrossYield={calcGrossYield} yieldBasis={yieldBasis} selection={selection} selecting={selecting}/>
-        : <DraggablePropertyList filtered={filtered} fmt={fmt} openDetail={openDetail} calcGrossYield={calcGrossYield} setProperties={setProperties} properties={properties} sortBy={sortBy} yieldBasis={yieldBasis} selection={selection} selecting={selecting}/>}
+        ? <PropertyGrid filtered={filtered} fmt={fmt} openDetail={openDetail} calcGrossYield={calcGrossYield} yieldBasis={yieldBasis} selection={selection} selecting={selecting} photos={photos}/>
+        : <DraggablePropertyList filtered={filtered} fmt={fmt} openDetail={openDetail} calcGrossYield={calcGrossYield} setProperties={setProperties} properties={properties} sortBy={sortBy} yieldBasis={yieldBasis} selection={selection} selecting={selecting} photos={photos}/>}
       </div>
       </div>}
     </div>

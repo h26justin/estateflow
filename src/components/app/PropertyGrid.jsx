@@ -7,6 +7,7 @@ import { pressable } from '../../lib/pressable'
 import { fmtYield, hasYield } from '../../lib/format'
 import { Badge, CompanyPill } from './Badges'
 import { CardTick } from './DraggablePropertyList'
+import { PropertyPhoto } from './PropertyPhoto'
 
 // (ComplianceMatrix moved to components/CompliancePage.jsx — the matrix is
 // now a sub-view of the top-level Compliance page.)
@@ -17,8 +18,10 @@ import { CardTick } from './DraggablePropertyList'
 // type-icon tile, then name / company+status pills / rent · yield · compliance.
 // `selection` + `selecting` (optional): in select mode each card shows a tick
 // and a tap ticks it instead of opening the property.
+// `photos` (optional): { [property_id]: file_path } turns on a cover-photo
+// banner at the top of each card; null keeps the compact card.
 
-export function PropertyGrid({ filtered, fmt, openDetail, calcGrossYield, yieldBasis, selection, selecting }) {
+export function PropertyGrid({ filtered, fmt, openDetail, calcGrossYield, yieldBasis, selection, selecting, photos }) {
   const { T } = useTheme()
   if (!filtered.length) return <div style={{fontFamily:SANS,color:T.muted,fontSize:FS.base,padding:32,textAlign:'center'}}>No properties match your filters.</div>
   // Compliance footer chip — one consistent pill shape for every state.
@@ -39,17 +42,18 @@ export function PropertyGrid({ filtered, fmt, openDetail, calcGrossYield, yieldB
         return (
           <div key={p.id} className="card pcard" {...cardProps}
             style={{cursor:'pointer',display:'flex',flexDirection:'column',gap:9,padding:'14px 15px',borderLeft:`3px solid ${accent}`,boxShadow:ticked?`inset 0 0 0 1.5px ${T.gold}`:'none'}}>
+            {photos&&<PropertyPhoto p={p} path={photos[p.id]} banner T={T}/>}
             {/* Top: accent-tinted type-icon tile + name / pills / address */}
             <div style={{display:'flex',alignItems:'flex-start',gap:11,minWidth:0}}>
               {pick&&<CardTick p={p} selection={selection} T={T}/>}
-              <div title={p.prop_type || 'Property'} style={{position:'relative',width:38,height:38,borderRadius:6,background:accent+'1A',border:`1px solid ${accent}33`,display:'flex',alignItems:'center',justifyContent:'center',flexShrink:0}}>
+              {!photos&&<div title={p.prop_type || 'Property'} style={{position:'relative',width:38,height:38,borderRadius:6,background:accent+'1A',border:`1px solid ${accent}33`,display:'flex',alignItems:'center',justifyContent:'center',flexShrink:0}}>
                 <Icon name={tm.icon} size={19} color={accent}/>
                 {(tm.beds != null || tm.studio) && (
                   <span style={{position:'absolute',bottom:-5,right:-5,minWidth:18,height:18,padding:'0 3px',borderRadius:9,background:accent,color:'#fff',fontFamily:MONO,fontSize:FS.xs,fontWeight:700,display:'flex',alignItems:'center',justifyContent:'center',border:`1.5px solid ${T.surface}`}}>
                     {tm.studio ? 'S' : tm.beds}
                   </span>
                 )}
-              </div>
+              </div>}
               <div style={{flex:1,minWidth:0}}>
                 {/* Name gets the full width (wraps to 2 lines); pills sit below */}
                 <div style={{fontSize:14,fontWeight:700,color:T.text,lineHeight:1.3,display:'-webkit-box',WebkitLineClamp:2,WebkitBoxOrient:'vertical',overflow:'hidden'}}>{p.name}</div>

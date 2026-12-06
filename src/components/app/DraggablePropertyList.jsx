@@ -10,6 +10,7 @@ import { plural, fmtYield, hasYield } from '../../lib/format'
 import { propValue } from '../../lib/propertyValue'
 import { useIsMobile } from '../../lib/useWindowSize'
 import { Badge, CompanyPill } from './Badges'
+import { PropertyPhoto } from './PropertyPhoto'
 import { useClosedGroups } from '../../lib/navGroups'
 import { portfolioTotals, companyTotals, selectionState } from '../../lib/portfolioList'
 
@@ -108,7 +109,9 @@ export function CardTick({ p, selection, T }) {
 // canSelect(p) } adds a tick-box column to the desktop table for bulk actions.
 // The stacked cards only show their tick while `selecting` is on (the
 // toolbar's Select toggle), so a phone list stays clean the rest of the time.
-export function DraggablePropertyList({filtered, fmt, openDetail, calcGrossYield, setProperties, properties, sortBy, yieldBasis, selection, selecting}) {
+// `photos` (optional): { [property_id]: file_path } adds a cover thumbnail
+// beside each property's name; null keeps the dense list.
+export function DraggablePropertyList({filtered, fmt, openDetail, calcGrossYield, setProperties, properties, sortBy, yieldBasis, selection, selecting, photos}) {
   const [closedCos, toggleCo, setClosedCos] = useClosedGroups('properly.portfolio.closedCompanies')
   const [closedBuildings, toggleBuilding] = useClosedGroups('properly.portfolio.closedBuildings')
   const { T } = useTheme()
@@ -368,10 +371,13 @@ export function DraggablePropertyList({filtered, fmt, openDetail, calcGrossYield
                       {/* Property — the row's one keyboard "open" control. The
                           click itself is handled once, on the row, so the
                           whole line is a mouse target. */}
-                      <div role="cell" style={{minWidth:0,padding:'11px 0'}}>
+                      <div role="cell" style={{minWidth:0,padding:photos?'8px 0':'11px 0'}}>
                         <div {...pressable(open, { onClick: undefined })}
                           style={{minWidth:0,cursor:'pointer',borderRadius:R.sm,outlineOffset:4,
+                            ...(photos ? {display:'flex',alignItems:'center',gap:12} : null),
                             ...(inBuilding ? {marginLeft:6,paddingLeft:14,borderLeft:`2px solid ${T.gold}33`} : null)}}>
+                          {photos&&<PropertyPhoto p={p} path={photos[p.id]} size={48} T={T}/>}
+                          <div style={{minWidth:0,flex:1}}>
                           <div style={{display:'flex',alignItems:'center',gap:8,minWidth:0}}>
                             <span style={{fontFamily:SANS,fontSize:FS.body,fontWeight:600,color:T.text,...ellipsis}}>{displayName}</span>
                             {/* Under a company heading the chip would only
@@ -382,6 +388,7 @@ export function DraggablePropertyList({filtered, fmt, openDetail, calcGrossYield
                           <div style={{display:'flex',alignItems:'center',gap:8,minWidth:0,marginTop:2,fontFamily:SANS,fontSize:FS.sm,color:T.muted}}>
                             <span style={ellipsis}>{p.address}</span>
                             {p.managed_by&&<span style={{color:T.faint,display:'inline-flex',alignItems:'center',gap:4,flexShrink:0,maxWidth:'45%',...ellipsis}}><Icon name="building" size={11}/> {p.managed_by}</span>}
+                          </div>
                           </div>
                         </div>
                       </div>
@@ -519,6 +526,7 @@ export function DraggablePropertyList({filtered, fmt, openDetail, calcGrossYield
               </div>
             )}
             {!isCustomSort&&!tick&&!isNarrow&&<div style={{width:4,flexShrink:0}}/>}
+            {photos&&<div onClick={bodyProps.onClick} aria-hidden="true" style={{flexShrink:0,cursor:'pointer',alignSelf:isNarrow?'flex-start':'center'}}><PropertyPhoto p={p} path={photos[p.id]} size={isNarrow?52:56} T={T}/></div>}
             {isNarrow ? (
             /* Phone card: name + status on the first line, the address under
                it, then one line of figures. Nothing sits beside the address,
