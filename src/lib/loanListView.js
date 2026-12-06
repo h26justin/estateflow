@@ -53,7 +53,8 @@ export function buildLoanCsvRows(items, { companyName = () => '', propertyName =
     round2(num(loan.principal)), String(loan.received_date || '').slice(0, 10), num(loan.annual_rate), num(loan.term_months),
     repaymentLabel(loan.repayment_type) || '',
     loan.repayment_type === 'rolled_up' ? '' : round2(num(s.regularPayment)),
-    `${s.paidCount}/${s.periods}`, round2(num(s.paidToDate)), round2(num(s.outstanding)),
+    // "3 of 72", as the report CSV writes it: Excel reads "3/72" as a date.
+    `${s.paidCount} of ${s.periods}`, round2(num(s.paidToDate)), round2(num(s.outstanding)),
     s.nextDue?.due_date || '', statusLabel[s.status] || s.status || '',
   ])
   const t = loanTotals(items)

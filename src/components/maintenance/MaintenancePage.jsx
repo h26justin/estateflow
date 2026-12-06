@@ -121,6 +121,10 @@ export default function MaintenancePage({ user, companies = [], properties = [],
       {loading ? <SkeletonList count={4} />
         : failed ? <EmptyState compact icon="wrench" title="Maintenance jobs could not be loaded" body="Check your connection and reload the page." />
         : withProps.length === 0 ? <EmptyState icon="wrench" title="No maintenance jobs logged yet" body="Log a job from a property's Maintenance tab and it will appear here." />
+        // Only the default Open filter, nothing else narrowed: say so plainly.
+        : shown.length === 0 && filter === 'open' && !q && companyIds.length === 0
+          ? <EmptyState compact icon="wrench" title="No open jobs" body="Every logged job is complete."
+              action={<Button variant="secondary" size="sm" onClick={() => setFilter('all')}>Show all jobs</Button>} />
         : shown.length === 0 ? <EmptyState compact icon="wrench" title="No jobs match these filters"
             action={<Button variant="secondary" size="sm" onClick={() => { setFilter('all'); setCompanyIds([]); setQ('') }}>Clear filters</Button>} />
         : stacked ? (

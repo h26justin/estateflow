@@ -43,7 +43,9 @@ export function MobileDrawer({
             used to be the only scrolling part, and on a short phone (iPhone
             SE, 667px) the quick actions below squeezed it to nothing. On a
             tall phone the nav still grows, keeping the actions at the foot. */}
-        <div data-drawer-scroll style={{flex:1,minHeight:0,overflowY:'auto',overscrollBehavior:'contain',WebkitOverflowScrolling:'touch',display:'flex',flexDirection:'column'}}>
+        {/* A rule and a gap under the search row so headings scrolling up
+            stop at a clear edge instead of looking tucked under the box. */}
+        <div data-drawer-scroll style={{flex:1,minHeight:0,marginTop:12,borderTop:`1px solid ${T.border}`,overflowY:'auto',overscrollBehavior:'contain',WebkitOverflowScrolling:'touch',display:'flex',flexDirection:'column'}}>
         {/* Nav items — grouped with the same section headers as the
             desktop rail */}
         <nav aria-label="Primary" style={{flex:'1 0 auto',padding:'12px 0'}}>

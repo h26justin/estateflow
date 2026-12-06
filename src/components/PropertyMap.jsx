@@ -7,6 +7,10 @@ import { fmt } from '../lib/format'
 import { FLAT_PREFIX_RE, groupKeyForAddress } from '../lib/addressUtils'
 import { Skeleton } from '../lib/Skeleton'
 import { EmptyState } from './ui'
+import { PROPERTY_STATUS_LABELS } from '../lib/propertyStatus'
+
+// Readable status name for the legend, popups and building chips.
+const statusName = s => PROPERTY_STATUS_LABELS[s] || s
 
 /**
  * PropertyMap — a Mapbox-powered map of all visible properties.
@@ -491,7 +495,7 @@ export default function PropertyMap({ properties = [], onOpenProperty, setProper
               <div style={{ fontFamily: SANS, fontSize: FS.sm, color: T.muted, marginTop: 4 }}>{popupProp.address}</div>
             </div>
             <div style={{ padding: '12px 16px', display: 'grid', gap: 6 }}>
-              <Row label="Status" value={popupProp.status || '—'} valueColor={STATUS_COLOR[popupProp.status] || T.text}/>
+              <Row label="Status" value={popupProp.status ? statusName(popupProp.status) : '—'} valueColor={STATUS_COLOR[popupProp.status] || T.text}/>
               {popupProp.rent_pcm > 0 && <Row label="Monthly Rent" value={fmt(popupProp.rent_pcm)}/>}
               {popupProp.geocode_pinned && (
                 <div style={{ fontFamily: SANS, fontSize: FS.sm, color: T.faint, marginTop: 4 }}>
@@ -557,7 +561,7 @@ export default function PropertyMap({ properties = [], onOpenProperty, setProper
                   {Object.entries(statusCounts).map(([s, c]) => (
                     <span key={s} style={{ display: 'inline-flex', alignItems: 'center', gap: 4, padding: '2px 8px', borderRadius: 4, background: (STATUS_COLOR[s] || T.muted) + '22', color: STATUS_COLOR[s] || T.muted, fontFamily: mono, fontSize: FS.xs, fontWeight: 600 }}>
                       <span style={{ width: 6, height: 6, borderRadius: '50%', background: STATUS_COLOR[s] || T.muted }}/>
-                      {c} {s}
+                      {c} {statusName(s)}
                     </span>
                   ))}
                 </div>
@@ -624,7 +628,7 @@ export default function PropertyMap({ properties = [], onOpenProperty, setProper
           {Object.entries(STATUS_COLOR).map(([k, c]) => (
             <span key={k} style={{ display: 'inline-flex', alignItems: 'center', gap: 5 }}>
               <span style={{ width: 10, height: 10, borderRadius: '50%', background: c, border: '2px solid white', boxShadow: '0 1px 3px rgba(0,0,0,0.15)' }}/>
-              {k}
+              {statusName(k)}
             </span>
           ))}
           <span style={{ marginLeft: 'auto', color: T.faint }}>Click a number to see all flats. Drag a single pin to fix its location.</span>
