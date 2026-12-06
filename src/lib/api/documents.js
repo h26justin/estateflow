@@ -88,13 +88,18 @@ export async function uploadDocument(propertyId, propertyName, file, userId) {
 /**
  * Get a short-lived signed URL for a private document.
  * Returns a URL that expires after `expiresIn` seconds (default 5 minutes).
- * Use this every time you need to surface a doc to the user — never cache it.
+ * Use this every time you need to surface a doc to the user. (SignedPhoto
+ * keeps photo URLs in memory for their lifetime, see lib/photoUrlCache.js.)
+ *
+ * options.transform ({ width, height, resize, quality }) asks Supabase Storage
+ * for a resized copy, made on the fly from the original. Access is checked
+ * against the original object, so the storage policy is unchanged.
  */
-export async function getDocumentSignedUrl(filePath, expiresIn = 300) {
+export async function getDocumentSignedUrl(filePath, expiresIn = 300, options) {
   if (!filePath) return null
   const { data, error } = await supabase.storage
     .from('property-documents')
-    .createSignedUrl(filePath, expiresIn)
+    .createSignedUrl(filePath, expiresIn, options?.transform ? { transform: options.transform } : undefined)
   if (error) throw error
   return data?.signedUrl || null
 }
