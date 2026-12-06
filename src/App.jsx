@@ -37,7 +37,7 @@ import { isSafeUrl, calcGrossYield } from './lib/propertyCalcs'
 import { pressable } from './lib/pressable'
 import { plural } from './lib/format'
 import AppShellStyles from './lib/AppShellStyles'
-import { SettingsPage, ReportsPage, AdminDashboard, PrivacyPolicy, TermsOfService, SecurityPage, FeedbackPage, TenantReferenceModal, SuspendedAccessBanner, BuildingMortgageModal, CompanyOwnershipSection, HoldingGroupPanel, CompanyLegalOwnerSetting, PropertyModal, CompanyModal, DeleteConfirmModal, SellPropertyModal, DeleteCompanyModal, PaymentModal, CustomizeDashModal, TenantPortal, RefurbsPage, DayTrackerPage, CompliancePage, MtdItsaPage, ShortTermLetIncomePage, AutopilotPage, RentersRightsCopilot, StatementImporter, StatementAuditPage, ExternalLoansPage, MaintenancePage, DataImporter, OnboardingWizard, OnboardingTour, BulkAddPropertyModal, ReceiptScanModal } from './components/app/lazyViews'
+import { SettingsPage, ReportsPage, AdminDashboard, PrivacyPolicy, TermsOfService, SecurityPage, FeedbackPage, TenantReferenceModal, SuspendedAccessBanner, BuildingMortgageModal, CompanyOwnershipSection, HoldingGroupPanel, CompanyLegalOwnerSetting, CompanyVatSetting, PropertyModal, CompanyModal, DeleteConfirmModal, SellPropertyModal, DeleteCompanyModal, PaymentModal, CustomizeDashModal, TenantPortal, RefurbsPage, DayTrackerPage, CompliancePage, MtdItsaPage, ShortTermLetIncomePage, AutopilotPage, RentersRightsCopilot, StatementImporter, StatementAuditPage, ExternalLoansPage, MaintenancePage, DataImporter, OnboardingWizard, OnboardingTour, BulkAddPropertyModal, ReceiptScanModal } from './components/app/lazyViews'
 import { fmt } from './lib/appFmt'
 import { Badge } from './components/app/Badges'
 import { StatCard } from './components/app/StatCard'
@@ -227,6 +227,8 @@ function CompaniesPanel({ companies, setCompanies, user, showToast, T }) {
           {/* companies_update RLS lets only the owner (or a developer) write the
               company row, so admins see this read-only rather than hit an error. */}
           <CompanyLegalOwnerSetting company={c} canEdit={canWriteCoRow} showToast={showToast} T={T}
+            onUpdateCompany={row=>setCompanies(prev=>prev.map(x=>x.id===c.id?{...x,...row}:x))}/>
+          <CompanyVatSetting company={c} canEdit={canWriteCoRow} showToast={showToast} T={T}
             onUpdateCompany={row=>setCompanies(prev=>prev.map(x=>x.id===c.id?{...x,...row}:x))}/>
           <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(120px,1fr))',gap:12,marginBottom:22}}>
             <StatCard icon="home" label="Properties" value={cs.count} sub={`${cs.rented} rented · ${cs.vacant} vacant`}/>
@@ -1950,6 +1952,12 @@ export default function App({ initialLoginMode = null } = {}) {
       if (formData.legalOwner && formData.companyType !== 'holding') {
         try { co = await api.updateCompany(co.id, { legal_owner: formData.legalOwner }) }
         catch(e) { logError('handleSaveCo:legalOwner', e) }
+      }
+      // VAT registered: default false in the database, so only a "yes"
+      // needs writing. Non-fatal, like the legal owner.
+      if (formData.vatRegistered && formData.companyType !== 'holding') {
+        try { co = await api.updateCompany(co.id, { vat_registered: true }) }
+        catch(e) { logError('handleSaveCo:vatRegistered', e) }
       }
       // Auto-generate and save subdomain — operating companies only (a
       // holding company has no tenants, so no tenant-portal subdomain).

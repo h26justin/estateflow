@@ -33,7 +33,10 @@ export function DealsView({
           let lines = []
           let linesFailed = false
           try { lines = deal.id ? await fetchDealCostLines(deal.id) : [] } catch { linesFailed = true }
-          const { prefill, fromStatement } = propertyPrefillFromDeal(deal, lines)
+          // A VAT-registered company reclaims the VAT on its purchase costs,
+          // so it is left out of the property's costs (companies.vat_registered).
+          const company = (companies || []).find(c => c.id === deal.company_id)
+          const { prefill, fromStatement } = propertyPrefillFromDeal(deal, lines, { vatRecoverable: company?.vat_registered === true })
           setEditProp(prefill)
           // Remember which deal this came from. Once the property is
           // saved we soft-delete this deal so it leaves the Deals page.
