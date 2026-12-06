@@ -374,43 +374,24 @@ serve(async (req) => {
       const candidates: Candidate[] = []
       const ownerOf = (p: any) => (p?.user_id as string) || ownerId
 
-      // 3a. Arrears — property-level arrears field and overdue rent rows.
-      for (const p of props) {
-        if (Number(p.arrears) > 0) {
-          // The dedupe key encodes how much is owed (months of rent, or a
-          // £100 bucket when rent is unknown): acting on last month's arrears
-          // must not suppress a NEW missed month or a severity escalation
-          // via the 30-day rule in 3g. Unchanged facts keep the same key.
-          const rent = Number(p.rent_pcm || 0)
-          const owedBucket = rent > 0
-            ? `${Math.max(1, Math.ceil(Number(p.arrears) / rent))}m`
-            : `£${Math.round(Number(p.arrears) / 100) * 100}`
-          candidates.push({
-            company_id: companyId,
-            user_id: ownerOf(p),
-            property_id: p.id,
-            kind: 'arrears',
-            severity: Number(p.arrears) >= Number(p.rent_pcm || 0) ? 'high' : 'medium',
-            title: `Rent arrears on ${p.name || p.address || 'a property'}`,
-            draft_body: `Our records show outstanding rent of ${fmtGBP(Number(p.arrears))} on ${p.name || p.address}. Please arrange payment at your earliest convenience, or get in touch if you would like to discuss a payment plan.`,
-            due_date: null,
-            dedupe_key: `arrears:${p.id}:${owedBucket}`,
-            metadata: { arrears: Number(p.arrears), rent_pcm: Number(p.rent_pcm || 0), property: p.name || p.address },
-          })
-        }
-      }
-      // Overdue/late/partial rent rows grouped per property (count of months).
-      const overdueByProp: Record<string, { count: number; total: number; labels: string[] }> = {}
+      // 3a. Arrears. The rent records (overdue / late / partial periods) are
+      //     the figure the app shows as arrears; the hand-typed
+      //     properties.arrears is only a note (the Rent tab shows it as
+      //     "Manual note"). A tenant-facing draft must not quote the note when
+      //     the records say something else, so rows win, and a property with
+      //     only a note gets a draft that names no amount.
+      //     No £ total either: rent_payments.amount is what was RECEIVED, so
+      //     summing it over unpaid periods gave "totalling £0.00".
+      const overdueByProp: Record<string, { count: number; labels: string[] }> = {}
       for (const r of (rents || [])) {
         const k = r.property_id as string
-        if (!overdueByProp[k]) overdueByProp[k] = { count: 0, total: 0, labels: [] }
+        if (!overdueByProp[k]) overdueByProp[k] = { count: 0, labels: [] }
         overdueByProp[k].count++
-        overdueByProp[k].total += Number(r.amount || 0)
         if (r.month_label) overdueByProp[k].labels.push(r.month_label)
       }
       for (const [pid, agg] of Object.entries(overdueByProp)) {
         const p = propById[pid]
-        if (!p || Number(p.arrears) > 0) continue // already covered by arrears field above
+        if (!p) continue
         candidates.push({
           company_id: companyId,
           user_id: ownerOf(p),
@@ -418,12 +399,38 @@ serve(async (req) => {
           kind: 'arrears',
           severity: agg.count >= 2 ? 'high' : 'medium',
           title: `${agg.count} unpaid rent ${agg.count === 1 ? 'period' : 'periods'} on ${p.name || p.address || 'a property'}`,
-          draft_body: `We have ${agg.count} unpaid rent ${agg.count === 1 ? 'period' : 'periods'}${agg.labels.length ? ` (${agg.labels.slice(0, 4).join(', ')})` : ''} totalling ${fmtGBP(agg.total)}. Please arrange payment, or contact us to agree a way forward.`,
+          draft_body: `We have ${agg.count} unpaid rent ${agg.count === 1 ? 'period' : 'periods'}${agg.labels.length ? ` (${agg.labels.slice(0, 4).join(', ')})` : ''}. Please arrange payment, or contact us to agree a way forward.`,
           due_date: null,
           // Count in the key: a decision on "1 unpaid period" doesn't
           // suppress the escalated "2 unpaid periods" item (see 3g).
           dedupe_key: `arrears_rows:${pid}:${agg.count}`,
-          metadata: { unpaid_periods: agg.count, total: agg.total, property: p.name || p.address },
+          metadata: { unpaid_periods: agg.count, months: agg.labels.slice(0, 4), property: p.name || p.address },
+        })
+      }
+      for (const p of props) {
+        if (!(Number(p.arrears) > 0) || overdueByProp[p.id]) continue
+        // The dedupe key encodes how much the note says is owed (months of
+        // rent, or a £100 bucket when rent is unknown): acting on last
+        // month's note must not suppress a bigger one via the 30-day rule
+        // in 3g. Unchanged facts keep the same key.
+        const rent = Number(p.rent_pcm || 0)
+        const owedBucket = rent > 0
+          ? `${Math.max(1, Math.ceil(Number(p.arrears) / rent))}m`
+          : `£${Math.round(Number(p.arrears) / 100) * 100}`
+        candidates.push({
+          company_id: companyId,
+          user_id: ownerOf(p),
+          property_id: p.id,
+          kind: 'arrears',
+          severity: Number(p.arrears) >= Number(p.rent_pcm || 0) ? 'high' : 'medium',
+          // The title is sent to the drafting model as context, so it
+          // carries no amount either; the landlord sees the note on the Rent tab.
+          title: `Arrears noted on ${p.name || p.address || 'a property'} (manual note, not in the rent records)`,
+          draft_body: `Our records show rent outstanding on ${p.name || p.address}. Please arrange payment at your earliest convenience, or get in touch if you would like to discuss a payment plan.`,
+          due_date: null,
+          dedupe_key: `arrears:${p.id}:${owedBucket}`,
+          // No amount in the facts either (they go to the model too).
+          metadata: { arrears_note_only: true, property: p.name || p.address },
         })
       }
 

@@ -521,6 +521,7 @@ export function buildInsurancePremiums(policies = [], { today = isoToday(), type
       company: p.company?.name || coName(p.company_id) || p.company?.abbr || '',
       provider: p.provider || '', policyNumber: p.policy_number || '',
       covers: props.length === 0 ? 'Whole company' : props.map(x => x.name || x.address || '').filter(Boolean).join('; '),
+      coversCount: props.length,
       start, expiry, days: expiry ? dayDiff(today, expiry) : null,
       status, statusLabel: INS_STATUS[status], inForce: status === 'current',
       premium: round2(p.premium), paid: p.payment_freq === 'monthly' ? 'Monthly' : p.payment_freq === 'annual' ? 'Annual' : (p.payment_freq ? String(p.payment_freq) : ''),
@@ -540,14 +541,24 @@ export function buildInsurancePremiums(policies = [], { today = isoToday(), type
   }
 }
 
+export const INSURANCE_PDF_HEADERS = Object.freeze([
+  { label: 'Policy', w: 0.16 }, { label: 'Type', w: 0.10 }, { label: 'Company', w: 0.11 }, { label: 'Provider', w: 0.12 },
+  { label: 'Covers', w: 0.20 }, { label: 'Expiry', w: 0.09 }, { label: 'Status', w: 0.10 }, { label: 'Annual premium', w: 0.12, align: 'right' },
+])
+export const pdfCovers = r => (r.coversCount > 2 ? `${r.coversCount} properties` : r.covers)
+
 export function insurancePremiumsExports(model, { fmt }) {
   const { rows, totals, byCompany } = model
   const pdf = {
     title: 'Insurance Premiums',
     note: `As at ${model.asOf}. ${INSURANCE_PREMIUMS_NOTE}`,
     kpis: [['Annual premium in force', fmt(totals.inForce)], ['Policies in force', String(totals.inForceCount)], [`Expiring within ${INSURANCE_SOON_DAYS} days`, String(model.expiringSoon)], ['Expired on file', String(model.expired)]],
-    headers: ['Policy', 'Type', 'Company', 'Provider', 'Covers', 'Expiry', 'Status', 'Annual premium'],
-    rows: rows.length ? rows.map(r => [r.name, r.type, r.company, r.provider, r.covers, r.expiry || '—', r.statusLabel, fmt(r.premium)]) : [['No insurance policies recorded', '', '', '', '', '', '', '']],
+    // Fixed widths (fractions of the page): sized to content, eight columns
+    // split a date mid-way ("2026-1" / "2-19") and STATUS into "STAT US".
+    headers: INSURANCE_PDF_HEADERS,
+    // A portfolio policy's property list can't fit a cell (it was cut off
+    // mid-name), so the PDF counts them; the CSV keeps every name.
+    rows: rows.length ? rows.map(r => [r.name, r.type, r.company, r.provider, pdfCovers(r), r.expiry || '—', r.statusLabel, fmt(r.premium)]) : [['No insurance policies recorded', '', '', '', '', '', '', '']],
     totals: rows.length ? ['Total in force', '', '', '', '', '', '', fmt(totals.inForce)] : undefined,
   }
   const csv = [

@@ -32,6 +32,8 @@ import { groupLoansByCompany, loanTotals, buildLoanCsvRows } from '../lib/loanLi
 
 const mono = MONO
 const fmt = n => '£' + Math.round(Number(n) || 0).toLocaleString('en-GB')
+// Minimum touch target for the tick-off boxes (WCAG 2.5.5).
+const TICK_TARGET = { display: 'inline-flex', alignItems: 'center', justifyContent: 'center', minWidth: 44, minHeight: 44, cursor: 'pointer' }
 const fmtP = n => '£' + (Number(n) || 0).toLocaleString('en-GB', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
 const fmtDate = d => d ? new Date(String(d).slice(0, 10) + 'T00:00:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) : '—'
 const typeLabel = v => REPAYMENT_TYPES.find(t => t.value === v)?.short || v
@@ -248,10 +250,13 @@ function ScheduleRow({ row, canEdit, onTick, onUntick, onUpdateTick, T, isMobile
   }
 
   return <tr style={{ background: row.overdue ? T.red + '0d' : 'transparent', opacity: paid ? 0.8 : 1 }}>
-    <td style={{ ...td, width: 36 }}>
-      <input type="checkbox" checked={paid} onChange={toggle} disabled={!canEdit || busy}
-        aria-label={paid ? `Untick payment ${row.period}` : `Tick off payment ${row.period} as paid`}
-        style={{ width: 18, height: 18, cursor: canEdit ? 'pointer' : 'default', accentColor: T.green }} />
+    <td style={{ ...td, width: 44, padding: 0 }}>
+      {/* The label is the 44px tap target; the box stays 18px. */}
+      <label style={{ ...TICK_TARGET, cursor: canEdit && !busy ? 'pointer' : 'default' }}>
+        <input type="checkbox" checked={paid} onChange={toggle} disabled={!canEdit || busy}
+          aria-label={paid ? `Untick payment ${row.period}` : `Tick off payment ${row.period} as paid`}
+          style={{ width: 18, height: 18, margin: 0, cursor: canEdit ? 'pointer' : 'default', accentColor: T.green }} />
+      </label>
     </td>
     <td style={{ ...td, color: T.muted }}>{row.period}</td>
     <td style={{ ...td, color: tone, fontWeight: row.overdue ? 700 : 400 }}>{fmtDate(row.due_date)}{row.overdue && <span style={{ fontSize: FS.xs, marginLeft: 6 }}>OVERDUE</span>}</td>
@@ -470,6 +475,15 @@ export default function ExternalLoansPage({ companies = [], companySettings = {}
     if (created) patchPayments(loan.id, ps => [...ps, created])
     return !!created
   }
+  // Records the payment in this tracker only; nothing is paid or moved.
+  async function confirmQuickTick(loan, row) {
+    if (!await confirmDialog({
+      title: 'Tick off this payment?',
+      body: `${loan.lender_name}, ${fmtP(row.payment)} due ${fmtDate(row.due_date)}. This records it as paid in the tracker; nothing in your bank or accounts changes. You can untick it on the loan's schedule.`,
+      confirmLabel: 'Tick off',
+    })) return
+    await tickFor(loan)(row)
+  }
   const untickFor = loan => async row => {
     const ok = await run(() => api.untickExternalLoanPayment(row.paid.id))
     if (ok) patchPayments(loan.id, ps => ps.filter(p => p.id !== row.paid.id))
@@ -626,8 +640,12 @@ export default function ExternalLoansPage({ companies = [], companySettings = {}
         {upcoming.map(({ loan, row }) => {
           const canEdit = canEditFor(loan.company_id)
           return <div key={loan.id + ':' + row.period} style={{ display: 'flex', gap: 10, alignItems: 'center', padding: '8px 0', borderTop: `1px solid ${T.border}` }}>
-            {canEdit && <input type="checkbox" checked={false} onChange={() => tickFor(loan)(row)} aria-label={`Tick off ${loan.lender_name} payment due ${row.due_date}`}
-              style={{ width: 18, height: 18, cursor: 'pointer', accentColor: T.green, flexShrink: 0 }} />}
+            {/* A tick here takes the row off the list, so a stray tap is
+                confirmed first; the label gives the box a 44px tap target. */}
+            {canEdit && <label style={{ ...TICK_TARGET, flexShrink: 0 }}>
+              <input type="checkbox" checked={false} onChange={() => confirmQuickTick(loan, row)} aria-label={`Tick off ${loan.lender_name} payment due ${row.due_date}`}
+                style={{ width: 18, height: 18, margin: 0, cursor: 'pointer', accentColor: T.green }} />
+            </label>}
             <button onClick={() => { setSelectedId(loan.id); setMode('view') }} style={{ flex: 1, minWidth: 0, textAlign: 'left', background: 'none', border: 'none', padding: 0, cursor: 'pointer', color: T.text }}>
               <div style={{ fontSize: 13, fontWeight: 600, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{loan.lender_name}</div>
               <div style={{ fontFamily: mono, fontSize: FS.xs, color: row.overdue ? T.red : T.muted }}>{row.overdue ? 'Overdue · ' : ''}{fmtDate(row.due_date)}</div>

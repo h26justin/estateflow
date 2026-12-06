@@ -9,7 +9,7 @@ import { SkeletonRows } from '../../lib/Skeleton'
 import { Button, EmptyState } from '../ui'
 
 // ── OVERVIEW TAB ─────────────────────────────────────────────────────────────
-export function OverviewTab({selected, fmt, calcMonthlyMortgage, calcGrossYield, isAdmin, user, showToast, canViewFinancial = true, canEditProperty = true}) {
+export function OverviewTab({selected, fmt, calcMonthlyMortgage, calcGrossYield, isAdmin, user, showToast, canViewFinancial = true, canViewRent = canViewFinancial, canEditProperty = true}) {
   const { T } = useTheme()
   const confirm = useConfirm()
   const [allNotes, setAllNotes] = useState([])
@@ -62,7 +62,8 @@ export function OverviewTab({selected, fmt, calcMonthlyMortgage, calcGrossYield,
           {l:'Purchase Price',   v:canViewFinancial?fmt(selected.purchase_price):HIDDEN,     c:T.goldText},
           {l:'Estimated Value',  v:canViewFinancial?fmt(selected.est_value):HIDDEN,          c:T.goldText},
           {l:'Gross Yield',      v:canViewFinancial?(yield_>0?yield_.toFixed(1)+'%':'—'):HIDDEN, c:T.green},
-          {l:'Monthly Rent',     v:canViewFinancial?fmt(selected.rent_pcm):HIDDEN,           c:T.green},
+          // Rent follows view_rent, as the Rent tab does (Viewers hold it).
+          {l:'Monthly Rent',     v:canViewRent?fmt(selected.rent_pcm):HIDDEN,                c:T.green},
           {l:'Monthly Mortgage', v:canViewFinancial?(mortgage>0?fmt(mortgage):'—'):HIDDEN,   c:T.purple},
           {l:'Arrears',          v:fmt(selected.arrears||0),                                  c:(selected.arrears||0)>0?T.red:T.green},
         ].map((item,i)=>(

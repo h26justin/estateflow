@@ -25,6 +25,7 @@ import { showAppToast } from '../lib/toast'
 import MoneyInput from '../lib/MoneyInput'
 import { isoToday, daysBetween } from '../lib/rentEngine'
 import { policiesForCompanies } from '../lib/companyScope'
+import { readableOr, normalizeHex } from '../lib/contrast'
 import { addMonthsISO } from '../lib/possessionRules'
 import { isFormDirty } from '../lib/modalUtils'
 import { Button, EmptyState, Modal } from './ui'
@@ -118,6 +119,9 @@ export default function InsurancePage({ user, companies = [], properties = [], s
   // What the portfolio pays a year: policies in force today only (see
   // lib/insuranceView.js), for the companies the filter shows. Not narrowed
   // by the view tabs or the search, so the figure stays a portfolio total.
+  // Policies that already have a renewal (another policy points back at them).
+  // Uses every loaded policy so a renewal filed under another company counts.
+  const renewedIds = useMemo(() => new Set(allPolicies.map(p => p.previous_policy_id).filter(Boolean)), [allPolicies])
   const premiums = useMemo(
     () => annualPremiumTotals(policies.filter(p => inCompanySelection(coFilter, p.company_id)), isoToday()),
     [policies, coFilter]
@@ -277,7 +281,7 @@ export default function InsurancePage({ user, companies = [], properties = [], s
             <div style={{ marginTop: 10, borderTop: `1px solid ${T.border}` }}>
               {premiumCos.map(c => (
                 <div key={c.id} style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '7px 0', borderBottom: `1px solid ${T.border}`, fontFamily: SANS, fontSize: FS.sm }}>
-                  <span style={{ fontFamily: mono, fontSize: FS.xs, fontWeight: 700, color: c.color || T.goldText, minWidth: 48 }}>{c.abbr}</span>
+                  <span style={{ fontFamily: mono, fontSize: FS.xs, fontWeight: 700, color: readableOr(normalizeHex(c.color), T.card, T.goldText), minWidth: 48 }}>{c.abbr}</span>
                   <span style={{ flex: 1, minWidth: 0, color: T.text, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{c.name}</span>
                   <span style={{ color: T.muted }}>{plural(premiums.byCompany[c.id].count, 'policy', 'policies')}</span>
                   <span style={{ fontFamily: mono, fontWeight: 700, color: T.text, minWidth: 90, textAlign: 'right', fontVariantNumeric: 'tabular-nums' }}>{fmt(premiums.byCompany[c.id].total)}</span>
@@ -358,7 +362,7 @@ export default function InsurancePage({ user, companies = [], properties = [], s
               key={p.id}
               policy={p}
               onEdit={() => setEditing(p)}
-              onRenew={() => handleRenew(p)}
+              onRenew={renewedIds.has(p.id) ? null : () => handleRenew(p)}
               onDelete={() => handleDelete(p)}
               onShowHistory={() => { setView('history'); setHistoryChainId(p.id) }}
               onOpenProperty={openProperty}
@@ -541,7 +545,9 @@ function PolicyRow({ policy, onEdit, onRenew, onDelete, onShowHistory, onOpenPro
             History
           </button>
         )}
-        {(bucket === 'expired' || bucket === 'urgent' || bucket === 'soon') && (
+        {/* No Renew once a renewal exists (onRenew is null): a second one
+            would fork the history chain. */}
+        {onRenew && (bucket === 'expired' || bucket === 'urgent' || bucket === 'soon') && (
           <button onClick={onRenew} title="Create next year's renewal"
             style={{ fontFamily: SANS, fontSize: FS.sm, padding: '5px 10px', borderRadius: 4, cursor: 'pointer',
               background: T.gold + '22', border: `1px solid ${T.gold}`, color: T.goldText, fontWeight: 700 }}>
