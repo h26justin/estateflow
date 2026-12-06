@@ -1,12 +1,16 @@
+import { useState } from 'react'
 import { SignedPhoto, THUMB_CARD, THUMB_GRID } from '../../lib/SignedPhoto'
 import { Icon } from '../../lib/icons'
 import { propTypeMeta } from '../../lib/propertyCalcs'
+import { streetViewUrl } from '../../lib/streetView'
 
 // Property cover photo for the Portfolio page's optional photo view.
 // `size` (px) draws a square thumbnail for list rows; `banner` fills the top
-// of a grid card. With no photo uploaded, a tinted tile with the property-type
-// icon keeps the rows and cards lined up.
+// of a grid card. With no photo uploaded it shows live Google Street View of
+// the address (when a Maps key is configured); failing that, a tinted tile
+// with the property-type icon keeps the rows and cards lined up.
 export function PropertyPhoto({ p, path, size = 44, banner = false, T }) {
+  const [svFailed, setSvFailed] = useState(false)
   const accent = p.company?.color || T.gold
   const shape = banner
     ? { width: '100%', aspectRatio: '16 / 9', borderRadius: 6, display: 'block' }
@@ -14,6 +18,15 @@ export function PropertyPhoto({ p, path, size = 44, banner = false, T }) {
   if (path) {
     return (
       <SignedPhoto path={path} alt="" wrapAnchor={false} thumb={banner ? THUMB_GRID : THUMB_CARD}
+        style={{ ...shape, objectFit: 'cover', border: `1px solid ${T.border}` }}/>
+    )
+  }
+  const sv = svFailed ? null
+    : banner ? streetViewUrl(p.address, 640, 360) : streetViewUrl(p.address, size * 2, size * 2)
+  if (sv) {
+    return (
+      <img src={sv} alt="" loading="lazy" title="Google Street View (no photo uploaded yet)"
+        onError={() => setSvFailed(true)}
         style={{ ...shape, objectFit: 'cover', border: `1px solid ${T.border}` }}/>
     )
   }
