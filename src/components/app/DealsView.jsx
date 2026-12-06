@@ -1,4 +1,6 @@
-import { propertyPrefillFromDeal } from '../../lib/dealConvert'
+import { useState } from 'react'
+import { propertyPrefillFromDeal, matchingProperties, prefillForExistingProperty } from '../../lib/dealConvert'
+import ConvertTargetModal from '../ConvertTargetModal'
 import { fetchDealCostLines } from '../../lib/api'
 import { canUseInvestorFeatures } from '../../lib/tierGating'
 import { DealsPage } from './lazyViews'
@@ -10,8 +12,32 @@ export function DealsView({
   setDashboardDeals, convertRefreshKey, setEditProp, setConvertSourceDealId, setConvertSourceDeal,
   setShowAddProp, setProperties,
 }) {
+  // A converted deal whose address is already a property: the person picks
+  // that property to update, or creates a new one anyway.
+  const [choice, setChoice] = useState(null) // { deal, prefill, matches, toast }
+
+  function openForm(deal, prefill, toast) {
+    setEditProp(prefill)
+    // Remember which deal this came from. Once the property is saved the
+    // deal's attachments are carried across and the deal moves to Trash.
+    setConvertSourceDealId(deal.id)
+    setConvertSourceDeal(deal)
+    setShowAddProp(true)
+    showToast(...toast)
+  }
+
   return (
     <div className="fade">
+      {choice && (
+        <ConvertTargetModal deal={choice.deal} matches={choice.matches} companies={companies}
+          onCancel={() => setChoice(null)}
+          onCreate={() => { const c = choice; setChoice(null); openForm(c.deal, c.prefill, c.toast) }}
+          onUpdate={property => {
+            const c = choice; setChoice(null)
+            openForm(c.deal, { ...prefillForExistingProperty(property, c.prefill), _from_deal: true },
+              ['Existing property updated with the deal figures: review and save', c.toast[1]])
+          }}/>
+      )}
       <DealsPage user={user} companies={companies} properties={properties} showToast={showToast} activeFlags={activeFlags}
         canUseInvestor={canUseInvestorFeatures({ subs: companySubs, companies, isPlatformAdmin })}
         onDealsChange={setDashboardDeals}
@@ -37,15 +63,14 @@ export function DealsView({
           // so it is left out of the property's costs (companies.vat_registered).
           const company = (companies || []).find(c => c.id === deal.company_id)
           const { prefill, fromStatement } = propertyPrefillFromDeal(deal, lines, { vatRecoverable: company?.vat_registered === true })
-          setEditProp(prefill)
-          // Remember which deal this came from. Once the property is
-          // saved we soft-delete this deal so it leaves the Deals page.
-          setConvertSourceDealId(deal.id)
-          setConvertSourceDeal(deal)
-          setShowAddProp(true)
-          showToast(linesFailed ? 'Could not read the completion costs: pre-filled from the deal estimates. Check the figures.'
+          const toast = [linesFailed ? 'Could not read the completion costs: pre-filled from the deal estimates. Check the figures.'
             : fromStatement ? 'Pre-filled from the approved completion costs: review and save'
-            : 'Deal data pre-filled — review and save', linesFailed ? 'error' : undefined)
+            : 'Deal data pre-filled — review and save', linesFailed ? 'error' : undefined]
+          // Never a silent duplicate: an address already in the portfolio
+          // asks whether to update that property instead.
+          const matches = matchingProperties(deal, properties)
+          if (matches.length) setChoice({ deal, prefill, matches, toast })
+          else openForm(deal, prefill, toast)
         }}/>
     </div>
   )

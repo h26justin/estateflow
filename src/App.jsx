@@ -1702,6 +1702,59 @@ export default function App({ initialLoginMode = null } = {}) {
     window.dispatchEvent(new CustomEvent('ownproperly:set-settings-tab', { detail: { tab } }))
   }
 
+  // After a deal is converted, into a new property or an existing one:
+  // carry its refurb across as a project (unless one is already linked, or
+  // the existing property already has a live one), copy its photos and
+  // documents onto the property, then soft-delete the deal (Trash, 30 days).
+  // Best-effort throughout: the property is already saved.
+  async function retireConvertedDeal(propId, companyId, { existing }) {
+    const d = convertSourceDeal
+    const target = properties.find(p => p.id === propId)
+    const alreadyLinked = !!d?.refurb_project_id || properties.some(p =>
+      (p.refurb_projects || []).some(rp => !rp.deleted_at && rp.deal_id === convertSourceDealId))
+      || (existing && (target?.refurb_projects || []).some(rp => !rp.deleted_at))
+    if (d && !alreadyLinked && (Number(d.refurb_cost) > 0 || d.refurb_start_date || d.refurb_end_date)) {
+      try {
+        const project = await api.createRefurbProject({
+          property_id: propId, company_id: companyId || d.company_id || null,
+          title: 'Refurbishment', stage: 'planned',
+          agreed_price: Number(d.refurb_cost) || 0,
+          start_date: d.refurb_start_date || null, target_end_date: d.refurb_end_date || null,
+          original_end_date: d.refurb_end_date || null, deal_id: convertSourceDealId,
+          expected_value_after: Number(d.brrr_end_value) || null,
+          expected_rent_after: Number(d.monthly_rent) || null,
+          funding: d.purchase_type === 'bridge' ? 'bridge' : d.purchase_type === 'cash' ? 'cash' : 'mortgage',
+        })
+        setProperties(prev=>prev.map(p=>p.id===propId?{...p,refurb_projects:[...(p.refurb_projects||[]),project],refurb_status:'planned'}:p))
+      } catch (e) {
+        console.error('failed to create refurb project from deal', e)
+        showToast(`Property ${existing ? 'updated' : 'added'} — add the refurb on its Refurb tab`, 'error')
+      }
+    }
+    setConvertSourceDeal(null)
+    const verb = existing ? 'Property updated' : 'Property added'
+    let carried = null
+    try { carried = await api.carryDealAttachmentsToProperty(convertSourceDealId, propId, user.id) }
+    catch (e) { console.error('failed to carry deal attachments', e) }
+    try {
+      await api.deleteDeal(convertSourceDealId, user.id)
+      setConvertRefreshKey(k => k + 1) // tell DealsPage to refresh its list
+      const parts = []
+      if (carried?.photos) parts.push(`${carried.photos} photo${carried.photos === 1 ? '' : 's'}`)
+      if (carried?.documents) parts.push(`${carried.documents} document${carried.documents === 1 ? '' : 's'}`)
+      showToast(parts.length
+        ? `${verb} — ${parts.join(' and ')} carried across, deal moved to Trash`
+        : `${verb} — deal moved to Trash`)
+      if (carried?.failed?.length) {
+        showToast(`${carried.failed.length} attachment${carried.failed.length === 1 ? '' : 's'} could not be carried across — still on the deal in Trash`, 'error')
+      }
+    } catch (e) {
+      console.error('failed to retire converted deal', e)
+      showToast(`${verb} — but the deal could not be removed, delete it manually`, 'error')
+    }
+    setConvertSourceDealId(null)
+  }
+
   async function handleSaveProp(formData){
     try{
       // Strip the compliance payload from the property write — it gets
@@ -1734,7 +1787,10 @@ export default function App({ initialLoginMode = null } = {}) {
         setProperties(prev=>prev.map(p=>p.id===editProp.id?{...p,...updated}:p))
         if(moveProblem) setEditProp(prev=>prev?.id===editProp.id?{...prev,...updated}:prev)
         propId = editProp.id
-        if(!moveProblem) showToast('Property updated')
+        // A deal converted into this existing property (never a duplicate
+        // record): carry its attachments across and retire it, as for a new one.
+        if(!moveProblem && convertSourceDealId) await retireConvertedDeal(propId, updated.company_id || editProp.company_id, { existing: true })
+        else if(!moveProblem) showToast('Property updated')
       }else{
         const created=await api.createProperty({...propData,user_id:user.id})
         setProperties(prev=>[...prev,created])
@@ -1745,60 +1801,8 @@ export default function App({ initialLoginMode = null } = {}) {
         // (restorable for 30 days), matching the manual delete users were
         // doing by hand. Best-effort: the property is already saved, so a
         // failed deal-delete shouldn't block the success path.
-        if (convertSourceDealId) {
-          // Carry the refurb across as a project: the deal's refurb budget
-          // becomes the agreed price, its refurb dates the schedule, and
-          // the BRRR end value the expected value after. Best-effort.
-          const d = convertSourceDeal
-          // Never a duplicate: a deal already linked to a refurb project
-          // (deals.refurb_project_id), or one a project already points back
-          // at (refurb_projects.deal_id), keeps that project instead.
-          const alreadyLinked = !!d?.refurb_project_id || properties.some(p =>
-            (p.refurb_projects || []).some(rp => !rp.deleted_at && rp.deal_id === convertSourceDealId))
-          if (d && !alreadyLinked && (Number(d.refurb_cost) > 0 || d.refurb_start_date || d.refurb_end_date)) {
-            try {
-              const project = await api.createRefurbProject({
-                property_id: propId, company_id: created.company_id || d.company_id || null,
-                title: 'Refurbishment', stage: 'planned',
-                agreed_price: Number(d.refurb_cost) || 0,
-                start_date: d.refurb_start_date || null, target_end_date: d.refurb_end_date || null,
-                original_end_date: d.refurb_end_date || null, deal_id: convertSourceDealId,
-                expected_value_after: Number(d.brrr_end_value) || null,
-                expected_rent_after: Number(d.monthly_rent) || null,
-                funding: d.purchase_type === 'bridge' ? 'bridge' : d.purchase_type === 'cash' ? 'cash' : 'mortgage',
-              })
-              setProperties(prev=>prev.map(p=>p.id===propId?{...p,refurb_projects:[...(p.refurb_projects||[]),project],refurb_status:'planned'}:p))
-            } catch (e) {
-              console.error('failed to create refurb project from deal', e)
-              showToast('Property added — add the refurb on its Refurb tab', 'error')
-            }
-          }
-          setConvertSourceDeal(null)
-          // Carry the deal's photos and documents onto the new property
-          // first (copied into this user's folder), then retire the deal.
-          let carried = null
-          try { carried = await api.carryDealAttachmentsToProperty(convertSourceDealId, created.id, user.id) }
-          catch (e) { console.error('failed to carry deal attachments', e) }
-          try {
-            await api.deleteDeal(convertSourceDealId, user.id)
-            setConvertRefreshKey(k => k + 1) // tell DealsPage to refresh its list
-            const parts = []
-            if (carried?.photos) parts.push(`${carried.photos} photo${carried.photos === 1 ? '' : 's'}`)
-            if (carried?.documents) parts.push(`${carried.documents} document${carried.documents === 1 ? '' : 's'}`)
-            showToast(parts.length
-              ? `Property added — ${parts.join(' and ')} carried across, deal moved to Trash`
-              : 'Property added — deal moved to Trash')
-            if (carried?.failed?.length) {
-              showToast(`${carried.failed.length} attachment${carried.failed.length === 1 ? '' : 's'} could not be carried across — still on the deal in Trash`, 'error')
-            }
-          } catch (e) {
-            console.error('failed to retire converted deal', e)
-            showToast('Property added — but the deal could not be removed, delete it manually', 'error')
-          }
-          setConvertSourceDealId(null)
-        } else {
-          showToast('Property added')
-        }
+        if (convertSourceDealId) await retireConvertedDeal(propId, created.company_id, { existing: false })
+        else showToast('Property added')
       }
 
       // On Rental Market: open / close the dated non-chargeable period so the
