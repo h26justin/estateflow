@@ -29,6 +29,8 @@ import { Button, EmptyState } from './ui'
 import ActionMenu from './ActionMenu'
 import { CostsFundingTab, CompanyFundingDashboard, DealExportMenu } from './DealFinance'
 import DealDocumentExtract, { isExtractableDoc } from './DealDocumentExtract'
+import StageDatesModal from './StageDatesModal'
+import { stageDatesToAsk, reachesExchange, initialStageDates, trackerDate } from '../lib/dealStageDates'
 import { runDealExport } from '../lib/dealExportRun'
 import { validCompanySelection, inCompanySelection, migrateCompanySelection } from '../lib/companyFilter'
 import { DEFAULT_FILTERS, DUE_OPTIONS, SORT_OPTIONS, matchesFilters, sortDeals, ownerOptions, cleanViews, upsertView, isFiltered } from '../lib/dealViews'
@@ -594,17 +596,31 @@ export default function DealsPage({ user, companies, properties = [], onConvertT
   // Bulk stage change: the same api.updateDeal call the stage picker on a
   // single deal makes, once per selected deal. Deals already at that stage
   // are left alone.
+  // A move to (or past) Exchanged or Completed asks for the real dates
+  // once (lib/dealStageDates); each deal gets the dates for the stages its
+  // own move reaches.
+  const [bulkStagePrompt, setBulkStagePrompt] = useState(null) // { stage, targets, asks }
   async function bulkChangeStage() {
     const stage = bulkStage
     const targets = selectedDeals.filter(d => (d.status || 'analysing') !== stage)
     if (!stage || bulkBusy) return
     const label = STATUS_CFG[stage]?.label || stage
     if (!targets.length) { showToast(`Every selected deal is already at ${label}`); return }
+    const fields = new Set(targets.flatMap(d => stageDatesToAsk(d.status, stage).map(a => a.field)))
+    const asks = stageDatesToAsk('analysing', stage).filter(a => fields.has(a.field))
+    if (asks.length) { setBulkStagePrompt({ stage, targets, asks }); return }
     if (!await confirmDialog({ title: `Move ${targets.length} deal${targets.length === 1 ? '' : 's'} to ${label}?`,
       body: `${namesOf(targets)}. Each deal's stage history records the change. Nothing else on the deals changes.`, confirmLabel: `Move to ${label}` })) return
+    await runBulkStage(stage, targets, {})
+  }
+  async function runBulkStage(stage, targets, dates) {
+    const label = STATUS_CFG[stage]?.label || stage
     setBulkBusy(true)
     const updated = []
-    const result = await runBulk(targets, async d => { updated.push(await api.updateDeal(d.id, { status: stage })) })
+    const result = await runBulk(targets, async d => {
+      const own = Object.fromEntries(stageDatesToAsk(d.status, stage).filter(a => dates[a.field]).map(a => [a.field, dates[a.field]]))
+      updated.push(await api.updateDeal(d.id, { status: stage, ...own }))
+    })
     if (updated.length) setDeals(prev => prev.map(d => updated.find(u => u.id === d.id) || d))
     setBulkBusy(false); setBulkStage('')
     if (!result.failed.length) setCompareIds([])
@@ -862,6 +878,16 @@ export default function DealsPage({ user, companies, properties = [], onConvertT
             {Object.entries(STATUS_CFG).map(([k,v])=>(<option key={k} value={k}>{v.label}</option>))}
           </select>
           <Button variant="secondary" size="sm" onClick={bulkChangeStage} disabled={!bulkStage || bulkBusy}>{bulkBusy ? 'Working…' : 'Change stage'}</Button>
+          {bulkStagePrompt && (
+            <StageDatesModal
+              title={`Move ${bulkStagePrompt.targets.length} deal${bulkStagePrompt.targets.length === 1 ? '' : 's'} to ${STATUS_CFG[bulkStagePrompt.stage]?.label || bulkStagePrompt.stage}`}
+              description={`${namesOf(bulkStagePrompt.targets)}. The dates are saved on each deal; the stage history records the change.`}
+              asks={bulkStagePrompt.asks} today={isoToday()}
+              initial={initialStageDates(bulkStagePrompt.asks, {}, isoToday())}
+              insuranceReminder={bulkStagePrompt.targets.some(d => reachesExchange(d.status, bulkStagePrompt.stage))}
+              onCancel={() => setBulkStagePrompt(null)}
+              onSave={dates => { const p = bulkStagePrompt; setBulkStagePrompt(null); runBulkStage(p.stage, p.targets, dates) }}/>
+          )}
           <Button variant="ghost" size="sm" destructive onClick={bulkTrash} disabled={bulkBusy}>Move to Trash</Button>
           <span style={{flex:1}}/>
           {filtered.some(d => !compareIds.includes(d.id)) && (
@@ -1291,6 +1317,7 @@ function DealDetail({ deal, companies, user, showToast, onBack, onSave, onDelete
   // Stage history (deal_stage_events, written by a DB trigger). Re-read
   // whenever the saved deal changes, so a stage change shows straight away.
   const [stageEvents, setStageEvents] = useState(null)
+  const [stagePrompt, setStagePrompt] = useState(null) // { to, asks }: stage move awaiting its real date(s)
   useEffect(() => {
     if (!deal?.id) return
     let live = true
@@ -1323,6 +1350,19 @@ function DealDetail({ deal, companies, user, showToast, onBack, onSave, onDelete
     formRef.current = { ...formRef.current, [field]: value }
     set(field, value)
     handleSave()
+  }
+  const setManyAndSave = (patch) => {
+    formRef.current = { ...formRef.current, ...patch }
+    setForm(prev => ({ ...prev, ...patch }))
+    handleSave()
+  }
+  // Moving to (or past) Exchanged or Completed asks for the real date first
+  // (lib/dealStageDates); the stage and the dates are saved together, and
+  // Cancel leaves the stage as it was.
+  const changeStage = to => {
+    const asks = stageDatesToAsk(form.status, to)
+    if (asks.length) setStagePrompt({ to, asks })
+    else setAndSave('status', to)
   }
   const num = (field) => parseFloat(form[field]) || 0
 
@@ -1455,7 +1495,7 @@ function DealDetail({ deal, companies, user, showToast, onBack, onSave, onDelete
           ) : showJustSaved ? (
             <span style={{fontFamily:mono,fontSize:FS.xs,color:T.green}}>Saved ✓</span>
           ) : null}
-          <select value={form.status} onChange={e=>setAndSave('status',e.target.value)} aria-label="Deal stage"
+          <select value={form.status} onChange={e=>changeStage(e.target.value)} aria-label="Deal stage"
             style={{fontFamily:SANS,fontSize:FS.sm,background:sc.color+'22',border:`1px solid ${sc.color}44`,color:sc.color,borderRadius:6,padding:'6px 10px',fontWeight:700}}>
             {Object.entries(STATUS_CFG).map(([k,v])=>(<option key={k} value={k}>{v.label}</option>))}
           </select>
@@ -1479,7 +1519,17 @@ function DealDetail({ deal, companies, user, showToast, onBack, onSave, onDelete
         </div>
       </div>
 
-      <DealLifecycleTracker status={form.status} events={stageEvents} T={T}/>
+      <DealLifecycleTracker status={form.status} deal={form} events={stageEvents} T={T}/>
+      {stagePrompt && (
+        <StageDatesModal
+          title={`Move to ${STATUS_CFG[stagePrompt.to]?.label || stagePrompt.to}`}
+          description={form.name || form.address || undefined}
+          asks={stagePrompt.asks} today={isoToday()} deal={form}
+          initial={initialStageDates(stagePrompt.asks, form, isoToday())}
+          insuranceReminder={reachesExchange(form.status, stagePrompt.to)}
+          onCancel={() => setStagePrompt(null)}
+          onSave={dates => { setStagePrompt(null); setManyAndSave({ status: stagePrompt.to, ...dates }) }}/>
+      )}
 
       {/* Meta row */}
       <div style={{display:'flex',gap:12,marginBottom:20,flexWrap:'wrap'}}>
@@ -1895,7 +1945,12 @@ function DealDetail({ deal, companies, user, showToast, onBack, onSave, onDelete
               <div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:10}}>
                 <div>
                   <div style={{fontFamily:mono,fontSize:FS.xs,color:T.muted,marginBottom:4}}>Exchanged on</div>
-                  <input type="date" value={form.exchanged_date||''} onChange={e=>set('exchanged_date',e.target.value||null)} onBlur={autoSave}
+                  <input type="date" aria-label="Exchanged on" value={form.exchanged_date||''} max={isoToday()} onChange={e=>set('exchanged_date',e.target.value||null)} onBlur={autoSave}
+                    style={{fontFamily:mono,fontSize:12,background:T.bg,border:`1px solid ${T.border}`,color:T.text,borderRadius:4,padding:'6px 10px',width:'100%'}}/>
+                </div>
+                <div>
+                  <div style={{fontFamily:mono,fontSize:FS.xs,color:T.muted,marginBottom:4}}>Completed on</div>
+                  <input type="date" aria-label="Completed on" value={form.actual_completion_date||''} max={isoToday()} onChange={e=>set('actual_completion_date',e.target.value||null)} onBlur={autoSave}
                     style={{fontFamily:mono,fontSize:12,background:T.bg,border:`1px solid ${T.border}`,color:T.text,borderRadius:4,padding:'6px 10px',width:'100%'}}/>
                 </div>
                 <div>
@@ -3133,7 +3188,7 @@ function AttentionChip({ k }) {
 // Horizontal lifecycle tracker at the top of a deal: done / current / to come,
 // with the date each stage was reached (from the stage history) and the
 // change log underneath. "Fallen through" is shown as a banner, not a step.
-function DealLifecycleTracker({ status, events, T }) {
+function DealLifecycleTracker({ status, deal = {}, events, T }) {
   const [open, setOpen] = useState(false)
   const cur = lifecycleIndex(status)
   const reached = {}
@@ -3156,7 +3211,12 @@ function DealLifecycleTracker({ status, events, T }) {
               <div style={{width:20,height:20,borderRadius:'50%',zIndex:1,display:'flex',alignItems:'center',justifyContent:'center',fontSize:11,fontWeight:700,
                 background:here?col:done?T.green:T.card,border:`2px solid ${col}`,color:here||done?'#fff':T.muted}}>{done ? '✓' : i + 1}</div>
               <div style={{fontFamily:SANS,fontSize:FS.xs,fontWeight:here?700:400,color:here?T.text:T.muted,marginTop:4,textAlign:'center',lineHeight:1.2}}>{s.label}</div>
-              {reached[s.key] && (done || here) && <div style={{fontFamily:MONO,fontSize:10,color:T.muted,marginTop:2}}>{fmtD(reached[s.key])}</div>}
+              {(() => {
+                // Exchanged / Completed show the real date when one is set;
+                // other stages show when they were reached here.
+                const td = (done || here) ? trackerDate(s.key, deal, reached[s.key]) : null
+                return td && <div title={td.real ? 'Date it happened' : 'Date the stage was changed here'} style={{fontFamily:MONO,fontSize:10,color:T.muted,marginTop:2}}>{fmtD(td.date)}</div>
+              })()}
             </li>
           )
         })}

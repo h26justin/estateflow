@@ -2,6 +2,8 @@
 // and document OCR extraction.
 import { supabase } from '../supabase'
 import { uid } from './_shared'
+import { fetchAllPages } from '../paginate'
+import { coverPhotosByProperty } from '../propertyPhotos'
 
 // File upload validation — applied to every Storage write so the bucket
 // can't be used as free file hosting / malware drop / runaway-bill source.
@@ -283,4 +285,18 @@ export async function fetchDocumentExtraction(documentId) {
     .single()
   if (error) throw error
   return data
+}
+
+// One cover photo per property for the Portfolio page's photo view:
+// { [property_id]: file_path }. RLS-scoped, Trash excluded, paged past the
+// 1,000-row cap. Oldest photo first, so the cover is stable.
+export async function fetchPropertyCoverPhotos() {
+  const rows = await fetchAllPages(() => supabase.from('property_documents')
+    .select('property_id, file_path, file_type')
+    .eq('category', 'photos')
+    .is('deleted_at', null)
+    .not('file_path', 'is', null)
+    .order('created_at', { ascending: true })
+    .order('id', { ascending: true }))
+  return coverPhotosByProperty(rows)
 }

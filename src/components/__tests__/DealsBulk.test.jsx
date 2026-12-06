@@ -85,6 +85,36 @@ describe('Deals list: search and bulk actions', () => {
     expect(screen.getByRole('button', { name: 'Select Garfield Street HMO' })).toHaveAttribute('aria-pressed', 'false')
   })
 
+  it('asks for the real exchange and completion dates when moving deals to Completed, with the insurance reminder', async () => {
+    const { api, showToast } = await setup()
+    select('Garfield Street HMO'); select('Park Road')
+    fireEvent.change(screen.getByLabelText('Move selected deals to stage'), { target: { value: 'completed' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Change stage' }))
+    const dialog = await screen.findByRole('dialog')
+    expect(within(dialog).getByTestId('insurance-reminder')).toHaveTextContent(/arrange buildings insurance/)
+    fireEvent.change(within(dialog).getByLabelText('Exchanged on'), { target: { value: '2026-11-27' } })
+    fireEvent.change(within(dialog).getByLabelText('Completed on'), { target: { value: '2026-12-04' } })
+    expect(api.updateDeal).not.toHaveBeenCalled()
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Save' }))
+    await waitFor(() => expect(showToast).toHaveBeenCalledWith('2 deals moved to Completed', undefined))
+    expect(api.updateDeal.mock.calls).toEqual([
+      ['d1', { status: 'completed', exchanged_date: '2026-11-27', actual_completion_date: '2026-12-04' }],
+      ['d3', { status: 'completed', exchanged_date: '2026-11-27', actual_completion_date: '2026-12-04' }],
+    ])
+  })
+
+  it('cancelling the date prompt moves nothing', async () => {
+    const { api } = await setup()
+    select('Mill Lane')
+    fireEvent.change(screen.getByLabelText('Move selected deals to stage'), { target: { value: 'exchanged' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Change stage' }))
+    const dialog = await screen.findByRole('dialog')
+    expect(within(dialog).queryByLabelText('Completed on')).toBeNull()
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Cancel' }))
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
+    expect(api.updateDeal).not.toHaveBeenCalled()
+  })
+
   it('moves the selected deals to Trash through the single-deal delete, after a confirm', async () => {
     const { api, showToast } = await setup()
     select('Garfield Street HMO'); select('Mill Lane')
