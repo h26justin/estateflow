@@ -153,7 +153,7 @@ export default function PropertyModal({ prop, companies, onClose, onSave }) {
     // payload for the save handler to persist into compliance_items.
     const {
       company, compliance_items, tenancy, maintenance_jobs, rent_payments,
-      documents, stl_bookings, tenancies, rent_receipts, non_chargeable_periods, rent_overrides, payment_plans, is_cash,
+      documents, stl_bookings, tenancies, rent_receipts, non_chargeable_periods, rent_overrides, payment_plans, is_cash, _from_deal,
       // Refurb fields are owned by the Refurbs module: refurb_projects is a
       // relation, and refurb_cost / refurb_status are mirrors written by a
       // DB trigger from the projects. Never write them back from this form.
@@ -230,8 +230,8 @@ export default function PropertyModal({ prop, companies, onClose, onSave }) {
     } finally { setSaving(false) }
   }
   return <Modal onClose={onClose} size="md" isDirty={isDirty} confirmFn={confirmDiscard}
-      title={prop?.id ? 'Edit property' : (prop?.purchase_price ? 'Convert deal to property' : 'Add new property')}
-      description={prop?.id ? 'Fill in the details below.' : (prop?.purchase_price ? 'Pre-filled from your deal. Review, adjust, and save.' : 'Fill in the details below.')}
+      title={prop?._from_deal ? 'Update property from deal' : prop?.id ? 'Edit property' : (prop?.purchase_price ? 'Convert deal to property' : 'Add new property')}
+      description={prop?._from_deal ? 'The purchase figures and completion date come from your deal; everything else is kept. Review and save.' : prop?.id ? 'Fill in the details below.' : (prop?.purchase_price ? 'Pre-filled from your deal. Review, adjust, and save.' : 'Fill in the details below.')}
       footer={<>
         <Button variant="secondary" onClick={onClose}>Cancel</Button>
         <Button type="submit" form="property-modal-form" loading={saving}>{prop?.id?'Save changes':'Add property'}</Button>

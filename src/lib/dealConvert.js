@@ -108,3 +108,73 @@ export function propertyPrefillFromDeal(deal = {}, lines = [], { vatRecoverable 
     },
   }
 }
+
+// ── Converting into a property that already exists ─────────────────────────
+// A property is sometimes added to the portfolio before its deal completes.
+// Converting would then make a second record for the same address, so the
+// deal is matched against existing properties first and the person can
+// update the existing one instead.
+
+const POSTCODE_RE = /\b([A-Z]{1,2}\d[A-Z\d]?)\s*(\d[A-Z]{2})\b/i
+
+/** Lower case, punctuation removed, postcode without its space. */
+export function normaliseAddress(s) {
+  return String(s || '')
+    .replace(POSTCODE_RE, (_, a, b) => ` ${a}${b} `)
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, ' ')
+    .trim()
+}
+
+// House number + first street word + postcode, e.g. "31 lyndhurst sr46sq".
+function addressKey(s) {
+  const raw = String(s || '')
+  const pc = POSTCODE_RE.exec(raw)
+  const n = normaliseAddress(raw)
+  const m = /^(?:flat\s+\w+\s+)?(\d+[a-z]?)\s+([a-z]+)/.exec(n)
+  if (!pc || !m) return null
+  return `${m[1]} ${m[2]} ${(pc[1] + pc[2]).toLowerCase()}`
+}
+
+/**
+ * Existing properties that look like the deal's address: the same address
+ * or name once normalised, or the same house number, street word and
+ * postcode. Deleted and sold properties are left out.
+ */
+export function matchingProperties(deal = {}, properties = []) {
+  const targets = [deal.address, deal.name].filter(Boolean)
+  if (!targets.length) return []
+  const norms = new Set(targets.map(normaliseAddress).filter(Boolean))
+  const keys = new Set(targets.map(addressKey).filter(Boolean))
+  return (properties || []).filter(p => {
+    if (!p || p.deleted_at || p.status === 'sold') return false
+    const theirs = [p.address, p.name].filter(Boolean)
+    return theirs.some(t => norms.has(normaliseAddress(t)) || (addressKey(t) && keys.has(addressKey(t))))
+  })
+}
+
+const MONEY_FIELDS = ['purchase_price', 'stamp_duty', 'legal_fees']
+
+/**
+ * The PropertyModal pre-fill for updating `property` from a converted
+ * deal's `prefill` (propertyPrefillFromDeal(...).prefill). The deal's
+ * purchase figures and completion date replace the property's; its deposit
+ * and mortgage only fill blanks; everything else the property already has
+ * (status, company, rent, tenancy, mortgage terms) is kept. The statement
+ * breakdown is appended to the notes once.
+ */
+export function prefillForExistingProperty(property = {}, prefill = {}) {
+  const out = { ...property, is_cash: prefill.is_cash }
+  for (const f of MONEY_FIELDS) if (prefill[f] !== '' && prefill[f] != null) out[f] = prefill[f]
+  if (prefill.purchase_date) out.purchase_date = prefill.purchase_date
+  for (const f of ['deposit', 'mortgage_amount']) {
+    if (!(num(property[f]) > 0) && prefill[f] !== '' && prefill[f] != null) out[f] = prefill[f]
+  }
+  // A saved property holds its rate as a decimal (0.055); the deal pre-fill
+  // holds a percentage (5.5), as a new property's form does.
+  if (!(num(property.mortgage_rate) > 0) && num(prefill.mortgage_rate) > 0) out.mortgage_rate = num(prefill.mortgage_rate) / 100
+  const dealNote = String(prefill.notes || '').split('\n\n').find(l => l.startsWith('Purchase costs in legal fees'))
+  const notes = String(property.notes || '')
+  if (dealNote && !notes.includes(dealNote)) out.notes = notes ? `${notes}\n\n${dealNote}` : dealNote
+  return out
+}
