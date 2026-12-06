@@ -1718,7 +1718,7 @@ function PlatformTab({ user, companies, T }) {
   const [newLink, setNewLink] = useState('')
   const [newLinkText, setNewLinkText] = useState('')
   const [saving, setSaving]   = useState(false)
-  const [defaultTrial, setDefaultTrial] = useState(14)
+  const [defaultTrial, setDefaultTrial] = useState(60)
 
   useEffect(()=>{ api.fetchAnnouncements().then(setAnnouncements).catch(()=>{}) },[])
 

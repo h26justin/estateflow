@@ -31,7 +31,7 @@ const GUIDES = [
       "Check your inbox for a confirmation email and click the verification link.",
       "Once verified, sign in with your email and password.",
       "You will land on the Dashboard. The getting started tour will launch automatically to walk you through the key features.",
-      "Your 14-day free trial is now active \u2014 no card required.",
+      "Your 60-day free trial is now active \u2014 no card required.",
     ]},
   { id: 2, cat: 'start', title: 'Adding your first company', tags: ['company','create','setup'],
     steps: [

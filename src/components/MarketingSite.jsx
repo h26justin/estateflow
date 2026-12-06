@@ -459,7 +459,7 @@ export default function MarketingSite({ onSignIn, onSignUp, onPrivacy }) {
               <button onClick={onSignUp} className="mkt-btn-gold" style={{ fontSize: 15, padding: '15px 28px' }}>Start free trial — no card needed</button>
               <button onClick={()=>scrollTo('features')} className="mkt-btn-ghost" style={{ fontSize: 15, padding: '14px 28px' }}>See all features</button>
             </div>
-            <p style={{ fontFamily: SANS, fontSize: 13, color: MUTED, marginTop: 16 }}>14-day free trial · Cancel anytime · No per-user fees, ever</p>
+            <p style={{ fontFamily: SANS, fontSize: 13, color: MUTED, marginTop: 16 }}>60-day free trial · Cancel anytime · No per-user fees, ever</p>
           </div>
           {/* Illustrative product preview (fictional demo figures), decorative. */}
           <div className="mkt-hero-app" aria-hidden="true">
@@ -494,7 +494,7 @@ export default function MarketingSite({ onSignIn, onSignUp, onPrivacy }) {
 
       <div style={{ background: TINT, borderTop: `1px solid ${BORDER}`, borderBottom: `1px solid ${BORDER}`, padding: '30px 24px' }}>
         <div className="stats-grid" style={{ maxWidth: 1180, margin: '0 auto', display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 24 }}>
-          {[['From £2/mo','per property · £10/mo min'],['0','per-user fees'],['2 plans','Starter & Investor'],['14 days','free, no card']].map(([val,lab]) => (
+          {[['From £2/mo','per property · £10/mo min'],['0','per-user fees'],['2 plans','Starter & Investor'],['60 days','free, no card']].map(([val,lab]) => (
             <div key={val}>
               <div style={{ fontSize: 28, fontWeight: 700, color: INK, fontFamily: SANS }}>{val}</div>
               <div style={{ fontFamily: SANS, fontSize: 14, color: MUTED, marginTop: 2 }}>{lab}</div>
@@ -699,7 +699,7 @@ export default function MarketingSite({ onSignIn, onSignUp, onPrivacy }) {
                   ['BTL deal calculator', '✓', 'DIY', '✗', '✓'],
                   ['Multi-company billing', '✓', 'N/A', '✓', '✓'],
                   ['Xero integration', 'Native', 'CSV export', '✓', '✓'],
-                  ['Free trial', '14 days', 'N/A', '14 days', '30 days'],
+                  ['Free trial', '60 days', 'N/A', '14 days', '30 days'],
                 ].map(([label, op, ss, ar, lv], i) => (
                   <tr key={label} style={{ borderBottom: `1px solid ${BORDER}`, background: i % 2 ? TINT : 'transparent' }}>
                     <td style={{ padding: '11px 12px', color: INK, fontWeight: 600 }}>{label}</td>
@@ -747,7 +747,7 @@ export default function MarketingSite({ onSignIn, onSignUp, onPrivacy }) {
                   'Document storage & sharing',
                   'Email alerts & weekly digest',
                   '20 built-in reports with CSV and PDF export',
-                  '14-day free trial — no card needed',
+                  '60-day free trial — no card needed',
                 ].map(item => (
                   <div key={item} style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
                     <Icon name="check" size={16} color={GOLD_ON_DARK} stroke={2.2} aria-hidden="true"/>
@@ -841,9 +841,9 @@ export default function MarketingSite({ onSignIn, onSignUp, onPrivacy }) {
           <div style={{ display: 'grid', gap: 14 }}>
             {[
               ['What is the best landlord software for UK rental properties?',
-               'Properly (ownproperly.com) is property portfolio management software built specifically for UK landlords. It tracks rent payments, compliance certificates (Gas Safety, EICR, EPC), tenant references and Right to Rent, and includes a BTL deal calculator. Pricing starts at £2 per property per month (£10/month minimum) with a 14-day free trial.'],
+               'Properly (ownproperly.com) is property portfolio management software built specifically for UK landlords. It tracks rent payments, compliance certificates (Gas Safety, EICR, EPC), tenant references and Right to Rent, and includes a BTL deal calculator. Pricing starts at £2 per property per month (£10/month minimum) with a 60-day free trial.'],
               ['How much does Properly cost?',
-               'Properly is £2 per property per month on the Starter plan. The Investor plan is £5 per property per month and adds AI portfolio insights, the AI listing writer and the deals pipeline. Both plans have a £10/month minimum and include a 14-day free trial with no credit card required.'],
+               'Properly is £2 per property per month on the Starter plan. The Investor plan is £5 per property per month and adds AI portfolio insights, the AI listing writer and the deals pipeline. Both plans have a £10/month minimum and include a 60-day free trial with no credit card required.'],
               ['Does Properly support Making Tax Digital (MTD) for landlords?',
                "Yes, Properly is MTD-ready. It keeps digital records of your rent and expenses, builds your quarterly Property Business figures with mortgage interest held separately for Section 24, and connects to HMRC through gov.uk sign-in. HMRC filing runs in practice mode (HMRC's sandbox) today; live filing switches on as soon as HMRC approves our production access."],
               ['What compliance certificates does Properly track?',
@@ -878,13 +878,13 @@ export default function MarketingSite({ onSignIn, onSignUp, onPrivacy }) {
         <div style={{ maxWidth: 600, margin: '0 auto' }}>
           <h2 style={{ fontSize: 34, fontWeight: 600, color: ON_DARK, letterSpacing: '-0.02em', marginBottom: 16 }}>Own your portfolio <em>properly.</em></h2>
           <p style={{ fontFamily: SANS, fontSize: 16, color: ON_DARK_MUTED, marginBottom: 32, lineHeight: 1.6 }}>
-            14 days free. No credit card. If it doesn't beat what you're using now, walk away.
+            60 days free. No credit card. If it doesn't beat what you're using now, walk away.
           </p>
           <div style={{ display: 'flex', gap: 12, justifyContent: 'center', flexWrap: 'wrap' }}>
             <button onClick={onSignUp} className="mkt-btn-gold" style={{ fontSize: 14, padding: '16px 36px' }}>Start free trial — no card needed</button>
             <button onClick={onSignIn} className="mkt-btn-ghost" style={{ color: ON_DARK, borderColor: 'rgba(255,255,255,0.2)', fontSize: 14, padding: '16px 36px' }}>Sign in</button>
           </div>
-          <p style={{ fontFamily: SANS, fontSize: 13, color: ON_DARK_MUTED, marginTop: 20 }}>14-day free trial · From £2/property/month after (£10/mo minimum) · Cancel anytime</p>
+          <p style={{ fontFamily: SANS, fontSize: 13, color: ON_DARK_MUTED, marginTop: 20 }}>60-day free trial · From £2/property/month after (£10/mo minimum) · Cancel anytime</p>
         </div>
       </section>
 

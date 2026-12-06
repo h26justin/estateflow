@@ -120,7 +120,7 @@ function BrandPanel({ branding }) {
       </div>
 
       <div style={{ fontFamily:MONO, fontSize:FS.xs, color:ON_SLATE_MUTED }}>
-        {branding ? `Powered by Properly` : 'From £2 per property a month · 14-day free trial'}
+        {branding ? `Powered by Properly` : 'From £2 per property a month · 60-day free trial'}
       </div>
     </div>
   )
@@ -255,7 +255,7 @@ export default function LoginPage({ initialMode = 'login', onClose, branding = n
         <p style={{ fontSize:FS.md - 1, color:'var(--muted)', margin:'0 0 28px' }}>
           {branding
             ? `${branding.name} tenant portal`
-            : (mode==='login' ? 'Sign in to your portfolio.' : 'Start your 14-day free trial — no card needed.')}
+            : (mode==='login' ? 'Sign in to your portfolio.' : 'Start your 60-day free trial — no card needed.')}
         </p>
 
         <form onSubmit={handleSubmit} style={{ display:'flex', flexDirection:'column', gap:16 }}>
@@ -325,7 +325,7 @@ export default function LoginPage({ initialMode = 'login', onClose, branding = n
         <div style={{ textAlign:'center', fontSize:FS.md - 1, color:'var(--muted)', marginTop:28 }}>
           {mode==='login' ? <>New to Properly? </> : <>Already have an account? </>}
           <button type="button" className="lp-link" style={{ fontSize:14 }} onClick={()=>{setMode(m=>m==='login'?'signup':'login');setError('');setSuccess('')}}>
-            {mode==='login' ? 'Start a 14-day free trial' : 'Sign in'}
+            {mode==='login' ? 'Start a 60-day free trial' : 'Sign in'}
           </button>
         </div>
 
