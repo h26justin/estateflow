@@ -14,6 +14,7 @@ import { RentTab } from './RentTab'
 import { Icon } from '../../lib/icons'
 import { Button } from '../ui'
 import { PropertyStepper, BuildingUnitsCard, PropertyLoansCard } from './PropertyPageExtras'
+import { PropertyPhotoCard } from './PropertyPhotoCard'
 
 // Property detail view: header, tab bar and every per-property tab.
 // Moved verbatim from App.jsx; every value it reads is passed in explicitly.
@@ -345,6 +346,7 @@ export function PropertyDetailView({
           {(detailTab==='tenancy'||['right-to-rent','deposit','notices','rent-history'].includes(detailTab))&&activeFlags.has('referencing')&&<ReferencingPanel propertyId={selected.id} canEdit={canDo(permissionsMap, selected.company_id, 'edit_properties') || devModeActive}/>}
         </div>
         <div style={{display:'grid',gap:12}}>
+          <PropertyPhotoCard property={selected} T={T} refreshKey={detailTab} onAddPhotos={()=>setDetailTab('documents')}/>
           <div className="card" style={{padding:'18px 20px'}}>
             <div style={{fontFamily:MONO,fontSize:FS.xs,color:T.muted,textTransform:'uppercase',letterSpacing:'0.1em',marginBottom:12}}>Quick stats</div>
             {(() => {
