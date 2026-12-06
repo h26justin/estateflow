@@ -21,6 +21,8 @@ import { usePersistedState } from './lib/usePersistedState'
 import { keepKnownIds } from './lib/savedFilters'
 import { isPortfolioStatusFilter, isPortfolioSort } from './lib/portfolioList'
 import { usePersistedCompanyFilter, inCompanySelection } from './lib/companyFilter'
+import { policiesForCompanies } from './lib/companyScope'
+import { newMenuPermissions } from './lib/newMenu'
 import { isHoldingCompany } from './lib/companyPnl'
 import { groupKeyForAddress, flatKeyWithinBuilding, groupPropertiesByBuilding } from './lib/addressUtils'
 import { matchesQuery } from './lib/propertySearch'
@@ -254,7 +256,7 @@ function CompaniesPanel({ companies, setCompanies, user, showToast, T }) {
                     <div key={p.id} className="card pcard" style={{padding:'14px 18px',display:'flex',alignItems:'center',gap:14,flexWrap:'wrap'}} {...pressable(()=>openDetail(p))}>
                       <div style={{flex:1,minWidth:150}}>
                         <div style={{fontSize:14,fontWeight:600,marginBottom:2}}>{displayName}</div>
-                        <div style={{fontFamily:SANS,fontSize:FS.sm,color:T.muted}}>{p.prop_type} · {p.address}</div>
+                        <div style={{fontFamily:SANS,fontSize:FS.sm,color:T.muted}}>{[p.prop_type, p.address].filter(Boolean).join(' · ')}</div>
                       </div>
                       {arrearsOf(p)>0&&<div style={{fontFamily:MONO,fontSize:11,color:T.red}}>⚠ {fmt(arrearsOf(p))}</div>}
                       {canFin && <div style={{display:'flex',flexDirection:'column',alignItems:'flex-end'}}>
@@ -513,6 +515,12 @@ export default function App({ initialLoginMode = null } = {}) {
   // platform-admin extras handed to pages are switched off.
   const isAdmin = rolePreview ? (accountIsAdmin && rolePreview === 'admin') : accountIsAdmin
   const platformAdminView = isPlatformAdmin && !rolePreview
+  // Insurance policies of the companies this view shows. The fetch relies on
+  // RLS, which lets a platform admin read every account's policies, so
+  // "Regular user" view counted the demo account's premiums (lib/companyScope).
+  // Which "+ New" actions this view may start (lib/newMenu).
+  const canNew = useMemo(() => newMenuPermissions({ permissionsMap, companies, devModeActive }), [permissionsMap, companies, devModeActive])
+  const scopedInsurancePolicies = useMemo(() => policiesForCompanies(insurancePolicies, companies, user?.id), [insurancePolicies, companies, user?.id])
   // Active feature flags for current user
   const [activeFlags, setActiveFlags] = useState(new Set())
   const [userNavPrefs, setUserNavPrefs] = useState(DEFAULT_NAV_KEYS)
@@ -1540,20 +1548,22 @@ export default function App({ initialLoginMode = null } = {}) {
     }
     // Quick actions (matches the "+ New" menu)
     cmds.push(
-      { id:'act:add-prop',   icon:'home', label:'Add property',         group:'create', action:()=>{ setEditProp(null); setShowAddProp(true) } },
-      { id:'act:add-bulk',   icon:'building', label:'Add block of flats',   group:'create', action:()=>openWorkflow('bulk-add') },
-      { id:'act:add-co',     icon:'grid', label:'Add company',          group:'create', action:()=>setShowAddCo(true) },
-      { id:'act:import',     icon:'file-text', label:'Import statement',     group:'create', action:()=>openWorkflow('import') },
-      { id:'act:stmt-audit', icon:'clipboard-check', label:'Rental statement audit', group:'create', action:()=>openWorkflow('statement-audit') },
-      { id:'act:import-data', icon:'upload', label:'Import historic data', group:'create', action:()=>openWorkflow('import-data') },
-      { id:'act:scan-receipt', icon:'receipt', label:'Scan receipt',       group:'create', keywords:'expense camera ocr', action:()=>setShowReceiptScan(true) },
+      ...[
+        { id:'act:add-prop',   newKey:'add-property', icon:'home', label:'Add property',         group:'create', action:()=>{ setEditProp(null); setShowAddProp(true) } },
+        { id:'act:add-bulk',   newKey:'bulk-add', icon:'building', label:'Add block of flats',   group:'create', action:()=>openWorkflow('bulk-add') },
+        { id:'act:add-co',     newKey:'add-company', icon:'grid', label:'Add company',          group:'create', action:()=>setShowAddCo(true) },
+        { id:'act:import',     newKey:'import', icon:'file-text', label:'Import statement',     group:'create', action:()=>openWorkflow('import') },
+        { id:'act:stmt-audit', newKey:'statement-audit', icon:'clipboard-check', label:'Rental statement audit', group:'create', action:()=>openWorkflow('statement-audit') },
+        { id:'act:import-data', newKey:'import-data', icon:'upload', label:'Import historic data', group:'create', action:()=>openWorkflow('import-data') },
+        { id:'act:scan-receipt', newKey:'scan-receipt', icon:'receipt', label:'Scan receipt',       group:'create', keywords:'expense camera ocr', action:()=>setShowReceiptScan(true) },
+      ].filter(c => canNew(c.newKey)),
       { id:'act:dark',       icon:'moon', label: darkMode ? 'Switch to Light Mode' : 'Switch to Dark Mode',
         group:'action', keywords: 'theme toggle', action:()=>setDarkMode(!darkMode) },
       { id:'act:signout',    icon:'log-out', label:'Sign out',              group:'action', action:()=>supabase.auth.signOut() },
     )
     return cmds
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [properties, companies, darkMode, navItems])
+  }, [properties, companies, darkMode, navItems, canNew])
 
   // Record where the user came from so the property page's Back returns
   // there (Portfolio sub-tab, Rent Tracker, Dashboard…) instead of always
@@ -2121,6 +2131,7 @@ export default function App({ initialLoginMode = null } = {}) {
         setDetailTab={setDetailTab} showToast={showToast} isPlatformAdmin={platformAdminView}
         setShowAdmin={setShowAdmin} setShowMoreMenu={setShowMoreMenu} showMoreMenu={showMoreMenu}
         setShowPalette={setShowPalette} openSettingsTab={openSettingsTab} setShowDrawer={setShowDrawer}
+        canNew={canNew}
       />
 
       {/* ── MOBILE DRAWER ── */}
@@ -2131,7 +2142,7 @@ export default function App({ initialLoginMode = null } = {}) {
           setShowAddProp={setShowAddProp} openWorkflow={openWorkflow} setShowAddCo={setShowAddCo}
           setShowReceiptScan={setShowReceiptScan} activeProperties={activeProperties}
           setDetailTab={setDetailTab} showToast={showToast} openSettingsTab={openSettingsTab}
-          viewAs={viewAsSwitcher(false)}
+          viewAs={viewAsSwitcher(false)} canNew={canNew}
         />
       )}
 
@@ -2181,7 +2192,7 @@ export default function App({ initialLoginMode = null } = {}) {
             activeCoTab={activeCoTab} isAdmin={isAdmin} sectionPrefs={sectionPrefs}
             SECTION_DEFAULT_ORDER={SECTION_DEFAULT_ORDER} SECTION_DEFAULT_ENABLED={SECTION_DEFAULT_ENABLED}
             setStatusFilter={setStatusFilter} dashboardDeals={dashboardDeals}
-            insurancePolicies={insurancePolicies} widgetPrefs={widgetPrefs}
+            insurancePolicies={scopedInsurancePolicies} widgetPrefs={widgetPrefs}
             WIDGET_DEFAULT_ORDER={WIDGET_DEFAULT_ORDER} WIDGET_DEFAULT_ENABLED={WIDGET_DEFAULT_ENABLED}
             setCoFilter={setCoFilter} setCustomizeDashTab={setCustomizeDashTab}
             setShowCustomizeDash={setShowCustomizeDash}
@@ -2276,7 +2287,7 @@ export default function App({ initialLoginMode = null } = {}) {
             confirmDialog={confirmDialog} setShowDeleteConfirm={setShowDeleteConfirm}
             companySettings={companySettings} activeFlags={activeFlags} detailTab={detailTab}
             setDetailTab={setDetailTab} yieldBasis={yieldBasis} isAdmin={isAdmin} user={user}
-            setEditingPayment={setEditingPayment} setView={setView} insurancePolicies={insurancePolicies}
+            setEditingPayment={setEditingPayment} setView={setView} insurancePolicies={scopedInsurancePolicies}
             companies={companies} properties={properties} setProperties={setProperties}
             setSelectedId={setSelectedId} setShowReferencing={setShowReferencing}
             orderedProperties={filtered}

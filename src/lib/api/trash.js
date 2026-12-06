@@ -41,9 +41,19 @@ export async function fetchDeletedProperties(userId) {
   return data || []
 }
 
+// These tables soft-delete with deleted_at only: they have no deleted_by
+// column. Selecting or writing it failed the whole Trash page ("column does
+// not exist") and would fail a restore.
+export const TABLES_WITHOUT_DELETED_BY = new Set(['compliance_items', 'maintenance_jobs', 'property_expenses'])
+
+// The update that takes a row out of Trash.
+export function restoreFields(table) {
+  return TABLES_WITHOUT_DELETED_BY.has(table) ? { deleted_at: null } : { deleted_at: null, deleted_by: null }
+}
+
 export async function restoreEntity(table, id) {
   const { error } = await supabase.from(table)
-    .update({ deleted_at: null, deleted_by: null })
+    .update(restoreFields(table))
     .eq('id', id)
   if (error) throw error
 }
@@ -314,9 +324,9 @@ export async function fetchAllDeleted(userId) {
     // tenancy_details has no deleted_at column, so it has nothing in Trash
     // (querying it would now fail the whole page, errors being surfaced).
     Promise.resolve([]),
-    query('compliance_items', `id, cert_type, cert_name, expiry_date, property_id, deleted_at, deleted_by, ${PROPERTY_EMBED}`, 'property'),
-    query('maintenance_jobs', `id, title, description, property_id, deleted_at, deleted_by, ${PROPERTY_EMBED}`, 'property'),
-    query('property_expenses', `id, description, amount, property_id, deleted_at, deleted_by, ${PROPERTY_EMBED}`, 'property'),
+    query('compliance_items', `id, cert_type, cert_name, expiry_date, property_id, deleted_at, ${PROPERTY_EMBED}`, 'property'),
+    query('maintenance_jobs', `id, title, description, property_id, deleted_at, ${PROPERTY_EMBED}`, 'property'),
+    query('property_expenses', `id, description, amount, property_id, deleted_at, ${PROPERTY_EMBED}`, 'property'),
     // Deals: RLS scopes (unchanged).
     must(supabase.from('deals').select('id, name, address, deleted_at, deleted_by, company_id, company:companies(name,abbr,color)').not('deleted_at', 'is', null).order('deleted_at', { ascending: false })),
     query('property_documents', `id, name, file_path, file_url, category, property_id, deleted_at, deleted_by, ${PROPERTY_EMBED}`, 'property'),

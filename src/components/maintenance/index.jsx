@@ -18,6 +18,7 @@ import { NotesTimeline } from '../feature/NotesTimeline'
 import MoneyInput from '../../lib/MoneyInput'
 import TriageButton from './TriageButton'
 import { contractorOptions, directoryMatch } from '../../lib/maintenanceJobs'
+import { contractorsForCompanies } from '../../lib/companyScope'
 import { Button, EmptyState } from '../ui'
 import { SkeletonList } from '../../lib/Skeleton'
 
@@ -29,7 +30,7 @@ function formatDate(d) {
 }
 
 // ── MAINTENANCE TAB ───────────────────────────────────────────────────────────
-export function MaintenanceTab({propertyId, showToast, fmt, isAdmin, user, canEdit = true, activeFlags = new Set()}) {
+export function MaintenanceTab({propertyId, showToast, fmt, isAdmin, user, canEdit = true, activeFlags = new Set(), companies = []}) {
   const { T } = useTheme()
   const confirm = useConfirm()
   const [jobs, setJobs] = useState([])
@@ -48,12 +49,16 @@ export function MaintenanceTab({propertyId, showToast, fmt, isAdmin, user, canEd
   // The shared contractors directory (Portfolio → Contractors), offered as
   // suggestions on the Contractor field. Free text is still allowed and the
   // job stores the name as typed, exactly as before.
+  // Only this view's companies (see lib/companyScope); keyed on the ids.
   const [directory, setDirectory] = useState([])
+  const companyKey = companies.map(c => c.id).join(',')
   useEffect(() => {
     let live = true
-    api.fetchContractors().then(rows => { if (live) setDirectory(rows || []) }).catch(() => { /* suggestions are optional */ })
+    api.fetchContractors()
+      .then(rows => { if (live) setDirectory(contractorsForCompanies(rows, companyKey.split(',').filter(Boolean), user?.id)) })
+      .catch(() => { /* suggestions are optional */ })
     return () => { live = false }
-  }, [])
+  }, [companyKey, user?.id])
   function setContractor(name) {
     setForm(f => {
       const match = directoryMatch(directory, name)
