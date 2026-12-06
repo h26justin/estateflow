@@ -1,5 +1,5 @@
 import CompanyFilter from './app/CompanyFilter'
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import { MONO, FS, SANS } from '../lib/styles'
 import { useTheme } from '../lib/ThemeContext'
 import { useConfirm } from '../lib/ConfirmContext'
@@ -261,7 +261,7 @@ export function filterContractors(contractors, { q = '', companyId = 'all', comp
   })
 }
 
-export function ContractorsPage({companies, showToast}) {
+export function ContractorsPage({companies, user, showToast}) {
   const { T } = useTheme()
   const confirm = useConfirm()
   const [contractors, setContractors] = useState([])
@@ -289,20 +289,21 @@ export function ContractorsPage({companies, showToast}) {
 
   const companyKey = (companies||[]).map(c=>c.id).join(',')
   // eslint-disable-next-line react-hooks/exhaustive-deps -- reload when the visible companies change
-  useEffect(()=>{ loadContractors() },[companyKey])
+  useEffect(()=>{ loadContractors() },[companyKey, user?.id])
 
+  // Only the latest load may set the list: a load started before the
+  // companies arrived must not overwrite a newer one that finished first.
+  const loadSeq = useRef(0)
   async function loadContractors() {
+    const seq = ++loadSeq.current
     setLoading(true)
     try {
-      const [{data}, {data:{user}}] = await Promise.all([
-        supabase.from('contractors').select('*').order('name'),
-        supabase.auth.getUser(),
-      ])
+      const {data} = await supabase.from('contractors').select('*').order('name')
       // Only this view's companies: RLS lets a platform admin read every
       // account's contractors (see lib/companyScope).
-      setContractors(contractorsForCompanies(data||[], companies, user?.id))
+      if (seq === loadSeq.current) setContractors(contractorsForCompanies(data||[], companies, user?.id))
     } catch(e) { }
-    setLoading(false)
+    if (seq === loadSeq.current) setLoading(false)
   }
 
   function closeForm() { setShowForm(false); setEditId(null); setForm(blank) }

@@ -296,7 +296,11 @@ function useWorkspace({ project, property, mutations, showToast, onJourneyChange
   // fresh-but-equal companies array doesn't refetch.
   const companyKey = (companies || []).map(c => c.id).join(',')
   useEffect(() => {
-    api.fetchContractors().then(rows => setContractors(contractorsForCompanies(rows, companyKey.split(',').filter(Boolean), userId))).catch(() => setContractors([]))
+    let live = true   // a slower, older load must not overwrite a newer one
+    api.fetchContractors()
+      .then(rows => { if (live) setContractors(contractorsForCompanies(rows, companyKey.split(',').filter(Boolean), userId)) })
+      .catch(() => { if (live) setContractors([]) })
+    return () => { live = false }
   }, [companyKey, userId])
   async function ws_addContractor(name, companyId) {
     const c = await api.createContractor({ name, company_id: companyId })

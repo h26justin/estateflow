@@ -19,11 +19,15 @@ export const NEW_ACTION_PERMISSIONS = Object.freeze({
   'log-maintenance': 'edit_maintenance',
 })
 
+// Every action key the menus can offer, in menu order.
+export const NEW_MENU_ACTIONS = Object.freeze(['add-property', 'bulk-add', 'add-company', 'import', 'statement-audit', 'import-data', 'scan-receipt', 'log-expense', 'add-compliance', 'log-maintenance'])
+
 // Returns a function: action key -> boolean.
 //   - Developer view (devModeActive) may do everything.
 //   - A read-only session (impersonating a customer) may start nothing.
-//   - Add company creates a company the user would own, so it follows the
-//     same rule as the company row actions: hidden while a role is previewed.
+//   - Add company creates a company the user would own. Any real member may
+//     do that, but a role preview shows the account as a member of it, so
+//     only the Admin preview offers it.
 //   - Rental statement audit is the user's own register, not company data.
 //   - With no companies yet, the property actions stay available so a new
 //     account can get started (the property form asks for a company).
@@ -34,7 +38,7 @@ export function newMenuPermissions({ permissionsMap, companies, devModeActive = 
   return (action) => {
     if (devModeActive) return true
     if (readOnly) return false
-    if (action === 'add-company') return !preview
+    if (action === 'add-company') return !preview || preview === 'admin'
     if (action === 'statement-audit') return true
     const key = NEW_ACTION_PERMISSIONS[action]
     if (!key) return false

@@ -9,8 +9,7 @@ import PropertySearchBar from '../PropertySearchBar'
 import { contentMaxWidth } from '../../lib/layout'
 import { Button } from '../ui'
 
-// Every action the "+ New" menu can offer (see lib/newMenu).
-const NEW_MENU_KEYS = ['add-property', 'bulk-add', 'add-company', 'import', 'statement-audit', 'import-data', 'scan-receipt', 'log-expense', 'add-compliance', 'log-maintenance']
+import { NEW_MENU_ACTIONS } from '../../lib/newMenu'
 
 // Dropdown body for the header's "New" and "⋯" menus, with the keyboard
 // behaviour of ActionMenu: focus moves to the first item on open, Up/Down
@@ -122,7 +121,7 @@ export function AppHeader({
         {/* Right side */}
         <div style={{display:'flex',gap:6,flexShrink:0,alignItems:'center'}}>
           {/* Hidden when the role may start none of the actions (a Viewer). */}
-          {!isMobile&&NEW_MENU_KEYS.some(canNew)&&(
+          {!isMobile&&NEW_MENU_ACTIONS.some(canNew)&&(
             <div style={{position:'relative'}}>
               <Button ref={newBtnRef} variant="primary" size="sm" icon="plus" aria-haspopup="menu" aria-expanded={showNewMenu} onClick={()=>setShowNewMenu(m=>!m)}>
                 New

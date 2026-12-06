@@ -28,7 +28,7 @@ vi.mock('../api/audit', () => ({ logAction: vi.fn() }))
 
 import { fetchAllDeleted, restoreEntity, restoreFields, TABLES_WITHOUT_DELETED_BY } from '../api/trash'
 import { scopeToCompanies, policiesForCompanies, contractorsForCompanies, contractorCompanyIds } from '../companyScope'
-import { newMenuPermissions, NEW_ACTION_PERMISSIONS } from '../newMenu'
+import { newMenuPermissions, NEW_ACTION_PERMISSIONS, NEW_MENU_ACTIONS } from '../newMenu'
 import { rolePreviewPermissionsMap, withReadOnly } from '../permissions'
 
 beforeEach(() => { mock.calls.length = 0 })
@@ -110,6 +110,14 @@ describe('"+ New" menu permissions', () => {
   it('offers the Rent tracker editor preview the rent imports only', () => {
     const can = newMenuPermissions({ permissionsMap: rolePreviewPermissionsMap('rent_editor', ownerMap), companies })
     expect(allActions.filter(can).sort()).toEqual(['import', 'import-data', 'statement-audit'])
+  })
+
+  it('offers Add company in the Admin preview only', () => {
+    expect(newMenuPermissions({ permissionsMap: rolePreviewPermissionsMap('admin', ownerMap), companies })('add-company')).toBe(true)
+  })
+
+  it('lists every action the permission rules know', () => {
+    expect([...NEW_MENU_ACTIONS].sort()).toEqual([...allActions].sort())
   })
 
   it('gives an Editor preview the record actions but not Add company', () => {
