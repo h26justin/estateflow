@@ -307,3 +307,70 @@ export async function unmatchTransaction(transactionId) {
     if (!rentRows || rentRows.length !== 1) throw new Error('Unmatched, but the rent record could not be updated — check it on the Rent tab')
   }
 }
+
+// ── Statement upload ────────────────────────────────────────────────────
+// The no-licence route to bank data: the landlord uploads their own CSV / OFX
+// statement, src/lib/bankStatement.js parses it in the browser, and the
+// bank-statement-upload function stores the rows (the browser cannot insert
+// bank_transactions itself). Uploading the same statement twice adds nothing.
+export const STATEMENT_PROVIDER = 'statement_upload'
+
+export async function fetchStatementAccounts() {
+  const { data, error } = await supabase
+    .from('bank_accounts')
+    .select('id, display_name, account_number_last4, sort_code, connection:bank_connections!inner(provider)')
+    .eq('connection.provider', STATEMENT_PROVIDER)
+    .order('created_at', { ascending: true })
+  if (error) throw error
+  return data || []
+}
+
+// rows: parseBankStatement(...).rows. Pass either accountId (an existing
+// statement account) or account { name, sortCode, last4 }.
+export async function uploadBankStatement({ accountId = null, account = null, rows }) {
+  const { data: { session } } = await supabase.auth.getSession()
+  const token = session?.access_token
+  const { data, error } = await supabase.functions.invoke('bank-statement-upload', {
+    body: {
+      account_id: accountId || undefined,
+      account: accountId ? undefined : { name: account?.name || '', sort_code: account?.sortCode || '', last4: account?.last4 || '' },
+      rows: rows.map(r => ({
+        date: r.date, amount: r.amount, description: r.description, counterparty: r.counterparty,
+        currency: r.currency, external_id: r.externalId,
+      })),
+    },
+    headers: token ? { Authorization: `Bearer ${token}` } : {},
+  })
+  if (error) {
+    let msg = 'Statement upload failed'
+    const status = error.context?.status
+    try {
+      const ctxBody = await error.context?.json?.()
+      if (ctxBody?.error) msg = ctxBody.error
+    } catch { /* ignore */ }
+    if (status === 404) msg = 'Statement upload is not switched on yet'
+    const e = new Error(msg)
+    e.cause = error
+    throw e
+  }
+  return data
+}
+
+// Remove an uploaded statement account and every line uploaded into it (a
+// wrong file, the wrong account). Refused while any line is matched to rent:
+// deleting it would leave that rent marked received with nothing behind it.
+export async function deleteStatementAccount(accountId) {
+  const { data: acct, error: aErr } = await supabase.from('bank_accounts')
+    .select('id, connection:bank_connections!inner(provider)')
+    .eq('id', accountId).eq('connection.provider', STATEMENT_PROVIDER).maybeSingle()
+  if (aErr) throw aErr
+  if (!acct) throw new Error('Statement account not found')
+  const { count, error: cErr } = await supabase.from('bank_transactions')
+    .select('id', { count: 'exact', head: true })
+    .eq('account_id', accountId).not('matched_rent_payment_id', 'is', null)
+  if (cErr) throw cErr
+  if (count > 0) throw new Error(`${count} line${count === 1 ? ' is' : 's are'} matched to rent. Unmatch ${count === 1 ? 'it' : 'them'} in Bank Inbox first.`)
+  const { data, error } = await supabase.from('bank_accounts').delete().eq('id', accountId).select('id')
+  if (error) throw error
+  if (!data || data.length !== 1) throw new Error('Statement account not removed')
+}
