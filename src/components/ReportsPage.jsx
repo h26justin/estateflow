@@ -26,7 +26,7 @@ import { currentNotes } from '../lib/arrearsNotes'
 import { downloadAgentReportPdf } from '../lib/agentReportPdf'
 import { pressable } from '../lib/pressable'
 import { plural } from '../lib/format'
-import { yearPeriod, yearBasis, yearMonths, TAX_MONTH_NOTE, indexRentReceiptDates, rentRowDate, rentRowColumn, expenseColumn, currentTaxYear, reportYearOptions, rentRowMonth, buildPnlReport, buildIncomeSchedule, buildCashFlow, buildMortgagePortfolio, buildArrearsReport, buildComplianceReport, buildTenancySchedule, maintenanceCost, maintenancePriorityRank, pnlExports, incomeScheduleExports, cashFlowExports, mortgagePortfolioExports, complianceExports, arrearsExports, buildInsurancePremiums, insurancePremiumsExports, INSURANCE_PREMIUMS_NOTE, INSURANCE_SOON_DAYS, buildExternalLoansReport, externalLoansExports, EXTERNAL_LOANS_NOTE, ALL_CONTRACTORS, contractorKey, contractorNamesWithSpend, buildContractorSpend, contractorSpendExports, contractorSpendLabel, contractorSpendHash, contractorFromHash } from '../lib/reportBuilders'
+import { yearPeriod, yearBasis, yearMonths, TAX_MONTH_NOTE, indexRentReceiptDates, rentRowDate, rentRowColumn, expenseColumn, currentTaxYear, reportYearOptions, rentRowMonth, buildPnlReport, buildIncomeSchedule, buildCashFlow, buildMortgagePortfolio, buildArrearsReport, buildComplianceReport, buildTenancySchedule, maintenanceCost, maintenancePriorityRank, pnlExports, incomeScheduleExports, cashFlowExports, mortgagePortfolioExports, complianceExports, arrearsExports, buildInsurancePremiums, insurancePremiumsExports, INSURANCE_PREMIUMS_NOTE, INSURANCE_SOON_DAYS, buildExternalLoansReport, externalLoansExports, EXTERNAL_LOANS_NOTE, ALL_CONTRACTORS, contractorKey, contractorNamesWithSpend, buildContractorSpend, contractorSpendExports, contractorSpendLabel, contractorSpendHash, contractorFromHash, reportCsvName } from '../lib/reportBuilders'
 import { EmptyState, Button } from './ui'
 import ReportSnapshots from './ReportSnapshots'
 
@@ -260,7 +260,9 @@ export default function ReportsPage({ properties, companies, companySettings, us
   // every account's policies (lib/companyScope).
   const filtPolicies = useMemo(() => policiesForCompanies(lending.policies, companies, user?.id).filter(p => inCompanySelection(companySel, p.company_id)), [lending.policies, companies, user?.id, companySel])
   const filtLoans = useMemo(() => lending.loans.filter(l => inCompanySelection(companySel, l.company_id)), [lending.loans, companySel])
-  const lendingExtras = { policies: filtPolicies, loans: filtLoans, lendingStatus: lending.status, retryLending: loadLending, properties }
+  // allLoans: loans before the company filter, so an empty filtered list can
+  // say "none for this company" rather than "none recorded".
+  const lendingExtras = { policies: filtPolicies, loans: filtLoans, allLoanCount: lending.loans.length, lendingStatus: lending.status, retryLending: loadLending, properties }
 
   const [pnlInc, setPnlInc] = useState({ fees: true, expenses: true, mortgage: true, ct: true, divTax: false, fullOcc: false, estRents: false })
 
@@ -751,7 +753,7 @@ function ExportButtons({ reportId, filtProps, filtExp, filtRent, filtComp, filtM
     const csv = rows.map(r=>r.map(v=>`"${csvSafe(v??'').replace(/"/g,'""')}"`).join(',')).join('\n')
     const blob = new Blob([csv],{type:'text/csv'})
     const url = URL.createObjectURL(blob)
-    const a = document.createElement('a'); a.href=url; a.download=`${reportId}${reportId==='contractor_spend'&&contractorKey(extras?.reportContractor)!==ALL_CONTRACTORS?'-'+contractorKey(extras.reportContractor).replace(/[^a-z0-9]+/g,'-'):''}-${range.label}.csv`; a.click()
+    const a = document.createElement('a'); a.href=url; a.download=reportCsvName(reportId, reportId==='contractor_spend'&&contractorKey(extras?.reportContractor)!==ALL_CONTRACTORS?contractorKey(extras.reportContractor):'', range.label); a.click()
     URL.revokeObjectURL(url)
   }
   async function exportPDF() {
@@ -3002,7 +3004,9 @@ function ReportExternalLoans({ lending, companies, T, accent, fmt, fmtPct }) {
         {label:'Overdue',value:t.overdueCount?`${t.overdueCount} · ${fmt(t.overdueAmount)}`:'None',color:t.overdueCount?T.red:T.green},
       ]}/>
       {d.rows.length === 0
-        ? <EmptyState icon="landmark" title="No external loans recorded" body="Loans added on the External Loans page appear here."/>
+        ? (lending?.allLoanCount > 0
+          ? <EmptyState icon="landmark" title="No external loans for the companies selected" body="Other companies have loans: change the company filter to see them."/>
+          : <EmptyState icon="landmark" title="No external loans recorded" body="Loans added on the External Loans page appear here."/>)
         : <ReportTable T={T} accent={accent}
             headers={[{label:'Lender'},{label:'Company',width:'150px'},{label:'Borrowed',right:true,width:'110px'},{label:'Rate',right:true,width:'70px'},{label:'Repayment',width:'120px'},{label:'Monthly',right:true,width:'100px'},{label:'Paid so far',right:true,width:'110px'},{label:'Outstanding',right:true,width:'120px'},{label:'Next due',width:'110px'},{label:'Status',width:'90px'}]}
             rows={d.rows.map(r=>[
@@ -3323,7 +3327,9 @@ function ReportContractorSpend({ filtMaint, T, accent, fmt, reportContractor = A
             {label:'Jobs with costs',value:jobCount,color:T.text},
             {label:'Average per job',value:jobCount?fmt(Math.round(total/jobCount)):'—',color:accent},
           ]}/>
-          <ReportTable T={T} accent={accent}
+          {/* Spend is all-time, so the table's "No data for this period"
+              would be wrong here: the line below says it instead. */}
+          {jobs.length>0&&<ReportTable T={T} accent={accent}
             headers={[{label:'Date',width:'110px'},{label:'Property'},{label:'Job'},{label:'Cost',right:true,width:'130px'}]}
             rows={jobs.map(j=>[
               {v:j.date?new Date(j.date).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'}):'—',color:T.muted},
@@ -3331,7 +3337,7 @@ function ReportContractorSpend({ filtMaint, T, accent, fmt, reportContractor = A
               j.job||'—',
               {v:fmt(j.cost),color:T.amber,bold:true,right:true},
             ])}
-          />
+          />}
           {jobs.length===0&&<div style={{fontFamily:SANS,fontSize:FS.base,color:T.muted,padding:'20px 0'}}>No costs recorded for {contractor}. Costs appear here once a maintenance job names this contractor and has a quote or actual cost.</div>}
         </>
       ) : (

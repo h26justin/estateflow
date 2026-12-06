@@ -727,3 +727,11 @@ export function contractorFromHash(hash) {
   const v = (new URLSearchParams(m[1]).get('contractor') || '').trim()
   return v && !isAllContractors(v) ? v : ALL_CONTRACTORS
 }
+
+// Report CSV file name, all lower-case and hyphenated like the app's other
+// exports: "insurance-premiums-2026-calendar-year.csv", not
+// "insurance_premiums-2026 Calendar Year.csv".
+export function reportCsvName(reportId, extra, periodLabel) {
+  const slug = v => String(v || '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '')
+  return [reportId, extra, periodLabel].map(slug).filter(Boolean).join('-') + '.csv'
+}

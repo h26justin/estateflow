@@ -1,4 +1,5 @@
 import { evaluateProperty, groupByMonth, STATE_LABEL } from './rentEngine'
+import { PROPERTY_STATUS_LABELS } from './propertyStatus'
 
 // CSV export of the Rent tracker overview, as currently filtered.
 //
@@ -60,7 +61,8 @@ export function rentTrackerCsvRows({ companies, properties, year, arrearsFor = (
             return m ? [monthStatus(m), m.state === 'future' ? '' : monthReceived(m)] : ['', '']
           })
         : [acc.paid, acc.due, acc.missed, acc.nc]
-      rows.push([c.name || '', p.name || '', p.status || '', Number(p.rent_pcm) || 0,
+      // Readable status ("Rented"), as the Portfolio CSV writes it.
+      rows.push([c.name || '', p.name || '', PROPERTY_STATUS_LABELS[p.status] || p.status || '', Number(p.rent_pcm) || 0,
         ...cells, round2(acc.expected), round2(acc.received), round2(arrearsFor(p))])
     }
   }

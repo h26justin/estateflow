@@ -29,7 +29,7 @@ describe('rentTrackerCsvRows', () => {
     // Company order, short-term let left out
     expect(rows.slice(1).map(r => r[1])).toEqual(['Flat 1', 'Flat 2'])
     const p1 = rows[1]
-    expect(p1.slice(0, 4)).toEqual(['Alpha Ltd', 'Flat 1', 'rented', 1000])
+    expect(p1.slice(0, 4)).toEqual(['Alpha Ltd', 'Flat 1', 'Rented', 1000])
     expect(p1.slice(4, 14)).toEqual(['Paid', 1000, 'Part paid', 400, 'Missed', 0, 'Not collectible', 0, 'Future', ''])
     expect(p1.slice(14, 16)).toEqual(['', ''])
     expect(p1.slice(-3)).toEqual([3000, 1400, 1600])
@@ -39,7 +39,7 @@ describe('rentTrackerCsvRows', () => {
   it('gives summary counts for all years, including legacy months', () => {
     const rows = rentTrackerCsvRows({ ...args, year: null })
     expect(rows[0]).toEqual(['Company', 'Property', 'Status', 'Rent pcm', 'Months paid', 'Months due', 'Months missed', 'Months not collectible', 'Expected to date', 'Received', 'Arrears'])
-    expect(rows[1]).toEqual(['Alpha Ltd', 'Flat 1', 'rented', 1000, 2, 1, 1, 1, 3000, 2300, 1600])
+    expect(rows[1]).toEqual(['Alpha Ltd', 'Flat 1', 'Rented', 1000, 2, 1, 1, 1, 3000, 2300, 1600])
   })
 
   it('only includes the companies and properties passed in', () => {
