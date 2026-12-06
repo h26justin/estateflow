@@ -24,10 +24,11 @@ self.addEventListener('activate', e => {
 self.addEventListener('fetch', e => {
   if (e.request.method !== 'GET') return
   const url = new URL(e.request.url)
-  // Never cache API calls — Supabase responses are per-user/dynamic and
-  // Mapbox tiles have their own caching.
-  if (url.hostname.endsWith('supabase.co')) return
-  if (url.hostname.endsWith('mapbox.com')) return
+  // Only our own files. Anything from another site (Supabase, Mapbox, Google
+  // Street View, analytics) goes straight to the network: the worker's CSP
+  // has no connect-src for most of those hosts, so fetching them from here
+  // fails, and Google's terms forbid caching Street View images anyway.
+  if (url.origin !== self.location.origin) return
 
   // HTML / navigation requests: network-first. Users always get the latest
   // shell (which points at the latest hashed asset URLs). Falls back to
