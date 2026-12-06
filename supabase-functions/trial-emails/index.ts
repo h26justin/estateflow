@@ -1,7 +1,7 @@
 // Trial-onboarding email sender.
 //
 // Triggered daily by a pg_cron job. Looks at every user whose
-// auth.users.created_at falls on one of the offset days (1, 3, 7, 11, 13),
+// auth.users.created_at falls on one of the offset days (1, 3, 7, 57, 59),
 // picks the right email template, and sends it via Resend.
 //
 // Day 0 (`welcome`) goes on the same daily run to users created in the last
@@ -62,7 +62,7 @@ const RESEND_API_KEY  = Deno.env.get('RESEND_API_KEY') || ''
 const CRON_SECRET     = Deno.env.get('CRON_SECRET') || ''
 const APP_BASE_URL    = Deno.env.get('APP_BASE_URL') || 'https://www.ownproperly.com'
 // The old fallback (cal.com/ownproperly/onboarding) 404'd — that Cal.com
-// username was never registered — so the day-13 "last day" email sent every
+// username was never registered — so the "last day" email sent every
 // trialling user to a dead page. Fall back to a plain email ask; set the
 // CAL_BOOKING_URL secret once a real booking page exists.
 const CAL_URL         = Deno.env.get('CAL_BOOKING_URL') || 'hello@ownproperly.com (just reply to this email)'
@@ -74,8 +74,8 @@ const TEMPLATES: Record<number, string> = {
   1:  'add_first_property',
   3:  'compliance_check',
   7:  'mtd_itsa_pitch',
-  11: 'pricing_reminder',
-  13: 'last_day',
+  57: 'pricing_reminder',
+  59: 'last_day',
 }
 
 // ── Email bodies ───────────────────────────────────────────────────────
@@ -84,10 +84,10 @@ const TEMPLATES: Record<number, string> = {
 // rich HTML versions later, add them to the same record under .html.
 const BODY: Record<string, (ctx: any) => { subject: string; text: string }> = {
   welcome: ({ firstName, appUrl }) => ({
-    subject: 'Welcome to Properly: 14 days, no card needed',
+    subject: 'Welcome to Properly: 60 days, no card needed',
     text: `Hi ${firstName},
 
-Welcome to Properly. You've got 14 days to put it through its paces, every feature unlocked, no card needed.
+Welcome to Properly. You've got 60 days to put it through its paces, every feature unlocked, no card needed.
 
 Most landlords get a useful first win within 10 minutes. Three things worth doing today:
 

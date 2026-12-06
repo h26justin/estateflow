@@ -298,7 +298,7 @@ Negotiate for a unique discount code (`PROPERTYHUB30`) so we can attribute preci
 **Current homepage state:** decent. Hero + features + how it works + pricing + CTA.
 
 **Add before paid traffic hits:**
-1. **Trust strip below hero:** "Built for MTD ITSA · Encrypted at rest · GDPR-compliant · 14-day free trial"
+1. **Trust strip below hero:** "Built for MTD ITSA · Encrypted at rest · GDPR-compliant · 60-day free trial"
 2. **Customer testimonials** (3 quotes minimum, ideally with photo + portfolio size)
 3. **Live counter:** "X UK landlords currently using OwnProperly" (real number, updated nightly)
 4. **Comparison table** (vs Arthur, vs Landlord Vision, vs spreadsheets)

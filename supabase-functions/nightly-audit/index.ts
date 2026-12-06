@@ -244,8 +244,8 @@ async function signupCanary(admin: any): Promise<Check> {
     if (!/-[0-9a-f]{12}$/i.test(co.statement_email_token || ''))
       return fail(`statement_email_token malformed ('${String(co.statement_email_token).slice(0, 24)}…') — pgcrypto trigger regression?`)
     const trialDays = (new Date(co.trial_ends_at).getTime() - Date.now()) / 86400000
-    if (!(trialDays > 7 && trialDays < 32))
-      return fail(`trial_ends_at ${trialDays.toFixed(1)}d out (expected ~14d)`)
+    if (!(trialDays > 7 && trialDays < 62))
+      return fail(`trial_ends_at ${trialDays.toFixed(1)}d out (expected ~60d)`)
 
     return {
       name: 'canary', group: 'platform', label: 'Signup canary', status: 'ok',

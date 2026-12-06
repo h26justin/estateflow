@@ -85,7 +85,7 @@ export function DashboardView({
           <h1 style={{fontSize:isMobile?20:24,fontWeight:700,letterSpacing:'-0.02em',marginBottom:8}}>Welcome to Properly</h1>
           <p style={{fontFamily:MONO,fontSize:13,color:T.muted,marginBottom:20,lineHeight:1.6,maxWidth:520,margin:'0 auto 20px'}}>
             {companies.length === 0
-              ? "You're on a 14-day free trial. The fastest way to see what the app does is to add your first company and one property — takes about 2 minutes."
+              ? "You're on a 60-day free trial. The fastest way to see what the app does is to add your first company and one property — takes about 2 minutes."
               : 'Your company is set up — now add your first property to bring the dashboard to life. Takes about a minute.'}
           </p>
           <div style={{display:'flex',gap:10,justifyContent:'center',flexWrap:'wrap'}}>

@@ -12,7 +12,7 @@ A pg_cron job calls the `trial-emails` edge function once a day at 09:30. On eac
 1. Lists `auth.users` once and picks the users whose `created_at` matches each offset:
    - **Day 0 (`welcome`)**: created in the last 36 hours (a rolling window, so everyone who signed up since the previous run is covered, with slack for a late run).
    - **Day 1**: created 1 day ago, or 2 days ago if their welcome went out less than 20 hours before this run (so the welcome and day 1 never land on the same run).
-   - **Days 3, 7, 11, 13**: created that many calendar days ago.
+   - **Days 3, 7, 57, 59**: created that many calendar days ago.
 2. Applies the suppression rules below, sends the matching template via Resend, and logs it in `trial_email_log`.
 
 There is no client-side trigger: the welcome used to be a `sendOnboardingEmail` call on login that was never wired up (a no-op stub); it was removed on 2026-10-15 when the welcome moved into this daily run. So "Day 0" means "on the first daily run after signup", not the instant of signup.
@@ -28,7 +28,7 @@ Suppression logic (so users don't get spam):
 
 ## Email 1 — Day 0 (first daily run after signup) — `welcome`
 
-**Subject:** Welcome to Properly: 14 days, no card needed
+**Subject:** Welcome to Properly: 60 days, no card needed
 **From:** Justin at Properly <justin@ownproperly.com> (`FROM_EMAIL`)
 
 The live text is the `welcome` entry in `supabase-functions/trial-emails/index.ts`; this is a copy.
@@ -37,7 +37,7 @@ The live text is the `welcome` entry in `supabase-functions/trial-emails/index.t
 
 Hi {{first_name}},
 
-Welcome to Properly. You've got 14 days to put it through its paces, every feature unlocked, no card needed.
+Welcome to Properly. You've got 60 days to put it through its paces, every feature unlocked, no card needed.
 
 Most landlords get a useful first win within 10 minutes. Three things worth doing today:
 
@@ -150,7 +150,7 @@ P.S. Section 24 mortgage interest restriction is baked into the calculations —
 
 ---
 
-## Email 5 — Day 11 — `pricing_reminder` (sent regardless)
+## Email 5 — Day 57 — `pricing_reminder` (sent regardless)
 
 **Subject:** Your trial ends in 3 days — questions?
 **From:** Justin at OwnProperly <justin@ownproperly.com>
@@ -179,7 +179,7 @@ Justin
 
 ---
 
-## Email 6 — Day 13 — `last_day` (sent only if not yet paying)
+## Email 6 — Day 59 — `last_day` (sent only if not yet paying)
 
 **Subject:** Last day of your trial — want a call instead?
 **From:** Justin at OwnProperly <justin@ownproperly.com>
@@ -244,7 +244,7 @@ Justin
 - **From address:** `justin@ownproperly.com` (must be verified in Resend with DKIM)
 - **Reply-to:** `justin@ownproperly.com` — replies come straight to you
 - **List-Unsubscribe header:** mandatory under EU + UK PECR. Resend handles this automatically when you supply an `{{{RESEND_UNSUBSCRIBE_URL}}}` token.
-- **Tracking:** disable click tracking on Day 1 + Day 3 (looks spammy). Enable on Day 7 + Day 11 + Day 13 so you can measure CTR per CTA.
+- **Tracking:** disable click tracking on Day 1 + Day 3 (looks spammy). Enable on Day 7 + Day 57 + Day 59 so you can measure CTR per CTA.
 
 ---
 

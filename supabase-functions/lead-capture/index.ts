@@ -73,7 +73,7 @@ The biggest mistake landlords make with Section 24 is treating it as a fixed rea
 2. Incorporation makes sense for higher-rate landlords with leveraged portfolios — but the SDLT 3% surcharge on transfer is brutal. Model it carefully.
 3. Annual rate changes (bank rate movements) hit S24 landlords directly because the bigger the interest, the bigger the gap between 20% credit and 40% marginal rate.
 
-Properly automates Section 24 across every property in your portfolio and handles your quarterly MTD ITSA filings. From £2 per property per month (£10 minimum), 14-day free trial, no card needed.
+Properly automates Section 24 across every property in your portfolio and handles your quarterly MTD ITSA filings. From £2 per property per month (£10 minimum), 60-day free trial, no card needed.
 
 → Start your free trial: ${APP_BASE_URL}
 
