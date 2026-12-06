@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback, useRef } from 'react'
-import { SignedPhoto } from '../../lib/SignedPhoto'
+import { SignedPhoto, THUMB_GRID } from '../../lib/SignedPhoto'
 import { useTheme } from '../../lib/ThemeContext'
 import { MONO, CV, FS, SANS } from '../../lib/styles'
 import * as api from '../../lib/api'
@@ -258,7 +258,7 @@ export function DocumentsTab({propertyId, propertyName, showToast, isAdmin, user
           <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fill, minmax(140px, 1fr))',gap:10}}>
             {photoDocs.map(doc=>(
               <div key={doc.id} style={{position:'relative',minWidth:0}}>
-                <SignedPhoto path={doc.file_path} url={doc.file_url} alt={doc.name||'Photo'}
+                <SignedPhoto path={doc.file_path} url={doc.file_url} alt={doc.name||'Photo'} thumb={THUMB_GRID}
                   style={{width:'100%',aspectRatio:'4 / 3',objectFit:'cover',borderRadius:6,border:`1px solid ${T.border}`,display:'block'}}/>
                 {isAdmin&&<button onClick={()=>handleDelete(doc)} aria-label="Move photo to Trash" title="Move to Trash"
                   style={{position:'absolute',top:6,right:6,width:22,height:22,borderRadius:11,border:'none',background:'rgba(0,0,0,0.6)',color:'white',cursor:'pointer',fontSize:12,lineHeight:1,padding:0}}>×</button>}

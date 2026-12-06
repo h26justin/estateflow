@@ -3,6 +3,7 @@ import { supabase } from './supabase'
 import { logError } from './logError'
 import { getStoredDevice, clearStoredDevice, setTrustedDeviceUser } from './trustedDevice'
 import { lazyPanel } from './lazyPages'
+import { clearPhotoUrlCache } from './photoUrlCache'
 
 // Loaded only when a sign-in actually needs an MFA challenge or a password
 // reset. A static import pulled LoginPage, and through it the whole api
@@ -70,6 +71,8 @@ export function AuthProvider({ children }) {
         // (it would otherwise be redeemed by the next account to sign in here).
         try { sessionStorage.removeItem('ownproperly_impersonate') } catch { /* non-fatal */ }
         try { localStorage.removeItem('pending_invite_token') } catch { /* non-fatal */ }
+        // Signed photo links are bearer links to private files.
+        clearPhotoUrlCache()
       }
       // Bail out when nothing meaningful changed — Supabase fires events on
       // every tab refocus with a fresh session object reference, and
