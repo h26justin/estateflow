@@ -244,8 +244,11 @@ export async function deleteRefurbTemplate(id) {
 
 // ── Contractors (existing table, shared per company) ──────────────────────
 
+// Every contractor RLS lets the caller read. Callers scope it to the view's
+// companies with contractorsForCompanies (lib/companyScope): a platform admin
+// can read every account's contractors.
 export async function fetchContractors() {
-  const { data, error } = await supabase.from('contractors').select('id, name, trade, company_id, phone, email').order('name')
+  const { data, error } = await supabase.from('contractors').select('id, name, trade, company_id, company_ids_json, user_id, phone, email').order('name')
   if (error) throw error
   return data || []
 }
