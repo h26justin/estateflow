@@ -562,7 +562,7 @@ export function DraggablePropertyList({filtered, fmt, openDetail, calcGrossYield
                 <CompanyPill company={p.company}/>
               </div>
               <div style={{fontFamily:SANS,fontSize:FS.sm,color:T.muted}}>
-                {p.prop_type} · {p.address}
+                {[p.prop_type, p.address].filter(Boolean).join(' · ')}
                 {p.managed_by&&<span style={{marginLeft:8,color:T.faint,display:'inline-flex',alignItems:'center',gap:4,verticalAlign:'middle'}}><Icon name="building" size={11}/> {p.managed_by}</span>}
               </div>
             </div>

@@ -254,7 +254,7 @@ function CompaniesPanel({ companies, setCompanies, user, showToast, T }) {
                     <div key={p.id} className="card pcard" style={{padding:'14px 18px',display:'flex',alignItems:'center',gap:14,flexWrap:'wrap'}} {...pressable(()=>openDetail(p))}>
                       <div style={{flex:1,minWidth:150}}>
                         <div style={{fontSize:14,fontWeight:600,marginBottom:2}}>{displayName}</div>
-                        <div style={{fontFamily:SANS,fontSize:FS.sm,color:T.muted}}>{p.prop_type} · {p.address}</div>
+                        <div style={{fontFamily:SANS,fontSize:FS.sm,color:T.muted}}>{[p.prop_type, p.address].filter(Boolean).join(' · ')}</div>
                       </div>
                       {arrearsOf(p)>0&&<div style={{fontFamily:MONO,fontSize:11,color:T.red}}>⚠ {fmt(arrearsOf(p))}</div>}
                       {canFin && <div style={{display:'flex',flexDirection:'column',alignItems:'flex-end'}}>
