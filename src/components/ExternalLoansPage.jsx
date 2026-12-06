@@ -252,7 +252,7 @@ function ScheduleRow({ row, canEdit, onTick, onUntick, onUpdateTick, T, isMobile
   return <tr style={{ background: row.overdue ? T.red + '0d' : 'transparent', opacity: paid ? 0.8 : 1 }}>
     <td style={{ ...td, width: 44, padding: 0 }}>
       {/* The label is the 44px tap target; the box stays 18px. */}
-      <label style={TICK_TARGET}>
+      <label style={{ ...TICK_TARGET, cursor: canEdit && !busy ? 'pointer' : 'default' }}>
         <input type="checkbox" checked={paid} onChange={toggle} disabled={!canEdit || busy}
           aria-label={paid ? `Untick payment ${row.period}` : `Tick off payment ${row.period} as paid`}
           style={{ width: 18, height: 18, margin: 0, cursor: canEdit ? 'pointer' : 'default', accentColor: T.green }} />

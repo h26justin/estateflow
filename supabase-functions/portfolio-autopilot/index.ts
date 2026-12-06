@@ -380,12 +380,13 @@ serve(async (req) => {
       //     "Manual note"). A tenant-facing draft must not quote the note when
       //     the records say something else, so rows win, and a property with
       //     only a note gets a draft that names no amount.
-      const overdueByProp: Record<string, { count: number; total: number; labels: string[] }> = {}
+      //     No £ total either: rent_payments.amount is what was RECEIVED, so
+      //     summing it over unpaid periods gave "totalling £0.00".
+      const overdueByProp: Record<string, { count: number; labels: string[] }> = {}
       for (const r of (rents || [])) {
         const k = r.property_id as string
-        if (!overdueByProp[k]) overdueByProp[k] = { count: 0, total: 0, labels: [] }
+        if (!overdueByProp[k]) overdueByProp[k] = { count: 0, labels: [] }
         overdueByProp[k].count++
-        overdueByProp[k].total += Number(r.amount || 0)
         if (r.month_label) overdueByProp[k].labels.push(r.month_label)
       }
       for (const [pid, agg] of Object.entries(overdueByProp)) {
@@ -398,12 +399,12 @@ serve(async (req) => {
           kind: 'arrears',
           severity: agg.count >= 2 ? 'high' : 'medium',
           title: `${agg.count} unpaid rent ${agg.count === 1 ? 'period' : 'periods'} on ${p.name || p.address || 'a property'}`,
-          draft_body: `We have ${agg.count} unpaid rent ${agg.count === 1 ? 'period' : 'periods'}${agg.labels.length ? ` (${agg.labels.slice(0, 4).join(', ')})` : ''} totalling ${fmtGBP(agg.total)}. Please arrange payment, or contact us to agree a way forward.`,
+          draft_body: `We have ${agg.count} unpaid rent ${agg.count === 1 ? 'period' : 'periods'}${agg.labels.length ? ` (${agg.labels.slice(0, 4).join(', ')})` : ''}. Please arrange payment, or contact us to agree a way forward.`,
           due_date: null,
           // Count in the key: a decision on "1 unpaid period" doesn't
           // suppress the escalated "2 unpaid periods" item (see 3g).
           dedupe_key: `arrears_rows:${pid}:${agg.count}`,
-          metadata: { unpaid_periods: agg.count, total: agg.total, property: p.name || p.address },
+          metadata: { unpaid_periods: agg.count, months: agg.labels.slice(0, 4), property: p.name || p.address },
         })
       }
       for (const p of props) {
