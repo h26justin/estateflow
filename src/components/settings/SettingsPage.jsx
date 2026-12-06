@@ -255,9 +255,13 @@ export function SettingsPage({companies, setCompanies, companySettings, setCompa
   // Conditional sections: shown only when their gate passes. A deep link to
   // a hidden one opens its page at the top.
   const showBookkeeping = activeFlags.has('ai_bookkeeping') && canUseInvestorFeatures({ subs: companySubs, companies, isPlatformAdmin })
+  // The Developer panel (every account, users, MRR) is platform data: only
+  // the Developer view shows it. "Regular user" is the account as a
+  // customer sees it, and a customer never sees this panel.
+  const showDeveloper = isPlatformAdmin && devModeActive
   const hiddenSections = new Set([
     ...(showBookkeeping ? [] : ['bookkeeping']),
-    ...(isPlatformAdmin ? [] : ['admin']),
+    ...(showDeveloper ? [] : ['admin']),
   ])
   const settingsPages = SETTINGS_PAGES.map(p => ({ ...p, sections: p.sections.filter(sec => !hiddenSections.has(sec.key)) }))
   const { page: settingsPageKey, section: targetSection } = resolveSettingsKey(settingsJump.key, hiddenSections)
@@ -811,7 +815,7 @@ export function SettingsPage({companies, setCompanies, companySettings, setCompa
       )}
 
       {sectionHeading('admin')}
-      {show('admin') && isPlatformAdmin && (
+      {show('admin') && showDeveloper && (
         <AdminSettingsPanel user={user} T={T} showToast={showToast}/>
       )}
 

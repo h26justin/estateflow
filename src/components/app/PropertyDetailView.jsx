@@ -24,6 +24,9 @@ export function PropertyDetailView({
   user, setEditingPayment, setView, insurancePolicies, companies, properties, setProperties,
   setSelectedId, setShowReferencing, orderedProperties,
 }) {
+  // Purchase price, value, equity, capital in and loans need view_financial,
+  // the same key Overview and Financials check.
+  const canViewFinancial = canDo(permissionsMap, selected.company_id, 'view_financial') || devModeActive
   return (
     <div className="fade">
       <div style={{display:'flex',alignItems:'center',justifyContent:'space-between',gap:12,flexWrap:'wrap',marginBottom:20}}>
@@ -398,7 +401,9 @@ export function PropertyDetailView({
                     result: ltvNum !== null ? ltvNum.toFixed(1)+'%' : '— (no mortgage or value)',
                   }},
               ]
-            })().map((item,i)=>(
+            // Roles without view_financial (a Viewer) see the labels with a
+            // padlock, as Overview does, not the figures or their workings.
+            })().map(item => canViewFinancial ? item : { l: item.l, v: <Icon name="lock" size={14} title="Hidden for your role"/> }).map((item,i)=>(
               <div key={i} style={{display:'flex',justifyContent:'space-between',padding:'8px 10px',background:T.bg,borderRadius:6,marginBottom:6}}>
                 <span style={{fontFamily:SANS,fontSize:FS.sm,color:T.muted}}>{item.l}</span>
                 <span style={{fontFamily:MONO,fontSize:11,fontWeight:700,color:T.goldText,display:'inline-flex',alignItems:'center',gap:2}}>
@@ -414,7 +419,7 @@ export function PropertyDetailView({
             {selected.notes&&<div style={{fontFamily:SANS,fontSize:FS.sm,color:T.muted,lineHeight:1.6}}>{selected.notes}</div>}
           </div>}
           <BuildingUnitsCard properties={properties} selected={selected} onOpen={p=>setSelectedId(p.id)} T={T}/>
-          <PropertyLoansCard propertyId={selected.id} T={T}/>
+          {canViewFinancial && <PropertyLoansCard propertyId={selected.id} T={T}/>}
         </div>
       </div>
     </div>

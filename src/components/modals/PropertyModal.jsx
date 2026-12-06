@@ -50,6 +50,14 @@ export const percentToRate = v => +((parseFloat(v) || 0) / 100).toFixed(8)
 
 // Suggested deposit: purchase price less the mortgage (the cash put in).
 // null when there is no price to work from.
+// True when the deposit typed is more than the purchase price: almost
+// always a slip (an extra digit, or the refurb cost in the wrong box), and it
+// inflates "Total capital in". A warning only; the form still saves.
+export function depositExceedsPrice(deposit, price) {
+  const d = parseFloat(deposit) || 0, p = parseFloat(price) || 0
+  return p > 0 && d > p
+}
+
 export function suggestedDeposit(price, mortgage) {
   const p = parseFloat(price) || 0
   if (p <= 0) return null
@@ -290,6 +298,7 @@ export default function PropertyModal({ prop, companies, onClose, onSave }) {
             <label htmlFor="pm-deposit">Deposit</label>
             <MoneyInput id="pm-deposit" prefix="£" value={form.deposit} onChange={v=>s('deposit',v)} placeholder={depositHint != null ? new Intl.NumberFormat('en-GB').format(depositHint) : ''} aria-describedby="pm-deposit-hint"/>
             <span id="pm-deposit-hint" style={{fontFamily:MONO,fontSize:FS.xs,color:T.muted,display:'block',marginTop:4,lineHeight:1.5}}>
+              {depositExceedsPrice(form.deposit, form.purchase_price) && <strong style={{color:T.amber,display:'block',marginBottom:2}}>More than the purchase price. Check it: it counts in Total capital in.</strong>}
               Cash you put in towards the price.{depositHint != null && depositBlank && <> {prop?.id ? '' : 'Left blank, it saves as purchase price less mortgage. '}<button type="button" onClick={()=>s('deposit',depositHint)} style={{background:'none',border:'none',padding:0,color:T.blue,cursor:'pointer',font:'inherit',textDecoration:'underline'}}>Use £{new Intl.NumberFormat('en-GB').format(depositHint)}</button></>}
             </span>
           </div>

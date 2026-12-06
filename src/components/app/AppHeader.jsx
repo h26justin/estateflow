@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react'
 import { VIEW_LABELS } from '../../lib/nav'
 import { supabase } from '../../lib/supabase'
-import { ChromeLogo } from '../Logo'
+import { ChromeLogo, ChromeIcon } from '../Logo'
 import { MONO, FS, SANS } from '../../lib/styles'
 import { Icon, ICON_NAMES } from '../../lib/icons'
 import NotificationCentre from '../NotificationCentre'
@@ -71,7 +71,9 @@ export function AppHeader({
         {/* Left: logo on mobile, breadcrumb on desktop (nav lives in the rail) */}
         <div style={{display:'flex',alignItems:'center',flexShrink:0,minWidth:0}}>
           {isMobile
-            ? <ChromeLogo height={26}/>
+            // The seal only: the full wordmark left the page name beside it
+            // one letter wide ("D.") at every phone width.
+            ? <ChromeIcon size={26}/>
             : view==='detail' && selected
               // Real breadcrumb on the property page: Portfolio and the
               // company segment are clickable; the property name is the
