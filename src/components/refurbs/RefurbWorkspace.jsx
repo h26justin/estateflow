@@ -12,6 +12,7 @@
 // URL: #/refurbs/project/<id>/<section>[/<stageId>]
 import { useState, useEffect, useMemo, useCallback, useRef } from 'react'
 import * as api from '../../lib/api'
+import { contractorsForCompanies } from '../../lib/companyScope'
 import { useConfirm } from '../../lib/ConfirmContext'
 import { resizeImage } from '../../lib/imageResize'
 import { PROPERTY_STATUS_LABELS } from '../../lib/propertyStatus'
@@ -43,7 +44,7 @@ const DATE_KEYS = ['planned_start', 'planned_end', 'forecast_start', 'forecast_e
 const EMPTY = { stages: [], deps: [], tasks: [], updates: [], events: [], files: [] }
 
 // ── Data + operations ─────────────────────────────────────────────────────
-function useWorkspace({ project, property, mutations, showToast, onJourneyChange }) {
+function useWorkspace({ project, property, mutations, showToast, onJourneyChange, companies, userId }) {
   const [data, setData] = useState(EMPTY)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState(null)
@@ -291,7 +292,12 @@ function useWorkspace({ project, property, mutations, showToast, onJourneyChange
   }
 
   const [contractors, setContractors] = useState([])
-  useEffect(() => { api.fetchContractors().then(setContractors).catch(() => setContractors([])) }, [])
+  // Only this view's companies (see lib/companyScope). Keyed on the ids so a
+  // fresh-but-equal companies array doesn't refetch.
+  const companyKey = (companies || []).map(c => c.id).join(',')
+  useEffect(() => {
+    api.fetchContractors().then(rows => setContractors(contractorsForCompanies(rows, companyKey.split(',').filter(Boolean), userId))).catch(() => setContractors([]))
+  }, [companyKey, userId])
   async function ws_addContractor(name, companyId) {
     const c = await api.createContractor({ name, company_id: companyId })
     setContractors(list => [...list, c].sort((a, b) => a.name.localeCompare(b.name)))
@@ -305,10 +311,10 @@ function useWorkspace({ project, property, mutations, showToast, onJourneyChange
 export default function RefurbWorkspace({
   project, property, company, canEdit, mutations, invoices = [], allLines = [], people = [], templates = [],
   section = 'overview', stageId = null, onSection, onOpenStage, onBack, onDelete, onOpenProperty, onOpenDeal,
-  renderCosts, showToast, onJourneyChange, coverUrl, T, isMobile,
+  renderCosts, showToast, onJourneyChange, coverUrl, T, isMobile, companies = [], userId = null,
 }) {
   const confirm = useConfirm()
-  const { data, loading, error, actor, ops, pending, contractors } = useWorkspace({ project, property, mutations, showToast, onJourneyChange })
+  const { data, loading, error, actor, ops, pending, contractors } = useWorkspace({ project, property, mutations, showToast, onJourneyChange, companies, userId })
   const [signed, setSigned] = useState({})
   const cover = data.files.find(f => f.id === project.cover_file_id) || null
 

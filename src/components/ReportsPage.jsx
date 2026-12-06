@@ -9,6 +9,7 @@ import { SOON_DAYS } from '../lib/complianceStatus'
 import { useTheme } from '../lib/ThemeContext'
 import { Icon } from '../lib/icons'
 import * as api from '../lib/api'
+import { policiesForCompanies } from '../lib/companyScope'
 import { isPropertyEarningRent, isPropertyOccupied, isPropertyLettable, occupancySummary, PROPERTY_STATUS_LABELS } from '../lib/propertyStatus'
 import { evaluateProperty, collectionStats, arrearsSummary, periodBreakdown, BUCKET_LABEL, STATE_LABEL, GO_LIVE, isoToday } from '../lib/rentEngine'
 import { propValue } from '../lib/propertyValue'
@@ -255,7 +256,9 @@ export default function ReportsPage({ properties, companies, companySettings, us
   }, [])
   const needsLending = LENDING_REPORTS.includes(activeReport?.id)
   useEffect(() => { if (needsLending && lending.status === 'idle') loadLending() }, [needsLending, lending.status, loadLending])
-  const filtPolicies = useMemo(() => lending.policies.filter(p => inCompanySelection(companySel, p.company_id)), [lending.policies, companySel])
+  // Scoped to the view's companies first: RLS alone lets a platform admin read
+  // every account's policies (lib/companyScope).
+  const filtPolicies = useMemo(() => policiesForCompanies(lending.policies, companies, user?.id).filter(p => inCompanySelection(companySel, p.company_id)), [lending.policies, companies, user?.id, companySel])
   const filtLoans = useMemo(() => lending.loans.filter(l => inCompanySelection(companySel, l.company_id)), [lending.loans, companySel])
   const lendingExtras = { policies: filtPolicies, loans: filtLoans, lendingStatus: lending.status, retryLending: loadLending, properties }
 

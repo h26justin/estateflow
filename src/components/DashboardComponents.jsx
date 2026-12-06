@@ -16,6 +16,7 @@ import { createPdfWriter, loadPdfImage, hexToRgb, PALETTE } from '../lib/reportP
 import { pressable } from '../lib/pressable'
 import { plural } from '../lib/format'
 import { contractorSpendHash } from '../lib/reportBuilders'
+import { contractorCompanyIds, contractorsForCompanies } from '../lib/companyScope'
 import { Button, EmptyState, Modal } from './ui'
 import { SkeletonRows } from '../lib/Skeleton'
 import { usePersistedState } from '../lib/usePersistedState'
@@ -241,14 +242,9 @@ export function SmartAlerts({properties, companies, fmt, openDetail}) {
 }
 
 // ── CONTRACTORS PAGE ──────────────────────────────────────────────────────────
-// Companies a contractor is linked to: the JSON list when present, else the
-// single company_id. Tolerates a malformed stored value.
-export function contractorCompanyIds(c) {
-  if (c?.company_ids_json) {
-    try { const ids = JSON.parse(c.company_ids_json); if (Array.isArray(ids)) return ids } catch { /* fall through */ }
-  }
-  return c?.company_id ? [c.company_id] : []
-}
+// contractorCompanyIds lives in lib/companyScope (shared with the scoping
+// rule); re-exported here for existing imports.
+export { contractorCompanyIds }
 
 // Search (every word must match name, trade, phone, email or notes) plus an
 // optional company filter: `companyIds` is the selected set ([] = all), and a
@@ -291,13 +287,20 @@ export function ContractorsPage({companies, showToast}) {
   // Refurbs, say) keeps it when edited.
   const tradeOptions = form.trade && !TRADES.includes(form.trade) ? [...TRADES, form.trade] : TRADES
 
-  useEffect(()=>{ loadContractors() },[])
+  const companyKey = (companies||[]).map(c=>c.id).join(',')
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- reload when the visible companies change
+  useEffect(()=>{ loadContractors() },[companyKey])
 
   async function loadContractors() {
     setLoading(true)
     try {
-      const {data} = await supabase.from('contractors').select('*').order('name')
-      setContractors(data||[])
+      const [{data}, {data:{user}}] = await Promise.all([
+        supabase.from('contractors').select('*').order('name'),
+        supabase.auth.getUser(),
+      ])
+      // Only this view's companies: RLS lets a platform admin read every
+      // account's contractors (see lib/companyScope).
+      setContractors(contractorsForCompanies(data||[], companies, user?.id))
     } catch(e) { }
     setLoading(false)
   }
