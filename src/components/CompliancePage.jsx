@@ -26,6 +26,7 @@ import { groupPropertiesByBuilding } from '../lib/addressUtils'
 import { pressable } from '../lib/pressable'
 import { plural } from '../lib/format'
 import { isoToday } from '../lib/rentEngine'
+import { policiesForCompanies } from '../lib/companyScope'
 import { readableOn } from '../lib/contrast'
 import { Button, EmptyState } from './ui'
 import { useClosedGroups } from '../lib/navGroups'
@@ -335,7 +336,10 @@ export default function CompliancePage({ user, companies = [], properties = [], 
     return m && SUBS.some(([k]) => k === m[1]) ? m[1] : 'overview'
   }
   const [sub, setSub] = useState(initialSub)
-  const [policies, setPolicies] = useState([])
+  const [allPolicies, setPolicies] = useState([])
+  // Scoped to the view's companies; RLS alone lets a platform admin read every
+  // account's policies (lib/companyScope).
+  const policies = useMemo(() => policiesForCompanies(allPolicies, companies, user?.id), [allPolicies, companies, user?.id])
   const [coFilter, setCoFilter] = usePersistedCompanyFilter('properly.compliance.company', companies)
   const [query, setQuery] = useState('')
   // 'all' | 'expired' | 'expiring' | 'missing': set from the summary tiles.

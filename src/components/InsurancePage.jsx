@@ -24,6 +24,7 @@ import { fmt, plural, fmtDate } from '../lib/format'
 import { showAppToast } from '../lib/toast'
 import MoneyInput from '../lib/MoneyInput'
 import { isoToday, daysBetween } from '../lib/rentEngine'
+import { policiesForCompanies } from '../lib/companyScope'
 import { addMonthsISO } from '../lib/possessionRules'
 import { isFormDirty } from '../lib/modalUtils'
 import { Button, EmptyState, Modal } from './ui'
@@ -64,7 +65,10 @@ const TYPE_LABEL = Object.fromEntries(api.POLICY_TYPES.map(t => [t.v, t.l]))
 export default function InsurancePage({ user, companies = [], properties = [], showToast, embedded = false, openDetail }) {
   const { T } = useTheme()
   const confirmDialog = useConfirm()
-  const [policies, setPolicies] = useState([])
+  const [allPolicies, setPolicies] = useState([])
+  // Only the policies of the companies this view shows: the fetch relies on
+  // RLS, which lets a platform admin read every account's (lib/companyScope).
+  const policies = useMemo(() => policiesForCompanies(allPolicies, companies, user?.id), [allPolicies, companies, user?.id])
   const [loading, setLoading]   = useState(true)
   const [coFilter, setCoFilter] = usePersistedCompanyFilter('properly.insurance.company', companies)
   const [query, setQuery] = useState('')

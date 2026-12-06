@@ -985,6 +985,7 @@ export default function RefurbsPage({ user, companies = [], properties = [], per
     return <div className="fade">
       {pageHead}
       <RefurbWorkspace key={selected.id} project={selected} property={selected.property} company={selected.property?.company} canEdit={canEdit}
+        companies={companies} userId={user?.id}
         mutations={mutations} invoices={invoices} allLines={allLines} people={people} templates={templates}
         section={section} stageId={stageId}
         onSection={s => { setSection(s); setStageId(null) }}

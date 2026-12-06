@@ -9,6 +9,8 @@ import PropertySearchBar from '../PropertySearchBar'
 import { contentMaxWidth } from '../../lib/layout'
 import { Button } from '../ui'
 
+import { NEW_MENU_ACTIONS } from '../../lib/newMenu'
+
 // Dropdown body for the header's "New" and "⋯" menus, with the keyboard
 // behaviour of ActionMenu: focus moves to the first item on open, Up/Down
 // (and Home/End) move between items, Escape closes and returns focus to the
@@ -59,7 +61,7 @@ export function AppHeader({
   setPortfolioTab, setSelectedId, setView, navItems, activeProperties, openDetail, setShowNewMenu,
   showNewMenu, setEditProp, setShowAddProp, openWorkflow, setShowAddCo, setShowReceiptScan,
   setDetailTab, showToast, isPlatformAdmin, setShowAdmin, setShowMoreMenu, showMoreMenu,
-  setShowPalette, openSettingsTab, setShowDrawer,
+  setShowPalette, openSettingsTab, setShowDrawer, canNew = () => true,
 }) {
   const newBtnRef = useRef(null)
   const moreBtnRef = useRef(null)
@@ -118,7 +120,8 @@ export function AppHeader({
 
         {/* Right side */}
         <div style={{display:'flex',gap:6,flexShrink:0,alignItems:'center'}}>
-          {!isMobile&&(
+          {/* Hidden when the role may start none of the actions (a Viewer). */}
+          {!isMobile&&NEW_MENU_ACTIONS.some(canNew)&&(
             <div style={{position:'relative'}}>
               <Button ref={newBtnRef} variant="primary" size="sm" icon="plus" aria-haspopup="menu" aria-expanded={showNewMenu} onClick={()=>setShowNewMenu(m=>!m)}>
                 New
@@ -133,31 +136,31 @@ export function AppHeader({
                     background:T.surface,border:`1px solid ${T.border}`,borderRadius:8,
                     padding:'6px',minWidth:210,boxShadow:'0 8px 32px rgba(0,0,0,0.18)'}}>
                     {[
-                      {icon:'home',label:'Add property',    action:()=>{setEditProp(null);setShowAddProp(true)}},
-                      {icon:'building',label:'Add block of flats', action:()=>openWorkflow('bulk-add')},
-                      {icon:'grid',label:'Add company',     action:()=>setShowAddCo(true)},
-                      {icon:'file-text',label:'Import statement',action:()=>openWorkflow('import')},
-                      {icon:'clipboard-check',label:'Rental statement audit',action:()=>openWorkflow('statement-audit')},
-                      {icon:'upload',label:'Import historic data',action:()=>openWorkflow('import-data')},
-                      {icon:'receipt',label:'Scan receipt',    action:()=>setShowReceiptScan(true)},
+                      {key:'add-property',icon:'home',label:'Add property',    action:()=>{setEditProp(null);setShowAddProp(true)}},
+                      {key:'bulk-add',icon:'building',label:'Add block of flats', action:()=>openWorkflow('bulk-add')},
+                      {key:'add-company',icon:'grid',label:'Add company',     action:()=>setShowAddCo(true)},
+                      {key:'import',icon:'file-text',label:'Import statement',action:()=>openWorkflow('import')},
+                      {key:'statement-audit',icon:'clipboard-check',label:'Rental statement audit',action:()=>openWorkflow('statement-audit')},
+                      {key:'import-data',icon:'upload',label:'Import historic data',action:()=>openWorkflow('import-data')},
+                      {key:'scan-receipt',icon:'receipt',label:'Scan receipt',    action:()=>setShowReceiptScan(true)},
                       // For these three "drill into a property" actions:
                       // if the user has exactly one property, just open it on
                       // the right tab. If they have many, take them to the
                       // portfolio so they can pick. (Was previously a toast
                       // instruction with no action — looked broken.)
-                      {icon:'pound',label:'Log expense',     action:()=>{
+                      {key:'log-expense',icon:'pound',label:'Log expense',     action:()=>{
                         if (activeProperties.length === 1) { setSelectedId(activeProperties[0].id); setDetailTab('expenses'); setView('detail') }
                         else { setView('properties'); showToast(activeProperties.length ? 'Pick a property to log against' : 'Add a property first', activeProperties.length ? 'success' : 'error') }
                       }},
-                      {icon:'clipboard-check',label:'Add compliance',  action:()=>{
+                      {key:'add-compliance',icon:'clipboard-check',label:'Add compliance',  action:()=>{
                         if (activeProperties.length === 1) { setSelectedId(activeProperties[0].id); setDetailTab('compliance'); setView('detail') }
                         else { setView('properties'); showToast(activeProperties.length ? 'Pick a property to add a certificate to' : 'Add a property first', activeProperties.length ? 'success' : 'error') }
                       }},
-                      {icon:'wrench',label:'Log maintenance', action:()=>{
+                      {key:'log-maintenance',icon:'wrench',label:'Log maintenance', action:()=>{
                         if (activeProperties.length === 1) { setSelectedId(activeProperties[0].id); setDetailTab('maintenance'); setView('detail') }
                         else { setView('properties'); showToast(activeProperties.length ? 'Pick a property to log a job on' : 'Add a property first', activeProperties.length ? 'success' : 'error') }
                       }},
-                    ].map((item,i,arr)=>(
+                    ].filter(item=>canNew(item.key)).map((item,i,arr)=>(
                       <button key={item.label} type="button" role="menuitem" onClick={()=>{item.action();setShowNewMenu(false)}}
                         style={{width:'100%',display:'flex',alignItems:'center',gap:12,padding:'10px 14px',
                           background:'none',border:'none',borderRadius:6,cursor:'pointer',textAlign:'left',

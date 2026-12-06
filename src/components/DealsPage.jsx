@@ -17,7 +17,8 @@ import { aggregateDeals, STATUS_GROUP_LABEL, STATUS_GROUP_DESC, TIME_BUCKETS, TI
 import { computeDealMetrics, projectDeal, refinanceScenarios, growthAssumptions } from '../lib/dealMetrics'
 import { sdltBasisLabel, dealSdltDate } from '../lib/sdlt'
 import { useIsMobile } from '../lib/useWindowSize'
-import { SignedPhoto } from '../lib/SignedPhoto'
+import { SignedPhoto, THUMB_CARD, THUMB_GRID } from '../lib/SignedPhoto'
+import { resizeImage } from '../lib/imageResize'
 import { exportDealPdf } from '../lib/dealPdf'
 import CopyDealModal from './modals/CopyDealModal'
 import { summariseCopy } from '../lib/dealCopy'
@@ -928,7 +929,7 @@ export default function DealsPage({ user, companies, properties = [], onConvertT
                     {...pressable(()=>openDeal(deal))}>
                     <div style={{display:'flex',justifyContent:'space-between',alignItems:'flex-start',flexWrap:'wrap',gap:10}}>
                       {counts?.cover && (
-                        <SignedPhoto path={counts.cover} alt="" wrapAnchor={false}
+                        <SignedPhoto path={counts.cover} alt="" wrapAnchor={false} thumb={THUMB_CARD}
                           style={{width:64,height:64,objectFit:'cover',borderRadius:6,border:`1px solid ${T.border}`,flexShrink:0}}/>
                       )}
                       {/* flex-basis lets the action buttons drop to their own
@@ -2853,7 +2854,15 @@ function DocumentsTab({ dealId, deal = null, userId, showToast, onDealUpdate }) 
     if (!list.length) return
     setUploading({ done: 0, total: list.length })
     try {
-      const { done, failed } = await api.uploadDealDocuments(dealId, list, userId,
+      // Phone photos are 3-8 MB; nothing here shows them wider than the
+      // lightbox, so shrink them first (as refurb covers do). Documents and
+      // anything the browser can't decode go up unchanged. One at a time:
+      // decoding a dozen 12-megapixel photos at once can exhaust a phone.
+      const files = []
+      for (const f of list) {
+        try { files.push((await resizeImage(f)).file) } catch (_) { files.push(f) }
+      }
+      const { done, failed } = await api.uploadDealDocuments(dealId, files, userId,
         (n, total) => setUploading({ done: n, total }))
       if (done.length) {
         // fetchDealDocuments is newest-first; keep that order.
@@ -2985,7 +2994,7 @@ function DocumentsTab({ dealId, deal = null, userId, showToast, onDealUpdate }) 
                 <div key={p.id} style={{position:'relative', minWidth:0}}>
                   <button onClick={() => setLightbox(i)} aria-label={`View photo ${i + 1}${p.caption ? ': ' + p.caption : ''}`}
                     style={{display:'block', width:'100%', padding:0, border:'none', background:'none', cursor:'zoom-in'}}>
-                    <SignedPhoto path={p.file_path} url={p.url} alt={p.caption || p.name} wrapAnchor={false}
+                    <SignedPhoto path={p.file_path} url={p.url} alt={p.caption || p.name} wrapAnchor={false} thumb={THUMB_GRID}
                       style={{width:'100%', aspectRatio:'4 / 3', objectFit:'cover', borderRadius:6, border:`1px solid ${T.border}`, display:'block'}}/>
                   </button>
                   <button onClick={() => remove(p)} aria-label="Remove photo" title="Remove photo"

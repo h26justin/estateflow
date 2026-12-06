@@ -14,7 +14,7 @@ import { useClosedNavGroups } from '../../lib/navGroups'
 export function MobileDrawer({
   setShowDrawer, T, setShowPalette, navItems, view, setView, setSelectedId, setEditProp,
   setShowAddProp, openWorkflow, setShowAddCo, setShowReceiptScan, activeProperties, setDetailTab,
-  showToast, openSettingsTab, viewAs = null,
+  showToast, openSettingsTab, viewAs = null, canNew = () => true,
 }) {
   const [closedGroups, toggleGroup] = useClosedNavGroups()
   return (
@@ -81,24 +81,24 @@ export function MobileDrawer({
         {/* Drawer footer */}
         <div style={{padding:'16px 20px calc(16px + env(safe-area-inset-bottom, 0px))',borderTop:`1px solid ${T.border}`,display:'flex',flexDirection:'column',gap:6,flexShrink:0}}>
           {[
-            {icon:'home',label:'Add property',    action:()=>{setEditProp(null);setShowAddProp(true);setShowDrawer(false)}},
-            {icon:'building',label:'Add block of flats', action:()=>{openWorkflow('bulk-add');setShowDrawer(false)}},
-            {icon:'grid',label:'Add company',     action:()=>{setShowAddCo(true);setShowDrawer(false)}},
-            {icon:'file-text',label:'Import statement',action:()=>{openWorkflow('import');setShowDrawer(false)}},
-            {icon:'clipboard-check',label:'Rental statement audit',action:()=>{openWorkflow('statement-audit');setShowDrawer(false)}},
-            {icon:'upload',label:'Import historic data',action:()=>{openWorkflow('import-data');setShowDrawer(false)}},
-            {icon:'receipt',label:'Scan receipt',    action:()=>{setShowReceiptScan(true);setShowDrawer(false)}},
-            {icon:'pound',label:'Log expense',     action:()=>{
+            {key:'add-property',icon:'home',label:'Add property',    action:()=>{setEditProp(null);setShowAddProp(true);setShowDrawer(false)}},
+            {key:'bulk-add',icon:'building',label:'Add block of flats', action:()=>{openWorkflow('bulk-add');setShowDrawer(false)}},
+            {key:'add-company',icon:'grid',label:'Add company',     action:()=>{setShowAddCo(true);setShowDrawer(false)}},
+            {key:'import',icon:'file-text',label:'Import statement',action:()=>{openWorkflow('import');setShowDrawer(false)}},
+            {key:'statement-audit',icon:'clipboard-check',label:'Rental statement audit',action:()=>{openWorkflow('statement-audit');setShowDrawer(false)}},
+            {key:'import-data',icon:'upload',label:'Import historic data',action:()=>{openWorkflow('import-data');setShowDrawer(false)}},
+            {key:'scan-receipt',icon:'receipt',label:'Scan receipt',    action:()=>{setShowReceiptScan(true);setShowDrawer(false)}},
+            {key:'log-expense',icon:'pound',label:'Log expense',     action:()=>{
               if (activeProperties.length === 1) { setSelectedId(activeProperties[0].id); setDetailTab('expenses'); setView('detail') }
               else { setView('properties'); showToast(activeProperties.length ? 'Pick a property to log against' : 'Add a property first', activeProperties.length ? 'success' : 'error') }
               setShowDrawer(false)
             }},
-            {icon:'wrench',label:'Log maintenance', action:()=>{
+            {key:'log-maintenance',icon:'wrench',label:'Log maintenance', action:()=>{
               if (activeProperties.length === 1) { setSelectedId(activeProperties[0].id); setDetailTab('maintenance'); setView('detail') }
               else { setView('properties'); showToast(activeProperties.length ? 'Pick a property to log a job on' : 'Add a property first', activeProperties.length ? 'success' : 'error') }
               setShowDrawer(false)
             }},
-          ].map(item=>(
+          ].filter(item=>canNew(item.key)).map(item=>(
             <button key={item.label} onClick={item.action}
               style={{width:'100%',display:'flex',alignItems:'center',gap:10,padding:'10px 12px',
                 background:T.bg,border:`1px solid ${T.border}`,borderRadius:6,cursor:'pointer',textAlign:'left'}}>
