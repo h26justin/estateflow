@@ -26,7 +26,14 @@ const plural = (n, one, many = one + 's') => `${n} ${n === 1 ? one : many}`
 const MONTHS_LONG = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December']
 const owedOf = c => c.shortfallYear + c.arrears
 
-const INK = '#2A343C', MUTED = '#5A6269', RED = '#B8392D', AMBER = '#8A5600', GREEN = '#2F6F47', BLUE = '#2D6FA8'
+// The site's "Townhouse" tokens. Mail clients rarely load web fonts, so each
+// stack ends in the nearest face they do have: Georgia for the Playfair
+// headings, Helvetica / Arial for Lato.
+const INK = '#2A343C', MUTED = '#5A6269', RED = '#B8392D', AMBER = '#8A5600', GREEN = '#3F7350', BLUE = '#2D6FA8'
+const REDWOOD = '#A85546', LINE = '#E6DFD8', CARD = '#F6F1EC'
+const SANS = "Lato,'Helvetica Neue',Helvetica,Arial,sans-serif"
+const SERIF = "'Playfair Display',Georgia,'Times New Roman',serif"
+const eyebrow = t => `<div style="font-size:11px;line-height:16px;font-weight:700;color:${REDWOOD};text-transform:uppercase;letter-spacing:0.14em">${esc(t)}</div>`
 const STATUS_COLOUR = { reviewed: MUTED, review: AMBER, no_record: BLUE, disputed: '#6E44B8', query: '#1F7F8C' }
 
 export function emailSubject(model, preview = false) {
@@ -113,55 +120,58 @@ export function emailHtml(model, { appUrl = APP_URL } = {}) {
   const month = MONTHS_LONG[model.thisMonth.month - 1]
   const share = (a, b) => (b > 0 ? `${Math.round((a / b) * 100)}%` : '-')
 
-  // Four figures, two a row so they hold up on a phone. Label, value and note
-  // sit in the same place in every card, so the values line up.
-  const card = (label, value, note, colour = INK) => `<td valign="top" width="50%" style="padding:12px 14px;background:#F6F1EC;border-radius:6px">
-        <div style="font-size:10px;line-height:14px;color:${MUTED};text-transform:uppercase;letter-spacing:0.08em;white-space:nowrap">${esc(label)}</div>
-        <div style="font-size:22px;line-height:28px;font-weight:700;color:${colour};white-space:nowrap">${esc(value)}</div>
+  // Four figures in one hairline-bordered box, two a row so they hold up on
+  // a phone: the site's figure cards. Label, value and note sit in the same
+  // place in every cell, so the values line up.
+  const card = (label, value, note, colour, edge) => `<td valign="top" width="50%" style="padding:13px 16px;${edge}">
+        <div style="font-size:12px;line-height:16px;color:${MUTED};white-space:nowrap">${esc(label)}</div>
+        <div style="font-size:23px;line-height:30px;font-weight:700;color:${colour || INK};white-space:nowrap">${esc(value)}</div>
         <div style="font-size:12px;line-height:16px;color:${MUTED}">${esc(note)}</div>
       </td>`
-  const row = cells => `<table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="border-collapse:separate;border-spacing:6px 0;margin:0 0 6px"><tr>${cells}</tr></table>`
-  const cards = row(
-    card(`Collected ${model.year}`, money0(s.yearCollected), `${s.yearRate == null ? '-' : Math.round(s.yearRate) + '%'} of ${money0(s.yearDue)} due`) +
-    card(`${month} so far`, money0(s.monthCollected), `${share(s.monthCollected, s.monthDue)} of ${money0(s.monthDue)} due this month`)) +
-    row(
-      card('Rent owed', money0(owedTotal), s.owedSplit?.toVerify > 0 ? `${money0(s.owedSplit.toVerify)} to verify, ${plural(s.owingCount, 'property', 'properties')}` : plural(s.owingCount, 'property', 'properties'), owedTotal > 0 ? RED : GREEN) +
-      card('Not let', `${s.notLetUnits} of ${s.units}`, s.emptyCost > 0 ? `${money0(s.emptyCost)}/mo ready to let` : 'none ready to let'))
+  const L = `border-left:1px solid ${LINE};`, B = `border-top:1px solid ${LINE};`
+  const cards = `<table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="border-collapse:separate;border:1px solid ${LINE};border-radius:8px;background:#FFFFFF"><tr>${
+    card(`Collected ${model.year}`, money0(s.yearCollected), `${s.yearRate == null ? '-' : Math.round(s.yearRate) + '%'} of ${money0(s.yearDue)} due`, null, '') +
+    card(`${month} so far`, money0(s.monthCollected), `${share(s.monthCollected, s.monthDue)} of ${money0(s.monthDue)} due this month`, null, L)}</tr><tr>${
+    card('Rent owed', money0(owedTotal), s.owedSplit?.toVerify > 0 ? `${money0(s.owedSplit.toVerify)} to verify, ${plural(s.owingCount, 'property', 'properties')}` : plural(s.owingCount, 'property', 'properties'), owedTotal > 0 ? RED : null, B) +
+    card('Not let', `${s.notLetUnits} of ${s.units}`, s.emptyCost > 0 ? `${money0(s.emptyCost)}/mo ready to let` : 'none ready to let', null, L + B)}</tr></table>`
 
-  const heading = t => `<p style="margin:22px 0 8px;font-weight:700;font-size:14px;color:${INK}">${esc(t)}</p>`
+  const heading = t => `<h3 style="margin:26px 0 10px;font-family:${SERIF};font-weight:700;font-size:18px;line-height:24px;color:${INK}">${esc(t)}</h3>`
 
   const changes = emailChanges(model)
-  const changesHtml = changes.length ? heading(`Since the last report (${dateShort(model.changes.since)})`) +
-    `<table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="border-collapse:collapse;border:1px solid #E6DED6;border-radius:6px">${changes.map((c, i) => `<tr>
-        <td style="padding:8px 12px;font-size:13px;color:${MUTED};${i ? 'border-top:1px solid #EFE8E1;' : ''}white-space:nowrap" width="120">${esc(c.label)}</td>
-        <td style="padding:8px 12px;font-size:14px;font-weight:700;color:${tones[c.tone]};${i ? 'border-top:1px solid #EFE8E1;' : ''}white-space:nowrap" width="90">${esc(c.value)}</td>
-        <td style="padding:8px 12px;font-size:12px;line-height:1.4;color:${MUTED};${i ? 'border-top:1px solid #EFE8E1;' : ''}">${esc(c.detail)}</td>
+  const changesHtml = changes.length ? // The date sits beside the heading in the text face: serif figures are
+    // old-style and would dip below the line.
+    heading('Since the last report').replace('</h3>', ` <span style="font-family:${SANS};font-weight:400;font-size:13px;color:${MUTED}">&nbsp;${esc(dateShort(model.changes.since))}</span></h3>`) +
+    `<table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="border-collapse:separate;border:1px solid ${LINE};border-radius:8px;background:${CARD}">${changes.map((c, i) => `<tr>
+        <td style="padding:8px 12px;font-size:13px;color:${MUTED};${i ? 'border-top:1px solid ${LINE};' : ''}white-space:nowrap" width="120">${esc(c.label)}</td>
+        <td style="padding:8px 12px;font-size:14px;font-weight:700;color:${tones[c.tone]};${i ? 'border-top:1px solid ${LINE};' : ''}white-space:nowrap" width="90">${esc(c.value)}</td>
+        <td style="padding:8px 12px;font-size:12px;line-height:1.4;color:${MUTED};${i ? 'border-top:1px solid ${LINE};' : ''}">${esc(c.detail)}</td>
       </tr>`).join('')}</table>` : ''
 
   const top = topOwing(model)
-  const th = (t, right) => `<th align="${right ? 'right' : 'left'}" style="padding:6px 10px;font-size:10px;font-weight:600;color:${MUTED};text-transform:uppercase;letter-spacing:0.06em;border-bottom:1px solid #E6DED6">${t}</th>`
+  const th = (t, right) => `<th align="${right ? 'right' : 'left'}" style="padding:6px 10px;font-size:10px;font-weight:600;color:${MUTED};text-transform:uppercase;letter-spacing:0.06em;border-bottom:1px solid ${LINE}">${t}</th>`
   const topHtml = top.length ? `<table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="border-collapse:collapse;margin:2px 0 14px">
       <tr>${th('Largest')}${th('Since')}${th('Status')}${th('Owed', true)}</tr>${top.map(t => `<tr>
-        <td style="padding:7px 10px;font-size:13px;color:${INK};border-bottom:1px solid #EFE8E1">${esc(t.name)}${t.isNew ? ` <span style="font-size:10px;font-weight:700;color:${RED}">NEW</span>` : ''}</td>
-        <td style="padding:7px 10px;font-size:12px;color:${MUTED};border-bottom:1px solid #EFE8E1;white-space:nowrap">${esc(t.since)}</td>
-        <td style="padding:7px 10px;font-size:12px;color:${STATUS_COLOUR[t.statusKey] || MUTED};border-bottom:1px solid #EFE8E1">${esc(t.status)}</td>
-        <td align="right" style="padding:7px 10px;font-size:13px;font-weight:700;color:${RED};border-bottom:1px solid #EFE8E1;white-space:nowrap">${esc(money0(t.owed))}</td>
+        <td style="padding:7px 10px;font-size:13px;color:${INK};border-bottom:1px solid ${LINE}">${esc(t.name)}${t.isNew ? ` <span style="font-size:10px;font-weight:700;color:${RED}">NEW</span>` : ''}</td>
+        <td style="padding:7px 10px;font-size:12px;color:${MUTED};border-bottom:1px solid ${LINE};white-space:nowrap">${esc(t.since)}</td>
+        <td style="padding:7px 10px;font-size:12px;color:${STATUS_COLOUR[t.statusKey] || MUTED};border-bottom:1px solid ${LINE}">${esc(t.status)}</td>
+        <td align="right" style="padding:7px 10px;font-size:13px;font-weight:700;color:${RED};border-bottom:1px solid ${LINE};white-space:nowrap">${esc(money0(t.owed))}</td>
       </tr>`).join('')}</table>` : ''
 
   const line = h => `<tr><td style="padding:9px 0 9px 12px;border-left:3px solid ${tones[h.tone]};font-size:14px;line-height:1.5;color:${INK}"><b style="color:${tones[h.tone]}">${esc(h.title)}.</b> ${esc(h.text)}${h.title === 'Rent owed' ? topHtml && `<div style="margin-top:8px">${topHtml}</div>` : ''}</td></tr><tr><td style="height:6px"></td></tr>`
   const lines = emailHeadlines(model).map(line).join('')
 
   return `
-  <div style="font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;max-width:620px;margin:0 auto;padding:28px 22px;color:${INK}">
-    <div style="text-align:center;margin-bottom:22px"><img src="${LOCKUP_URL}" alt="Properly" style="height:36px;width:auto"/></div>
-    <h2 style="margin:0 0 6px;font-size:20px">Rent report</h2>
-    <p style="margin:0 0 18px;color:${MUTED};font-size:14px">${esc(dateLong(model.asOf))} &middot; ${s.units} properties managed by ${esc(model.agent?.name || 'you')}</p>
-    <div style="margin:0 -6px">${cards}</div>
+  <div style="font-family:${SANS};max-width:620px;margin:0 auto;padding:28px 22px;color:${INK};background:#FFFFFF">
+    <div style="margin-bottom:22px;padding-bottom:16px;border-bottom:1px solid ${LINE}"><img src="${LOCKUP_URL}" alt="Properly" style="height:36px;width:auto"/></div>
+    ${eyebrow(`Prepared for ${model.agent?.name || 'you'}`)}
+    <h1 style="margin:4px 0 4px;font-family:${SERIF};font-weight:700;font-size:30px;line-height:36px;color:${INK}">Rent report</h1>
+    <p style="margin:0 0 20px;color:${MUTED};font-size:15px;line-height:22px">${s.units} properties &middot; ${esc(dateLong(model.asOf))}</p>
+    ${cards}
     ${changesHtml}
     ${heading('What needs attention')}
     <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="border-collapse:collapse">${lines}</table>
-    <p style="margin:18px 0 0;color:${MUTED};font-size:13px;line-height:1.6">The full detail, property by property and company by company, is in the attached PDF. Rent owed means rent still unpaid after its payment window.</p>
-    <p style="margin:20px 0 0"><a href="${esc(appUrl)}" style="display:inline-block;background:#A85546;color:#FFFFFF;padding:11px 22px;border-radius:6px;text-decoration:none;font-weight:700;font-size:14px">Open the Rent Tracker</a></p>
-    <p style="margin:26px 0 0;color:#676C71;font-size:11px;line-height:1.6;text-align:center">Sent every week by Properly on behalf of the property owner.<br/>Replies go to the owner. To change who gets this report, or when, reply to this email.</p>
+    <p style="margin:18px 0 0;color:${MUTED};font-size:14px;line-height:1.6">The full detail, property by property and company by company, is in the attached PDF. Rent owed means rent still unpaid after its payment window.</p>
+    <p style="margin:20px 0 0"><a href="${esc(appUrl)}" style="display:inline-block;background:${REDWOOD};color:#FFFFFF;padding:13px 26px;border-radius:4px;text-decoration:none;font-weight:700;font-size:14px;letter-spacing:0.02em">Open the Rent Tracker</a></p>
+    <p style="margin:28px 0 0;padding-top:16px;border-top:1px solid ${LINE};color:#676C71;font-size:12px;line-height:1.6">Sent every week by Properly on behalf of the property owner.<br/>Replies go to the owner. To change who gets this report, or when, reply to this email.</p>
   </div>`
 }

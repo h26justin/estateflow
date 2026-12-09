@@ -19,14 +19,26 @@
 //
 // drawAgentReportPdf() takes the jsPDF constructor and pre-loaded images, so
 // the browser (bundled jsPDF, lib/pdfLibs) and the agent-weekly-report edge function
-// (jsPDF from esm.sh) draw exactly the same document. Built-in Helvetica only.
+// (jsPDF from esm.sh) draw exactly the same document.
+//
+// It wears the website's "Townhouse" look: Playfair Display headings, Lato for
+// everything else, slate ink and the redwood accent, figures in hairline-
+// bordered boxes, square tags. The two faces are the site's own files
+// (public/fonts/*.ttf, the woff2 subsets unpacked), passed in as base64; with
+// none passed it falls back to built-in Helvetica and still lays out.
 
 import { loadJsPDF } from './pdfLibs'
-import { PALETTE as P, fitBox, hexToRgb, mix, loadPdfImage } from './reportPdfKit'
+import { PALETTE as KIT, fitBox, hexToRgb, mix, loadPdfImage } from './reportPdfKit'
 import { GO_LIVE } from './rentEngine'
 
 
 const WHITE = [255, 255, 255]
+// Townhouse tokens (ThemeContext LIGHT), as RGB.
+const INK = [42, 52, 60], MUTED = [90, 98, 105], FAINT = [103, 108, 113]
+const LINE = [230, 223, 216], RULE = [239, 233, 227], CARD = [246, 241, 236], REDWOOD = [168, 85, 70]
+// The kit's palette with the site's exact tones over it.
+const P = { ...KIT, ink: INK, slate: [59, 72, 82], muted: MUTED, faint: FAINT, border: LINE, rule: RULE, tile: CARD, head: CARD, gold: REDWOOD }
+export const REPORT_FONT_FILES = { regular: '/fonts/Lato-400.ttf', bold: '/fonts/Lato-700.ttf', display: '/fonts/PlayfairDisplay-700.ttf' }
 const hex = h => hexToRgb(h)
 // Month colours: the Rent Tracker's light-theme status pairs, [ink, fill].
 const TILE = {
@@ -101,8 +113,10 @@ const STATUS_INK = {
  * @param {object}  [opts]
  * @param {object}  [opts.logos]  { [companyId]: { data, w, h } } PNG data URLs
  * @param {object}  [opts.mark]   the Properly icon, same shape
+ * @param {object}  [opts.fonts]  { regular, bold, display }: the three TTFs
+ *   named in REPORT_FONT_FILES, base64. Without all three: Helvetica.
  */
-export function drawAgentReportPdf(JsPDF, model, { logos = {}, mark = null } = {}) {
+export function drawAgentReportPdf(JsPDF, model, { logos = {}, mark = null, fonts = null } = {}) {
   const doc = new JsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' })
   const W = 210, H = 297, M = 12, CW = W - M * 2, BOTTOM = H - 16
   const s = model.summary
@@ -110,7 +124,28 @@ export function drawAgentReportPdf(JsPDF, model, { logos = {}, mark = null } = {
   const owedTotal = s.shortfallYear + s.arrears
   let y = 0
 
-  const font = (size, style = 'normal', color = P.ink) => { doc.setFontSize(size); doc.setFont('helvetica', style); doc.setTextColor(...color) }
+  let SANS = 'helvetica', SERIF = 'helvetica'
+  if (fonts?.regular && fonts?.bold && fonts?.display) {
+    try {
+      doc.addFileToVFS('Lato-400.ttf', fonts.regular); doc.addFont('Lato-400.ttf', 'Lato', 'normal')
+      doc.addFileToVFS('Lato-700.ttf', fonts.bold); doc.addFont('Lato-700.ttf', 'Lato', 'bold')
+      doc.addFileToVFS('PlayfairDisplay-700.ttf', fonts.display); doc.addFont('PlayfairDisplay-700.ttf', 'Playfair', 'bold')
+      SANS = 'Lato'; SERIF = 'Playfair'
+    } catch (_) { SANS = 'helvetica'; SERIF = 'helvetica' }
+  }
+  const font = (size, style = 'normal', color = INK) => { doc.setFontSize(size); doc.setFont(SANS, style); doc.setTextColor(...color) }
+  // Headings: the display face.
+  const display = (size, color = INK) => { doc.setFontSize(size); doc.setFont(SERIF, 'bold'); doc.setTextColor(...color) }
+  // Small capitals with open tracking: eyebrows, column heads, tags. Drawn
+  // from the left edge worked out here, since tracking is not in the width.
+  const TRACK = 0.22
+  const capsWidth = (str, track = TRACK) => { const t = clean(str).toUpperCase(); return doc.getTextWidth(t) + track * Math.max(0, t.length - 1) }
+  function caps(str, x, yy, { align, w = 0, track = TRACK } = {}) {
+    let t = clean(str).toUpperCase()
+    if (w) while (t.length > 1 && capsWidth(t, track) > w) t = t.slice(0, -1).trimEnd()
+    const tw = capsWidth(t, track)
+    doc.text(t, align === 'right' ? x - tw : align === 'center' ? x - tw / 2 : x, yy, { charSpace: track })
+  }
   const text = (str, x, yy, o) => doc.text(clean(str), x, yy, o)
   const width = str => doc.getTextWidth(clean(str))
   const wrap = (str, w) => doc.splitTextToSize(clean(str), Math.max(w, 4))
@@ -143,8 +178,17 @@ export function drawAgentReportPdf(JsPDF, model, { logos = {}, mark = null } = {
   Object.entries(logos).forEach(([id, im]) => { if (im) im.alias = `logo-${id}` })
   if (mark) mark.alias = 'properly-mark'
 
-  let brand = P.gold
-  const paper = () => { doc.setFillColor(...WHITE); doc.rect(0, 0, W, H, 'F'); doc.setFillColor(...brand); doc.rect(0, 0, W, 3, 'F') }
+  // A company's pages carry a band of its own colour; Properly's own pages
+  // are plain, like the site.
+  let brand = null
+  const paper = () => { doc.setFillColor(...WHITE); doc.rect(0, 0, W, H, 'F'); if (brand) { doc.setFillColor(...brand); doc.rect(0, 0, W, 2.2, 'F') } }
+  // A hairline-bordered box split into cells: the site's figure cards.
+  function box(x, yy, w, h, n, fill = WHITE) {
+    doc.setFillColor(...fill); doc.setDrawColor(...LINE); doc.setLineWidth(0.25); doc.roundedRect(x, yy, w, h, 1.6, 1.6, 'FD')
+    for (let i = 1; i < n; i++) doc.line(x + (w / n) * i, yy, x + (w / n) * i, yy + h)
+    return w / n
+  }
+  const swatch = (col, x, yy) => { doc.setFillColor(...col); doc.roundedRect(x, yy - 1.7, 1.7, 1.7, 0.3, 0.3, 'F') }
   // onNewPage draws whatever a continuation page starts with (a running
   // head, the table header), so callers never draw a header again themselves.
   let onNewPage = null
@@ -152,45 +196,42 @@ export function drawAgentReportPdf(JsPDF, model, { logos = {}, mark = null } = {
   const ensure = h => { if (y + h > BOTTOM) newPage() }
   const coColour = id => brandColour(model.byCompany.find(g => g.companyId === id)?.color)
 
-  function sectionTitle(title, sub, accent = P.gold, need = 22) {
+  function sectionTitle(title, sub, _accent, need = 22) {
     ensure(need)
-    font(12, 'bold'); text(title, M, y + 5)
-    if (sub) { font(7.6, 'normal', P.muted); text(sub, W - M, y + 5, { align: 'right' }) }
-    doc.setFillColor(...accent); doc.rect(M, y + 7.4, 22, 0.9, 'F')
-    y += 12
+    display(13); text(title, M, y + 5)
+    if (sub) { font(7.6, 'normal', MUTED); text(sub, W - M, y + 5, { align: 'right' }) }
+    y += 9.5
   }
 
-  // A row of figure tiles. items: { label, value, sub, color }
-  function tiles(items, h = 21) {
+  // A row of figures in one bordered box. items: { label, value, sub, color }
+  // Figures are ink; colour is kept for the ones that say something.
+  function tiles(items, h = 20) {
     ensure(h + 4)
-    const gap = 4, kw = (CW - gap * (items.length - 1)) / items.length
+    const kw = box(M, y, CW, h, items.length)
     items.forEach((k, j) => {
-      const x = M + j * (kw + gap), col = k.color || P.ink
-      doc.setFillColor(...mix(col === P.ink ? P.faint : col, WHITE, 0.08)); doc.roundedRect(x, y, kw, h, 2, 2, 'F')
-      doc.setFillColor(...col); doc.rect(x, y + 3, 1.1, h - 6, 'F')
-      font(6.6, 'bold', P.muted); put(k.label.toUpperCase(), x + 4.5, y + 6.2, kw - 7, { size: 6.6 })
-      font(15, 'bold', col); put(k.value, x + 4.5, y + 13.4, kw - 7, { size: 15, min: 9 })
-      if (k.sub) { font(6.4, 'normal', P.faint); put(k.sub, x + 4.5, y + 18, kw - 7, { size: 6.4, min: 5.4 }) }
+      const x = M + j * kw
+      font(7, 'normal', MUTED); put(k.label, x + 4, y + 5.6, kw - 7, { size: 7 })
+      font(15, 'bold', k.color || INK); put(k.value, x + 4, y + 12.6, kw - 7, { size: 15, min: 9 })
+      if (k.sub) { font(6.6, 'normal', FAINT); put(k.sub, x + 4, y + 17, kw - 7, { size: 6.6, min: 5.6 }) }
     })
-    y += h + 5
+    y += h + 6
   }
 
   // Status guide: one tile per status, every status always shown.
   const STATUS_ORDER = [['rented', 'Rented'], ['notice_given', 'Notice given'], ['let_agreed', 'Let agreed'], ['on_rental_market', 'On the market'], ['vacant', 'Vacant'], ['refurb', 'Refurbing'], ['short_term_let', 'Short-term let']]
   function statusGuide(cards, title) {
-    ensure(26)
-    font(6.8, 'bold', P.muted); text(title, M, y + 3); y += 5
-    const gap = 2.6, n = STATUS_ORDER.length, tw = (CW - gap * (n - 1)) / n, th = 15
+    ensure(24)
+    font(6.2, 'bold', REDWOOD); caps(title, M, y + 3); y += 5
+    const n = STATUS_ORDER.length, th = 13.5
+    const tw = box(M, y, CW, th, n)
     STATUS_ORDER.forEach(([k, label], i) => {
       const count = cards.filter(c => c.status === k).length
-      const col = count ? PILL[k] : mix(P.faint, WHITE, 0.6)
-      const x = M + i * (tw + gap)
-      doc.setFillColor(...mix(count ? col : P.faint, WHITE, count ? 0.1 : 0.05)); doc.roundedRect(x, y, tw, th, 1.8, 1.8, 'F')
-      doc.setFillColor(...col); doc.rect(x, y + 2, 0.9, th - 4, 'F')
-      font(14, 'bold', col); text(String(count), x + tw / 2, y + 8.2, { align: 'center' })
-      font(6.2, 'bold', count ? col : mix(P.faint, WHITE, 0.7)); put(label, x + tw / 2, y + 12.4, tw - 2, { size: 6.2, align: 'center' })
+      const x = M + i * tw
+      font(13, 'bold', count ? INK : mix(FAINT, WHITE, 0.45)); text(String(count), x + 3.5, y + 6.6)
+      if (count) swatch(PILL[k], x + 3.5, y + 11)
+      font(6.4, 'normal', count ? MUTED : mix(FAINT, WHITE, 0.6)); put(label, x + (count ? 6.2 : 3.5), y + 10.9, tw - (count ? 7.5 : 5), { size: 6.4 })
     })
-    y += th + 6
+    y += th + 7
   }
 
   // A table that carries on over pages, repeating its header. cols:
@@ -204,8 +245,9 @@ export function drawAgentReportPdf(JsPDF, model, { logos = {}, mark = null } = {
     cols.forEach(c => { xs.push(acc); acc += c.w })
     const cx = (i, a) => a === 'right' ? xs[i] + cols[i].w - 2.5 : xs[i] + 2.5
     const head = () => {
-      doc.setFillColor(...P.head); doc.rect(M, y, CW, 6.6, 'F')
-      cols.forEach((c, i) => { font(6.2, 'bold', P.muted); put(c.label.toUpperCase(), cx(i, c.align), y + 4.4, c.w - 3, { size: 6.2, align: c.align, min: 5 }) })
+      doc.setFillColor(...CARD); doc.rect(M, y, CW, 6.6, 'F')
+      doc.setDrawColor(...LINE); doc.setLineWidth(0.25); doc.line(M, y + 6.6, W - M, y + 6.6)
+      cols.forEach((c, i) => { font(5.8, 'bold', MUTED); caps(c.label, cx(i, c.align), y + 4.3, { align: c.align, w: c.w - 3, track: 0.16 }) })
       y += 6.6
     }
     const cell = (c, i, yy, bold) => {
@@ -213,11 +255,12 @@ export function drawAgentReportPdf(JsPDF, model, { logos = {}, mark = null } = {
       const v = typeof c === 'object' ? c : { t: c }
       const w = cols[i].w - 4
       if (v.pill) {
-        // A status in a tinted lozenge.
-        font(6.2, 'bold', v.color || P.slate)
-        const tw = Math.min(width(v.t) + 4, w + 1), px = cols[i].align === 'right' ? xs[i] + cols[i].w - 2 - tw : xs[i] + 2
-        doc.setFillColor(...mix(v.color || P.slate, WHITE, 0.12)); doc.roundedRect(px, yy - 3, tw, 4.2, 1.2, 1.2, 'F')
-        put(v.t, px + tw / 2, yy, tw - 2.4, { size: 6.2, align: 'center', min: 5.2 })
+        // A status as the site's tag: a small bordered rectangle, capitals.
+        const col = v.color || P.slate
+        font(5.2, 'bold', col)
+        const tw = Math.min(capsWidth(v.t, 0.14) + 3.6, w + 1), px = cols[i].align === 'right' ? xs[i] + cols[i].w - 2 - tw : xs[i] + 2
+        doc.setFillColor(...mix(col, WHITE, 0.09)); doc.setDrawColor(...mix(col, WHITE, 0.35)); doc.setLineWidth(0.15); doc.roundedRect(px, yy - 2.9, tw, 4, 0.7, 0.7, 'FD')
+        caps(v.t, px + tw / 2, yy - 0.2, { align: 'center', w: tw - 2, track: 0.14 })
         return
       }
       font(v.size || size, v.bold || bold ? 'bold' : 'normal', v.color || P.slate)
@@ -225,8 +268,8 @@ export function drawAgentReportPdf(JsPDF, model, { logos = {}, mark = null } = {
       put(v.t ?? '', cx(i, cols[i].align), yy, w - tagW, { size: v.size || size, align: cols[i].align })
       if (v.tag) {
         const tx = cx(i, cols[i].align) + Math.min(width(v.t), w - tagW) + 1.4
-        doc.setFillColor(...RED); doc.roundedRect(tx, yy - 2.6, 6.6, 3.4, 0.9, 0.9, 'F')
-        font(4.8, 'bold', WHITE); text(v.tag, tx + 3.3, yy - 0.1, { align: 'center' })
+        doc.setFillColor(...REDWOOD); doc.roundedRect(tx, yy - 2.6, 6.8, 3.4, 0.6, 0.6, 'F')
+        font(4.6, 'bold', WHITE); caps(v.tag, tx + 3.4, yy - 0.15, { align: 'center', track: 0.14 })
       }
     }
     // Lay each row out first: its small print decides its height.
@@ -254,12 +297,12 @@ export function drawAgentReportPdf(JsPDF, model, { logos = {}, mark = null } = {
       let sy = y + rh + 1.6
       font(6.4, 'normal', P.muted); l.a.forEach(t => { doc.text(t, M + 2.5, sy); sy += 2.9 })
       font(6.4, 'bold', P.slate); l.b.forEach(t => { doc.text(t, M + 2.5, sy); sy += 2.9 })
-      doc.setDrawColor(...P.rule); doc.setLineWidth(0.15); doc.line(M, y + l.h, W - M, y + l.h)
+      doc.setDrawColor(...RULE); doc.setLineWidth(0.15); doc.line(M, y + l.h, W - M, y + l.h)
       y += l.h
     })
     if (totals) {
       if (y + 7 > BOTTOM) newPage()
-      doc.setFillColor(...P.tile); doc.rect(M, y, CW, 7, 'F')
+      doc.setFillColor(...CARD); doc.rect(M, y, CW, 7, 'F')
       totals.forEach((c, i) => cell(c, i, y + 4.7, true))
       y += 7
     }
@@ -272,16 +315,17 @@ export function drawAgentReportPdf(JsPDF, model, { logos = {}, mark = null } = {
 
   // ── Page 1: the position ──────────────────────────────────────────────
   paper()
-  y = 9
-  let tx = M
-  if (mark) { const b = fitBox(mark.w, mark.h, 12, 12); img(mark, M, y, b.w, b.h); tx = M + b.w + 4 }
-  font(18, 'bold'); text('Rent report', tx, y + 6.5)
-  font(9.5, 'normal', P.muted)
-  text([model.agent?.name || 'Agent', `${s.units} properties`, dateLong(model.asOf)].join(DOT), tx, y + 12)
-  y += 17
-  doc.setDrawColor(...P.border); doc.setLineWidth(0.25); doc.line(M, y, W - M, y)
-  doc.setFillColor(...P.gold); doc.rect(M, y - 0.5, 28, 1, 'F')
-  y += 5
+  y = 11
+  // Left: what this is. Right: the Properly lockup, as on the site header.
+  font(6.4, 'bold', REDWOOD); caps(`Prepared for ${model.agent?.name || 'the agent'}`, M, y + 1.5)
+  display(21); text('Rent report', M, y + 10.5)
+  font(9, 'normal', MUTED); text([`${s.units} properties`, dateLong(model.asOf)].join(DOT), M, y + 16)
+  display(13); const lw0 = width('Properly')
+  text('Properly', W - M, y + 9.6, { align: 'right' })
+  if (mark) { const b = fitBox(mark.w, mark.h, 9, 9); img(mark, W - M - lw0 - b.w - 2.6, y + 3.2, b.w, b.h) }
+  y += 21
+  doc.setDrawColor(...LINE); doc.setLineWidth(0.25); doc.line(M, y, W - M, y)
+  y += 6
 
   // What moved since the last report went out.
   const ch = model.changes
@@ -293,35 +337,37 @@ export function drawAgentReportPdf(JsPDF, model, { logos = {}, mark = null } = {
       { label: 'New arrears', value: ch.newOwing.length ? money0(ch.newOwingTotal) : 'None', sub: ch.newOwing.length ? count(ch.newOwing.length, 'property') : '', color: ch.newOwing.length ? RED : P.muted },
       { label: 'Rent owed', value: ch.owed.delta === 0 ? 'No change' : `${ch.owed.delta > 0 ? 'Up' : 'Down'} ${money0(Math.abs(ch.owed.delta))}`, sub: `was ${money0(ch.owed.old)}`, color: ch.owed.delta > 0 ? RED : ch.owed.delta < 0 ? GREEN : P.muted },
     ].filter(Boolean)
-    const h = 12.5, lw = 34, iw = (CW - lw) / items.length
-    doc.setFillColor(...P.tile); doc.roundedRect(M, y, CW, h, 2, 2, 'F')
-    font(6.4, 'bold', P.muted); text('SINCE THE LAST REPORT', M + 4, y + 5.4)
-    font(7, 'normal', P.slate); text(`${dateShort(ch.since)}${DOT}${ch.days} days`, M + 4, y + 9.4)
+    const h = 13, lw = 36, iw = (CW - lw) / items.length
+    doc.setFillColor(...CARD); doc.setDrawColor(...LINE); doc.setLineWidth(0.25); doc.roundedRect(M, y, CW, h, 1.6, 1.6, 'FD')
+    font(5.8, 'bold', REDWOOD); caps('Since the last report', M + 4, y + 5.4, { track: 0.16 })
+    font(7, 'normal', MUTED); text(`${dateShort(ch.since)}${DOT}${ch.days} days`, M + 4, y + 9.6)
     items.forEach((it, i) => {
       const x = M + lw + i * iw
-      doc.setDrawColor(...P.border); doc.setLineWidth(0.2); doc.line(x, y + 2.5, x, y + h - 2.5)
-      font(6, 'bold', P.muted); text(it.label.toUpperCase(), x + 3.5, y + 4.8)
-      font(9.5, 'bold', it.color); put(it.value, x + 3.5, y + 9.6, iw - 5, { size: 9.5, min: 7 })
-      if (it.sub) { const vw = width(it.value); font(6.2, 'normal', P.faint); put(it.sub, x + 3.5 + vw + 2, y + 9.6, iw - 7 - vw, { size: 6.2, min: 5.2 }) }
+      doc.setDrawColor(...LINE); doc.setLineWidth(0.25); doc.line(x, y, x, y + h)
+      font(6.6, 'normal', MUTED); text(it.label, x + 3.5, y + 5.2)
+      font(9.5, 'bold', it.color); put(it.value, x + 3.5, y + 10, iw - 5, { size: 9.5, min: 7 })
+      if (it.sub) { const vw = width(it.value); font(6.2, 'normal', FAINT); put(it.sub, x + 3.5 + vw + 2, y + 10, iw - 7 - vw, { size: 6.2, min: 5.2 }) }
     })
-    y += h + 5
+    y += h + 7
   } else y += 1
 
-  sectionTitle(`Rent in ${model.year} so far`, 'long-term lets, every month whose payment window has closed')
+  // Playfair's figures are old-style and jsPDF cannot switch them to
+  // lining, so headings are worded without numbers.
+  sectionTitle('The year so far', `${model.year}${DOT}long-term lets, every month whose payment window has closed`)
   const split = s.owedSplit
   tiles([
     { label: 'Rent due', value: money0(s.yearDue), sub: `1 Jan to ${dateShort(model.asOf)}, window closed` },
-    { label: 'Collected', value: money0(s.yearCollected), color: GREEN, sub: 'received against that rent' },
+    { label: 'Collected', value: money0(s.yearCollected), sub: 'received against that rent' },
     { label: 'Collected %', value: pct(s.yearRate), color: rateColour(s.yearRate), sub: 'of the rent due' },
-    { label: 'Owed', value: money0(owedTotal), color: owedTotal > 0 ? RED : GREEN,
+    { label: 'Owed', value: money0(owedTotal), color: owedTotal > 0 ? RED : null,
       sub: split?.toVerify > 0 ? `${money0(split.toVerify)} to verify${DOT}${s.owingCount} properties` : `${s.missedMonths} missed months, ${s.owingCount} properties` },
   ])
 
-  sectionTitle(`${monthLong} ${model.year}`, 'this month so far')
+  sectionTitle(`${monthLong} so far`, 'this month')
   tiles([
     { label: `Due in ${monthLong}`, value: money0(s.monthDue), sub: 'rent for this month' },
-    { label: 'Collected so far', value: money0(s.monthCollected), color: GREEN, sub: s.monthDue ? `${Math.round((s.monthCollected / s.monthDue) * 100)}% of the month` : '' },
-    { label: 'Still to come', value: money0(s.monthStill), color: s.monthStill > 0 ? AMBER : GREEN, sub: 'due later this month' },
+    { label: 'Collected so far', value: money0(s.monthCollected), sub: s.monthDue ? `${Math.round((s.monthCollected / s.monthDue) * 100)}% of the month` : '' },
+    { label: 'Still to come', value: money0(s.monthStill), sub: 'due later this month' },
     { label: 'Rent roll', value: `${money0(s.rentRoll)}/mo`, sub: 'monthly rent of the long-term lets' },
   ])
   // What empty properties cost.
@@ -330,7 +376,7 @@ export function drawAgentReportPdf(JsPDF, model, { logos = {}, mark = null } = {
   if (s.refurbRent > 0) emptyBits.push(`In refurb: ${money0(s.refurbRent)}/mo once let`)
   text(emptyBits.join(DOT), M, y + 1); y += 7
 
-  statusGuide(model.lines, `STATUS OF ALL ${s.units} PROPERTIES`)
+  statusGuide(model.lines, `Status of all ${s.units} properties`)
 
   sectionTitle('By company', 'worst collection first')
   table([
@@ -374,7 +420,7 @@ export function drawAgentReportPdf(JsPDF, model, { logos = {}, mark = null } = {
 
   // ── What needs doing ─────────────────────────────────────────────────
   newPage()
-  font(16, 'bold'); text('What needs doing', M, y + 6); y += 12
+  display(19); text('What needs doing', M, y + 7); y += 14
 
   const owing = model.owing
   const owedOf = c => c.shortfallYear + c.arrears
@@ -383,16 +429,16 @@ export function drawAgentReportPdf(JsPDF, model, { logos = {}, mark = null } = {
   // How much of it can be relied on, status by status.
   if (split?.parts?.length && (split.notesKnown || split.toVerify > 0)) {
     const parts = split.notesKnown ? split.parts : [{ key: 'rest', label: 'Tenancy on record', amount: split.reviewed, count: owing.length - split.toVerifyCount }, ...split.parts]
-    const gap = 2.6, n = Math.max(parts.length, 4), tw = (CW - gap * (n - 1)) / n, th = 13
+    const shown = parts.filter(x => x.count), th = 13
     ensure(th + 5)
-    parts.filter(x => x.count).forEach((x, i) => {
-      const col = STATUS_INK[x.key] || P.slate, px = M + i * (tw + gap)
-      doc.setFillColor(...mix(col, WHITE, 0.08)); doc.roundedRect(px, y, tw, th, 1.8, 1.8, 'F')
-      doc.setFillColor(...col); doc.rect(px, y + 2, 0.9, th - 4, 'F')
-      font(11, 'bold', col); put(money0(x.amount), px + 4, y + 6, tw - 6, { size: 11, min: 8 })
-      font(6.4, 'bold', col); put(`${x.label}${DOT}${x.count}`, px + 4, y + 10.4, tw - 6, { size: 6.4, min: 5.2 })
+    const tw = box(M, y, CW, th, shown.length)
+    shown.forEach((x, i) => {
+      const col = STATUS_INK[x.key] || P.slate, px = M + i * tw
+      font(11, 'bold', INK); put(money0(x.amount), px + 4, y + 6, tw - 6, { size: 11, min: 8 })
+      swatch(col, px + 4, y + 10.6)
+      font(6.4, 'normal', MUTED); put(`${x.label}${DOT}${x.count}`, px + 6.8, y + 10.5, tw - 9, { size: 6.4, min: 5.4 })
     })
-    y += th + 4
+    y += th + 5
   }
 
   // One row per property: who owes, since when, how old the debt is, and
@@ -403,7 +449,7 @@ export function drawAgentReportPdf(JsPDF, model, { logos = {}, mark = null } = {
   const age = (v, col) => ({ t: v > 0 ? money0(v) : '-', color: v > 0 ? col : P.faint, bold: v > 0 })
   const ageCells = a => [age(a['0-30'], AMBER), age(a['31-60'], RED), age(a['61-90'], RED), age(a['90+'], RED), ...(hasHistoric ? [age(a.historic, P.slate)] : [])]
   const AW = 13
-  const ageCols = [{ label: '0-30 days', w: AW + 1, align: 'right' }, { label: '31-60', w: AW, align: 'right' }, { label: '61-90', w: AW, align: 'right' }, { label: '90+', w: AW, align: 'right' }, ...(hasHistoric ? [{ label: 'Historic', w: AW, align: 'right' }] : [])]
+  const ageCols = [{ label: '0-30 days', w: AW + 3, align: 'right' }, { label: '31-60', w: AW, align: 'right' }, { label: '61-90', w: AW, align: 'right' }, { label: '90+', w: AW, align: 'right' }, ...(hasHistoric ? [{ label: 'Historic', w: AW, align: 'right' }] : [])]
   const ageW = ageCols.reduce((t, c) => t + c.w, 0)
   const fixed = 15 + ageW + 17 + 31
   const nameW = Math.round((CW - fixed) * 0.6)
@@ -429,7 +475,7 @@ export function drawAgentReportPdf(JsPDF, model, { logos = {}, mark = null } = {
   if (owing.length && model.byCompany.length > 1) {
     const cos = model.byCompany.filter(g => g.aged?.total > 0).sort((a, b) => b.aged.total - a.aged.total)
     ensure(12 + cos.length * 6.4 + 7)
-    font(6.8, 'bold', P.muted); text('OWED BY COMPANY AND AGE', M, y + 3); y += 5
+    font(6.2, 'bold', REDWOOD); caps('Owed by company and age', M, y + 3); y += 5
     const rest = CW - ageW - 20 - 24
     table([{ label: 'Company', w: rest }, ...ageCols, { label: 'Owed', w: 20, align: 'right' }, { label: 'To verify', w: 24, align: 'right' }],
       cos.map(g => ({ bar: brandColour(g.color), cells: [{ t: g.company, bold: true, color: P.ink }, ...ageCells(g.aged), red(g.aged.total), g.toVerify > 0 ? { t: money0(g.toVerify), color: STATUS_INK.review } : none] })),
@@ -509,17 +555,17 @@ export function drawAgentReportPdf(JsPDF, model, { logos = {}, mark = null } = {
     let yy = 13
     const logo = logos[g.companyId]
     if (logo) { const b = fitBox(logo.w, logo.h, 50, 26); img(logo, (W - b.w) / 2, yy, b.w, b.h); yy += b.h + 6 }
-    font(17, 'bold'); text(g.company, W / 2, yy + 4, { align: 'center' })
+    display(18); text(g.company, W / 2, yy + 4.5, { align: 'center' })
     font(8.5, 'normal', P.muted)
     text([`${g.cards.length} properties`, `${g.cards.filter(c => c.let).length} let`, `rent roll ${money0(g.rentRoll)}/mo`].join(DOT), W / 2, yy + 10, { align: 'center' })
     y = yy + 15
-    doc.setFillColor(...accent); doc.rect(M, y, CW, 0.8, 'F'); y += 5
+    doc.setFillColor(...accent); doc.rect(M, y, CW, 0.6, 'F'); y += 6
   }
   function runningHead(g) {
     const logo = logos[g.companyId]
     let x = M
     if (logo) { const b = fitBox(logo.w, logo.h, 16, 8); img(logo, M, 6.5 + (8 - b.h) / 2, b.w, b.h); x = M + b.w + 3 }
-    font(9.5, 'bold'); text(g.company, x, 12)
+    display(10); text(g.company, x, 12)
     const cx = x + width(g.company) + 3
     font(7, 'normal', P.muted); text('continued', cx, 12)
     doc.setFillColor(...accent); doc.rect(M, 16, CW, 0.6, 'F')
@@ -532,22 +578,23 @@ export function drawAgentReportPdf(JsPDF, model, { logos = {}, mark = null } = {
   const RH = 6
   const GREY = TILE.not_collectible
   function registerHead() {
-    doc.setFillColor(...P.head); doc.rect(M, y, CW, 6.6, 'F')
-    font(6.2, 'bold', P.muted)
+    doc.setFillColor(...CARD); doc.rect(M, y, CW, 6.6, 'F')
+    doc.setDrawColor(...LINE); doc.setLineWidth(0.25); doc.line(M, y + 6.6, W - M, y + 6.6)
+    font(5.8, 'bold', MUTED)
     let x = M
-    text('PROPERTY', x + 2.5, y + 4.4); x += COLS.name
-    text('TENANT', x + 2, y + 4.4); x += COLS.tenant
-    text('STATUS', x + 2, y + 4.4); x += COLS.status
-    text('RENT', x + COLS.rent - 2, y + 4.4, { align: 'right' }); x += COLS.rent
+    caps('Property', x + 2.5, y + 4.3, { track: 0.16 }); x += COLS.name
+    caps('Tenant', x + 2, y + 4.3, { track: 0.16 }); x += COLS.tenant
+    caps('Status', x + 2, y + 4.3, { track: 0.16 }); x += COLS.status
+    caps('Rent', x + COLS.rent - 2, y + 4.3, { align: 'right', track: 0.16 }); x += COLS.rent
     MONTHS.forEach((m, i) => {
       // This month is marked on the header, not ringed on every row.
       const now = i === model.thisMonth.month - 1
       font(6.2, 'bold', now ? P.ink : P.muted); text(m[0], x + i * MW + MW / 2, y + 4.4, { align: 'center' })
       if (now) { doc.setFillColor(...P.ink); doc.rect(x + i * MW + 0.8, y + 5.5, MW - 1.6, 0.5, 'F') }
     })
-    font(6.2, 'bold', P.muted)
+    font(5.8, 'bold', MUTED)
     x += MW * 12
-    text('OWED', x + COLS.owed - 2.5, y + 4.4, { align: 'right' })
+    caps('Owed', x + COLS.owed - 2.5, y + 4.3, { align: 'right', track: 0.16 })
     y += 6.6
   }
   // Each state has its own shape as well as its own colour, so the grid
@@ -588,7 +635,7 @@ export function drawAgentReportPdf(JsPDF, model, { logos = {}, mark = null } = {
     c.months.forEach((m, i) => monthSquare(x + i * MW + 0.5, y + 1, m))
     x += MW * 12
     font(7.2, owed > 0 ? 'bold' : 'normal', owed > 0 ? RED : P.faint); text(owed > 0 ? money0(owed) : '-', x + COLS.owed - 2.5, ty, { align: 'right' })
-    doc.setDrawColor(...P.rule); doc.setLineWidth(0.15); doc.line(M, y + RH, W - M, y + RH)
+    doc.setDrawColor(...RULE); doc.setLineWidth(0.15); doc.line(M, y + RH, W - M, y + RH)
     y += RH
   }
   function registerKey() {
@@ -616,11 +663,11 @@ export function drawAgentReportPdf(JsPDF, model, { logos = {}, mark = null } = {
     companyTitle(g)
     tiles([
       { label: `Due ${model.year}`, value: money0(g.yearDue) },
-      { label: 'Collected', value: money0(g.yearCollected), color: GREEN, sub: pct(g.yearRate) + ' of rent due' },
-      { label: 'Owed', value: money0(g.owed), color: g.owed > 0 ? RED : GREEN, sub: g.toVerify > 0 ? `${money0(g.toVerify)} of it to verify` : `${g.missedMonths} missed months` },
-      { label: `${monthLong} still to come`, value: money0(g.monthStill), color: g.monthStill > 0 ? AMBER : GREEN, sub: `${money0(g.monthCollected)} of ${money0(g.monthDue)} in` },
-    ], 19)
-    statusGuide(g.cards, 'STATUS')
+      { label: 'Collected', value: money0(g.yearCollected), sub: pct(g.yearRate) + ' of rent due' },
+      { label: 'Owed', value: money0(g.owed), color: g.owed > 0 ? RED : null, sub: g.toVerify > 0 ? `${money0(g.toVerify)} of it to verify` : `${g.missedMonths} missed months` },
+      { label: `${monthLong} still to come`, value: money0(g.monthStill), sub: `${money0(g.monthCollected)} of ${money0(g.monthDue)} in` },
+    ])
+    statusGuide(g.cards, 'Status')
     registerKey()
     groupBand = null
     onNewPage = () => { runningHead(g); registerHead(); if (groupBand) drawGroupBand(groupBand, 'continued') }
@@ -659,10 +706,10 @@ export function drawAgentReportPdf(JsPDF, model, { logos = {}, mark = null } = {
 
   const quiet = model.byCompany.filter(quietCo)
   if (quiet.length) {
-    brand = P.gold; accent = P.gold
+    brand = null; accent = P.gold
     onNewPage = null
     newPage()
-    font(16, 'bold'); text('Nothing let yet', M, y + 6)
+    display(19); text('Nothing let yet', M, y + 7)
     font(8.5, 'normal', P.muted); text(`${quiet.length === 1 ? 'A company' : 'Companies'} with no property let: no rent due and none owed`, M, y + 12)
     y += 19
     for (const g of quiet) {
@@ -673,7 +720,7 @@ export function drawAgentReportPdf(JsPDF, model, { logos = {}, mark = null } = {
       if (logo) { const b = fitBox(logo.w, logo.h, 20, 11); img(logo, M, y, b.w, b.h); x = M + b.w + 4 }
       const counts = STATUS_ORDER.map(([k, l]) => [g.cards.filter(c => c.status === k).length, l]).filter(([n]) => n).map(([n, l]) => `${n} ${l.toLowerCase()}`)
       const potential = g.cards.reduce((t, c) => t + (c.rent || 0), 0)
-      font(11.5, 'bold'); text(g.company, x, y + 4.6)
+      display(12); text(g.company, x, y + 4.8)
       font(7.8, 'normal', P.muted); text([`${g.cards.length} properties`, ...counts, potential ? `${money0(potential)}/mo once let` : ''].filter(Boolean).join(DOT), x, y + 9.4)
       y += 13
       doc.setFillColor(...col); doc.rect(M, y, CW, 0.7, 'F'); y += 2.5
@@ -693,16 +740,18 @@ export function drawAgentReportPdf(JsPDF, model, { logos = {}, mark = null } = {
     accent = PILL.short_term_let; brand = brandColour(co?.color)
     onNewPage = null
     newPage()
-    font(16, 'bold'); text(`${b.name}${DOT}short-term let`, M, y + 6)
+    font(6.4, 'bold', REDWOOD); caps('Short-term let', M, y + 1)
+    display(19); text(b.name, M, y + 9)
     font(8.5, 'normal', P.muted)
-    put([b.company, `${b.rooms} of ${b.totalRooms} rooms open for bookings`, b.manager ? `managed by ${b.manager.name} at ${Number(b.manager.percentage)}% of income after platform fees` : ''].filter(Boolean).join(DOT), M, y + 12, CW, { size: 8.5, min: 6.5 })
-    y += 18
+    put([b.company, `${b.rooms} of ${b.totalRooms} rooms open for bookings`, b.manager ? `managed by ${b.manager.name} at ${Number(b.manager.percentage)}% of income after platform fees` : ''].filter(Boolean).join(DOT), M, y + 14.5, CW, { size: 8.5, min: 6.5 })
+    y += 15
+    y += 4
     const since = b.year.occupancyFrom ? ` since ${b.year.occupancyFrom}` : ''
     tiles([
-      { label: `${monthLong} occupancy`, value: pct(b.month.occupancy), sub: `${b.month.nights} nights booked`, color: PILL.short_term_let },
-      { label: `Occupancy${since || ` ${model.year}`}`, value: pct(b.year.occupancy), sub: `${b.year.nights} nights${DOT}${b.year.adr ? `${money0(b.year.adr)} a night` : 'no bookings'}`, color: PILL.short_term_let },
-      { label: `${monthLong} to owner`, value: money0(b.month.toOwner), color: GREEN, sub: 'after all fees' },
-      { label: `${model.year} to owner`, value: money0(b.year.toOwner), color: GREEN, sub: 'after all fees' },
+      { label: `${monthLong} occupancy`, value: pct(b.month.occupancy), sub: `${b.month.nights} nights booked` },
+      { label: `Occupancy${since || ` ${model.year}`}`, value: pct(b.year.occupancy), sub: `${b.year.nights} nights${DOT}${b.year.adr ? `${money0(b.year.adr)} a night` : 'no bookings'}` },
+      { label: `${monthLong} to owner`, value: money0(b.month.toOwner), sub: 'after all fees' },
+      { label: `${model.year} to owner`, value: money0(b.year.toOwner), sub: 'after all fees' },
     ])
     sectionTitle('Month by month', 'bookings counted in the month the guest arrives', accent)
     const mRows = b.byMonth.filter(m => m.bookings || m.nights || m.gross)
@@ -741,14 +790,33 @@ function shortCo(name) {
   return String(name || '').replace(/\s+(Property Group|Group|Properties|Limited|Ltd)\.?$/i, '').trim() || name
 }
 
-// Browser: load jsPDF and the logos, build and download.
+// The report's three font files as base64, from `base` (the site's origin
+// for the edge function, '' in the browser). Null if any cannot be fetched:
+// the report is then drawn in Helvetica rather than not at all.
+export async function loadReportFonts(base = '', fetcher = fetch) {
+  try {
+    const entries = await Promise.all(Object.entries(REPORT_FONT_FILES).map(async ([k, path]) => {
+      const r = await fetcher(base + path)
+      if (!r.ok) throw new Error(`${path}: ${r.status}`)
+      const bytes = new Uint8Array(await r.arrayBuffer())
+      // A real TrueType file, not an HTML fallback page.
+      if (bytes.length < 1000 || bytes[0] !== 0 || bytes[1] !== 1) throw new Error(`${path}: not a font`)
+      let bin = ''
+      for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode(...bytes.subarray(i, i + 0x8000))
+      return [k, btoa(bin)]
+    }))
+    return Object.fromEntries(entries)
+  } catch (_) { return null }
+}
+
+// Browser: load jsPDF, the fonts and the logos, build and download.
 // companyLogos: { [companyId]: logo_url }
 export async function downloadAgentReportPdf(model, companyLogos = {}) {
   const jsPDF = await loadJsPDF()
   const ids = [...new Set(model.byCompany.map(g => g.companyId).filter(id => companyLogos[id]))]
-  const [mark, ...imgs] = await Promise.all([loadPdfImage('/icon-512.png', 256), ...ids.map(id => loadPdfImage(companyLogos[id], 600))])
+  const [mark, fonts, ...imgs] = await Promise.all([loadPdfImage('/icon-512.png', 256), loadReportFonts(), ...ids.map(id => loadPdfImage(companyLogos[id], 600))])
   const logos = {}
   ids.forEach((id, i) => { if (imgs[i]) logos[id] = imgs[i] })
-  const doc = drawAgentReportPdf(jsPDF, model, { logos, mark })
+  const doc = drawAgentReportPdf(jsPDF, model, { logos, mark, fonts })
   doc.save(agentReportFilename(model))
 }

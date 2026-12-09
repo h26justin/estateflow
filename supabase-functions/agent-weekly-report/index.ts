@@ -40,7 +40,7 @@ import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.39.0'
 // dompurify. Only doc.output('arraybuffer') + drawing APIs are used here.
 import { jsPDF } from 'https://esm.sh/jspdf@4.2.1'
 import { sendGmail } from './gmail.ts'
-import { buildAgentReport, drawAgentReportPdf, agentReportFilename, currentNotes, AGENT_REPORT_INCLUDE_NOTES, emailSubject, emailHtml, weeklySnapshot, WEEKLY_SNAPSHOT_KIND, FORMULA_VERSION } from './report.bundle.js'
+import { buildAgentReport, drawAgentReportPdf, agentReportFilename, currentNotes, AGENT_REPORT_INCLUDE_NOTES, emailSubject, emailHtml, loadReportFonts, weeklySnapshot, WEEKLY_SNAPSHOT_KIND, FORMULA_VERSION } from './report.bundle.js'
 import { secretMatches } from './secrets.ts'
 
 const SUPABASE_URL = Deno.env.get('SUPABASE_URL')!
@@ -49,6 +49,10 @@ const CRON_SECRET = Deno.env.get('CRON_SECRET') || ''
 const GMAIL_SENDER = Deno.env.get('GMAIL_SENDER') || 'noreply@ownproperly.com'
 const RESEND_API_KEY = Deno.env.get('RESEND_API_KEY') || ''
 const LOGO_URL = 'https://www.ownproperly.com/icon-512.png'
+// The site's own font files (public/fonts/*.ttf), so the PDF is set in the
+// same faces as the website. If they cannot be fetched the report is drawn
+// in Helvetica rather than held back.
+const SITE_URL = 'https://www.ownproperly.com'
 
 // Same joins the rent engine needs as fetchProperties (src/lib/api/_monolith.js).
 const PROPERTY_SELECT = 'id,user_id,company_id,name,address,status,rent_pcm,rent_due_day,tenancy_end,tenant_since,tenant_name,stl_manager_id,vacant_since,managed_by,managed_by_agent_id,deleted_at,archived_at,' +
@@ -197,6 +201,7 @@ serve(async (req) => {
 
   const results: any[] = []
   let mark: { data: string; w: number; h: number } | null | undefined
+  let fonts: Record<string, string> | null | undefined
   for (const sch of schedules || []) {
     const due = sch.enabled && sch.weekday === now.weekday && Number.isInteger(sch.send_hour) && now.hour >= sch.send_hour
       && !(sch.last_sent_at && londonNow(new Date(sch.last_sent_at)).iso === now.iso)
@@ -236,12 +241,13 @@ serve(async (req) => {
       const cc = preview ? [] : (sch.cc || []).filter(validEmail)
       if (!to.length) throw new Error(preview ? 'no cc address to preview to' : 'no recipients')
       if (mark === undefined) mark = await loadPng(LOGO_URL)
+      if (fonts === undefined) fonts = await loadReportFonts(SITE_URL)
       const logos: Record<string, unknown> = {}
       await Promise.all(model.byCompany.map(async (g: any) => {
         const im = g.logoUrl ? await loadLogo(String(g.logoUrl)) : null
         if (im) logos[g.companyId] = im
       }))
-      const doc = drawAgentReportPdf(jsPDF, model, { logos, mark })
+      const doc = drawAgentReportPdf(jsPDF, model, { logos, mark, fonts })
       const pdf = b64encode(new Uint8Array(doc.output('arraybuffer')))
       const subject = emailSubject(model, preview)
       const send = () => sendReport({ to, cc, replyTo: (sch.cc || []).find(validEmail), subject, html: emailHtml(model), filename: agentReportFilename(model), pdf })
@@ -268,7 +274,7 @@ serve(async (req) => {
       } else {
         await send()
       }
-      results.push({ id: sch.id, sent: to.length + cc.length, preview, units: model.summary.units, pages: doc.getNumberOfPages() })
+      results.push({ id: sch.id, sent: to.length + cc.length, preview, units: model.summary.units, pages: doc.getNumberOfPages(), fonts: fonts ? 'site' : 'fallback' })
     } catch (e) {
       const msg = (e as Error).message || String(e)
       console.error('[agent-weekly-report]', sch.id, msg)

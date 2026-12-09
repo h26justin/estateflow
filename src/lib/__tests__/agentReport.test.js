@@ -341,7 +341,8 @@ describe('the email around the report', () => {
   it('reports the week, keeps tenant names out of the body and escapes names', () => {
     expect(emailChanges(model).map(c => [c.label, c.value])).toEqual([['Rent received', '£0'], ['Arrears cleared', 'None'], ['New arrears', '£500'], ['Rent owed', 'Up £500']])
     const html = emailHtml(model)
-    expect(html).toContain('Since the last report (3 Sep 2026)')
+    expect(html).toContain('Since the last report')
+    expect(html).toContain('3 Sep 2026')
     expect(html).toContain('October so far')
     expect(html).toContain('Open the Rent Tracker')
     expect(html).not.toContain('Private Person')
