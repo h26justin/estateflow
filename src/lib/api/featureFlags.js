@@ -1,5 +1,6 @@
 // Feature flags, overrides and my-permissions map.
 import { supabase } from '../supabase'
+import { sessionUser } from './_shared'
 import { ROLE_DEFAULTS, getEffectivePermissions } from './roles'
 
 // ── FEATURE FLAGS ─────────────────────────────────────────────────────────────
@@ -60,7 +61,7 @@ export async function removeFlagCompanyOverride(flagKey, companyId) {
 // Check if a feature is enabled for current user (checks user override → company override → global)
 export async function fetchMyActiveFlags() {
   try {
-    const u = (await supabase.auth.getUser()).data.user
+    const u = await sessionUser()
     if (!u) return new Set()
     const [flagsRes, userOverridesRes, companyOverridesRes] = await Promise.all([
       supabase.from('feature_flags').select('key, enabled_globally'),
@@ -94,29 +95,44 @@ export async function fetchMyActiveFlags() {
   }
 }
 
-// Bulk version: permissions for ALL my accessible companies
-export async function fetchMyPermissionsMap(isDeveloper = false) {
+// Bulk version: permissions for ALL my accessible companies.
+// buildPermissionsMap is the pure half, so App's boot can build the map from
+// the companies + access rows it already fetched instead of re-querying them.
+//   companyIds  — every company id the developer can see (developer mode only)
+//   ownedIds    — companies the user owns
+//   accessRows  — the user's user_company_access rows
+export function buildPermissionsMap({ isDeveloper = false, companyIds = [], ownedIds = [], accessRows = [] }) {
   const map = {}
+  if (isDeveloper) {
+    for (const id of companyIds) map[id] = { ...ROLE_DEFAULTS.owner, _role: 'developer' }
+    return map
+  }
+  for (const id of ownedIds) map[id] = { ...ROLE_DEFAULTS.owner, _role: 'owner' }
+  for (const a of accessRows) {
+    if (!map[a.company_id]) {
+      map[a.company_id] = { ...getEffectivePermissions(a, false), _role: a.role || (a.is_admin ? 'admin' : 'editor') }
+    }
+  }
+  return map
+}
+
+export async function fetchMyPermissionsMap(isDeveloper = false) {
   try {
-    const user = (await supabase.auth.getUser()).data.user
-    if (!user) return map
+    const user = await sessionUser()
+    if (!user) return {}
     if (isDeveloper) {
       const { data: cos } = await supabase.from('companies').select('id')
-      ;(cos || []).forEach(c => { map[c.id] = { ...ROLE_DEFAULTS.owner, _role: 'developer' } })
-      return map
+      return buildPermissionsMap({ isDeveloper: true, companyIds: (cos || []).map(c => c.id) })
     }
     const [ownedRes, accessRes] = await Promise.all([
       supabase.from('companies').select('id').eq('owner_id', user.id),
       supabase.from('user_company_access').select('company_id, role, is_admin, permissions').eq('user_id', user.id),
     ])
-    ;(ownedRes.data || []).forEach(c => { map[c.id] = { ...ROLE_DEFAULTS.owner, _role: 'owner' } })
-    ;(accessRes.data || []).forEach(a => {
-      if (!map[a.company_id]) {
-        map[a.company_id] = { ...getEffectivePermissions(a, false), _role: a.role || (a.is_admin ? 'admin' : 'editor') }
-      }
+    return buildPermissionsMap({
+      ownedIds: (ownedRes.data || []).map(c => c.id),
+      accessRows: accessRes.data || [],
     })
-    return map
   } catch(e) {
-    return map
+    return {}
   }
 }

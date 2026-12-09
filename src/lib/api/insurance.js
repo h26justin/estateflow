@@ -7,8 +7,9 @@
 // join table.
 
 import { supabase } from '../supabase'
+import { sessionUser } from './_shared'
 
-const uid = async () => (await supabase.auth.getUser()).data.user.id
+const uid = async () => (await sessionUser()).id
 
 export const POLICY_TYPES = [
   { v: 'buildings',        l: 'Buildings' },

@@ -1,5 +1,6 @@
 // Account: user profile, auth, onboarding, referrals and dashboard prefs.
 import { supabase } from '../supabase'
+import { sessionUser } from './_shared'
 import { revokeAllApiTokens } from './apiAccess'
 import { logError } from '../logError'
 import { ensureAal2 } from '../mfaStepUp'
@@ -97,7 +98,7 @@ export async function fetchReferrals(userId) {
 // device, browser, private window or storage clear.
 export async function fetchWidgetPrefs() {
   try {
-    const u = (await supabase.auth.getUser()).data.user
+    const u = await sessionUser()
     if (!u) return null
     const { data } = await supabase.from('user_profiles').select('dashboard_widgets').eq('user_id', u.id).single()
     return data?.dashboard_widgets || null
@@ -106,7 +107,7 @@ export async function fetchWidgetPrefs() {
 
 export async function fetchSectionPrefs() {
   try {
-    const u = (await supabase.auth.getUser()).data.user
+    const u = await sessionUser()
     if (!u) return null
     const { data } = await supabase.from('user_profiles').select('dashboard_sections').eq('user_id', u.id).maybeSingle()
     return data?.dashboard_sections || null
@@ -116,7 +117,7 @@ export async function fetchSectionPrefs() {
 // Upsert, not update: a user without a user_profiles row would otherwise
 // "save" zero rows and report success.
 async function saveDashboardPref(column, value) {
-  const u = (await supabase.auth.getUser()).data.user
+  const u = await sessionUser()
   if (!u) throw new Error('Not signed in')
   const { error } = await supabase.from('user_profiles')
     .upsert({ user_id: u.id, [column]: value }, { onConflict: 'user_id' })
@@ -134,7 +135,7 @@ export async function saveSectionPrefs(sections) {
 // Saved views on All Deals (user_profiles.deal_saved_views, JSONB array of
 // { id, name, filters }). Per user, so they follow them across devices.
 export async function fetchDealSavedViews() {
-  const u = (await supabase.auth.getUser()).data.user
+  const u = await sessionUser()
   if (!u) return []
   const { data, error } = await supabase.from('user_profiles').select('deal_saved_views').eq('user_id', u.id).maybeSingle()
   if (error) throw error
