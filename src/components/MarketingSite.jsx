@@ -354,6 +354,9 @@ function FeatureCategory({ cat, narrow, defaultOpen }) {
 }
 
 export default function MarketingSite({ onSignIn, onSignUp, onPrivacy }) {
+  // Every trial button reports where on the page it was clicked
+  // (public/js/tracking.js), then opens the signup form.
+  const signUp = (location) => { try { window.opTrack?.('signup_click', { location, page: '/' }) } catch { /* never block signup */ } onSignUp?.() }
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
   const [activeNav, setActiveNav] = useState('home')
   const [screen, setScreen] = useState(SCREENS[0].id)
@@ -423,7 +426,7 @@ export default function MarketingSite({ onSignIn, onSignUp, onPrivacy }) {
             </div>
             <div className="nav-btns" style={{ display: 'flex', gap: 10, alignItems: 'center' }}>
               <button onClick={onSignIn} className="mkt-btn-ghost mkt-signin" style={{ padding: '8px 18px', fontSize: 12 }}>Sign in</button>
-              <button onClick={onSignUp} className="mkt-btn-gold" style={{ padding: '8px 18px', fontSize: 12 }}>Start free trial</button>
+              <button onClick={() => signUp('nav')} className="mkt-btn-gold" style={{ padding: '8px 18px', fontSize: 12 }}>Start free trial</button>
               <button type="button" className="mkt-burger" onClick={()=>setMobileMenuOpen(o=>!o)}
                 aria-expanded={mobileMenuOpen} aria-controls="mkt-mobile-menu"
                 aria-label={mobileMenuOpen ? 'Close menu' : 'Open menu'}>
@@ -456,7 +459,7 @@ export default function MarketingSite({ onSignIn, onSignUp, onPrivacy }) {
               Rent, compliance, tenant portal, reports and more in one calm place, from £2 per property a month (£10/mo minimum). AI insights and the deals pipeline on the £5 Investor plan.
             </p>
             <div className="mkt-hero-btns" style={{ display: 'flex', gap: 12, flexWrap: 'wrap' }}>
-              <button onClick={onSignUp} className="mkt-btn-gold" style={{ fontSize: 15, padding: '15px 28px' }}>Start free trial — no card needed</button>
+              <button onClick={() => signUp('hero')} className="mkt-btn-gold" style={{ fontSize: 15, padding: '15px 28px' }}>Start free trial — no card needed</button>
               <button onClick={()=>scrollTo('features')} className="mkt-btn-ghost" style={{ fontSize: 15, padding: '14px 28px' }}>See all features</button>
             </div>
             <p style={{ fontFamily: SANS, fontSize: 13, color: MUTED, marginTop: 16 }}>60-day free trial · Cancel anytime · No per-user fees, ever</p>
@@ -649,7 +652,7 @@ export default function MarketingSite({ onSignIn, onSignUp, onPrivacy }) {
             <p style={{ fontFamily: SANS, fontSize: 15, color: ON_DARK_MUTED, lineHeight: 1.6, marginBottom: 24 }}>
               Generate Rightmove and Zoopla descriptions in your choice of tone — professional, warm or luxury. Plus AI that reads your uploaded gas certs, EICRs and tenancy agreements and fills in the data for you. All included in the £5/property Investor plan.
             </p>
-            <button onClick={onSignUp} className="mkt-btn-gold" style={{ fontSize: 13, padding: '12px 24px' }}>Try it free</button>
+            <button onClick={() => signUp('ai_listing')} className="mkt-btn-gold" style={{ fontSize: 13, padding: '12px 24px' }}>Try it free</button>
           </div>
           <div style={{ flex: 1, minWidth: 280 }}>
             <div style={{ background: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,255,255,0.09)', borderRadius: 8, padding: '22px 24px' }}>
@@ -761,7 +764,7 @@ export default function MarketingSite({ onSignIn, onSignUp, onPrivacy }) {
                   Everything in Starter, plus AI portfolio insights, the AI listing writer and the deals pipeline. Same £10/month minimum.
                 </div>
               </div>
-              <button onClick={onSignUp} className="mkt-btn-white" style={{ width: '100%', fontSize: 13 }}>Start free trial</button>
+              <button onClick={() => signUp('pricing')} className="mkt-btn-white" style={{ width: '100%', fontSize: 13 }}>Start free trial</button>
             </div>
 
             <div>
@@ -881,7 +884,7 @@ export default function MarketingSite({ onSignIn, onSignUp, onPrivacy }) {
             60 days free. No credit card. If it doesn't beat what you're using now, walk away.
           </p>
           <div style={{ display: 'flex', gap: 12, justifyContent: 'center', flexWrap: 'wrap' }}>
-            <button onClick={onSignUp} className="mkt-btn-gold" style={{ fontSize: 14, padding: '16px 36px' }}>Start free trial — no card needed</button>
+            <button onClick={() => signUp('footer')} className="mkt-btn-gold" style={{ fontSize: 14, padding: '16px 36px' }}>Start free trial — no card needed</button>
             <button onClick={onSignIn} className="mkt-btn-ghost" style={{ color: ON_DARK, borderColor: 'rgba(255,255,255,0.2)', fontSize: 14, padding: '16px 36px' }}>Sign in</button>
           </div>
           <p style={{ fontFamily: SANS, fontSize: 13, color: ON_DARK_MUTED, marginTop: 20 }}>60-day free trial · From £2/property/month after (£10/mo minimum) · Cancel anytime</p>
@@ -899,6 +902,9 @@ export default function MarketingSite({ onSignIn, onSignUp, onPrivacy }) {
               <button key={id} onClick={()=>scrollTo(id)} className="mkt-navlink" style={{ color: ON_DARK_FAINT }}>{label}</button>
             ))}
             <a href="/blog/" className="mkt-navlink" style={{ color: ON_DARK_FAINT }}>Guides</a>
+            <a href="/landlord-compliance-software/" className="mkt-navlink" style={{ color: ON_DARK_FAINT }}>Compliance</a>
+            <a href="/rent-tracking-software/" className="mkt-navlink" style={{ color: ON_DARK_FAINT }}>Rent tracking</a>
+            <a href="/mtd-itsa-landlord-software/" className="mkt-navlink" style={{ color: ON_DARK_FAINT }}>MTD</a>
           </div>
           <div style={{ fontFamily: SANS, fontSize: 13, color: ON_DARK_MUTED }}>
             © {new Date().getFullYear()} Properly ·{' '}

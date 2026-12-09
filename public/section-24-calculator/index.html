@@ -159,12 +159,16 @@
     footer{max-width:1100px;margin:0 auto;padding:40px 24px;font-family:'Lato',sans-serif;font-size:11px;color:#5A6269;display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px}
     footer a{color:#5A6269}
   </style>
+  <!-- Consent-gated conversion tracking + cookie banner (see /js/tracking.js) -->
+  <link rel="stylesheet" href="/css/cookie-banner.css"/>
+  <script src="/js/consent-default.js"></script>
+  <script src="/js/tracking.js"></script>
 </head>
 <body>
   <nav>
     <div class="nav-inner">
       <a href="/" class="nav-logo">Properly</a>
-      <a href="/" class="nav-cta">Start free trial</a>
+      <a href="/?signup=1" class="nav-cta" data-track="signup_click" data-track-loc="nav">Start free trial</a>
     </div>
   </nav>
 
@@ -328,7 +332,7 @@
   <section class="footer-cta">
     <h2>Track Section 24 across your whole portfolio</h2>
     <p>Properly handles Section 24 automatically across every property in your portfolio. Track mortgage interest separately for HMRC, get MTD-ready quarterly figures (live HMRC filing as soon as HMRC approves us), and see your real after-tax position year-round.</p>
-    <a href="/" class="btn-gold">Start your free trial →</a>
+    <a href="/?signup=1" class="btn-gold" data-track="signup_click" data-track-loc="cta">Start your free trial →</a>
   </section>
 
   <footer>
@@ -337,5 +341,6 @@
       <a href="/privacy">Privacy</a> · <a href="/terms">Terms</a> · <a href="/security">Security</a> · <a href="/blog/">Blog</a> · <a href="/mtd-itsa-landlord-software/">MTD ITSA</a>
     </div>
   </footer>
+  <script src="/js/cookie-banner.js"></script>
 </body>
 </html>

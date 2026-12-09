@@ -548,8 +548,11 @@ export default function App({ initialLoginMode = null } = {}) {
   // the invite goes nowhere.
   // initialLoginMode: Root (src/Root.jsx) only loads App once a marketing
   // visitor clicks Sign in / Sign up, so open the modal they asked for.
-  const [showLoginModal, setShowLoginModal] = useState(() => !!initialLoginMode || new URLSearchParams(window.location.search).has('invite'))
-  const [loginMode, setLoginMode] = useState(() => initialLoginMode || (new URLSearchParams(window.location.search).has('invite') ? 'signup' : 'login'))
+  // ?signup is the deep link the static landing pages and blog use for
+  // their "Start free trial" buttons, so an ad click is one step from the
+  // signup form instead of landing on the homepage first.
+  const [showLoginModal, setShowLoginModal] = useState(() => { const q = new URLSearchParams(window.location.search); return !!initialLoginMode || q.has('invite') || q.has('signup') })
+  const [loginMode, setLoginMode] = useState(() => { const q = new URLSearchParams(window.location.search); return initialLoginMode || (q.has('invite') || q.has('signup') ? 'signup' : 'login') })
   const [trialWarning, setTrialWarning] = useState(null)
   const [showAdmin, setShowAdmin] = useState(false)
   const [showTour, setShowTour] = useState(false)

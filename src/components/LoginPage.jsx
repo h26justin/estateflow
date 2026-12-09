@@ -219,6 +219,13 @@ export default function LoginPage({ initialMode = 'login', onClose, branding = n
         if (inviteToken) {
           try { localStorage.setItem('pending_invite_token', inviteToken) } catch(e) {}
         }
+        // Ad / analytics conversion (public/js/tracking.js). A new owner
+        // account only: an invited team member is not a trial, and Supabase
+        // answers a repeat signup for an existing email with a user that has
+        // no identities, which must not count twice.
+        if (!inviteToken && signUpData?.user?.identities?.length !== 0) {
+          try { window.opTrack?.('start_trial') } catch(e) { /* tracking must never block signup */ }
+        }
         // If signup also created a session (confirmation disabled), App's
         // loadData redeems the stashed token as it boots — once, in one place.
         setSuccess('Account created! Check your email to confirm, then sign in.')

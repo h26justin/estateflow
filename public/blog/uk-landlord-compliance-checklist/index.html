@@ -70,6 +70,11 @@
     footer a{color:#C3CAD0}
     @media(max-width:640px){h1{font-family:'Playfair Display',Georgia,serif;font-size:26px}h2{font-family:'Playfair Display',Georgia,serif;font-size:20px}main{padding:32px 16px 60px}}
   </style>
+  <script defer data-domain="ownproperly.com" src="https://plausible.io/js/script.outbound-links.js"></script>
+  <!-- Consent-gated conversion tracking + cookie banner (see /js/tracking.js) -->
+  <link rel="stylesheet" href="/css/cookie-banner.css"/>
+  <script src="/js/consent-default.js"></script>
+  <script src="/js/tracking.js"></script>
 </head>
 <body>
 <nav>
@@ -79,7 +84,7 @@
       <a href="/blog/">Blog</a>
       <a href="/#features">Features</a>
       <a href="/#pricing">Pricing</a>
-      <a href="/" class="nav-cta">Start free trial</a>
+      <a href="/?signup=1" class="nav-cta" data-track="signup_click" data-track-loc="nav">Start free trial</a>
     </div>
   </div>
 </nav>
@@ -216,7 +221,7 @@
   <div class="cta-box">
     <h3>Track all of this automatically</h3>
     <p>Properly tracks every certificate, check and notice with expiry alerts at 90, 60 and 30 days. Never miss a deadline again.</p>
-    <a href="/">Start free trial — no card needed</a>
+    <a href="/?signup=1" data-track="signup_click" data-track-loc="article_cta">Start free trial — no card needed</a>
   </div>
 
   <h2>How Properly Helps</h2>
@@ -232,5 +237,6 @@
     <p>Property portfolio management software for UK landlords · From £2/property/month</p>
   </div>
 </footer>
+  <script src="/js/cookie-banner.js"></script>
 </body>
 </html>

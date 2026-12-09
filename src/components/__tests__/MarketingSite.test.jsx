@@ -101,3 +101,30 @@ describe('MarketingSite feature accordions', () => {
     }
   })
 })
+
+describe('MarketingSite conversion tracking', () => {
+  it('reports which trial button was clicked, then opens signup', () => {
+    const onSignUp = vi.fn()
+    window.opTrack = vi.fn()
+    try {
+      render(<MarketingSite onSignIn={() => {}} onSignUp={onSignUp} onPrivacy={() => {}} />)
+      fireEvent.click(screen.getAllByRole('button', { name: /Start free trial — no card needed/ })[0])
+      expect(window.opTrack).toHaveBeenCalledWith('signup_click', { location: 'hero', page: '/' })
+      expect(onSignUp).toHaveBeenCalledTimes(1)
+    } finally {
+      delete window.opTrack
+    }
+  })
+
+  it('still opens signup when the tracking script is absent or throws', () => {
+    const onSignUp = vi.fn()
+    window.opTrack = () => { throw new Error('blocked') }
+    try {
+      render(<MarketingSite onSignIn={() => {}} onSignUp={onSignUp} onPrivacy={() => {}} />)
+      fireEvent.click(screen.getAllByRole('button', { name: /Start free trial — no card needed/ })[0])
+      expect(onSignUp).toHaveBeenCalledTimes(1)
+    } finally {
+      delete window.opTrack
+    }
+  })
+})

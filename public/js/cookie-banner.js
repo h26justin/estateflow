@@ -62,6 +62,7 @@
       });
     }
     if (typeof fbq === 'function') { fbq('consent', 'grant'); }
+    if (typeof window.opTrackingConsent === 'function') window.opTrackingConsent();
   }
 
   function reject() {
