@@ -21,7 +21,7 @@ import { buildOwnershipRegister, ownersLabel } from '../lib/ownershipReport'
 import { planToC, fmtCostRange, BELOW_C } from '../lib/epcUpgrade'
 import { EPC_BAND_COLOR } from '../lib/complianceCatalogue'
 import { readableOn } from '../lib/contrast'
-import { buildAgentReport, managedByAgent, RENT_LABEL, AGENT_REPORT_INCLUDE_NOTES } from '../lib/agentReport'
+import { buildAgentReport, managedByAgent, RENT_LABEL, AGENT_REPORT_INCLUDE_NOTES, WEEKLY_SNAPSHOT_KIND } from '../lib/agentReport'
 import { currentNotes } from '../lib/arrearsNotes'
 import { downloadAgentReportPdf } from '../lib/agentReportPdf'
 import { pressable } from '../lib/pressable'
@@ -240,6 +240,18 @@ export default function ReportsPage({ properties, companies, companySettings, us
     api.fetchArrearsNotes(ids).then(rows => setAgentNotes(currentNotes(rows)))
       .catch(e => { console.error('arrears notes', e); setAgentNotes(new Map()) })
   }, [activeReport?.id, properties, agentNotes])
+  // The figures of the last weekly email per agent, so the download carries
+  // the same "since the last report" comparison the next email will.
+  const [agentPrev, setAgentPrev] = useState(null)
+  useEffect(() => {
+    if (activeReport?.id !== 'agent_weekly' || agentPrev) return
+    const today = isoToday()
+    api.fetchReportSnapshots({ kind: WEEKLY_SNAPSHOT_KIND }).then(rows => {
+      const latest = {}
+      for (const r of rows || []) if (r.agent_id && r.as_of < today && (!latest[r.agent_id] || r.as_of > latest[r.agent_id].as_of)) latest[r.agent_id] = r
+      setAgentPrev(latest)
+    }).catch(e => { console.error('weekly snapshots', e); setAgentPrev({}) })
+  }, [activeReport?.id, agentPrev])
   // Insurance policies and external loans: loaded when one of their reports
   // opens (the same fetchers the Insurance and External Loans pages use).
   // A failed load is shown as a failure, never as an empty report.
@@ -575,7 +587,7 @@ export default function ReportsPage({ properties, companies, companySettings, us
             </select>
           )}
           <ExportButtons reportId={activeReport?.id} filtProps={filtProps} filtExp={filtExp} filtRent={filtRent} filtComp={filtComp} filtMaint={filtMaint} filtTen={filtTen} range={range} companies={companies} co={co} cs={cs} companyLabel={companyLabel} T={T} accent={accent} reportName={activeReport?.name}
-            extras={{ shareholders, agents, companies, selectedCompany, companyIds: companySel, user, year, yearType, pnlMonthly, pnlForecast, pnlMyShare, pnlInc, epcCerts: filtEpc, reportAgentId, reportContractor, companySettings, agentStl, agentNotes, ...lendingExtras }}/>
+            extras={{ shareholders, agents, companies, selectedCompany, companyIds: companySel, user, year, yearType, pnlMonthly, pnlForecast, pnlMyShare, pnlInc, epcCerts: filtEpc, reportAgentId, reportContractor, companySettings, agentStl, agentNotes, agentPrev, ...lendingExtras }}/>
         </div>
       </div>
 
@@ -592,14 +604,14 @@ export default function ReportsPage({ properties, companies, companySettings, us
       {!loading && <ReportBody id={activeReport?.id} filtProps={filtProps} filtExp={filtExp} filtRent={filtRent} filtComp={filtComp} filtMaint={filtMaint} filtTen={filtTen} filtEpc={filtEpc} range={range} year={year} yearType={yearType} T={T} accent={accent} fmt={fmt} fmtPct={fmtPct}
         shareholders={shareholders} agents={agents} companies={companies} selectedCompany={selectedCompany} companyIds={companySel} user={user}
         pnlMonthly={pnlMonthly} setPnlMonthly={setPnlMonthly} pnlForecast={pnlForecast} setPnlForecast={setPnlForecast} pnlMyShare={pnlMyShare} setPnlMyShare={setPnlMyShare} pnlInc={pnlInc} setPnlInc={setPnlInc}
-        reportAgentId={reportAgentId} setReportAgentId={setReportAgentId} reportContractor={reportContractor} setReportContractor={setReportContractor} companySettings={companySettings} agentStl={agentStl} agentNotes={agentNotes} lending={lendingExtras}/>}
+        reportAgentId={reportAgentId} setReportAgentId={setReportAgentId} reportContractor={reportContractor} setReportContractor={setReportContractor} companySettings={companySettings} agentStl={agentStl} agentNotes={agentNotes} agentPrev={agentPrev} lending={lendingExtras}/>}
     </div>
   )
 }
 
 // ── REPORT BODY ROUTER ────────────────────────────────────────────────────────
-function ReportBody({ id, filtProps, filtExp, filtRent, filtComp, filtMaint, filtTen, filtEpc, range, year, yearType, T, accent, fmt, fmtPct, shareholders, agents, companies, selectedCompany, companyIds, user, pnlMonthly, setPnlMonthly, pnlForecast, setPnlForecast, pnlMyShare, setPnlMyShare, pnlInc, setPnlInc, reportAgentId, setReportAgentId, reportContractor, setReportContractor, companySettings, agentStl, agentNotes, lending }) {
-  const props = { filtProps, filtExp, filtRent, filtComp, filtMaint, filtTen, filtEpc, range, year, yearType, T, accent, fmt, fmtPct, shareholders, agents, companies, selectedCompany, companyIds, user, pnlMonthly, setPnlMonthly, pnlForecast, setPnlForecast, pnlMyShare, setPnlMyShare, pnlInc, setPnlInc, reportAgentId, setReportAgentId, reportContractor, setReportContractor, companySettings, agentStl, agentNotes, lending }
+function ReportBody({ id, filtProps, filtExp, filtRent, filtComp, filtMaint, filtTen, filtEpc, range, year, yearType, T, accent, fmt, fmtPct, shareholders, agents, companies, selectedCompany, companyIds, user, pnlMonthly, setPnlMonthly, pnlForecast, setPnlForecast, pnlMyShare, setPnlMyShare, pnlInc, setPnlInc, reportAgentId, setReportAgentId, reportContractor, setReportContractor, companySettings, agentStl, agentNotes, agentPrev, lending }) {
+  const props = { filtProps, filtExp, filtRent, filtComp, filtMaint, filtTen, filtEpc, range, year, yearType, T, accent, fmt, fmtPct, shareholders, agents, companies, selectedCompany, companyIds, user, pnlMonthly, setPnlMonthly, pnlForecast, setPnlForecast, pnlMyShare, setPnlMyShare, pnlInc, setPnlInc, reportAgentId, setReportAgentId, reportContractor, setReportContractor, companySettings, agentStl, agentNotes, agentPrev, lending }
   const map = {
     pnl: <ReportPnL {...props}/>,
     company_pnl: <ReportCompanyPnL {...props}/>,
@@ -737,7 +749,7 @@ function ExportButtons({ reportId, filtProps, filtExp, filtRent, filtComp, filtM
   const notReady = LENDING_REPORTS.includes(reportId) && extras?.lendingStatus !== 'ready'
   function exportCSV() {
     if (reportId === 'agent_weekly') {
-      const model = agentReportModel(filtProps, extras?.agents, extras?.reportAgentId, companies, extras?.companySettings, extras?.agentStl, extras?.agentNotes)
+      const model = agentReportModel(filtProps, extras?.agents, extras?.reportAgentId, companies, extras?.companySettings, extras?.agentStl, extras?.agentNotes, extras?.agentPrev)
       if (!model) return
       const csv = agentReportCsv(model).map(r=>r.map(v=>`"${csvSafe(v??'').replace(/"/g,'""')}"`).join(',')).join('\n')
       const url = URL.createObjectURL(new Blob([csv],{type:'text/csv'}))
@@ -758,7 +770,7 @@ function ExportButtons({ reportId, filtProps, filtExp, filtRent, filtComp, filtM
     setExporting(true)
     if (reportId === 'agent_weekly') {
       try {
-        const model = agentReportModel(filtProps, extras?.agents, extras?.reportAgentId, companies, extras?.companySettings, extras?.agentStl, extras?.agentNotes)
+        const model = agentReportModel(filtProps, extras?.agents, extras?.reportAgentId, companies, extras?.companySettings, extras?.agentStl, extras?.agentNotes, extras?.agentPrev)
         if (!model) throw new Error('no letting agent manages these properties')
         await downloadAgentReportPdf(model, Object.fromEntries(model.byCompany.map(g => [g.companyId, g.logoUrl]).filter(([, u]) => u)))
       } catch(e) { console.error('PDF export failed', e); showAppToast('PDF export failed — ' + (e?.message || 'unknown'), 'error') }
@@ -2668,11 +2680,11 @@ function agentsWithProperties(props, agents) {
   return (agents || []).map(a => ({ ...a, count: props.filter(p => managedByAgent(p, a)).length }))
     .filter(a => a.count > 0).sort((a, b) => b.count - a.count)
 }
-function agentReportModel(props, agents, agentId, companies = [], companySettings = {}, stl = null, notes = null) {
+function agentReportModel(props, agents, agentId, companies = [], companySettings = {}, stl = null, notes = null, prev = null) {
   const list = agentsWithProperties(props || [], agents)
   const agent = list.find(a => a.id === agentId) || list[0]
   const cos = (companies || []).map(c => ({ ...c, logo_url: companySettings?.[c.id]?.logo_url || null }))
-  return agent ? buildAgentReport(props, { agent, companies: cos, stl, includeNotes: AGENT_REPORT_INCLUDE_NOTES, notesByProperty: notes }) : null
+  return agent ? buildAgentReport(props, { agent, companies: cos, stl, includeNotes: AGENT_REPORT_INCLUDE_NOTES, notesByProperty: notes, previous: prev?.[agent.id] || null }) : null
 }
 function agentReportCsv(model) {
   const rows = [['Company', 'Property', 'Status', 'Rent pcm', 'Due', ...model.months.map(m => `${m.label} ${model.year}`), 'Paid', 'Due', 'Missed', 'N/C', `Received ${model.year}`, 'Owed', 'Older arrears',
@@ -2710,9 +2722,9 @@ function AgentMonthTiles({ months, T }) {
   )
 }
 
-function ReportAgentWeekly({ filtProps, agents, companies, companySettings, reportAgentId, setReportAgentId, agentStl, agentNotes, user, T, fmt }) {
+function ReportAgentWeekly({ filtProps, agents, companies, companySettings, reportAgentId, setReportAgentId, agentStl, agentNotes, agentPrev, user, T, fmt }) {
   const list = useMemo(() => agentsWithProperties(filtProps, agents), [filtProps, agents])
-  const model = useMemo(() => agentReportModel(filtProps, agents, reportAgentId, companies, companySettings, agentStl, agentNotes), [filtProps, agents, reportAgentId, companies, companySettings, agentStl, agentNotes])
+  const model = useMemo(() => agentReportModel(filtProps, agents, reportAgentId, companies, companySettings, agentStl, agentNotes, agentPrev), [filtProps, agents, reportAgentId, companies, companySettings, agentStl, agentNotes, agentPrev])
   if (!model) return <EmptyState compact icon="users" title="No letting agent linked" body="No letting agent is linked to these properties. Set the managing agent on each property to use this report."/>
   const s = model.summary
   const countColor = { paid: T.green, due: T.amber, missed: T.red, nc: T.faint, backfill: T.amber }

@@ -26,7 +26,7 @@ import { evaluateProperty, groupByMonth, arrearsSummary, isoToday, monthlyRent, 
 import { summariseStl, managerPayouts, observedChannelRates, unitCount } from './stlIncome'
 import { tenancyForDate } from './tenancyUtils'
 import { buildingTailFromName, buildingKeyFromName } from './addressUtils'
-import { explanationLabel } from './arrearsNotes'
+import { explanationLabel, explanationText } from './arrearsNotes'
 
 const MONTH_SHORT = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
 const round2 = n => Math.round((Number(n) || 0) * 100) / 100
@@ -74,6 +74,47 @@ export function dueDayLabel(v) {
 
 function monthKey(iso) { const [y, m] = iso.split('-').map(Number); return { year: y, month: m } }
 export function monthName({ year, month }) { return `${MONTH_SHORT[month - 1]} ${year}` }
+
+// properties.tenancy_end is free text: an ISO date, "2nd August 2025", or
+// words like "Monthly Rolling". Returns the ISO date when it is a date.
+const MONTH_NAMES = ['january', 'february', 'march', 'april', 'may', 'june', 'july', 'august', 'september', 'october', 'november', 'december']
+export function looseDate(v) {
+  const s = String(v || '').trim()
+  if (/^\d{4}-\d{2}-\d{2}/.test(s)) return Number.isNaN(Date.parse(s.slice(0, 10))) ? null : s.slice(0, 10)
+  const m = s.match(/^(\d{1,2})(?:st|nd|rd|th)?\s+([A-Za-z]{3,})\.?,?\s+(\d{4})$/)
+  if (!m) return null
+  const mi = MONTH_NAMES.findIndex(n => n.startsWith(m[2].toLowerCase().slice(0, 3)))
+  const d = Number(m[1])
+  if (mi < 0 || d < 1 || d > 31) return null
+  return `${m[3]}-${String(mi + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`
+}
+
+// How far the amount owed on a property can be relied on. "Reviewed" means
+// someone has written an explanation for it; everything else is to verify.
+//   no_record  part of it is on months with no tenancy record: an estimate
+//   disputed   the written note itself says nothing is owed
+//   query      the note is marked needs investigation
+//   review     nobody has written an explanation yet
+// Without the notes (includeNotes off) only no_record can be told apart.
+export const OWED_STATUS = {
+  reviewed:  { key: 'reviewed',  label: 'Reviewed',          verify: false },
+  review:    { key: 'review',    label: 'Awaiting review',   verify: true },
+  no_record: { key: 'no_record', label: 'No tenancy record', verify: true },
+  disputed:  { key: 'disputed',  label: 'Note says not owed', verify: true },
+  query:     { key: 'query',     label: 'Being investigated', verify: true },
+  unknown:   { key: 'unknown',   label: '',                  verify: false },
+}
+export const OWED_STATUS_ORDER = ['reviewed', 'review', 'no_record', 'disputed', 'query']
+// A note that opens by saying there is nothing to chase.
+const DENIES = /\b(no arrears|not in arrears|paid up|nothing owed|no rent due|not owed)\b/i
+export function owedStatus(card, note, notesKnown) {
+  if (card.assumedOwed > 0) return OWED_STATUS.no_record
+  if (!notesKnown) return OWED_STATUS.unknown
+  const reason = explanationText(note)
+  if (reason && DENIES.test(reason)) return OWED_STATUS.disputed
+  if (note?.status === 'needs_investigation') return OWED_STATUS.query
+  return reason ? OWED_STATUS.reviewed : OWED_STATUS.review
+}
 
 // One property's card.
 function propertyCard(p, { asOf, year, thisMo }) {
@@ -215,6 +256,8 @@ function propertyCard(p, { asOf, year, thisMo }) {
   const aged = agedFromEvals(evals, asOf, arrears)
   const firstMissed = evals.filter(e => missedOwed(e, asOf) > 0).sort((a, b) => (a.periodStart < b.periodStart ? -1 : 1))[0]
 
+  const noticeEnd = p.status === 'notice_given' ? (t?.expected_move_out || t?.tenancy_end || p.tenancy_end || null) : null
+
   return {
     id: p.id,
     name: String(p.name || p.address || 'Property').trim(),
@@ -225,7 +268,11 @@ function propertyCard(p, { asOf, year, thisMo }) {
     let: isLet(p.status),
     stl: isStl,
     vacantSince: !isLet(p.status) ? (p.vacant_since || null) : null,
-    tenancyEnd: p.status === 'notice_given' ? (t?.expected_move_out || t?.tenancy_end || p.tenancy_end || null) : null,
+    tenancyEnd: noticeEnd,
+    // The same date as ISO when it can be read as one, and whether it has
+    // already gone by (a record that was never updated).
+    tenancyEndIso: looseDate(noticeEnd),
+    tenancyEndPassed: !!(looseDate(noticeEnd) && looseDate(noticeEnd) < asOf),
     // The tracker shows the property's own rent and due day.
     rent: Number(p.rent_pcm) || (t ? round2(monthlyRent(t)) : 0),
     dueDay: dueDayLabel(p.rent_due_day),
@@ -308,8 +355,11 @@ export const AGENT_REPORT_INCLUDE_NOTES = true
  * @param {Map}      [opts.notesByProperty] currentNotes() output, fetched by
  *   the caller. A property with no written reason shows "Awaiting review";
  *   no text is ever made up.
+ * @param {object}   [opts.previous] the weekly snapshot of the last report
+ *   sent (weeklySnapshot() below, as stored in report_snapshots). With it the
+ *   model carries `changes`: what moved since then.
  */
-export function buildAgentReport(properties, { agent, companies = [], asOf = isoToday(), stl = null, includeNotes = false, notesByProperty = null } = {}) {
+export function buildAgentReport(properties, { agent, companies = [], asOf = isoToday(), stl = null, includeNotes = false, notesByProperty = null, previous = null } = {}) {
   const thisMo = monthKey(asOf)
   const year = thisMo.year
   const scoped = (properties || []).filter(p =>
@@ -366,7 +416,32 @@ export function buildAgentReport(properties, { agent, companies = [], asOf = iso
     received = round2(received + Math.min(m.received || 0, m.expected || 0))
   }
   const owing = cards.filter(c => c.owed > 0 || c.arrears > 0).sort((a, b) => (b.owed + b.arrears) - (a.owed + a.arrears))
-  if (includeNotes) for (const c of owing) c.explanation = explanationLabel(notesByProperty?.get?.(c.id)?.current)
+  for (const c of owing) {
+    const note = includeNotes ? notesByProperty?.get?.(c.id)?.current || null : null
+    if (includeNotes) {
+      c.explanation = explanationLabel(note)
+      // What happens next, when the note says: the action, who has it, and by when.
+      c.nextAction = String(note?.next_action || '').trim() || null
+      c.actionOwner = String(note?.owner || '').trim() || null
+      c.followUp = looseDate(note?.follow_up_date)
+    }
+    c.owedStatus = owedStatus(c, note, !!includeNotes)
+  }
+  // Owed, split by how far it can be relied on.
+  const owedOf = c => round2(c.shortfallYear + c.arrears)
+  const owedSplit = {
+    notesKnown: !!includeNotes,
+    reviewed: round2(owing.filter(c => !c.owedStatus.verify).reduce((s, c) => s + owedOf(c), 0)),
+    toVerify: round2(owing.filter(c => c.owedStatus.verify).reduce((s, c) => s + owedOf(c), 0)),
+    toVerifyCount: owing.filter(c => c.owedStatus.verify).length,
+    parts: OWED_STATUS_ORDER.map(k => {
+      const list = owing.filter(c => c.owedStatus.key === k)
+      return { ...OWED_STATUS[k], count: list.length, amount: round2(list.reduce((s, c) => s + owedOf(c), 0)) }
+    }).filter(x => x.count),
+  }
+  for (const g of byCompany) g.toVerify = round2(g.cards.filter(c => c.owedStatus?.verify).reduce((s, c) => s + owedOf(c), 0))
+  const changes = changesSince(previous, cards, { asOf, year })
+  if (changes) for (const c of owing) c.newOwing = changes.newIds.has(c.id)
   const notLet = cards.filter(c => !c.let)
 
   return {
@@ -382,7 +457,10 @@ export function buildAgentReport(properties, { agent, companies = [], asOf = iso
     stl: stl ? stlSection(scoped.filter(p => p.status === 'short_term_let'), stl, { asOf, year }) : [],
     owing,
     notLet,
+    changes,
+    records: recordsToComplete(cards, { year }),
     summary: {
+      owedSplit,
       units,
       letUnits,
       notLetUnits: units - letUnits,
@@ -412,6 +490,88 @@ export function buildAgentReport(properties, { agent, companies = [], asOf = iso
       ...rollUp(cards),
     },
   }
+}
+
+// The figures a later report compares itself with: the report_snapshots row
+// the edge function stores each time the weekly email goes out. A compact
+// copy, as snapshotFromAgentReport(): no tenant names, notes or month tiles.
+export const WEEKLY_SNAPSHOT_KIND = 'agent_weekly'
+export function weeklySnapshot(model) {
+  const s = model.summary
+  return {
+    kind: WEEKLY_SNAPSHOT_KIND,
+    agent_id: model.agent?.id || null,
+    as_of: model.asOf,
+    period: String(model.asOf).slice(0, 7),
+    summary: { agentName: model.agent?.name || null, year: model.year, units: s.units, notLetUnits: s.notLetUnits, totalOwed: round2(s.shortfallYear + s.arrears), yearCollected: s.yearCollected, yearDue: s.yearDue },
+    lines: model.lines.map(c => ({ id: c.id, owed: round2(c.shortfallYear + c.arrears), received: c.stl ? 0 : c.received, let: c.let })),
+  }
+}
+
+// What moved since the last report, property by property, over the
+// properties in this report only (so a report for part of a portfolio
+// compares like with like). Null when there is nothing to compare with: no
+// earlier snapshot, one from today or later, or one more than five weeks old.
+function changesSince(previous, cards, { asOf, year }) {
+  const since = String(previous?.as_of || '').slice(0, 10)
+  if (!since || !Array.isArray(previous?.lines) || since >= asOf) return null
+  const days = Math.round((Date.parse(asOf) - Date.parse(since)) / 864e5)
+  if (!(days > 0) || days > 35) return null
+  const old = new Map(previous.lines.map(l => [l.id, l]))
+  const sameYear = Number(previous.summary?.year) === year
+  let owedOld = 0, owedNew = 0, received = 0, notLetOld = 0, notLetNew = 0
+  const fresh = [], cleared = []
+  for (const c of cards) {
+    const now = round2(c.shortfallYear + c.arrears), o = old.get(c.id)
+    owedNew = round2(owedNew + now)
+    if (!c.let) notLetNew++
+    // A property that was not in the last report has nothing to compare.
+    if (!o) continue
+    const was = round2(o.owed)
+    owedOld = round2(owedOld + was)
+    if (o.let === false) notLetOld++
+    if (sameYear && !c.stl) received = round2(received + Math.max(0, c.received - (Number(o.received) || 0)))
+    if (was <= 0 && now > 0) fresh.push({ id: c.id, name: c.name, amount: now })
+    if (was > 0 && now <= 0) cleared.push({ id: c.id, name: c.name, amount: was })
+  }
+  const known = cards.filter(c => old.has(c.id))
+  const owedKnown = round2(known.reduce((s, c) => s + c.shortfallYear + c.arrears, 0))
+  const by = (a, b) => b.amount - a.amount
+  return {
+    since, days,
+    // Rent recorded as received since then. Null across a new year, where
+    // the year's running total starts again.
+    received: sameYear ? received : null,
+    owed: { old: owedOld, new: owedKnown, delta: round2(owedKnown - owedOld) },
+    newOwing: fresh.sort(by), newOwingTotal: round2(fresh.reduce((s, x) => s + x.amount, 0)),
+    cleared: cleared.sort(by), clearedTotal: round2(cleared.reduce((s, x) => s + x.amount, 0)),
+    notLet: { old: notLetOld, new: known.filter(c => !c.let).length },
+    added: cards.length - known.length,
+    newIds: new Set(fresh.map(x => x.id)),
+  }
+}
+
+// Gaps in the records that make the report less reliable, each with the
+// properties it applies to: what to fill in, not what to chase.
+function recordsToComplete(cards, { year }) {
+  const lt = cards.filter(c => !c.stl)
+  const names = list => list.map(c => c.name)
+  const out = []
+  const add = (key, label, list, extra = {}) => { if (list.length) out.push({ key, label, count: list.length, names: names(list), ...extra }) }
+  const assumed = lt.filter(c => c.assumedOwed > 0)
+  add('no_tenancy', 'No tenancy record: the amount owed is an estimate, rent assumed from 1 Jan at the listed rent', assumed,
+    { amount: round2(assumed.reduce((s, c) => s + c.assumedOwed, 0)) })
+  add('notice_passed', 'Notice given, but the leaving date has passed', cards.filter(c => c.status === 'notice_given' && c.tenancyEndPassed))
+  add('notice_no_date', 'Notice given with no leaving date', cards.filter(c => c.status === 'notice_given' && !c.tenancyEndIso))
+  add('no_start', 'Let, with no tenancy start date', lt.filter(c => c.let && !c.tenancyStart))
+  add('no_tenant', 'Let, with no tenant name', lt.filter(c => c.let && !c.tenant))
+  add('no_rent', 'No monthly rent set', lt.filter(c => !c.rent))
+  add('no_empty_since', 'Not let, with no date it became empty (so the rent lost cannot be worked out)', lt.filter(c => !c.let && !c.vacantSince))
+  add('overlap', 'Possible rent charged twice (overlapping rent periods)', lt.filter(c => c.overlaps.length))
+  const noAmount = lt.filter(c => c.paidNoAmountMonths > 0)
+  add('paid_no_amount', `Months marked paid in ${year} with no amount entered (left out of due and collected)`, noAmount,
+    { months: noAmount.reduce((s, c) => s + c.paidNoAmountMonths, 0), amount: round2(noAmount.reduce((s, c) => s + c.paidNoAmountValue, 0)) })
+  return out
 }
 
 // Rent roll, year-to-date and this-month figures over a set of cards.
@@ -461,11 +621,17 @@ function stlSection(stlProps, { bookings = [], adjustments = [], managers = [], 
       return {
         bookings: sm.bookings, nights: sm.nights,
         occupancy: sm.occupancyToDate ?? sm.occupancyAchieved ?? sm.occupancy,
+        achieved: sm.occupancyAchieved,
         adr: sm.adr, gross: sm.gross, platformFees: sm.platformFees, netAfterFees: sm.netAfterFees,
         managerFee, toOwner: round2(sm.netAfterFees - managerFee), months: sm.months,
       }
     }
+    // The year's occupancy is measured from the first month with a booking:
+    // the months before a building opened are not vacancies (the Short-Term
+    // Let Income page's "achieved" basis).
     const yearSum = period(`${year}-01-01`, asOf)
+    const traded = (yearSum.months || []).find(mo => mo.occupiedNights > 0 || mo.bookings > 0)
+    if (traded && yearSum.achieved != null) { yearSum.occupancy = yearSum.achieved; yearSum.occupancyFrom = MONTH_SHORT[traded.month - 1] }
     out.push({
       ...g, rooms, totalRooms: g.props.length,
       manager: managers.find(mg => g.props.some(p => p.stl_manager_id === mg.id)) || null,

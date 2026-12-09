@@ -3,7 +3,10 @@
    Playfair Display 700 / 700 italic -> page and section headings.
    Files are the woff2 subsets from the @fontsource/lato and
    @fontsource/playfair-display npm packages (v5.3.0), both SIL OFL 1.1.
-   Lato has no 500/600/800: browsers resolve 500 -> 400 and 600/800 -> 700. */
+   Lato has no 500/600/800: browsers resolve 500 -> 400 and 600/800 -> 700.
+   The three .ttf files here are the same latin subsets unpacked from woff2
+   (Lato 400, Lato 700, Playfair Display 700): jsPDF can only embed TrueType,
+   and the agent rent report PDF is set in them (src/lib/agentReportPdf.js). */
 @font-face {
   font-family: 'Lato';
   font-style: normal;

@@ -307,9 +307,29 @@ describe('PDF output through the real generators', () => {
     expect(allText(fp)).toContain('Example Agents')
     // Arrears by age under Rent owed: Flat 2's September (window closed 6 Sep).
     expect(model.summary.aged).toMatchObject({ '0-30': 600, total: 600 })
-    expect(allText(fp)).toContain('OWED BY AGE')
+    // One Rent owed table carries the age of the debt (no second table).
+    expect(allText(fp)).toContain('0-30 DAYS')
+    expect(allText(fp)).not.toContain('OWED BY AGE')
+    expect(allText(fp)).toContain('Records to complete')
     expect(fp.pages).toBe(3)
     expect(fp.perPage.map(p => p.images)).toEqual([1, 0, 1])
+    // Set in the site's own faces when they are passed in, and still readable.
+    const { readFileSync } = await import('node:fs')
+    const b64 = f => readFileSync(`${process.cwd()}/public/fonts/${f}`).toString('base64')
+    const fonts = { regular: b64('Lato-400.ttf'), bold: b64('Lato-700.ttf'), display: b64('PlayfairDisplay-700.ttf') }
+    const bytes = new Uint8Array(drawAgentReportPdf(JsPDF, model, { fonts }).output('arraybuffer'))
+    const raw = Buffer.from(bytes).toString('latin1')
+    expect(raw).toMatch(/Lato/)
+    expect(raw).toMatch(/Playfair/)
+    const fpF = await run('agent-report-fonts', () => bytes)
+    expect(allText(fpF)).toContain('Rent report')
+    expect(fpF.pages).toBe(3)
+    // A continuation page repeats the register header once, not twice.
+    const many = Array.from({ length: 70 }, (_, i) => ({ ...agentProps[0], id: `m${i}`, name: `Flat ${i + 1}, Long House` }))
+    const long = buildAgentReport(many, { agent: AGENT, asOf: '2026-10-05', companies: [{ id: 'c1', name: 'Sample Lettings Ltd', color: '#3b4a3f' }] })
+    const fp2 = await run('agent-report-long', () => new Uint8Array(drawAgentReportPdf(JsPDF, long, {}).output('arraybuffer')))
+    const cont = fp2.perPage.find(p => p.text.some(t => t.endsWith(' continued')))
+    expect(cont.text.filter(t => t.endsWith(' TENANT'))).toHaveLength(1)
   })
 
   it('property summary', async () => {
