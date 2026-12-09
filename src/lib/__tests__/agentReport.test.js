@@ -1,6 +1,7 @@
 // @vitest-environment node
 import { describe, it, expect } from 'vitest'
-import { buildAgentReport, managedByAgent, dueDayLabel } from '../agentReport'
+import { buildAgentReport, managedByAgent, dueDayLabel, weeklySnapshot, WEEKLY_SNAPSHOT_KIND, looseDate } from '../agentReport'
+import { emailSubject, emailHeadlines, emailHtml, emailChanges, topOwing } from '../agentReportEmail'
 import { bundleAgentReport, OUT } from '../../../scripts/build-agent-report.mjs'
 import { readFileSync } from 'node:fs'
 
@@ -176,6 +177,9 @@ describe('agent-weekly-report edge function bundle', () => {
     expect(bundle.AGENT_REPORT_INCLUDE_NOTES).toBe(true)
     const index = readFileSync(OUT.replace('report.bundle.js', 'index.ts'), 'utf8')
     expect(index).toMatch(/includeNotes: AGENT_REPORT_INCLUDE_NOTES, notesByProperty/)
+    // The email and the week-on-week snapshot come from the bundle too.
+    for (const fn of ['emailSubject', 'emailHtml', 'weeklySnapshot']) expect(typeof bundle[fn]).toBe('function')
+    expect(bundle.WEEKLY_SNAPSHOT_KIND).toBe('agent_weekly')
   })
 })
 
@@ -202,5 +206,146 @@ describe('overlapping rent periods (decision 4)', () => {
     const rep = buildAgentReport([p], { agent: { id: 'ag', name: 'A' }, asOf: '2026-11-18' })
     expect(rep.lines[0].overlaps).toEqual([{ a: '2026-09-06 to 2026-10-05', b: '2026-10-01 to 2026-10-31', days: 5 }])
     expect(rep.summary.overlapProperties).toEqual(['Flat OV'])
+  })
+})
+
+describe('how far the amount owed can be relied on', () => {
+  const asOf = '2026-10-05'
+  const tenancy = id => [{ id: `t${id}`, tenancy_start: '2026-01-01', rent_amount: 500, rent_frequency: 'monthly', rent_due_day: 1, status: 'active' }]
+  const owes = (id, over = {}) => prop(id, { tenancies: tenancy(id), rent_payments: [month(id, 8, 'paid', 500), month(id, 9, 'unpaid')], ...over })
+  const note = (id, f) => [id, { current: { id: `n${id}`, property_id: id, period: '2026-10', created_at: '2026-10-01', ...f } }]
+  const notes = new Map([
+    note('a', { reason: 'Tenant lost their job, payment plan agreed.', status: 'open', next_action: 'Review the plan', owner: 'Gareth', follow_up_date: '2026-10-20' }),
+    note('b', { reason: 'No arrears. September paid on the 28th, not matched yet.', status: 'open' }),
+    note('c', { reason: 'Tenant says it was paid in cash.', status: 'needs_investigation' }),
+  ])
+  const r = buildAgentReport([owes('a'), owes('b'), owes('c'), owes('d'), owes('e', { tenancies: [] })], { agent: AGENT, asOf, includeNotes: true, notesByProperty: notes })
+  const status = id => r.owing.find(c => c.id === id).owedStatus.key
+
+  it('gives every owing property a status from its tenancy record and its note', () => {
+    expect(status('a')).toBe('reviewed')     // a written explanation
+    expect(status('b')).toBe('disputed')     // the note itself says nothing is owed
+    expect(status('c')).toBe('query')        // marked needs investigation
+    expect(status('d')).toBe('review')       // nobody has written anything
+    expect(status('e')).toBe('no_record')    // no tenancy: the amount is an estimate
+  })
+
+  it('splits the total into reviewed and to verify, adding back up to the penny', () => {
+    const s = r.summary
+    expect(s.owedSplit.reviewed).toBe(500)
+    expect(s.owedSplit.toVerify).toBe(2000)
+    expect(s.owedSplit.reviewed + s.owedSplit.toVerify).toBe(s.shortfallYear + s.arrears)
+    expect(s.owedSplit.parts.map(p => [p.key, p.count])).toEqual([['reviewed', 1], ['review', 1], ['no_record', 1], ['disputed', 1], ['query', 1]])
+    expect(r.byCompany[0].toVerify).toBe(2000)
+  })
+
+  it('carries the next step from the note, and nothing when notes are off', () => {
+    expect(r.owing.find(c => c.id === 'a')).toMatchObject({ nextAction: 'Review the plan', actionOwner: 'Gareth', followUp: '2026-10-20' })
+    const off = buildAgentReport([owes('a'), owes('e', { tenancies: [] })], { agent: AGENT, asOf, notesByProperty: notes })
+    const a = off.owing.find(c => c.id === 'a')
+    expect(a.explanation).toBeUndefined()
+    expect(a.nextAction).toBeUndefined()
+    expect(a.owedStatus.key).toBe('unknown')
+    expect(off.owing.find(c => c.id === 'e').owedStatus.key).toBe('no_record')
+  })
+})
+
+describe('since the last report', () => {
+  const tenancy = id => [{ id: `t${id}`, tenancy_start: '2026-01-01', rent_amount: 500, rent_frequency: 'monthly', rent_due_day: 1, status: 'active' }]
+  const p = (id, months) => prop(id, { tenancies: tenancy(id), rent_payments: months })
+  // Last week: Flat 1 owed September, Flat 2 was up to date.
+  const before = [p('1', [month('1', 8, 'paid', 500), month('1', 9, 'unpaid')]), p('2', [month('2', 8, 'paid', 500)])]
+  // This week: Flat 1 has paid September, Flat 2 has missed it, Flat 3 is new.
+  const after = [p('1', [month('1', 8, 'paid', 500), month('1', 9, 'paid', 500)]), p('2', [month('2', 8, 'paid', 500), month('2', 9, 'unpaid')]), p('3', [month('3', 9, 'unpaid')])]
+  const last = weeklySnapshot(buildAgentReport(before, { agent: AGENT, asOf: '2026-10-07' }))
+  const r = buildAgentReport(after, { agent: AGENT, asOf: '2026-10-14', previous: last })
+
+  it('keeps a snapshot with no tenant names or notes', () => {
+    expect(last).toMatchObject({ kind: WEEKLY_SNAPSHOT_KIND, agent_id: AGENT.id, as_of: '2026-10-07', period: '2026-10' })
+    expect(Object.keys(last.lines[0]).sort()).toEqual(['id', 'let', 'owed', 'received'])
+    expect(JSON.stringify(last)).not.toMatch(/tenant/i)
+  })
+
+  it('reports what was received, cleared and newly owed, over properties in both reports', () => {
+    const ch = r.changes
+    expect(ch).toMatchObject({ since: '2026-10-07', days: 7, received: 500, clearedTotal: 500, newOwingTotal: 500, added: 1 })
+    expect(ch.cleared.map(x => x.name)).toEqual(['Flat 1'])
+    expect(ch.newOwing.map(x => x.name)).toEqual(['Flat 2'])
+    // Flat 3 was not in the last report, so its debt is not a change.
+    expect(ch.owed).toEqual({ old: 500, new: 500, delta: 0 })
+    expect(r.owing.find(c => c.name === 'Flat 2').newOwing).toBe(true)
+    expect(r.owing.find(c => c.name === 'Flat 3').newOwing).toBe(false)
+  })
+
+  it('compares with nothing when there is no earlier report, or only a stale one', () => {
+    expect(buildAgentReport(after, { agent: AGENT, asOf: '2026-10-14' }).changes).toBe(null)
+    expect(buildAgentReport(after, { agent: AGENT, asOf: '2026-10-07', previous: last }).changes).toBe(null)
+    expect(buildAgentReport(after, { agent: AGENT, asOf: '2026-12-14', previous: last }).changes).toBe(null)
+  })
+})
+
+describe('records to complete and stale dates', () => {
+  const asOf = '2026-10-05'
+  it('reads a free-text date and flags a leaving date that has passed', () => {
+    expect(looseDate('2nd August 2025')).toBe('2025-08-02')
+    expect(looseDate('16 Dec 2024')).toBe('2024-12-16')
+    expect(looseDate('2027-01-12')).toBe('2027-01-12')
+    expect(looseDate('Monthly Rolling')).toBe(null)
+    const r = buildAgentReport([
+      prop('1', { status: 'notice_given', tenancy_end: '2nd August 2025', tenant_name: 'A Tenant' }),
+      prop('2', { status: 'notice_given', tenancy_end: '2027-01-12', tenant_name: 'B Tenant' }),
+      prop('3', { status: 'vacant' }),
+    ], { agent: AGENT, asOf })
+    expect(r.lines.find(c => c.id === '1')).toMatchObject({ tenancyEndIso: '2025-08-02', tenancyEndPassed: true })
+    expect(r.lines.find(c => c.id === '2')).toMatchObject({ tenancyEndIso: '2027-01-12', tenancyEndPassed: false })
+    const rec = Object.fromEntries(r.records.map(x => [x.key, x]))
+    expect(rec.notice_passed.names).toEqual(['Flat 1'])
+    expect(rec.no_empty_since.names).toEqual(['Flat 3'])
+    expect(rec.no_start.count).toBe(2)
+    expect(rec.no_tenant).toBeUndefined()
+  })
+
+  it('measures short-let occupancy from the first month with a booking', () => {
+    const rooms = [prop('6', { status: 'short_term_let', name: 'Room 1, Piers View' })]
+    const bookings = [{ id: 'b1', property_id: '6', status: 'confirmed', source: 'airbnb', arrival: '2026-09-01', departure: '2026-09-16', total_amount: 900, channel_commission: 90, hostaway_listing_id: 'L6' }]
+    const b = buildAgentReport(rooms, { agent: AGENT, asOf, stl: { bookings, adjustments: [], managers: [], mappings: [] } }).stl[0]
+    // 15 nights of the 34 from 1 Sep to 4 Oct, not of the 277 since 1 Jan.
+    expect(b.year.occupancyFrom).toBe('Sep')
+    expect(b.year.occupancy).toBeGreaterThan(40)
+  })
+})
+
+describe('the email around the report', () => {
+  const tenancy = id => [{ id: `t${id}`, tenant_name: 'Private Person', tenancy_start: '2026-01-01', rent_amount: 500, rent_frequency: 'monthly', rent_due_day: 1, status: 'active' }]
+  const props = [
+    prop('1', { tenant_name: 'Private Person', tenancies: tenancy('1'), rent_payments: [month('1', 8, 'paid', 500), month('1', 9, 'unpaid')] }),
+    prop('2', { status: 'notice_given', tenancy_end: '2nd August 2025' }),
+    prop('3', { status: 'vacant', name: 'Flat <3>' }),
+  ]
+  const last = weeklySnapshot(buildAgentReport(props, { agent: AGENT, asOf: '2026-09-03' }))
+  const model = buildAgentReport(props, { agent: AGENT, asOf: '2026-10-05', includeNotes: true, notesByProperty: new Map(), previous: last })
+
+  it('leads with the amount owed and says how much is to verify', () => {
+    expect(emailSubject(model)).toBe('Rent report Mon 5 October 2026: £500 owed across 1 property')
+    expect(emailSubject(model, true)).toMatch(/^\[Preview\] /)
+    const owed = emailHeadlines(model).find(h => h.title === 'Rent owed')
+    expect(owed.text).toBe('£500 across 1 property. £500 of it is still to verify.')
+    expect(topOwing(model)).toEqual([{ name: 'Flat 1', since: 'Sep 2026', owed: 500, status: 'Awaiting review', statusKey: 'review', isNew: true }])
+  })
+
+  it('does not call a leaving date that has passed the next tenant to leave', () => {
+    const notice = emailHeadlines(model).find(h => h.title === 'Notice given')
+    expect(notice.text).toBe('1 tenant leaving. 1 leaving date has already passed (Flat 2): the record needs updating.')
+  })
+
+  it('reports the week, keeps tenant names out of the body and escapes names', () => {
+    expect(emailChanges(model).map(c => [c.label, c.value])).toEqual([['Rent received', '£0'], ['Arrears cleared', 'None'], ['New arrears', '£500'], ['Rent owed', 'Up £500']])
+    const html = emailHtml(model)
+    expect(html).toContain('Since the last report (3 Sep 2026)')
+    expect(html).toContain('October so far')
+    expect(html).toContain('Open the Rent Tracker')
+    expect(html).not.toContain('Private Person')
+    expect(html).not.toContain('Flat <3>')
+    expect(emailHtml(buildAgentReport(props, { agent: AGENT, asOf: '2026-10-05' }))).not.toContain('Since the last report')
   })
 })

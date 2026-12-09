@@ -10,9 +10,17 @@
 // cron covers GMT and BST without editing. Schedules whose owner has no live
 // company (company_is_live) are skipped.
 //
-// The report itself is src/lib/agentReport.js + agentReportPdf.js, bundled
-// into ./report.bundle.js by scripts/build-agent-report.mjs, so the email is
-// the same document as the Reports page download.
+// The report itself is src/lib/agentReport.js + agentReportPdf.js, and the
+// email around it agentReportEmail.js, all bundled into ./report.bundle.js by
+// scripts/build-agent-report.mjs, so the email is the same document as the
+// Reports page download.
+//
+// Week on week: each real send stores the report's figures as a
+// report_snapshots row (kind agent_weekly, no tenant names or notes), and the
+// next report compares itself with the latest one. Until that kind is allowed
+// by the table (supabase-migrations/2026-12-09_report_snapshots_agent_weekly.sql)
+// the insert is refused and logged, and the report simply goes out without
+// the comparison. Previews and dry runs never store one.
 //
 // Auth: x-cron-secret only (fails closed). Body options, all optional:
 //   { "schedule_id": "<uuid>" }  only this schedule
@@ -32,7 +40,7 @@ import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.39.0'
 // dompurify. Only doc.output('arraybuffer') + drawing APIs are used here.
 import { jsPDF } from 'https://esm.sh/jspdf@4.2.1'
 import { sendGmail } from './gmail.ts'
-import { buildAgentReport, drawAgentReportPdf, agentReportFilename, dateLong, currentNotes, AGENT_REPORT_INCLUDE_NOTES } from './report.bundle.js'
+import { buildAgentReport, drawAgentReportPdf, agentReportFilename, currentNotes, AGENT_REPORT_INCLUDE_NOTES, emailSubject, emailHtml, weeklySnapshot, WEEKLY_SNAPSHOT_KIND, FORMULA_VERSION } from './report.bundle.js'
 import { secretMatches } from './secrets.ts'
 
 const SUPABASE_URL = Deno.env.get('SUPABASE_URL')!
@@ -52,8 +60,6 @@ const PROPERTY_SELECT = 'id,user_id,company_id,name,address,status,rent_pcm,rent
   'rent_overrides(id,rent_payment_id,state,reason,expected_amount,created_at),' +
   'tenancies(id,tenant_name,tenancy_start,tenancy_end,notice_received_date,expected_move_out,rent_amount,rent_frequency,rent_due_day,rent_due_anchor,payment_window_days,status,payment_source,benefit_type,benefit_contribution,tenant_contribution,benefit_frequency,benefit_next_payment_date,benefit_paid_to,opening_arrears,opening_arrears_date)'
 
-const esc = (s: unknown) => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]!))
-const money0 = (n: number) => '\u00A3' + Math.round(Number(n) || 0).toLocaleString('en-GB')
 const validEmail = (e: string) => /^[^\s@<>,]+@[^\s@<>,]+\.[^\s@<>,]+$/.test(e)
 
 // Weekday (0 = Sunday), hour and ISO date in Europe/London.
@@ -117,74 +123,6 @@ async function loadLogo(url: string) {
   return (await loadPng(small)) || (await loadPng(url))
 }
 
-// Short money for headlines: £48.8k, £950.
-const moneyK = (n: number) => {
-  const v = Math.round(Number(n) || 0)
-  return Math.abs(v) >= 10000 ? `\u00A3${(v / 1000).toFixed(1).replace(/\.0$/, '')}k` : money0(v)
-}
-const plural = (n: number, one: string, many = one + 's') => `${n} ${n === 1 ? one : many}`
-
-// The email is the headlines only; the PDF carries the detail. Every line
-// here is a count or total from the same model the PDF draws.
-export function emailHeadlines(model: any) {
-  const s = model.summary
-  const owedTotal = s.shortfallYear + s.arrears
-  const out: { tone: 'bad' | 'warn' | 'ok' | 'info'; title: string; text: string }[] = []
-
-  if (model.owing.length) {
-    const top = model.owing.slice(0, 3).map((c: any) => `${c.name} ${money0(c.shortfallYear + c.arrears)}`).join(', ')
-    out.push({ tone: 'bad', title: 'Rent owed', text: `${money0(owedTotal)} across ${plural(model.owing.length, 'property', 'properties')}. Largest: ${top}.` })
-  } else {
-    out.push({ tone: 'ok', title: 'Rent owed', text: 'Nothing overdue: every collectible month is paid.' })
-  }
-
-  const notLet = model.notLet.filter((c: any) => !c.stl)
-  if (notLet.length) {
-    const byLabel = new Map<string, number>()
-    for (const c of notLet) byLabel.set(c.letLabel, (byLabel.get(c.letLabel) || 0) + 1)
-    const parts = [...byLabel.entries()].sort((x, y) => y[1] - x[1]).map(([l, n]) => `${n} ${String(l).toLowerCase()}`).join(', ')
-    out.push({ tone: 'warn', title: 'Not let', text: `${notLet.length} of ${s.units}: ${parts}.` })
-  }
-
-  const notice = model.lines.filter((c: any) => c.status === 'notice_given')
-  if (notice.length) {
-    const next = notice.map((c: any) => c.tenancyEnd).filter(Boolean).sort()[0]
-    out.push({ tone: 'warn', title: 'Notice given', text: `${plural(notice.length, 'tenant')} leaving${next ? `, the first on ${dateLong(next)}` : ''}.` })
-  }
-
-  if (s.noTenancyStart) out.push({ tone: 'info', title: 'Records to complete', text: `${plural(s.noTenancyStart, 'let property', 'let properties')} with no tenancy start date.` })
-  return out
-}
-
-export function emailSubject(model: any, preview = false) {
-  const s = model.summary
-  const owed = s.shortfallYear + s.arrears
-  const head = model.owing.length ? `${moneyK(owed)} owed across ${plural(model.owing.length, 'property', 'properties')}` : 'nothing owed'
-  return `${preview ? '[Preview] ' : ''}Rent report ${dateLong(model.asOf)}: ${head}`
-}
-
-function emailHtml(model: any) {
-  const s = model.summary
-  const tones: Record<string, string> = { bad: '#B8392D', warn: '#8A5600', ok: '#3F7350', info: '#2D6FA8' }
-  const stat = (label: string, value: string) => `<td style="padding:12px 14px;background:#F6F1EC;border-radius:6px;width:33%"><div style="font-size:10px;color:#5A6269;text-transform:uppercase;letter-spacing:0.08em">${label}</div><div style="font-size:18px;font-weight:700;color:#2A343C;margin-top:3px">${value}</div></td>`
-  const lines = emailHeadlines(model).map(h => `<tr><td style="padding:9px 0 9px 12px;border-left:3px solid ${tones[h.tone]};font-size:14px;line-height:1.5;color:#2A343C"><b style="color:${tones[h.tone]}">${esc(h.title)}.</b> ${esc(h.text)}</td></tr><tr><td style="height:6px"></td></tr>`).join('')
-  return `
-  <div style="font-family:system-ui,-apple-system,sans-serif;max-width:620px;margin:0 auto;padding:28px 22px;color:#2A343C">
-    <div style="text-align:center;margin-bottom:22px"><img src="https://www.ownproperly.com/brand/email-lockup.png" alt="Properly" style="height:36px;width:auto"/></div>
-    <h2 style="margin:0 0 6px;font-size:20px">Rent report</h2>
-    <p style="margin:0 0 18px;color:#5A6269;font-size:14px">${esc(dateLong(model.asOf))} &middot; ${s.units} properties managed by ${esc(model.agent?.name || 'you')}</p>
-    <table style="width:100%;border-collapse:separate;border-spacing:6px 0;margin:0 -6px 22px"><tr>
-      ${stat(`Collected ${model.year}`, `${money0(s.yearCollected)} of ${money0(s.yearDue)}`)}
-      ${stat('Rent owed', money0(s.shortfallYear + s.arrears))}
-      ${stat('Not let', `${s.notLetUnits} of ${s.units}`)}
-    </tr></table>
-    <p style="margin:0 0 8px;font-weight:700;font-size:14px">This week</p>
-    <table style="width:100%;border-collapse:collapse">${lines}</table>
-    <p style="margin:18px 0 0;color:#5A6269;font-size:13px;line-height:1.6">The full detail, company by company, is in the attached PDF. Rent owed means rent still unpaid after its payment window.</p>
-    <p style="margin:26px 0 0;color:#676C71;font-size:11px;text-align:center">Sent every week by Properly on behalf of the property owner.</p>
-  </div>`
-}
-
 async function sendReport({ to, cc, replyTo, subject, html, filename, pdf }: {
   to: string[]; cc: string[]; replyTo?: string; subject: string; html: string; filename: string; pdf: string
 }) {
@@ -211,6 +149,17 @@ async function sendReport({ to, cc, replyTo, subject, html, filename, pdf }: {
 // Every arrears note version for these properties, reduced to the current
 // one per property by the same currentNotes() the app uses. Paged so a
 // large portfolio is never silently truncated at PostgREST's row cap.
+// The figures of the last report this owner's schedule sent for the agent,
+// to compare this one with. Null when there is none (or it cannot be read):
+// the report then carries no "since the last report" figures.
+async function loadPreviousSnapshot(admin: any, sch: any, today: string) {
+  const { data, error } = await admin.from('report_snapshots').select('as_of,summary,lines')
+    .eq('kind', WEEKLY_SNAPSHOT_KIND).eq('agent_id', sch.agent_id).eq('created_by', sch.user_id)
+    .lt('as_of', today).order('as_of', { ascending: false }).order('created_at', { ascending: false }).limit(1)
+  if (error) { console.error('[agent-weekly-report] previous snapshot', sch.id, error.message); return null }
+  return data?.[0] || null
+}
+
 async function loadArrearsNotes(admin: any, props: any[]) {
   const ids = [...new Set(props.map((p: any) => p.id))]
   const rows: any[] = []
@@ -218,7 +167,7 @@ async function loadArrearsNotes(admin: any, props: any[]) {
     const part = ids.slice(i, i + 100)
     for (let from = 0; ; from += 1000) {
       const { data, error } = await admin.from('arrears_notes')
-        .select('id,property_id,period,reason,status,supersedes,created_at')
+        .select('id,property_id,period,reason,status,next_action,follow_up_date,owner,supersedes,created_at')
         .in('property_id', part).order('created_at', { ascending: false }).order('id', { ascending: false })
         .range(from, from + 999)
       if (error) throw new Error(`arrears_notes: ${error.message}`)
@@ -276,10 +225,11 @@ serve(async (req) => {
       const companies = (cos || []).map((c: any) => ({ ...c, logo_url: logoUrl.get(c.id) || null }))
       const stl = await loadStl(admin, liveProps)
       const notesByProperty = AGENT_REPORT_INCLUDE_NOTES ? await loadArrearsNotes(admin, liveProps) : null
-      const model = buildAgentReport(liveProps, { agent: sch.agent, companies, asOf: now.iso, stl, includeNotes: AGENT_REPORT_INCLUDE_NOTES, notesByProperty })
+      const previous = await loadPreviousSnapshot(admin, sch, now.iso)
+      const model = buildAgentReport(liveProps, { agent: sch.agent, companies, asOf: now.iso, stl, includeNotes: AGENT_REPORT_INCLUDE_NOTES, notesByProperty, previous })
       if (dryRun) {
         const stlSummary = (model.stl || []).map((b: any) => ({ name: b.name, rooms: b.rooms, of: b.totalRooms, month: { ...b.month, months: undefined }, year: { ...b.year, months: undefined } }))
-        results.push({ id: sch.id, summary: model.summary, lines: model.lines.length, stl: stlSummary }); continue
+        results.push({ id: sch.id, summary: model.summary, lines: model.lines.length, stl: stlSummary, comparedWith: model.changes?.since || null }); continue
       }
 
       const to = ((preview ? sch.cc : sch.recipients) || []).filter(validEmail)
@@ -311,6 +261,10 @@ serve(async (req) => {
           throw e
         }
         await admin.from('agent_report_schedules').update({ last_status: `sent ${model.summary.units} properties`, updated_at: new Date().toISOString() }).eq('id', sch.id)
+        // Keep this report's figures for next week's comparison. The email
+        // has gone, so a failure here is logged and never fails the run.
+        const { error: snapErr } = await admin.from('report_snapshots').insert({ ...weeklySnapshot(model), formula_version: FORMULA_VERSION, created_by: sch.user_id })
+        if (snapErr) console.error('[agent-weekly-report] snapshot', sch.id, snapErr.message)
       } else {
         await send()
       }
