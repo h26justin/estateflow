@@ -2760,9 +2760,9 @@ function emailHtml(model, { appUrl = APP_URL } = {}) {
     // The date sits beside the heading in the text face: serif figures are
     // old-style and would dip below the line.
     heading("Since the last report").replace("</h3>", ` <span style="font-family:${SANS};font-weight:400;font-size:13px;color:${MUTED2}">&nbsp;${esc(dateShort(model.changes.since))}</span></h3>`) + `<table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="border-collapse:separate;border:1px solid ${LINE2};border-radius:8px;background:${CARD2}">${changes.map((c, i) => `<tr>
-        <td style="padding:8px 12px;font-size:13px;color:${MUTED2};${i ? "border-top:1px solid ${LINE};" : ""}white-space:nowrap" width="120">${esc(c.label)}</td>
-        <td style="padding:8px 12px;font-size:14px;font-weight:700;color:${tones[c.tone]};${i ? "border-top:1px solid ${LINE};" : ""}white-space:nowrap" width="90">${esc(c.value)}</td>
-        <td style="padding:8px 12px;font-size:12px;line-height:1.4;color:${MUTED2};${i ? "border-top:1px solid ${LINE};" : ""}">${esc(c.detail)}</td>
+        <td style="padding:8px 12px;font-size:13px;color:${MUTED2};${i ? `border-top:1px solid ${LINE2};` : ""}white-space:nowrap" width="120">${esc(c.label)}</td>
+        <td style="padding:8px 12px;font-size:14px;font-weight:700;color:${tones[c.tone]};${i ? `border-top:1px solid ${LINE2};` : ""}white-space:nowrap" width="90">${esc(c.value)}</td>
+        <td style="padding:8px 12px;font-size:12px;line-height:1.4;color:${MUTED2};${i ? `border-top:1px solid ${LINE2};` : ""}">${esc(c.detail)}</td>
       </tr>`).join("")}</table>`
   ) : "";
   const top = topOwing(model);

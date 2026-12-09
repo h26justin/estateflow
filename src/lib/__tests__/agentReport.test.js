@@ -342,6 +342,8 @@ describe('the email around the report', () => {
     expect(emailChanges(model).map(c => [c.label, c.value])).toEqual([['Rent received', '£0'], ['Arrears cleared', 'None'], ['New arrears', '£500'], ['Rent owed', 'Up £500']])
     const html = emailHtml(model)
     expect(html).toContain('Since the last report')
+    // Every style value is filled in: no template placeholder reaches the reader.
+    expect(html).not.toContain('${')
     expect(html).toContain('3 Sep 2026')
     expect(html).toContain('October so far')
     expect(html).toContain('Open the Rent Tracker')
