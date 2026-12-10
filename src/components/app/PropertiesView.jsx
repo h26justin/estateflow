@@ -284,7 +284,7 @@ export function PropertiesView({
       <div style={{display:'flex',gap:8,flexWrap:'wrap',marginBottom:filtersOpen||activeCount?10:14,alignItems:'center'}}>
         <div style={{flex:isMobile?(cardMode?'1 1 calc(100% - 90px)':'1 1 100%'):'1 1 260px',minWidth:0,position:'relative',display:'flex',alignItems:'center'}}>
           <span aria-hidden="true" style={{position:'absolute',left:10,display:'flex',color:T.muted,pointerEvents:'none'}}><Icon name="search" size={14}/></span>
-          <input ref={searchRef} value={searchQ} onChange={e=>setSearchQ(e.target.value)} aria-label="Search properties" placeholder={isMobile?"Search properties or tenants…":"Search name, address, unit or tenant…"} style={{flex:1,minWidth:0,width:'auto',padding:'7px 30px',fontSize:12,minHeight:34}}/>
+          <input ref={searchRef} value={searchQ} onChange={e=>setSearchQ(e.target.value)} aria-label="Search properties" placeholder={isMobile?"Search properties or tenants…":"Search name, address, unit or tenant…"} style={{flex:1,minWidth:0,width:'auto',padding:'7px 30px',fontSize:12,minHeight:'max(34px, var(--tap-min, 0px))'}}/>
           {searchQ&&<button type="button" onClick={()=>{setSearchQ('');searchRef.current?.focus()}} aria-label="Clear search" title="Clear search"
             style={{position:'absolute',right:6,background:'transparent',border:'none',cursor:'pointer',color:T.muted,fontSize:16,lineHeight:1,padding:'4px 6px'}}>×</button>}
         </div>
@@ -395,7 +395,10 @@ export function PropertiesView({
         const busy = bulkBusy&&<span role="status" style={{fontFamily:SANS,fontSize:FS.sm,color:T.muted}}>Working…</span>
         return (
           <div ref={barRef} role="region" aria-label="Bulk actions" className={barFixed ? 'bulk-bar--fixed' : undefined}
-            style={{display:'flex',gap:8,flexWrap:'wrap',alignItems:'center',padding:barFixed?'8px 12px':'6px 12px',marginBottom:barFixed?0:10,border:`1px solid ${T.border}`,borderRadius:6,background:barFixed?T.surface:T.card}}>
+            style={{display:'flex',gap:8,flexWrap:'wrap',alignItems:'center',padding:barFixed?'8px 12px':'6px 12px',marginBottom:barFixed?0:10,border:`1px solid ${T.border}`,borderRadius:6,background:barFixed?T.surface:T.card,
+              // Desktop: stays under the sticky header (53px) while you
+              // scroll down ticking rows. Phones use the fixed bottom bar.
+              ...(barFixed ? null : {position:'sticky',top:61,zIndex:20,boxShadow:'0 4px 14px rgba(0,0,0,0.08)'})}}>
             {stack ? <>
               <div style={{display:'flex',alignItems:'center',gap:8,flex:'1 1 100%',minWidth:0}}>
                 {count}{busy}<span style={{flex:1}}/>{buttons}

@@ -14,6 +14,10 @@ import { PropertyPhoto } from './PropertyPhoto'
 import { useClosedGroups } from '../../lib/navGroups'
 import { portfolioTotals, companyTotals, selectionState } from '../../lib/portfolioList'
 
+// The list total adds the rent on every unit shown, vacant and refurb units
+// included, so it is higher than the Dashboard's monthly rent (let units only).
+const GRAND_RENT_NOTE = <span style={{fontFamily:'inherit',fontSize:'0.75em',fontWeight:400,opacity:0.7,marginLeft:4}} title="Rent on every unit shown, including vacant and refurb units. The Dashboard counts let units only.">all units</span>
+
 const SR_ONLY = {position:'absolute',width:1,height:1,overflow:'hidden',clip:'rect(0 0 0 0)',whiteSpace:'nowrap'}
 
 // Building sub-heading ("1 Park Place West · 4 units"): a button that folds
@@ -434,7 +438,7 @@ export function DraggablePropertyList({filtered, fmt, openDetail, calcGrossYield
           {isCustomSort&&<span/>}
           <span style={{fontFamily:SANS,fontSize:FS.sm,fontWeight:700,color:T.text}}>Total <span style={{fontFamily:MONO,fontSize:FS.xs,fontWeight:400,color:T.muted}}>· {plural(grand.count,'property','properties')}</span></span>
           <span/>
-          <span style={{...num,fontWeight:700,color:T.text}}><span style={srOnly}>Total rent </span>{fmt(grand.rent)}<span style={{fontSize:FS.xs,fontWeight:400,color:T.muted}}>/mo</span></span>
+          <span style={{...num,fontWeight:700,color:T.text}}><span style={srOnly}>Total rent </span>{fmt(grand.rent)}<span style={{fontSize:FS.xs,fontWeight:400,color:T.muted}}>/mo</span>{GRAND_RENT_NOTE}</span>
           <span/>
           <span style={{...num,fontWeight:700,color:T.text}}><span style={srOnly}>Total value </span>{fmt(grand.value)}</span>
           <span/>
@@ -618,7 +622,7 @@ export function DraggablePropertyList({filtered, fmt, openDetail, calcGrossYield
         style={{display:'flex',flexWrap:'wrap',alignItems:'baseline',justifyContent:'space-between',gap:'4px 14px',marginTop:6,padding:'10px 14px',border:`1px solid ${T.border}`,borderRadius:R.lg,background:T.bg}}>
         <span style={{fontFamily:SANS,fontSize:FS.sm,fontWeight:700,color:T.text}}>Total <span style={{fontFamily:MONO,fontSize:FS.xs,fontWeight:400,color:T.muted}}>· {plural(grand.count,'property','properties')}</span></span>
         <span style={{fontFamily:MONO,fontSize:FS.sm,fontWeight:700,color:T.text,fontVariantNumeric:'tabular-nums',display:'inline-flex',flexWrap:'wrap',gap:'2px 6px',marginLeft:'auto',justifyContent:'flex-end'}}>
-          <span style={{whiteSpace:'nowrap'}}>{fmt(grand.rent)}<span style={{fontSize:FS.xs,fontWeight:400,color:T.muted}}>/mo</span></span><span aria-hidden="true" style={{color:T.muted,fontWeight:400}}>·</span><span style={{whiteSpace:'nowrap'}}>{fmt(grand.value)} <span style={{fontSize:FS.xs,fontWeight:400,color:T.muted}}>value</span></span>
+          <span style={{whiteSpace:'nowrap'}}>{fmt(grand.rent)}<span style={{fontSize:FS.xs,fontWeight:400,color:T.muted}}>/mo</span>{GRAND_RENT_NOTE}</span><span aria-hidden="true" style={{color:T.muted,fontWeight:400}}>·</span><span style={{whiteSpace:'nowrap'}}>{fmt(grand.value)} <span style={{fontSize:FS.xs,fontWeight:400,color:T.muted}}>value</span></span>
         </span>
       </div>
     </div>

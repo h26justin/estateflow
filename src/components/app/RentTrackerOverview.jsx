@@ -288,7 +288,9 @@ export function RentTrackerOverview({companies, properties, fmt, openDetail, onD
           ) : ['all', ...PROPERTY_STATUSES].map(f=>(
             <button key={f} onClick={()=>setStatusFilter(f)} aria-pressed={statusFilter===f} style={{fontFamily:SANS,fontSize:FS.sm,padding:'5px 12px',borderRadius:4,cursor:'pointer',border:`1px solid ${statusFilter===f?T.gold:T.border}`,background:statusFilter===f?T.gold:'transparent',color:statusFilter===f?CV.onGold:T.muted,transition:'all 0.18s'}}>{f==='all'?'All Status':(PROPERTY_STATUS_LABELS[f] || f)}</button>
           ))}
-          <div style={{width:1,alignSelf:'stretch',background:T.border,margin:'0 2px'}}/>
+          {/* Divider between the status chips and Arrears; phones have a
+              status select instead of chips, so nothing to divide. */}
+          {!isMobile && <div style={{width:1,alignSelf:'stretch',background:T.border,margin:'0 2px'}}/>}
           <button onClick={()=>setArrearsOnly(v=>!v)} aria-pressed={arrearsOnly} title="Only show properties with arrears"
             style={{fontFamily:SANS,fontSize:FS.sm,padding:'5px 12px',borderRadius:4,cursor:'pointer',transition:'all 0.18s',
               border:`1px solid ${arrearsOnly?T.red:T.border}`,background:arrearsOnly?T.red+'22':'transparent',color:arrearsOnly?T.red:T.muted,fontWeight:arrearsOnly?700:400}}>
@@ -412,6 +414,8 @@ export function RentTrackerOverview({companies, properties, fmt, openDetail, onD
               style={{display:'flex',alignItems:'center',flexWrap:'wrap',gap:10,marginBottom:isOpen?12:0,cursor:'pointer',
                 background:T.card,border:`1px solid ${T.border}`,borderRadius:isOpen?'12px 12px 0 0':'12px',
                 padding:isMobile?'12px 14px':'14px 18px',transition:'border-radius 0.2s'}}>
+              {/* Fold chevron on the left, as on Portfolio. */}
+              <span aria-hidden="true" style={{display:'flex',flexShrink:0,color:T.muted,transform:isOpen?'none':'rotate(-90deg)',transition:'transform 160ms ease'}}><Icon name="chevron-down" size={15}/></span>
               <div style={{width:3,height:20,background:c.color,borderRadius:2,flexShrink:0}}/>
               <div style={{flex:'1 1 180px',minWidth:0}}>
                 <div style={{display:'flex',alignItems:'center',flexWrap:'wrap',gap:8}}>
@@ -453,7 +457,6 @@ export function RentTrackerOverview({companies, properties, fmt, openDetail, onD
                   </span>
                 ))}
                 <span style={{fontFamily:MONO,fontSize:12,fontWeight:700,color:T.goldText}}>{fmt(totals.income)}</span>
-                <span aria-hidden="true" style={{display:'flex',color:T.muted,transform:isOpen?'none':'rotate(-90deg)',transition:'transform 160ms ease'}}><Icon name="chevron-down" size={15}/></span>
               </div>
             </div>
 

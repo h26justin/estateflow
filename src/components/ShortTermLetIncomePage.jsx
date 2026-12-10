@@ -445,7 +445,7 @@ export default function ShortTermLetIncomePage({ companies = [], properties = []
               {sync.failed
                 ? `Hostaway sync failed: ${sync.failed}`
                 : sync.at ? `Hostaway synced ${syncLabel(sync.at)} · runs three times a day` : 'Hostaway connected, not synced yet'}
-              <a href="#/settings/integrations" style={{ color: T.muted, textDecoration: 'underline dotted', textUnderlineOffset: 3 }}>Sync settings</a>
+              <a href="#/settings/integrations" style={{ color: T.muted, textDecoration: 'underline dotted', textUnderlineOffset: 3, display: 'inline-flex', alignItems: 'center', minHeight: 'var(--tap-min, 0px)' }}>Sync settings</a>
             </div>
           )}
         </div>

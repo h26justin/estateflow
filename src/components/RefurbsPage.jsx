@@ -1044,7 +1044,7 @@ export default function RefurbsPage({ user, companies = [], properties = [], per
         <span aria-hidden="true" style={{ fontFamily: mono, fontSize: FS.xs, color: T.muted }}>to</span>
         <input type="date" aria-label="Finish to" value={filters.to} min={filters.from || undefined} onChange={e => setFilter('to', e.target.value)} style={{ ...inputStyle(T), width: isMobile ? 0 : 'auto', flex: isMobile ? '1 1 0' : '0 0 auto', minWidth: 0 }} />
       </div>
-      <label style={{ fontFamily: SANS, fontSize: FS.sm, color: T.muted, display: 'inline-flex', gap: 6, alignItems: 'center', cursor: 'pointer' }}>
+      <label style={{ fontFamily: SANS, fontSize: FS.sm, color: T.muted, display: 'inline-flex', gap: 6, alignItems: 'center', cursor: 'pointer', minHeight: 'var(--tap-min, 0px)' }}>
         <input type="checkbox" checked={filters.archived} onChange={e => setFilter('archived', e.target.checked)} style={{ width: 'auto', margin: 0 }} /> Archived only
       </label>
       {activeFilters && <Button variant="secondary" size="sm" onClick={() => setFilters(f => ({ ...f, q: '', companyIds: [], status: 'active', contractor: 'all', manager: 'all', from: '', to: '' }))}>Clear filters</Button>}

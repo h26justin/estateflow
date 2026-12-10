@@ -50,6 +50,9 @@ export function DashboardView({
     .map(p => ({ p, owed: propertyArrears(p) }))
     .filter(r => r.owed > 0), [dashProps])
   const engineArrearsTotal = arrearsRows.reduce((t, r) => t + r.owed, 0)
+  // Says what the arrears figure is made of (vacant units stay in the breakdown).
+  const arrearsSub = arrearsRows.length === 0 ? 'None from the rent records'
+    : `${arrearsRows.length} ${arrearsRows.length === 1 ? 'property' : 'properties'} owing`
   const manualArrearsProps = dashProps.filter(p => (Number(p.arrears) || 0) > 0)
   // Open repair jobs for the Maintenance card. The property list does not
   // embed maintenance_jobs, so the portfolio's jobs are read once here
@@ -414,7 +417,9 @@ export function DashboardView({
                 return { strong: isCurrent, cells: [label, fmt(mo.expected), fmt(mo.received), fmt(mo.outstanding), r == null ? '–' : `${r}%`],
                   colors: [isCurrent ? T.text : T.muted, T.text, T.green, mo.outstanding > 0 ? (isCurrent ? T.amber : col) : T.green, col] }
               }
-              const table = { columns: ['Month', 'Due', 'Collected', 'Outstanding', '%'], rows: [
+              const table = { // Soft hyphens let the long headers break on a narrow card (1372px
+              // desktop clipped the table) instead of forcing a scroll.
+              columns: ['Month', 'Due', 'Col\u00ADlected', 'Out\u00ADstanding', '%'], rows: [
                 tableRow(prev2, false, prev2.label.slice(0,3)), tableRow(prev, false, prev.label.slice(0,3)), tableRow(cur, true, `${cur.label.slice(0,3)} so far`),
                 tableRow(ytd, true, `${cur.year} YTD`),
               ] }
@@ -445,7 +450,7 @@ export function DashboardView({
               )
             }},
             arrears: { icon:'alert-triangle', label:'Total Arrears', render: () => (
-              <StatCard icon="alert-triangle" label="Total Arrears" value={fmt(engineArrearsTotal)} sub={`${stats.vacant} vacant`} accent={engineArrearsTotal>0?T.red:T.green}
+              <StatCard icon="alert-triangle" label="Total Arrears" value={fmt(engineArrearsTotal)} sub={arrearsSub} accent={engineArrearsTotal>0?T.red:T.green}
                 // Opens the Rent tracker with its arrears-only filter on.
                 onNavigate={()=>openRentArrears ? openRentArrears() : setView('rent')} navLabel="Arrears in Rent tracker"
                 breakdown={[

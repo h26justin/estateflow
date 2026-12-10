@@ -114,7 +114,7 @@ export const StatCard = memo(({icon,label,value,sub,strip,table,accent,breakdown
             <thead>
               <tr>
                 {table.columns.map((c,i)=>(
-                  <th key={'h'+i} style={{fontFamily:MONO,fontSize:FS.xs,fontWeight:400,color:T.faint,textTransform:'uppercase',letterSpacing:'0.06em',textAlign:i?'right':'left',padding:`0 0 4px ${i?6:0}px`,whiteSpace:'nowrap'}}>{c}</th>
+                  <th key={'h'+i} style={{fontFamily:MONO,fontSize:FS.xs,fontWeight:400,color:T.faint,textTransform:'uppercase',letterSpacing:'0.06em',textAlign:i?'right':'left',verticalAlign:'bottom',padding:`0 0 4px ${i?6:0}px`,hyphens:'manual'}}>{c}</th>
                 ))}
               </tr>
             </thead>
@@ -122,7 +122,7 @@ export const StatCard = memo(({icon,label,value,sub,strip,table,accent,breakdown
               {table.rows.map((r,ri)=>(
                 <tr key={ri}>
                   {r.cells.map((cell,ci)=>(
-                    <td key={ci} style={{fontFamily:ci?MONO:SANS,fontSize:ci?FS.xs:FS.sm,fontWeight:r.strong?700:400,color:(r.colors&&r.colors[ci])||(ci?T.text:T.muted),textAlign:ci?'right':'left',padding:`3px 0 3px ${ci?6:0}px`,whiteSpace:'nowrap',borderTop:ri?`1px solid ${T.border}`:'none'}}>{cell}</td>
+                    <td key={ci} style={{fontFamily:ci?MONO:SANS,fontSize:ci?FS.xs:FS.sm,fontWeight:r.strong?700:400,color:(r.colors&&r.colors[ci])||(ci?T.text:T.muted),textAlign:ci?'right':'left',padding:`3px 0 3px ${ci?6:0}px`,whiteSpace:ci?'nowrap':'normal',borderTop:ri?`1px solid ${T.border}`:'none'}}>{cell}</td>
                   ))}
                 </tr>
               ))}
