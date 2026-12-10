@@ -2,13 +2,13 @@
 // Stage 2 of the Rent Tracker rebuild. All tables are additive; see
 // supabase-migrations/2026-09-02_rent_tracker_tenancies_receipts.sql.
 import { supabase } from '../supabase'
+import { sessionUser } from './_shared'
 import { tenancyDraftFromProperty, propertyNeedsTenancy } from '../tenancyUtils'
 import { possibleDuplicate } from '../paymentPlans'
 import { isoToday } from '../rentEngine'
 
 async function uid() {
-  const { data } = await supabase.auth.getUser()
-  return data?.user?.id
+  return (await sessionUser())?.id
 }
 
 const TENANCY_COLS = '*'

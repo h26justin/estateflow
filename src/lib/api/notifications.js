@@ -5,6 +5,7 @@
 // policies defined in 2026-05-19_notifications.sql.
 
 import { supabase } from '../supabase'
+import { sessionUser } from './_shared'
 import { CATALOGUE_BY_KEY, canonicalCertType } from '../complianceCatalogue'
 
 export async function fetchNotifications(limit = 30) {
@@ -38,7 +39,7 @@ export async function markNotificationRead(id) {
 }
 
 export async function markAllNotificationsRead() {
-  const userId = (await supabase.auth.getUser()).data.user.id
+  const userId = (await sessionUser()).id
   const { error } = await supabase
     .from('notifications')
     .update({ read_at: new Date().toISOString() })
@@ -216,7 +217,7 @@ export async function maybeWarnMortgageExpiring(properties) {
 // directly with the service role from the edge function.
 // dedupe_key (optional) is honoured by the notifications_dedupe_guard trigger.
 export async function createNotification({ type, title, body = null, link = null, metadata = {}, dedupe_key = null }) {
-  const userId = (await supabase.auth.getUser()).data.user.id
+  const userId = (await sessionUser()).id
   const { data, error } = await supabase
     .from('notifications')
     .insert({ user_id: userId, type, title, body, link, metadata, ...(dedupe_key ? { dedupe_key } : {}) })
@@ -238,7 +239,7 @@ export async function snoozeNotification(id, days = 7) {
 // "Clear all" on a group). The dedupe trigger means the next occurrence
 // creates a single fresh row rather than re-flooding.
 export async function clearNotificationsOfType(type) {
-  const { data: { user } } = await supabase.auth.getUser()
+  const user = await sessionUser()
   if (!user) return 0
   const { data, error } = await supabase.from('notifications').delete().eq('user_id', user.id).eq('type', type).select('id')
   if (error) throw error

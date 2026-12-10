@@ -59,7 +59,7 @@ export const LIGHT = {
   gold:'#A85546', goldText:'#9A4B3D', green:'#3F7350', red:'#B8392D', blue:'#2D6FA8', amber:'#8A5600', purple:'#7B3FA0',
 }
 
-export const ThemeContext = createContext({ T: LIGHT, darkMode: false, setDarkMode: () => {}, loadUserTheme: () => {} })
+export const ThemeContext = createContext({ T: LIGHT, darkMode: false, setDarkMode: () => {}, loadUserTheme: () => {}, applyUserTheme: () => {} })
 
 // Theme resolution:
 //   1. An explicit choice (the Settings toggle, the command palette, or the
@@ -110,6 +110,15 @@ export function ThemeProvider({ children }) {
     document.documentElement.dataset.theme = darkMode ? 'dark' : 'light'
   }, [darkMode])
 
+  // Apply the user_profiles.dark_mode value (null/undefined = no saved
+  // choice, keep the local one). App's boot reads it with the rest of the
+  // profile row, so it no longer costs its own request.
+  const applyUserTheme = useCallback((value) => {
+    if (value === null || value === undefined) return
+    setExplicit(!!value)
+    writeStoredChoice(!!value)
+  }, [])
+
   // Load saved preference from Supabase after login — uses shared client, no new instance
   const loadUserTheme = useCallback(async (userId) => {
     try {
@@ -118,12 +127,9 @@ export function ThemeProvider({ children }) {
         .select('dark_mode')
         .eq('user_id', userId)
         .single()
-      if (data && data.dark_mode !== null && data.dark_mode !== undefined) {
-        setExplicit(!!data.dark_mode)
-        writeStoredChoice(!!data.dark_mode)
-      }
+      applyUserTheme(data?.dark_mode)
     } catch { /* keep the local choice */ }
-  }, [])
+  }, [applyUserTheme])
 
   // An explicit toggle: overrides the OS preference and persists.
   const setDarkMode = useCallback((val) => {
@@ -134,7 +140,7 @@ export function ThemeProvider({ children }) {
   const T = darkMode ? DARK : LIGHT
   // Stable value: a fresh object every render re-rendered every useTheme()
   // consumer whenever anything above the provider rendered.
-  const value = useMemo(() => ({ T, darkMode, setDarkMode, loadUserTheme }), [T, darkMode, setDarkMode, loadUserTheme])
+  const value = useMemo(() => ({ T, darkMode, setDarkMode, loadUserTheme, applyUserTheme }), [T, darkMode, setDarkMode, loadUserTheme, applyUserTheme])
 
   return (
     <ThemeContext.Provider value={value}>

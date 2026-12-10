@@ -555,7 +555,7 @@ export default function App({ initialLoginMode = null } = {}) {
   const [showTour, setShowTour] = useState(false)
   const [announcements, setAnnouncements] = useState([])
   const [dismissedAnns, setDismissedAnns] = useState(() => { try { return JSON.parse(localStorage.getItem('dismissed_anns')||'[]') } catch(e) { return [] } })
-  const { T, darkMode, setDarkMode, loadUserTheme } = useTheme()
+  const { T, darkMode, setDarkMode, applyUserTheme } = useTheme()
 
   const isMobile = useIsMobile(769)
   const [showDrawer, setShowDrawer] = useState(false)
@@ -848,24 +848,46 @@ export default function App({ initialLoginMode = null } = {}) {
             if (inviteParam) window.history.replaceState({}, '', window.location.pathname)
           }
         } catch(e) { /* non-fatal */ }
-        // One user_profiles read serves the developer flag AND nav/yield/
-        // account prefs (previously three separate selects of the same row).
-        const [cos, props, accessById, accessByEmail, prof] = await Promise.all([
+        // ONE parallel batch for everything the first render needs. Boot used
+        // to be three dependent batches (plus a getUser() hop inside four of
+        // the helpers) — about four sequential round trips before the
+        // spinner cleared. Nothing below depends on another request's result:
+        //  - one user_profiles read serves the developer flag, nav/yield/
+        //    account prefs, dark mode, onboarding status and dashboard
+        //    widget/section prefs (previously five selects of the same row);
+        //  - permissions are built locally from the companies + access rows
+        //    (buildPermissionsMap), not re-queried;
+        //  - subscriptions and company_settings are read for every company
+        //    RLS lets this user see and filtered to the visible ones below,
+        //    so they no longer wait for the company list.
+        const [cos, props, accessById, accessByEmail, profRes, flags, anns, prefetchedTenantRows, myCompanies, allSubs, allSettingsRows] = await Promise.all([
           api.fetchCompanies(),
           api.fetchProperties(),
           api.fetchUserAccess(user.id),
           api.fetchUserAccessByEmail(user.email),
           supabase.from('user_profiles')
-            .select('is_developer, platform_admin, nav_items, yield_basis, account_type')
-            .eq('user_id', user.id).single()
+            .select('is_developer, platform_admin, nav_items, yield_basis, account_type, dark_mode, onboarding_completed, dashboard_widgets, dashboard_sections')
+            .eq('user_id', user.id).maybeSingle()
+            .then(r => r, error => ({ data: null, error })),
+          api.fetchMyActiveFlags().catch(() => new Set()),
+          api.fetchAnnouncements().catch(e => { logError('loadData:announcements', e); return [] }),
+          api.checkIsTenant(user.id).catch(e => { logError('loadData:tenantDetection', e); return [] }),
+          api.fetchMyCompanies().catch(() => []),
+          supabase.from('subscriptions').select('*')
+            .then(r => { if (r.error) throw r.error; return r.data || [] }).catch(() => []),
+          supabase.from('company_settings').select('*')
             .then(r => r.data).catch(() => null),
         ])
         if (!live()) return
+        // A failed profile read is not "no profile": it must not pop the
+        // onboarding tour or trigger the profile backfill.
+        const prof = profRes?.data || null
+        const profReadFailed = !!profRes?.error
         // The signup form's profile upsert runs before email confirmation,
         // with no session, so RLS rejects it and confirmed users arrive with
         // no user_profiles row (whitneykolubayev, Sept 2026). Create it on
         // first boot from the signup metadata. Insert-only: never overwrites.
-        if (!prof) {
+        if (!prof && !profReadFailed) {
           const md = user.user_metadata || {}
           supabase.from('user_profiles').upsert({
             user_id: user.id, email: user.email,
@@ -932,49 +954,42 @@ export default function App({ initialLoginMode = null } = {}) {
         if (prof?.yield_basis) setYieldBasis(prof.yield_basis)
         setAccountType(prof?.account_type || null)
 
-        // Everything below is independent — one parallel batch instead of a
-        // serial waterfall: permissions/flags/widgets, theme, announcements,
-        // onboarding status, tenant detection and the user's own companies.
+        // Theme, permissions/flags/widgets and onboarding — all from the
+        // batch above.
+        applyUserTheme(prof?.dark_mode)
         const devActiveEarly = isPlatformAdminFlag && !devModeDisabled
-        const [permBatch, , anns, onboarded, prefetchedTenantRows, myCompanies] = await Promise.all([
-          Promise.all([
-            api.fetchMyPermissionsMap(devActiveEarly),
-            api.fetchMyActiveFlags().catch(()=>new Set()),
-            api.fetchWidgetPrefs().catch(()=>null),
-            api.fetchSectionPrefs().catch(()=>null),
-          ]).catch(e => { logError('loadData:permissions+flags', e); return null }),
-          loadUserTheme(user.id, user.email).catch(()=>{}),
-          api.fetchAnnouncements().catch(e => { logError('loadData:announcements', e); return [] }),
-          api.fetchOnboardingStatus(user.id).catch(()=>true),
-          api.checkIsTenant(user.id).catch(e => { logError('loadData:tenantDetection', e); return [] }),
-          api.fetchMyCompanies().catch(()=>[]),
-        ])
-        if (!live()) return
-        if (permBatch) {
-          const [permMap, flags, widgets, sections] = permBatch
-          // Stamp an __owner map onto permissionsMap so canDo() can grant
-          // implicit allow to the company owner without having to look up
-          // ownership in every check site. (Owners typically don't have a
-          // user_company_access row at all.)
-          const ownerMap = {}
-          for (const id of ownedIds) ownerMap[id] = true
-          setPermissionsMap({ ...(permMap || {}), __owner: ownerMap })
-          setActiveFlags(flags)
-          setWidgetPrefs(widgets)
-          // Section order lives on the profile. Older saves exist only in this
-          // browser's localStorage: adopt one and copy it up once.
-          if (sections) setSectionPrefs(sections)
-          else {
-            try {
-              const raw = localStorage.getItem(`ownproperly_section_prefs_${user.id}`)
-              const local = raw ? JSON.parse(raw) : null
-              if (Array.isArray(local) && local.length) {
-                setSectionPrefs(local)
-                api.saveSectionPrefs(local).catch(e => logError('saveSectionPrefs:migrate', e))
-              }
-            } catch(e) { /* non-fatal — fall back to defaults */ }
-          }
+        const permMap = api.buildPermissionsMap({
+          isDeveloper: devActiveEarly,
+          companyIds: cos.map(c => c.id),
+          ownedIds,
+          accessRows: accessById,
+        })
+        // Stamp an __owner map onto permissionsMap so canDo() can grant
+        // implicit allow to the company owner without having to look up
+        // ownership in every check site. (Owners typically don't have a
+        // user_company_access row at all.)
+        const ownerMap = {}
+        for (const id of ownedIds) ownerMap[id] = true
+        setPermissionsMap({ ...permMap, __owner: ownerMap })
+        setActiveFlags(flags)
+        setWidgetPrefs(prof?.dashboard_widgets || null)
+        // Section order lives on the profile. Older saves exist only in this
+        // browser's localStorage: adopt one and copy it up once.
+        const sections = prof?.dashboard_sections || null
+        if (sections) setSectionPrefs(sections)
+        else if (!profReadFailed) {
+          try {
+            const raw = localStorage.getItem(`ownproperly_section_prefs_${user.id}`)
+            const local = raw ? JSON.parse(raw) : null
+            if (Array.isArray(local) && local.length) {
+              setSectionPrefs(local)
+              api.saveSectionPrefs(local).catch(e => logError('saveSectionPrefs:migrate', e))
+            }
+          } catch(e) { /* non-fatal — fall back to defaults */ }
         }
+        // A read error counts as onboarded, so a blip doesn't pop the tour;
+        // a missing profile row is genuinely not onboarded.
+        const onboarded = profReadFailed ? true : prof?.onboarding_completed === true
         setAnnouncements(anns)
         if (!onboarded) setShowTour(true)
 
@@ -1032,20 +1047,11 @@ export default function App({ initialLoginMode = null } = {}) {
         // synchronously here so the filter is applied before the UI
         // sees `companies`. (The later best-effort fetch below stays
         // as a safety net for race-condition-free re-renders.)
-        let initialSubs = []
-        let settingsRows = null
-        if (visibleCos.length > 0) {
-          const coIds = visibleCos.map(c => c.id)
-          // Subscriptions (needed for the suspension filter below) and
-          // company settings (one .in() query instead of a request per
-          // company) are independent — fetch together.
-          ;[initialSubs, settingsRows] = await Promise.all([
-            api.fetchSubscriptions(coIds).catch(() => []),
-            supabase.from('company_settings').select('*').in('company_id', coIds)
-              .then(r => r.data).catch(() => null),
-          ])
-          if (!live()) return
-        }
+        // (Fetched in the first batch for every RLS-visible company; narrowed
+        // to the visible ones here.)
+        const visibleCoIds = new Set(visibleCos.map(c => c.id))
+        const initialSubs = allSubs.filter(sub => visibleCoIds.has(sub.company_id))
+        const settingsRows = allSettingsRows ? allSettingsRows.filter(r => visibleCoIds.has(r.company_id)) : null
         // Track companies we hide due to suspension so we can show the
         // collaborator a clear banner ("your account owner hasn't paid")
         // instead of the onboarding wizard, which would be misleading.
@@ -1139,7 +1145,7 @@ export default function App({ initialLoginMode = null } = {}) {
         // companies this user may write rent on and that are live (RLS would
         // reject the rows), and never while impersonating (read-only).
         const rentSubByCo = new Map(initialSubs.map(s => [s.company_id, s]))
-        const rentPerms = { ...(permBatch?.[0] || {}), __owner: Object.fromEntries(ownedIds.map(id => [id, true])) }
+        const rentPerms = { ...permMap, __owner: Object.fromEntries(ownedIds.map(id => [id, true])) }
         const canGenerateRent = (cid) => {
           if (impersonationIds) return false
           if (devActive) return true
