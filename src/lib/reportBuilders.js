@@ -25,6 +25,7 @@
 
 import { isRentReceived, indexRentAllocations, rentReceivedOnRow } from './companyPnl'
 import { calcMonthlyMortgage } from './propertyCalcs'
+import { buildMortgageProductRows, rateTypeLabel, repaymentLabel } from './mortgageProducts'
 import { propValue } from './propertyValue'
 import { CATALOGUE_BY_KEY, canonicalCertType } from './complianceCatalogue'
 import { SOON_DAYS } from './complianceStatus'
@@ -242,20 +243,39 @@ export function buildCashFlow({ properties = [], payments = [], expenses = [], m
   return { rows, totals: { rent: tRent, exp: tExp, net: round2(tRent - tExp) }, noRentRecorded: tRent === 0, basis: yearBasis(basis) || null }
 }
 
-// Mortgage portfolio — monthly payment from calcMonthlyMortgage (honours a
-// recorded monthly payment and interest-only loans), rounded to the pound
-// once so screen, PDF and CSV add up identically.
-export function buildMortgagePortfolio(properties = []) {
-  const rows = properties.filter(p => amt(p.mortgage_amount) > 0).map(p => {
+// Mortgage portfolio — one row per loan (mortgage_products), sorted by when
+// the fixed rate ends, with the ERC today, what it reverts to and the
+// estimated payment after the fix (lib/mortgageProducts). A mortgaged
+// property that no loan covers still shows, as its own row, from the
+// property's mortgage columns. Money is rounded once here so screen, PDF and
+// CSV add up identically.
+export function buildMortgagePortfolio(properties = [], { products = [], indices = [], today } = {}) {
+  const ids = new Set(properties.map(p => p.id))
+  const live = products.filter(m => (m.mortgage_product_properties || []).some(l => ids.has(l.property_id)))
+  const model = buildMortgageProductRows(live, properties, { indices, ...(today ? { today } : {}) })
+  const covered = new Set(live.filter(m => !m.deleted_at && m.status !== 'redeemed').flatMap(m => (m.mortgage_product_properties || []).map(l => l.property_id)))
+  const productRows = model.rows.map(r => ({
+    key: r.id, productId: r.id, name: r.label, lender: r.lender, loan: r.balance ?? 0, balanceAsOf: r.balanceAsOf,
+    rate: r.rate ?? 0, rateType: rateTypeLabel(r.rateType), type: repaymentLabel(r.repaymentType),
+    fixedUntil: r.fixedUntil || '', monthsLeft: r.monthsLeft, status: r.status.key, erc: r.erc,
+    revertsTo: r.revertsTo, paymentAfter: r.paymentAfter, feesAdded: r.feesAdded,
+    monthly: r.monthly === null ? 0 : round2(r.monthly), monthlyKnown: r.monthly !== null, ltv: r.ltv ?? 0,
+    unconfirmed: r.unconfirmed,
+  }))
+  const legacyRows = properties.filter(p => amt(p.mortgage_amount) > 0 && !covered.has(p.id)).map(p => {
     const value = propValue(p)
     return {
-      p, name: p.name, lender: p.lender || '', loan: amt(p.mortgage_amount), rate: amt(p.mortgage_rate),
-      term: p.mortgage_term || null, type: p.mortgage_type === 'interest_only' ? 'Interest-only' : 'Repayment',
-      monthly: Math.round(calcMonthlyMortgage(p) || 0), expiry: p.mortgage_expiry || '',
-      ltv: value ? (amt(p.mortgage_amount) / value) * 100 : 0,
+      key: p.id, propertyId: p.id, p, name: p.name, lender: '', loan: amt(p.mortgage_amount), balanceAsOf: null,
+      rate: amt(p.mortgage_rate), rateType: '', type: p.mortgage_type === 'interest_only' ? 'Interest only' : 'Repayment',
+      fixedUntil: p.mortgage_product_end_date || '', monthsLeft: null, status: 'none', erc: null, revertsTo: '',
+      paymentAfter: null, feesAdded: amt(p.mortgage_fees), monthly: round2(calcMonthlyMortgage(p) || 0), monthlyKnown: true,
+      ltv: value ? (amt(p.mortgage_amount) / value) * 100 : 0, unconfirmed: [],
     }
   })
-  return { rows, totals: { loan: round2(rows.reduce((s, r) => s + r.loan, 0)), monthly: rows.reduce((s, r) => s + r.monthly, 0) } }
+  // Soonest fixed-rate end first; loans with no end date last.
+  const rows = [...productRows, ...legacyRows].sort((a, b) => (a.fixedUntil ? 0 : 1) - (b.fixedUntil ? 0 : 1) || String(a.fixedUntil).localeCompare(String(b.fixedUntil)) || String(a.name).localeCompare(String(b.name)))
+  const sum = k => round2(rows.reduce((s, r) => s + (r[k] || 0), 0))
+  return { rows, totals: { loan: sum('loan'), monthly: sum('monthly'), feesAdded: sum('feesAdded'), paymentAfter: sum('paymentAfter') }, loans: productRows.length, unlinked: legacyRows.length }
 }
 
 // ── Arrears ─────────────────────────────────────────────────────────────────
@@ -440,19 +460,27 @@ export function cashFlowExports(model, { fmt, monthLabel = ({ m }) => MONTHS[m] 
   return { pdf, csv }
 }
 
+const mpDate = d => (d ? new Date(d + 'T00:00:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) : '—')
 export function mortgagePortfolioExports(model, { fmt, fmtPct }) {
   const { rows, totals } = model
+  const est = (r, k) => (r.unconfirmed?.includes(k) ? ' (est.)' : '')
   const pdf = {
     title: 'Mortgage Portfolio Summary',
-    kpis: [['Total debt', fmt(totals.loan)], ['Monthly payments', fmt(totals.monthly)], ['Mortgaged properties', String(rows.length)]],
-    headers: ['Property', 'Loan Amount', 'Rate', 'Type', 'Term', 'Monthly', 'LTV'],
-    rows: rows.map(r => [r.name, fmt(r.loan), fmtPct(r.rate * 100), r.type, r.term ? r.term + 'y' : '—', fmt(r.monthly), r.ltv > 0 ? fmtPct(r.ltv) : '—']),
-    totals: ['Total', fmt(totals.loan), '', '', '', fmt(totals.monthly), ''],
+    note: 'Sorted by when the fixed rate ends. (est.) marks a figure not yet confirmed by an offer or statement. Payments after the fix are estimates from the index rates recorded in the app.',
+    kpis: [['Total debt', fmt(totals.loan)], ['Monthly payments', fmt(totals.monthly)], ['Yearly payments', fmt(totals.monthly * 12)], ['Loans', String(rows.length)]],
+    headers: ['Property', 'Lender', 'Balance', 'Rate', 'Type', 'Fixed until', 'Months', 'ERC today', 'Reverts to', 'Est. after fix', 'Fees added', 'Monthly', 'Yearly'],
+    rows: rows.map(r => [r.name, r.lender || '—', fmt(r.loan) + est(r, 'current_balance'), fmtPct(r.rate * 100) + est(r, 'initial_rate'),
+      [r.rateType, r.type].filter(Boolean).join(', '), mpDate(r.fixedUntil) + est(r, 'fixed_until'), r.monthsLeft != null && r.monthsLeft >= 0 ? String(r.monthsLeft) : '—',
+      r.erc ? r.erc.percent + '%' : '—', r.revertsTo || '—', r.paymentAfter != null ? fmt(r.paymentAfter) : '—', fmt(r.feesAdded),
+      r.monthlyKnown ? fmt(r.monthly) : '—', r.monthlyKnown ? fmt(r.monthly * 12) : '—']),
+    totals: ['Total', '', fmt(totals.loan), '', '', '', '', '', '', fmt(totals.paymentAfter), fmt(totals.feesAdded), fmt(totals.monthly), fmt(totals.monthly * 12)],
   }
   const csv = [
-    ['Property', 'Lender', 'Loan amount', 'Rate %', 'Type', 'Term (years)', 'Monthly payment', 'Expiry', 'LTV %'],
-    ...rows.map(r => [r.name, r.lender, r.loan, r.rate ? +(r.rate * 100).toFixed(3) : '', r.type, r.term || '', r.monthly, r.expiry, r.ltv ? r.ltv.toFixed(1) : '']),
-    ['Total', '', totals.loan, '', '', '', totals.monthly, '', ''],
+    ['Property', 'Lender', 'Balance', 'Balance as of', 'Rate %', 'Rate type', 'Repayment', 'Fixed until', 'Months left', 'ERC today %', 'ERC today £', 'Reverts to', 'Est. payment after fix', 'Fees added', 'Monthly payment', 'Yearly payment', 'LTV %', 'Unconfirmed'],
+    ...rows.map(r => [r.name, r.lender, r.loan, r.balanceAsOf || '', r.rate ? +(r.rate * 100).toFixed(3) : '', r.rateType, r.type, r.fixedUntil, r.monthsLeft ?? '',
+      r.erc ? r.erc.percent : '', r.erc?.amount ?? '', r.revertsTo, r.paymentAfter ?? '', r.feesAdded, r.monthlyKnown ? r.monthly : '', r.monthlyKnown ? round2(r.monthly * 12) : '',
+      r.ltv ? r.ltv.toFixed(1) : '', (r.unconfirmed || []).join('; ')]),
+    ['Total', '', totals.loan, '', '', '', '', '', '', '', '', '', totals.paymentAfter, totals.feesAdded, totals.monthly, round2(totals.monthly * 12), '', ''],
   ]
   return { pdf, csv }
 }

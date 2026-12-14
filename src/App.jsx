@@ -39,7 +39,7 @@ import { isSafeUrl, calcGrossYield } from './lib/propertyCalcs'
 import { pressable } from './lib/pressable'
 import { plural } from './lib/format'
 import AppShellStyles from './lib/AppShellStyles'
-import { SettingsPage, ReportsPage, AdminDashboard, PrivacyPolicy, TermsOfService, SecurityPage, FeedbackPage, TenantReferenceModal, SuspendedAccessBanner, BuildingMortgageModal, CompanyOwnershipSection, HoldingGroupPanel, CompanyLegalOwnerSetting, CompanyVatSetting, PropertyModal, CompanyModal, DeleteConfirmModal, SellPropertyModal, DeleteCompanyModal, PaymentModal, CustomizeDashModal, TenantPortal, RefurbsPage, DayTrackerPage, CompliancePage, MtdItsaPage, ShortTermLetIncomePage, AutopilotPage, RentersRightsCopilot, StatementImporter, StatementAuditPage, ExternalLoansPage, MaintenancePage, DataImporter, OnboardingWizard, OnboardingTour, BulkAddPropertyModal, ReceiptScanModal } from './components/app/lazyViews'
+import { SettingsPage, ReportsPage, AdminDashboard, PrivacyPolicy, TermsOfService, SecurityPage, FeedbackPage, TenantReferenceModal, SuspendedAccessBanner, CompanyOwnershipSection, HoldingGroupPanel, CompanyLegalOwnerSetting, CompanyVatSetting, PropertyModal, CompanyModal, DeleteConfirmModal, SellPropertyModal, DeleteCompanyModal, PaymentModal, CustomizeDashModal, TenantPortal, RefurbsPage, DayTrackerPage, CompliancePage, MtdItsaPage, ShortTermLetIncomePage, AutopilotPage, RentersRightsCopilot, StatementImporter, StatementAuditPage, ExternalLoansPage, MortgagesPage, MaintenancePage, DataImporter, OnboardingWizard, OnboardingTour, BulkAddPropertyModal, ReceiptScanModal } from './components/app/lazyViews'
 import { fmt } from './lib/appFmt'
 import { Badge } from './components/app/Badges'
 import { StatCard } from './components/app/StatCard'
@@ -315,6 +315,21 @@ export default function App({ initialLoginMode = null } = {}) {
   // property_id -> tenancy_details row, for HealthBadge's tenancy deduction.
   // Loaded best-effort after boot; empty map degrades to "no deduction".
   const [tenanciesByProp, setTenanciesByProp] = useState({})
+  // Mortgage tracker: one product per loan (lib/mortgageProducts.js). Loaded
+  // best-effort after boot; the dashboard card, alerts, report and the
+  // Mortgages page read it. status: loading | ready | error.
+  const [mortgageState, setMortgageState] = useState({ products: [], indices: [], status: 'loading' })
+  const loadMortgages = useCallback(async () => {
+    try {
+      const [products, indices] = await Promise.all([api.fetchMortgageProducts(), api.fetchMortgageRateIndices()])
+      setMortgageState({ products, indices, status: 'ready' })
+      return products
+    } catch (e) {
+      console.error('mortgage products failed to load', e)
+      setMortgageState(s => ({ ...s, status: 'error' }))
+      return null
+    }
+  }, [])
   const [view,        setView]         = useState('dashboard')
   const [importDocs, setImportDocs] = useState(null) // emailed statement ids to open in the importer
   const [selectedId,  setSelectedId]   = useState(null)
@@ -347,7 +362,6 @@ export default function App({ initialLoginMode = null } = {}) {
   const [showArchived,setShowArchived] = useState(false)
   const [activeCoTab, setActiveCoTab]  = useState(null)
   const [showAddProp, setShowAddProp]  = useState(false)
-  const [showBuildingMortgage, setShowBuildingMortgage] = useState(false)
   const [showReceiptScan, setShowReceiptScan] = useState(false)
   const [showAddCo,   setShowAddCo]    = useState(false)
   const [renameCoTarget, setRenameCoTarget] = useState(null)
@@ -421,6 +435,7 @@ export default function App({ initialLoginMode = null } = {}) {
   // ~line 1750, plus the three constants here).
   const SECTION_META = {
     this_week:          { icon:'clipboard-check',label:'This week',                   description:'Overdue rent, expired certificates and what expires or ends in the next 30 days' },
+    fixed_rates:        { icon:'landmark',       label:'Fixed rates ending',          description:'The next five mortgage products to come off their fixed rate' },
     rent_income:        { icon:'pound',          label:'Rental income',               description:'Due vs collected by month, year to date, with a per-company split' },
     kpi_grid:           { icon:'pie-chart',      label:'KPI cards',                   description:'Portfolio value, monthly rent, arrears, and other key metrics' },
     by_company:         { icon:'grid',           label:'By company',                  description:'A card per company with its property/rent stats' },
@@ -438,8 +453,8 @@ export default function App({ initialLoginMode = null } = {}) {
   // (user_profiles.dashboard_sections) keeps its own order, and the resolver
   // slots any section it lacks in after its nearest default predecessor, so
   // a layout saved before Rental Income existed gets it just below the KPIs.
-  const SECTION_DEFAULT_ORDER   = ['this_week','kpi_grid','rent_income','smart_alerts','autopilot_widget','tenant_inbox','portfolio_insights','by_company','property_map','portfolio_modeller','company_documents']
-  const SECTION_DEFAULT_ENABLED = { this_week:true, rent_income:true, kpi_grid:true, by_company:true, smart_alerts:true, autopilot_widget:true, tenant_inbox:true, portfolio_insights:true, property_map:true, portfolio_modeller:false, company_documents:true }
+  const SECTION_DEFAULT_ORDER   = ['this_week','fixed_rates','kpi_grid','rent_income','smart_alerts','autopilot_widget','tenant_inbox','portfolio_insights','by_company','property_map','portfolio_modeller','company_documents']
+  const SECTION_DEFAULT_ENABLED = { this_week:true, fixed_rates:true, rent_income:true, kpi_grid:true, by_company:true, smart_alerts:true, autopilot_widget:true, tenant_inbox:true, portfolio_insights:true, property_map:true, portfolio_modeller:false, company_documents:true }
 
   const WIDGET_META = {
     portfolio_value:    { icon:'home', label:'Portfolio Value',         description:'Total property value and unrealised gains' },
@@ -650,7 +665,7 @@ export default function App({ initialLoginMode = null } = {}) {
       // Unknown hashes (e.g. a stray #pricing from a marketing/blog link
       // opened while signed in) must not become a view — an unmatched view
       // key renders an empty main area. Fall back to the dashboard.
-      const KNOWN_VIEWS = ['dashboard','properties','rent','stl','deals','refurbs','loans','compliance','maintenance','reports','mtd','autopilot','renters-rights','settings','daytracker','feedback','detail','import','import-data','statement-audit']
+      const KNOWN_VIEWS = ['dashboard','properties','rent','stl','deals','refurbs','loans','mortgages','compliance','maintenance','reports','mtd','autopilot','renters-rights','settings','daytracker','feedback','detail','import','import-data','statement-audit']
       return { view: KNOWN_VIEWS.includes(parts[0]) ? parts[0] : 'dashboard' }
     }
 
@@ -753,6 +768,8 @@ export default function App({ initialLoginMode = null } = {}) {
     if (view === 'refurbs' && /^#\/refurbs(\/|$)/.test(window.location.hash)) return
     // ExternalLoansPage owns #/loans/new and #/loans/<id>.
     if (view === 'loans' && /^#\/loans(\/|$)/.test(window.location.hash)) return
+    // MortgagesPage owns #/mortgages/<id>, /new, /import, /rates.
+    if (view === 'mortgages' && /^#\/mortgages(\/|$)/.test(window.location.hash)) return
     // A report's own query (?contractor=…) stays on the hash.
     const reportQuery = view === 'reports' && selectedReportId && window.location.hash.startsWith(target + '?')
     if (window.location.hash !== target && !reportQuery) {
@@ -1107,7 +1124,12 @@ export default function App({ initialLoginMode = null } = {}) {
         // nudge — biggest revenue lever once paired with a broker
         // referral partnership (£200-500/deal). Future work: add a
         // "Compare rates" CTA on the notification.
-        api.maybeWarnMortgageExpiring(visibleProps).catch(() => {})
+        // Fixed-rate warnings come from the mortgage products (one per loan,
+        // at 6 months, 3 months and 30 days); units with no product fall
+        // back to the property's own product end date.
+        loadMortgages()
+          .then(products => api.maybeWarnMortgageExpiring(visibleProps, products || []))
+          .catch(() => {})
         // (Subscriptions already loaded above as part of the suspended-
         // company access filter. No need to re-fetch here.)
         // Check for tenant invite link param. Registration is bound to a
@@ -1340,6 +1362,17 @@ export default function App({ initialLoginMode = null } = {}) {
   // archived = "not actively managing." If you sold a flat 2 years ago you
   // don't want it inflating your Total Invested figure.
   const activeProperties = useMemo(() => properties.filter(p => !p.archived_at), [properties])
+  // After a mortgage write: reload the products, and patch the mortgage
+  // columns the database trigger copied onto the touched units, so every
+  // other page sees the new balance and payment without a full reload.
+  const afterMortgageWrite = useCallback(async (propertyIds = []) => {
+    const [, rows] = await Promise.all([loadMortgages(), api.fetchPropertyMortgageFields(propertyIds).catch(() => [])])
+    if (rows?.length) {
+      const byId = new Map(rows.map(r => [r.id, r]))
+      setProperties(prev => prev.map(p => byId.has(p.id) ? { ...p, ...byId.get(p.id) } : p))
+    }
+  }, [loadMortgages])
+  const mortgages = useMemo(() => ({ ...mortgageState, reload: loadMortgages, afterWrite: afterMortgageWrite }), [mortgageState, loadMortgages, afterMortgageWrite])
   const archivedCount = properties.length - activeProperties.length
 
   const dashProps = useMemo(()=>
@@ -2198,7 +2231,7 @@ export default function App({ initialLoginMode = null } = {}) {
             activeCoTab={activeCoTab} isAdmin={isAdmin} sectionPrefs={sectionPrefs}
             SECTION_DEFAULT_ORDER={SECTION_DEFAULT_ORDER} SECTION_DEFAULT_ENABLED={SECTION_DEFAULT_ENABLED}
             setStatusFilter={setStatusFilter} dashboardDeals={dashboardDeals}
-            insurancePolicies={scopedInsurancePolicies} widgetPrefs={widgetPrefs}
+            insurancePolicies={scopedInsurancePolicies} widgetPrefs={widgetPrefs} mortgages={mortgages}
             WIDGET_DEFAULT_ORDER={WIDGET_DEFAULT_ORDER} WIDGET_DEFAULT_ENABLED={WIDGET_DEFAULT_ENABLED}
             setCoFilter={setCoFilter} setCustomizeDashTab={setCustomizeDashTab}
             setShowCustomizeDash={setShowCustomizeDash}
@@ -2221,7 +2254,7 @@ export default function App({ initialLoginMode = null } = {}) {
             companySettings={companySettings} setCompanySettings={setCompanySettings}
             setCoFilter={setCoFilter} coFilter={coFilter} setProperties={setProperties}
             setSelectedId={setSelectedId} setView={setView} setDetailTab={setDetailTab}
-            setShowBuildingMortgage={setShowBuildingMortgage} permissionsMap={permissionsMap}
+            permissionsMap={permissionsMap}
             activeCoTab={activeCoTab} devModeActive={devModeActive} openWorkflow={openWorkflow}
             setEditProp={setEditProp} setShowAddProp={setShowAddProp} searchQ={searchQ}
             setSearchQ={setSearchQ} setStatusFilter={setStatusFilter} statusFilter={statusFilter}
@@ -2237,11 +2270,12 @@ export default function App({ initialLoginMode = null } = {}) {
           {view==='rent'&&<RentTrackerOverview companies={companies} properties={activeProperties} fmt={fmt} openDetail={openDetail} onDayTracker={()=>setView('daytracker')} yieldBasis={yieldBasis} onRefresh={refreshData} showToast={showToast} canSeed={cid=>canDo(permissionsMap, cid, 'edit_tenancies') || devModeActive} canEditRent={cid=>canDo(permissionsMap, cid, 'edit_rent') || devModeActive} preset={rentPreset} onPresetUsed={()=>setRentPreset(null)}/>}
           {view==='stl'&&<ShortTermLetIncomePage companies={companies} properties={activeProperties} permissionsMap={permissionsMap} devModeActive={devModeActive} showToast={showToast} openDetail={openDetail} onPropertyUpdated={(id, patch)=>setProperties(prev=>prev.map(p=>p.id===id?{...p,...patch}:p))}/>}
           {view==='refurbs'&&<RefurbsPage user={user} companies={companies} properties={activeProperties} permissionsMap={permissionsMap} devModeActive={devModeActive} showToast={showToast} openDetail={openDetail} onPropertyPatch={(id, patch)=>setProperties(prev=>prev.map(p=>p.id===id?{...p,...patch}:p))}/>}
+          {view==='mortgages'&&<MortgagesPage companies={companies} properties={activeProperties} mortgages={mortgages} permissionsMap={permissionsMap} devModeActive={devModeActive} showToast={showToast} openDetail={openDetail}/>}
           {view==='loans'&&<ExternalLoansPage companies={companies} companySettings={companySettings} properties={activeProperties} permissionsMap={permissionsMap} devModeActive={devModeActive} showToast={showToast} openDetail={openDetail}/>}
           {view==='daytracker'&&<DayTrackerPage companies={companies} properties={activeProperties} setProperties={setProperties} showToast={showToast} onBack={()=>setView('rent')}
             canEdit={companyId => canDo(permissionsMap, companyId, 'edit_rent') || devModeActive}/>}
           {view==='settings'&&<SettingsPage companies={companies} setCompanies={setCompanies} companySettings={companySettings} setCompanySettings={setCompanySettings} user={user} showToast={showToast} isAdmin={isAdmin} isPlatformAdmin={platformAdminView} darkMode={darkMode} setDarkMode={setDarkMode} userNavPrefs={userNavPrefs} setUserNavPrefs={setUserNavPrefs} yieldBasis={yieldBasis} setYieldBasis={setYieldBasis} accountType={accountType} setAccountType={setAccountType} properties={activeProperties} activeFlags={activeFlags} companySubs={companySubs} activeCompanyId={activeCoTab||null} permissionsMap={permissionsMap} devModeActive={devModeActive}/>}
-          {view==='reports'&&<div className="fade"><ReportsPage properties={properties} companies={companies} companySettings={companySettings} user={user} activeFlags={activeFlags} selectedReportId={selectedReportId} onSelectReport={setSelectedReportId}/></div>}
+          {view==='reports'&&<div className="fade"><ReportsPage properties={properties} companies={companies} companySettings={companySettings} user={user} activeFlags={activeFlags} selectedReportId={selectedReportId} onSelectReport={setSelectedReportId} mortgages={mortgages}/></div>}
           {view==='mtd'&&<div className="fade"><MtdItsaPage properties={activeProperties} accountType={accountType}/></div>}
           {view==='compliance'&&<div className="fade"><CompliancePage user={user} companies={companies} properties={activeProperties} companySettings={companySettings} showToast={showToast} openDetail={(p)=>openDetail(p,'compliance')} openReport={(id)=>{setSelectedId(null);setSelectedReportId(id);setView('reports')}}/></div>}
           {view==='maintenance'&&<MaintenancePage user={user} companies={companies} properties={activeProperties} companySettings={companySettings} showToast={showToast} openDetail={openDetail}/>}
@@ -2303,12 +2337,7 @@ export default function App({ initialLoginMode = null } = {}) {
 
       <CommandPalette open={showPalette} commands={paletteCommands} onClose={()=>setShowPalette(false)}/>
       {showReferencing && selected && <TenantReferenceModal property={selected} onClose={()=>setShowReferencing(false)}/>}
-      {showAddProp&&<PropertyModal prop={editProp} companies={companies.filter(c=>!isHoldingCompany(c))} onClose={()=>{setShowAddProp(false);setEditProp(null);setConvertSourceDealId(null)}} onSave={handleSaveProp}/>}
-      {showBuildingMortgage && <BuildingMortgageModal
-        properties={activeCoTab ? activeProperties.filter(p => p.company_id === activeCoTab) : activeProperties}
-        setProperties={setProperties}
-        onClose={()=>setShowBuildingMortgage(false)}
-      />}
+      {showAddProp&&<PropertyModal prop={editProp} companies={companies.filter(c=>!isHoldingCompany(c))} onClose={()=>{setShowAddProp(false);setEditProp(null);setConvertSourceDealId(null)}} onSave={handleSaveProp} mortgageLoan={editProp?.id ? (mortgages.products || []).find(m => !m.deleted_at && m.status !== 'redeemed' && (m.mortgage_product_properties || []).some(l => l.property_id === editProp.id)) || null : null}/>}
       {showReceiptScan && <Suspense fallback={null}><ReceiptScanModal
         properties={activeProperties}
         onClose={()=>setShowReceiptScan(false)}

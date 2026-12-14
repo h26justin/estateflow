@@ -24,6 +24,7 @@ import { portfolioHealthFor, refurbSummary } from '../../lib/dashboardKpis'
 import { PortfolioModellerWidget } from './PortfolioModellerWidget'
 import { EmptyState, Button, Card } from '../ui'
 import ThisWeekPanel from './ThisWeekPanel'
+import FixedRatesCard from './FixedRatesCard'
 import { jobsForProperties, maintenanceSummary } from '../../lib/dashboardMaintenance'
 
 // Dashboard view: welcome zero-state, company filter pills and the
@@ -35,12 +36,17 @@ export function DashboardView({
   companyStats, setView, dashCos, activeFlags, showToast, companySettings, companySubs,
   isPlatformAdmin, setProperties, setSelectedId, setDetailTab, setPortfolioTab, activeCoTab,
   isAdmin, sectionPrefs, SECTION_DEFAULT_ORDER, SECTION_DEFAULT_ENABLED, setStatusFilter,
-  dashboardDeals, insurancePolicies, widgetPrefs, WIDGET_DEFAULT_ORDER, WIDGET_DEFAULT_ENABLED,
+  dashboardDeals, insurancePolicies, widgetPrefs, WIDGET_DEFAULT_ORDER, WIDGET_DEFAULT_ENABLED, mortgages,
   setCoFilter, setCustomizeDashTab, setShowCustomizeDash, openRentArrears,
 }) {
   // One compliance rollup per property, shared by the health ring and the
   // Portfolio Compliance card (and only recomputed when its inputs change).
   const complianceSummaries = useComplianceSummaries(dashProps, companySettings, insurancePolicies)
+  // Live loans touching a property on the dashboard (company filter applied).
+  const dashLoanCount = useMemo(() => {
+    const ids = new Set(dashProps.map(p => p.id))
+    return (mortgages?.products || []).filter(m => m.status !== 'redeemed' && (m.mortgage_product_properties || []).some(l => ids.has(l.property_id))).length
+  }, [mortgages, dashProps])
   // Arrears from the rent engine (overdue rent periods + unpaid historic
   // opening balance), matching the Rent Tracker — not the hand-typed
   // properties.arrears, which hid a property months overdue with nothing
@@ -174,12 +180,20 @@ export function DashboardView({
             icon: 'clipboard-check',
             label: 'This week',
             description: 'Overdue rent, expired certificates and what expires or ends in the next 30 days',
-            render: () => <ThisWeekPanel properties={dashProps} summaries={complianceSummaries} isMobile={isMobile}
+            render: () => <ThisWeekPanel properties={dashProps} summaries={complianceSummaries} mortgageProducts={mortgages?.products} isMobile={isMobile}
               onOpen={t => { const p = dashProps.find(x => x.id === t.propertyId)
-                if (t.view === 'rent') { if (p) openDetail(p, 'rent'); else setView('rent') }
+                if (t.view === 'mortgages') { window.location.hash = `#/mortgages/${t.productId}`; setView('mortgages') }
+                else if (t.view === 'rent') { if (p) openDetail(p, 'rent'); else setView('rent') }
                 else if (t.view === 'insurance') openInsurance()
                 else if (t.view === 'property' && p) openDetail(p)
                 else setView('compliance') }}/>,
+          },
+          fixed_rates: {
+            icon: 'landmark',
+            label: 'Fixed rates ending',
+            description: 'The next five mortgage products to come off their fixed rate',
+            render: () => <FixedRatesCard properties={dashProps} mortgages={mortgages} isMobile={isMobile}
+              onOpen={id => { window.location.hash = id ? `#/mortgages/${id}` : '#/mortgages'; setView('mortgages') }}/>,
           },
           rent_income: {
             icon: 'pound',
@@ -504,7 +518,10 @@ export function DashboardView({
               />
             )},
             mortgages: { icon:'landmark', label:'Mortgages Outstanding', render: () => (
-              <StatCard icon="landmark" label="Mortgages Outstanding" value={fmt(stats.totalMortgage)} sub={`${stats.mortgaged} mortgaged properties`} onNavigate={()=>{setPortfolioTab('properties');setView('properties')}} navLabel="Portfolio"
+              // Debt and payments come from the properties' mortgage columns,
+              // which the database keeps equal to each loan's current balance
+              // and statement payment (split across its units).
+              <StatCard icon="landmark" label="Mortgages Outstanding" value={fmt(stats.totalMortgage)} sub={dashLoanCount ? `${dashLoanCount} loan${dashLoanCount===1?'':'s'} on ${stats.mortgaged} properties` : `${stats.mortgaged} mortgaged properties`} onNavigate={()=>setView('mortgages')} navLabel="Mortgages"
                 breakdown={[
                   {label:'Total mortgage debt', value:fmt(stats.totalMortgage), color:T.purple},
                   {label:'Total portfolio equity', value:fmt(stats.totalEquity), color:stats.totalEquity>0?T.green:T.red},

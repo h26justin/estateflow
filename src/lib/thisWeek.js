@@ -12,6 +12,8 @@
 //   insurance           the insurance row of that same rollup
 //                       (insuranceStatusFor, from the policy register)
 //   tenancies ending    buildWeeklySummary().tenancies, as the weekly email
+//   fixed rates ending  fixedRateAlerts() (lib/mortgageProducts), as the
+//                       bell: 6 months, 3 months and 30 days before the end
 //
 // Order: overdue rent, expired legal certificates, certificates and insurance
 // expiring within WINDOW_DAYS, tenancies ending within WINDOW_DAYS.
@@ -19,6 +21,7 @@
 import { propertyArrears, isoToday } from './rentEngine'
 import { buildWeeklySummary } from './weeklySummary'
 import { fmt } from './appFmt'
+import { fixedRateAlerts } from './mortgageProducts'
 
 export const WINDOW_DAYS = 30
 // Rows shown before the "Show all" toggle.
@@ -40,7 +43,7 @@ const inText = days => (days <= 0 ? 'today' : `in ${plural(days, 'day', 'days')}
 //
 // Returns [{ kind, severity: 'bad' | 'warn', title, detail, target }] where
 // target is { view: 'rent' | 'compliance' | 'insurance' | 'property', propertyId? }.
-export function thisWeekItems({ properties = [], summaries = null, companyIds = [], today = isoToday() } = {}) {
+export function thisWeekItems({ properties = [], summaries = null, companyIds = [], today = isoToday(), mortgageProducts = [] } = {}) {
   const only = companyIds && companyIds.length ? new Set(companyIds) : null
   const props = (properties || []).filter(p => p && !p.archived_at && (!only || only.has(p.company_id)))
 
@@ -105,7 +108,18 @@ export function thisWeekItems({ properties = [], summaries = null, companyIds = 
       target: { view: 'property', propertyId: t.propertyId },
     }))
 
-  return [...rent.map(x => x.item), ...expired.map(x => x.item), ...expiring.map(x => x.item), ...ending]
+  // 5. Fixed rates ending: one row per loan, for loans on a property shown.
+  // Inside 3 months is red, inside 6 months amber.
+  const shownIds = new Set(props.map(p => p.id))
+  const products = (mortgageProducts || []).filter(m => (m.mortgage_product_properties || []).some(l => shownIds.has(l.property_id)))
+  const fixes = fixedRateAlerts(products, props, { today }).map(a => ({
+    kind: 'fixed_rate_ending', severity: a.tier === '6m' ? 'warn' : 'bad',
+    title: a.title.replace(/^Fixed rate on (.*?) ends .*$/, '$1'),
+    detail: a.title.replace(/^Fixed rate on .*? (ends .*)$/, 'Fixed rate $1'),
+    target: { view: 'mortgages', productId: a.productId },
+  }))
+
+  return [...rent.map(x => x.item), ...expired.map(x => x.item), ...expiring.map(x => x.item), ...ending, ...fixes]
 }
 
 // "3 things need you" for the panel heading.

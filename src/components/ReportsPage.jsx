@@ -153,7 +153,7 @@ function remember(key, value) {
 const LENDING_REPORTS = ['insurance_premiums', 'external_loans']
 const policyTypeLabel = v => (api.POLICY_TYPES || []).find(t => t.v === v)?.l || v || ''
 
-export default function ReportsPage({ properties, companies, companySettings, user, selectedReportId, onSelectReport }) {
+export default function ReportsPage({ properties, companies, companySettings, user, selectedReportId, onSelectReport, mortgages }) {
   const { T } = useTheme()
   const CAT_COLORS = catColors(T)
   // Local view state: 'catalogue' shows the grid of reports, 'report'
@@ -272,7 +272,7 @@ export default function ReportsPage({ properties, companies, companySettings, us
   // every account's policies (lib/companyScope).
   const filtPolicies = useMemo(() => policiesForCompanies(lending.policies, companies, user?.id).filter(p => inCompanySelection(companySel, p.company_id)), [lending.policies, companies, user?.id, companySel])
   const filtLoans = useMemo(() => lending.loans.filter(l => inCompanySelection(companySel, l.company_id)), [lending.loans, companySel])
-  const lendingExtras = { policies: filtPolicies, loans: filtLoans, lendingStatus: lending.status, retryLending: loadLending, properties }
+  const lendingExtras = { policies: filtPolicies, loans: filtLoans, lendingStatus: lending.status, retryLending: loadLending, properties, mortgageProducts: mortgages?.products || [], mortgageIndices: mortgages?.indices || [] }
 
   const [pnlInc, setPnlInc] = useState({ fees: true, expenses: true, mortgage: true, ct: true, divTax: false, fullOcc: false, estRents: false })
 
@@ -1312,7 +1312,7 @@ function buildReportData(id, filtProps, filtExp, filtRent, filtComp, filtMaint, 
       const t=rows.reduce((s,r)=>({v:s.v+r.val,d:s.d+r.debt,e:s.e+r.eq}),{v:0,d:0,e:0})
       return { title:'Equity Report', kpis:[['Portfolio value',fmt(t.v)],['Total debt',fmt(t.d)],['Total equity',fmt(t.e)],['Portfolio LTV',t.v>0?fmtPct(t.d/t.v*100):'—']], headers:['Property','Est. Value','Mortgage','Equity','LTV'], rows:rows.map(r=>[r.name,fmt(r.val),fmt(r.debt),fmt(r.eq),r.ltv>0?fmtPct(r.ltv):'—']), totals:['Total',fmt(t.v),fmt(t.d),fmt(t.e),''] }
     }
-    case 'mortgage_port': return mortgagePortfolioExports(buildMortgagePortfolio(filtProps), { fmt, fmtPct }).pdf
+    case 'mortgage_port': return mortgagePortfolioExports(buildMortgagePortfolio(filtProps, mortgageOpts(extras)), { fmt, fmtPct }).pdf
     case 'arrears': return arrearsExports(buildArrearsReport(filtProps), { fmt }).pdf
     case 'insurance_premiums': return insurancePremiumsExports(insurancePremiumsModel(extras), { fmt }).pdf
     case 'external_loans': return externalLoansExports(externalLoansModel(extras), { fmt, fmtPct }).pdf
@@ -1454,7 +1454,7 @@ function buildCSVRows(id, filtProps, filtExp, filtRent, filtComp, filtMaint, fil
         r.property, r.tenant, r.start, r.end || 'Rolling', r.rent, r.rent * 12, r.noticePeriod, r.days ?? '',
       ])
     ]
-    case 'mortgage_port': return mortgagePortfolioExports(buildMortgagePortfolio(filtProps), { fmt, fmtPct }).csv
+    case 'mortgage_port': return mortgagePortfolioExports(buildMortgagePortfolio(filtProps, mortgageOpts(extras)), { fmt, fmtPct }).csv
     case 'contractor_spend': return contractorSpendExports(buildContractorSpend(filtMaint, extras?.reportContractor), { fmt }).csv
     default: {
       // Generic path — use buildReportData's headers+rows shape, strip
@@ -2911,33 +2911,45 @@ function ReportEquity({ filtProps, T, accent, fmt, fmtPct }) {
   )
 }
 
-function ReportMortgagePortfolio({ filtProps, T, accent, fmt, fmtPct }) {
-  // Monthly payment via calcMonthlyMortgage (recorded payment, then
-  // interest-only, then repayment) — same as the property page and exports.
-  const d = buildMortgagePortfolio(filtProps)
-  const rows = d.rows
-  const totalDebt = d.totals.loan
-  const totalMonthly = d.totals.monthly
+const mortgageOpts = x => ({ products: x?.mortgageProducts || [], indices: x?.mortgageIndices || [] })
+
+function ReportMortgagePortfolio({ filtProps, lending, T, accent, fmt, fmtPct }) {
+  // One row per loan from the mortgage tracker, then any property mortgage
+  // not yet on a loan. Sorted by when the fixed rate ends; the same model
+  // feeds the PDF and CSV.
+  const d = buildMortgagePortfolio(filtProps, mortgageOpts(lending))
+  const statusColor = s => s === 'green' ? T.green : s === 'amber' ? T.amber : s === 'red' ? T.red : T.muted
+  const est = (r, k) => (r.unconfirmed?.includes(k) ? ' (est.)' : '')
+  const open = r => { if (r.productId) window.location.hash = `#/mortgages/${r.productId}` }
   return (
     <>
       <StatCards T={T} items={[
-        {label:'Total debt',value:fmt(totalDebt),color:T.amber},
-        {label:'Monthly payments',value:fmt(totalMonthly),color:T.text},
-        {label:'Mortgaged properties',value:rows.length,color:T.text},
+        {label:'Total debt',value:fmt(d.totals.loan),color:T.amber},
+        {label:'Monthly payments',value:fmt(d.totals.monthly),color:T.text},
+        {label:'Yearly payments',value:fmt(d.totals.monthly*12),color:T.text},
+        {label:'Loans',value:d.rows.length,color:T.text},
       ]}/>
       <ReportTable T={T} accent={accent}
-        headers={[{label:'Property'},{label:'Loan amount',right:true,width:'130px'},{label:'Rate',right:true,width:'80px'},{label:'Type',width:'120px'},{label:'Term',right:true,width:'80px'},{label:'Monthly',right:true,width:'120px'},{label:'LTV',right:true,width:'90px'}]}
-        rows={rows.map(r=>[
-          r.name,
-          {v:fmt(r.loan),right:true},
-          {v:fmtPct(r.rate*100),right:true},
-          r.type,
-          {v:r.term?`${r.term}y`:'—',right:true},
-          {v:fmt(r.monthly),color:T.amber,right:true},
-          {v:r.ltv>0?fmtPct(r.ltv):'—',color:r.ltv<75?T.green:r.ltv<85?T.amber:T.red,right:true},
+        headers={[{label:'Loan'},{label:'Lender',width:'110px'},{label:'Balance',right:true,width:'120px'},{label:'Rate',right:true,width:'80px'},{label:'Type',width:'130px'},{label:'Fixed until',width:'110px'},{label:'Months',right:true,width:'70px'},{label:'ERC today',right:true,width:'90px'},{label:'Reverts to',width:'130px'},{label:'Est. after fix',right:true,width:'110px'},{label:'Fees added',right:true,width:'100px'},{label:'Monthly',right:true,width:'100px'},{label:'Yearly',right:true,width:'110px'}]}
+        rows={d.rows.map(r=>[
+          r.productId ? {v:<a href={`#/mortgages/${r.productId}`} onClick={e=>{e.preventDefault();open(r)}} style={{color:accent,textDecoration:'none'}}>{r.name}</a>} : r.name,
+          r.lender||'—',
+          {v:<>{fmt(r.loan)+est(r,'current_balance')}{r.balanceAsOf&&<div style={{fontSize:FS.xs,color:T.muted}}>as of {r.balanceAsOf}</div>}</>,right:true},
+          {v:r.rate?fmtPct(r.rate*100)+est(r,'initial_rate'):'—',right:true},
+          [r.rateType,r.type].filter(Boolean).join(', '),
+          {v:(r.fixedUntil||'—')+est(r,'fixed_until'),color:statusColor(r.status)},
+          {v:r.monthsLeft!=null&&r.monthsLeft>=0?String(r.monthsLeft):'—',color:statusColor(r.status),right:true},
+          {v:r.erc?`${r.erc.percent}%`:'—',right:true,color:r.erc?T.amber:T.muted},
+          r.revertsTo||'—',
+          {v:r.paymentAfter!=null?fmt(r.paymentAfter):'—',right:true},
+          {v:r.feesAdded?fmt(r.feesAdded):'—',right:true},
+          {v:r.monthlyKnown?fmt(r.monthly):'—',color:T.amber,right:true},
+          {v:r.monthlyKnown?fmt(r.monthly*12):'—',right:true},
         ])}
-        totals={['Total',fmt(totalDebt),'','','',fmt(totalMonthly),'']}
+        totals={['Total','',fmt(d.totals.loan),'','','','','','',fmt(d.totals.paymentAfter),fmt(d.totals.feesAdded),fmt(d.totals.monthly),fmt(d.totals.monthly*12)]}
       />
+      {d.unlinked > 0 && <PointInTimeNote T={T}>{d.unlinked} mortgaged {d.unlinked===1?'property is':'properties are'} not on a loan in the mortgage tracker yet, so lender, fixed-rate and ERC details are blank for {d.unlinked===1?'it':'them'}. Add them on the Mortgages page.</PointInTimeNote>}
+      <PointInTimeNote T={T}>(est.) marks a figure not yet confirmed by an offer or statement. Payments after the fix are estimates from the index rates recorded on the Mortgages page.</PointInTimeNote>
     </>
   )
 }

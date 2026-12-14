@@ -262,14 +262,32 @@ describe('year basis: tax year (6 Apr – 5 Apr) and financial year (1 Apr – 3
 })
 
 describe('mortgage portfolio', () => {
-  it('uses calcMonthlyMortgage: recorded payment, interest-only, repayment', () => {
+  it('uses calcMonthlyMortgage for property mortgages not on a loan', () => {
     const d = buildMortgagePortfolio(properties)
     expect(d.rows.map(r => r.monthly)).toEqual([625, 750])   // 150000 × 5% / 12; recorded 750
     expect(d.totals.monthly).toBe(1375)
+    expect(d.unlinked).toBe(2)
     const X = mortgagePortfolioExports(d, { fmt, fmtPct })
-    expect(X.pdf.totals[5]).toBe(fmt(1375))
-    expect(X.csv.at(-1)[6]).toBe(1375)
-    expect(X.csv[1][4]).toBe('Interest-only')
+    expect(X.pdf.totals[11]).toBe(fmt(1375))
+    expect(X.csv.at(-1)[14]).toBe(1375)
+    expect(X.csv[1][6]).toBe('Interest only')
+  })
+
+  it('lists a tracker loan once, in place of its units, sorted by fixed-rate end', () => {
+    const products = [{
+      id: 'm1', company_id: 'c1', lender: 'Paragon', status: 'active', current_balance: 120000, balance_as_of: '2026-03-31',
+      repayment_type: 'interest_only', rate_type: 'fixed', initial_rate: 0.045, fixed_until: '2027-03-31',
+      erc_schedule: [{ from: '2025-03-06', to: '2027-03-31', percent: 2 }], fees_added_to_loan: 2000,
+      mortgage_product_properties: [{ property_id: 'p1', apportionment_pct: null }],
+    }]
+    const d = buildMortgagePortfolio(properties, { products, today: '2026-12-14' })
+    expect(d.loans).toBe(1)
+    expect(d.rows[0].productId).toBe('m1')                    // has a fixed-rate end, so first
+    expect(d.rows[0].monthly).toBe(450)                       // 120000 × 4.5% / 12
+    expect(d.rows[0].erc.percent).toBe(2)
+    expect(d.rows.filter(r => r.propertyId === 'p1')).toHaveLength(0)
+    expect(d.totals.loan).toBe(220000)
+    expect(d.totals.feesAdded).toBe(2000)
   })
 })
 

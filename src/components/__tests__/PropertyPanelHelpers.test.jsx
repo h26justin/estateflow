@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest'
 import { complianceAttentionRows } from '../DashboardComponents'
 import { isPropertyOverdue } from '../DayTrackerPage'
 import { splitTotal } from '../BulkAddPropertyModal'
-import { rateToPercent, percentToRate, suggestedDeposit } from '../modals/PropertyModal'
+import { rateToPercent, percentToRate, suggestedDeposit, withoutLoanFields } from '../modals/PropertyModal'
 import { isMatchableRentRow } from '../BankInboxModal'
 
 const isoIn = (days) => {
@@ -115,5 +115,13 @@ describe('isMatchableRentRow (bank inbox picker)', () => {
     }
     expect(isMatchableRentRow({ status: 'paid' })).toBe(false)
     expect(isMatchableRentRow({ status: 'refurb' })).toBe(false)
+  })
+})
+
+describe('withoutLoanFields', () => {
+  it('leaves mortgage figures alone when the property is on a tracked loan', () => {
+    const payload = { name: 'Flat 1', rent_pcm: 900, mortgage_amount: 1, mortgage_rate: 0.05, mortgage_term: 25, mortgage_type: 'repayment', mortgage_monthly_payment: 400, mortgage_fees: 0, mortgage_product_end_date: null }
+    expect(withoutLoanFields(payload, { id: 'm1' })).toEqual({ name: 'Flat 1', rent_pcm: 900 })
+    expect(withoutLoanFields(payload, null)).toBe(payload)
   })
 })

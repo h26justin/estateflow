@@ -235,3 +235,12 @@ describe('unit conflicts', () => {
     expect(c.map(x => [x.product.id, x.moving, x.retire])).toEqual([['a', ['p5'], true], ['b', ['p7'], false]])
   })
 })
+
+describe('This week', () => {
+  it('lists a fixed rate ending within 6 months as one row per loan', async () => {
+    const { thisWeekItems } = await import('../thisWeek')
+    const items = thisWeekItems({ properties: [{ id: 'p73', name: '73 Tynedale Drive', company_id: 'vale' }], today: TODAY, mortgageProducts: [tynedale] })
+    const fix = items.find(i => i.kind === 'fixed_rate_ending')
+    expect(fix).toMatchObject({ severity: 'warn', title: '73 Tynedale Drive', detail: 'Fixed rate ends 31 Mar 2027 (Paragon). Review with broker', target: { view: 'mortgages', productId: 'ty' } })
+  })
+})

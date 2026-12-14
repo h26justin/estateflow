@@ -13,11 +13,11 @@ const SEVERITY_LABEL = { bad: 'Overdue', warn: 'Coming up' }
 // what expires or ends in the next 30 days, from data the dashboard already
 // holds. `properties` is the company-filtered list and `summaries` the shared
 // compliance rollup (useComplianceSummaries); selection lives in lib/thisWeek.
-export default function ThisWeekPanel({ properties, summaries, onOpen, isMobile }) {
+export default function ThisWeekPanel({ properties, summaries, mortgageProducts, onOpen, isMobile }) {
   const { T } = useTheme()
   const [showAll, setShowAll] = useState(false)
   const today = isoToday()
-  const items = useMemo(() => thisWeekItems({ properties, summaries, today }), [properties, summaries, today])
+  const items = useMemo(() => thisWeekItems({ properties, summaries, today, mortgageProducts }), [properties, summaries, today, mortgageProducts])
   const shown = showAll ? items : items.slice(0, MAX_ROWS)
   const padX = isMobile ? 14 : 20
 
