@@ -221,3 +221,17 @@ describe('CSV import', () => {
     expect(bad.errors.join(' | ')).toMatch(/Unknown rate type/)
   })
 })
+
+describe('unit conflicts', () => {
+  it('retires a loan whose units all move and unlinks partial overlaps', async () => {
+    const { unitConflicts } = await import('../mortgageProducts')
+    const products = [
+      { id: 'a', mortgage_product_properties: [{ property_id: 'p5' }] },
+      { id: 'b', mortgage_product_properties: [{ property_id: 'p7' }, { property_id: 'p9' }] },
+      { id: 'c', mortgage_product_properties: [{ property_id: 'p5' }], deleted_at: '2026-01-01' },
+      { id: 'self', mortgage_product_properties: [{ property_id: 'p5' }] },
+    ]
+    const c = unitConflicts(['p5', 'p7'], products, { excludeId: 'self' })
+    expect(c.map(x => [x.product.id, x.moving, x.retire])).toEqual([['a', ['p5'], true], ['b', ['p7'], false]])
+  })
+})

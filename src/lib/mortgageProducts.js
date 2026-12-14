@@ -460,3 +460,21 @@ export function importDraftsFromRows(rows, { properties = [], companyId } = {}) 
     return { row: i + 2, product, links, errors }
   })
 }
+
+// ── Unit conflicts ──────────────────────────────────────────────────────────
+// Saving a loan over units that another live loan already covers (the
+// backfill gives every mortgaged unit its own loan) would count the debt
+// twice. For each other loan touched: retire it when every one of its units
+// moves to the new loan, otherwise just unlink the units that move.
+export function unitConflicts(propertyIds, products = [], { excludeId = null } = {}) {
+  const wanted = new Set(propertyIds)
+  const out = []
+  for (const m of products) {
+    if (m.id === excludeId || m.deleted_at || m.status === 'redeemed') continue
+    const units = linkedPropertyIds(m)
+    const moving = units.filter(id => wanted.has(id))
+    if (!moving.length) continue
+    out.push({ product: m, moving, retire: moving.length === units.length })
+  }
+  return out
+}
