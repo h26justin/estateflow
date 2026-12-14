@@ -58,13 +58,23 @@ export function depositExceedsPrice(deposit, price) {
   return p > 0 && d > p
 }
 
+// A property on a loan in the Mortgages page takes its mortgage figures from
+// that loan (the database copies them across), so this form leaves them alone.
+const LOAN_FIELDS = ['mortgage_amount', 'mortgage_rate', 'mortgage_term', 'mortgage_type', 'mortgage_monthly_payment', 'mortgage_fees', 'mortgage_product_end_date']
+export function withoutLoanFields(payload, loan) {
+  if (!loan) return payload
+  const out = { ...payload }
+  for (const k of LOAN_FIELDS) delete out[k]
+  return out
+}
+
 export function suggestedDeposit(price, mortgage) {
   const p = parseFloat(price) || 0
   if (p <= 0) return null
   return Math.max(0, p - (parseFloat(mortgage) || 0))
 }
 
-export default function PropertyModal({ prop, companies, onClose, onSave }) {
+export default function PropertyModal({ prop, companies, onClose, onSave, mortgageLoan = null }) {
   const confirmDiscard = useConfirm()
   const { T } = useTheme()
   const blank = { name:'',company_id:prop?.company_id||companies[0]?.id||'',address:'',prop_type:'',status:'purchased',purchase_price:'',purchase_date:'',est_value:'',mortgage_amount:'',deposit:'',stamp_duty:'',legal_fees:'',rent_pcm:'',mortgage_rate:'',mortgage_term:25,mortgage_type:'repayment',mortgage_monthly_payment:'',mortgage_fees:'',mortgage_product_end_date:'',insurance:'',arrears:0,tenancy_end:'',rent_due_day:'',notes:'',managed_by:'',managed_by_agent_id:'',
@@ -201,7 +211,7 @@ export default function PropertyModal({ prop, companies, onClose, onSave }) {
 
     setSaving(true)
     try {
-    await onSave({
+    await onSave(withoutLoanFields({
       ...clean,
       _statusChange,
       purchase_price:parseFloat(clean.purchase_price)||0,
@@ -234,7 +244,7 @@ export default function PropertyModal({ prop, companies, onClose, onSave }) {
       managed_by: clean.managed_by_agent_id ? (agents.find(a=>a.id===clean.managed_by_agent_id)?.name || clean.managed_by || null) : (clean.managed_by || null),
       _compliance: compliancePayload,
       ...cashOverride,
-    })
+    }, mortgageLoan))
     } finally { setSaving(false) }
   }
   return <Modal onClose={onClose} size="md" isDirty={isDirty} confirmFn={confirmDiscard}
@@ -311,6 +321,12 @@ export default function PropertyModal({ prop, companies, onClose, onSave }) {
             (and is zeroed on save) so a cash buyer isn't wading through
             irrelevant fields. "Show anyway" reveals them for the bridging-
             loan edge case without un-ticking cash. */}
+        {mortgageLoan ? (
+          <div style={{padding:'10px 12px',background:T.bg,border:`1px solid ${T.border}`,borderRadius:6,fontFamily:SANS,fontSize:FS.sm,color:T.text,lineHeight:1.5}}>
+            The mortgage on this property is the {mortgageLoan.lender || 'tracked'} loan on the Mortgages page. Change its balance, rate, fixed-rate end and payment there; they are copied to this property.{' '}
+            <a href={`#/mortgages/${mortgageLoan.id}`} onClick={onClose} style={{color:T.goldText}}>Open the loan</a>
+          </div>
+        ) : (<>
         <div style={{padding:'8px 12px',background:T.bg,border:`1px solid ${T.border}`,borderRadius:6}}>
           <label style={{display:'flex',alignItems:'flex-start',gap:8,cursor:'pointer',fontFamily:SANS,fontSize:FS.sm,color:T.text}}>
             <input type="checkbox" checked={isCash} onChange={e=>{ setIsCash(e.target.checked); if(e.target.checked) setRevealMortgage(false) }} style={{width:'auto',margin:0,marginTop:2}}/>
@@ -381,6 +397,7 @@ export default function PropertyModal({ prop, companies, onClose, onSave }) {
             <button type="button" onClick={()=>setRevealMortgage(true)} style={{background:'none',border:'none',color:T.goldText,cursor:'pointer',fontFamily:SANS,fontSize:FS.sm,padding:0,textDecoration:'underline'}}>Show anyway</button>
           </div>
         )}
+        </>)}
 
         <Section title="Tenancy & rent" T={T} />
         <div className="g2"><div><label htmlFor="pm-rent-pcm">Monthly rent</label><MoneyInput id="pm-rent-pcm" prefix="£" value={form.rent_pcm} onChange={v=>s('rent_pcm',v)}/></div><div><label htmlFor="pm-rent-due-day">Rent due day</label><input id="pm-rent-due-day" value={form.rent_due_day} onChange={e=>s('rent_due_day',e.target.value)} placeholder="e.g. 1st"/></div></div>

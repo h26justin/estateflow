@@ -41,7 +41,7 @@ import {
 export function PropertiesView({
   isMobile, T, filtered, properties, setPortfolioTab, portfolioTab, CompaniesPanel, companies,
   setCompanies, user, showToast, companySettings, setCompanySettings, setCoFilter, coFilter,
-  setProperties, setSelectedId, setView, setDetailTab, setShowBuildingMortgage, permissionsMap,
+  setProperties, setSelectedId, setView, setDetailTab, permissionsMap,
   activeCoTab, devModeActive, openWorkflow, setEditProp, setShowAddProp, searchQ, setSearchQ,
   setStatusFilter, statusFilter, archivedCount, setShowArchived, showArchived, setSortBy, sortBy,
   resetCustomOrder, setPropLayout, propLayout, openDetail, yieldBasis,
@@ -246,7 +246,7 @@ export function PropertiesView({
             {/* Less-used bulk actions sit behind ⋯ */}
             <ActionMenu buttonLabel="More portfolio actions" items={[
               { label: 'Add a block of flats', icon: 'building', disabled: !canEdit, onSelect: () => openWorkflow('bulk-add') },
-              { label: 'Building mortgage', icon: 'landmark', disabled: !canEdit, onSelect: () => setShowBuildingMortgage(true) },
+              { label: 'Building mortgage', icon: 'landmark', disabled: !canEdit, onSelect: () => { window.location.hash = '#/mortgages/new'; setView('mortgages') } },
             ]}/>
           </div>
         )}

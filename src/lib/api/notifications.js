@@ -5,6 +5,7 @@
 // policies defined in 2026-05-19_notifications.sql.
 
 import { supabase } from '../supabase'
+import { fixedRateAlerts } from '../mortgageProducts'
 import { sessionUser } from './_shared'
 import { CATALOGUE_BY_KEY, canonicalCertType } from '../complianceCatalogue'
 
@@ -176,39 +177,35 @@ export async function maybeWarnComplianceExpiring(complianceItems, days = 60) {
   return insertOncePerKey(candidates)
 }
 
-// Walks the user's properties and inserts a "mortgage product expiring"
-// notification when any has a fixed/tracker product ending within the
-// window. Three-tier reminder: 90/60/30 days, once per tier per property
-// (cross-device, see insertOncePerKey).
-//
-// This is the Lendlord-style remortgage prompt — biggest revenue lever
-// once paired with a broker referral partnership (£200-500/deal).
+// Fixed-rate reminders, one per loan: at 6 months, 3 months and 30 days
+// before fixed_until (lib/mortgageProducts.js fixedRateAlerts), once per
+// tier per loan and date (cross-device, see insertOncePerKey). A property
+// that no mortgage product covers falls back to its own
+// mortgage_product_end_date with the same tiers.
 //
 // Returns the number of notifications inserted.
-export async function maybeWarnMortgageExpiring(properties) {
-  if (!Array.isArray(properties) || properties.length === 0) return 0
-  const TIERS = [30, 60, 90]
-  const now = Date.now()
-  const candidates = []
-
-  for (const p of properties) {
-    if (!p?.mortgage_product_end_date || p.deleted_at) continue
-    const ends = new Date(p.mortgage_product_end_date).getTime()
-    if (Number.isNaN(ends)) continue
-    const daysLeft = Math.ceil((ends - now) / 86_400_000)
-    if (daysLeft <= 0) continue   // already expired — separate "reverted to SVR" alert
-    // Find the smallest tier window we're inside
-    const tier = TIERS.find(t => daysLeft <= t)
-    if (!tier) continue
-    candidates.push({
+export async function maybeWarnMortgageExpiring(properties, products = []) {
+  if (!Array.isArray(properties)) return 0
+  const live = (products || []).filter(m => !m.deleted_at && m.status !== 'redeemed')
+  const covered = new Set(live.flatMap(m => (m.mortgage_product_properties || []).map(l => l.property_id)))
+  // Uncovered units become one-unit pseudo-products so both paths share the
+  // same windows and wording.
+  const legacy = properties
+    .filter(p => p && !p.deleted_at && p.mortgage_product_end_date && !covered.has(p.id))
+    .map(p => ({ id: `property-${p.id}`, propertyId: p.id, fixed_until: p.mortgage_product_end_date, rate_type: 'fixed', mortgage_product_properties: [{ property_id: p.id }] }))
+  const alerts = fixedRateAlerts([...live, ...legacy], properties)
+  const candidates = alerts.map(a => {
+    const leg = a.productId.startsWith('property-')
+    const propertyId = leg ? a.productId.slice('property-'.length) : null
+    return {
       type: 'mortgage_expiring',
-      dedupe_key: `mortgage:${p.id}:${tier}:${p.mortgage_product_end_date}`,
-      title: `🏦 Mortgage product on ${p.name || 'a property'} ends in ${daysLeft} day${daysLeft === 1 ? '' : 's'}`,
-      body: `Time to compare remortgage rates — falling onto your lender's SVR usually costs an extra 1-3%/yr. Tap to view details.`,
-      link: `#/detail/${p.id}/financials`,
-      metadata: { property_id: p.id, days_left: daysLeft, tier },
-    })
-  }
+      dedupe_key: leg ? `mortgage:${propertyId}:${a.tier}:${a.fixedUntil}` : a.dedupeKey,
+      title: a.title,
+      body: `${a.body} Falling onto the reversion rate usually costs more: compare products with your broker.`,
+      link: leg ? `#/detail/${propertyId}/financials` : `#/mortgages/${a.productId}`,
+      metadata: { product_id: leg ? null : a.productId, property_id: propertyId, tier: a.tier, fixed_until: a.fixedUntil },
+    }
+  })
   return insertOncePerKey(candidates)
 }
 

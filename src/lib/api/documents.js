@@ -228,7 +228,7 @@ export async function markDocumentForExtraction(documentId) {
 // Upload a PDF/image to storage, register it as a property document,
 // trigger extraction, and return the extracted fields synchronously.
 //
-// Used by BuildingMortgageModal's "Scan mortgage PDF" flow so the
+// Used by the Mortgages page's "Fill in from an offer or statement" so the
 // user can drop in a Handelsbanken-style facility agreement (or any
 // mortgage offer) and have the form pre-fill with lender, loan amount,
 // rate, term, type, fees, monthly payment. Saves them from typing.

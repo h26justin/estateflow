@@ -53,7 +53,6 @@ export const TenantReferenceModal = lazyPanel(() => import('../TenantReferenceMo
 export const BankConnectionsModal = lazyPanel(() => import('../BankConnectionsModal'))
 export const BankInboxModal = lazyPanel(() => import('../BankInboxModal'))
 export const SuspendedAccessBanner = lazyPanel(() => import('../SuspendedAccessBanner'))
-export const BuildingMortgageModal = lazyPanel(() => import('../BuildingMortgageModal'))
 export const CompanyOwnershipSection = lazyPanel(() => import('../CompanyOwnershipSection'))
 export const HoldingGroupPanel = lazyPanel(() => import('../HoldingGroupPanel'))
 export const CompanyLegalOwnerSetting = lazyPanel(() => import('../CompanyLegalOwner'))
@@ -88,6 +87,8 @@ export const StatementImporter = lazyNamed(() => import('../StatementImporter'),
 // Reads and writes only its own statement_audit_* tables.
 export const StatementAuditPage = lazy(() => import('../StatementAuditPage'))
 export const ExternalLoansPage = lazy(() => import('../ExternalLoansPage'))
+// Mortgage product tracker (2026-12): one row per loan, fixed-rate end dates.
+export const MortgagesPage = lazy(() => import('../MortgagesPage'))
 // Portfolio-wide maintenance jobs table (2026-12). Read-only.
 export const MaintenancePage = lazy(() => import('../maintenance/MaintenancePage'))
 export const DataImporter = lazyNamed(() => import('../DataImporter'), 'DataImporter')

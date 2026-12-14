@@ -130,7 +130,11 @@ describe('Maintenance nav registration', () => {
     expect(AUTO_ENABLE_NAV_KEYS).toContain('maintenance')
   })
   it('never takes a mobile bottom-bar slot from an existing item', () => {
-    const others = ALL_NAV.filter(n => n.key !== 'maintenance' && n.mobileRank).map(n => n.mobileRank)
+    // Items added after it (Mortgages, 2026-12) rank later still.
+    const LATER = ['mortgages']
+    const others = ALL_NAV.filter(n => n.key !== 'maintenance' && !LATER.includes(n.key) && n.mobileRank).map(n => n.mobileRank)
     expect(item.mobileRank).toBeGreaterThan(Math.max(...others))
+    const mortgages = ALL_NAV.find(n => n.key === 'mortgages')
+    expect(mortgages.mobileRank).toBeGreaterThan(Math.max(...ALL_NAV.filter(n => n.key !== 'mortgages' && n.mobileRank).map(n => n.mobileRank)))
   })
 })
