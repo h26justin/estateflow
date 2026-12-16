@@ -176,7 +176,12 @@ export default function BillingPage({ companies, user, isPlatformAdmin }) {
                 </div>
 
                 {/* Trial warning */}
-                {status === 'trialing' && trialDaysLeft <= 7 && trialDaysLeft > 0 && (
+                {status === 'trialing' && hasLiveStripeSub && trialEnd && trialDaysLeft > 0 && (
+                  <div style={{ background: T.green+'22', border: `1px solid ${T.green}44`, borderRadius: 6, padding: '10px 14px', marginBottom: 12, fontFamily: SANS, fontSize: FS.sm, color: T.green }}>
+                    Card on file. Your first payment is taken when the trial ends on {trialEnd.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })}.
+                  </div>
+                )}
+                {status === 'trialing' && !hasLiveStripeSub && trialDaysLeft <= 7 && trialDaysLeft > 0 && (
                   <div style={{ background: T.amber+'22', border: `1px solid ${T.amber}44`, borderRadius: 6, padding: '10px 14px', marginBottom: 12, fontFamily: SANS, fontSize: FS.sm, color: T.amber }}>
                     Trial ends in {trialDaysLeft} day{trialDaysLeft!==1?'s':''}. Add a payment method to keep access.
                   </div>

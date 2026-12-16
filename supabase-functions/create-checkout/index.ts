@@ -26,10 +26,15 @@
 // Nov 2026: a checkout request for a customer that already has a live
 // Stripe subscription returns a billing-portal URL instead (still { url }),
 // so "Upgrade" / "Add payment method" can never open a second subscription.
+//
+// Dec 2026: a card added while the in-app trial still has more than 48 hours
+// left sets subscription_data.trial_end, so the first charge lands when the
+// trial ends instead of at checkout (./trial.ts).
 
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2'
 import { billedQuantity, countBillableProperties, floorQuantity } from './billing.ts'
 import { companyRoleFor, roleIsAdmin } from './authz.ts'
+import { checkoutTrialEnd } from './trial.ts'
 
 const STRIPE_SECRET_KEY  = Deno.env.get('STRIPE_SECRET_KEY')!
 const SUPABASE_URL       = Deno.env.get('SUPABASE_URL')!
@@ -174,6 +179,12 @@ Deno.serve(async (req) => {
       }
     }
 
+    // Card added mid-trial: Stripe holds the first charge until the in-app
+    // trial ends (subscription status 'trialing' until then). A free-tier
+    // company never reaches checkout with a trial worth keeping, and an owner's
+    // second company has trial_ends_at NULL, so both bill now as before.
+    const trialEnd = company.is_free_tier ? null : checkoutTrialEnd(company.trial_ends_at, Date.now())
+
     const session = await stripe('POST', '/checkout/sessions', {
       customer: customerId,
       mode: 'subscription',
@@ -184,7 +195,10 @@ Deno.serve(async (req) => {
       //   - customer.metadata       → set when we created the customer above
       // This way any one of the webhook events can identify the company.
       metadata: { company_id, owner_id: user.id, tier },
-      subscription_data: { metadata: { company_id, owner_id: user.id, tier, min_quantity: minQuantity } },
+      subscription_data: {
+        metadata: { company_id, owner_id: user.id, tier, min_quantity: minQuantity },
+        ...(trialEnd ? { trial_end: trialEnd } : {}),
+      },
       success_url: `${baseUrl}?billing=success`,
       cancel_url: `${baseUrl}?billing=cancelled`,
       allow_promotion_codes: true,
